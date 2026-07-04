@@ -6,6 +6,7 @@ import { Menu, Search, LogOut, ChevronDown } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
+import { signOut } from "@/lib/auth-client";
 
 export default function AppTopbar({
   userName,
@@ -34,7 +35,7 @@ export default function AppTopbar({
 
   async function logout() {
     setLoggingOut(true);
-    await fetch("/api/auth/logout", { method: "POST" });
+    await signOut();
     router.push("/login");
     router.refresh();
   }

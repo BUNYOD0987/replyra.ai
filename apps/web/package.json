@@ -11,9 +11,12 @@
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.5",
+    "@elysiajs/eden": "^1.1.0",
+    "@linza/api": "workspace:*",
     "@linza/db": "workspace:*",
     "ai": "catalog:",
     "bcryptjs": "^3.0.3",
+    "better-auth": "^1.6.0",
     "drizzle-orm": "catalog:",
     "framer-motion": "^12.23.0",
     "lucide-react": "^0.525.0",

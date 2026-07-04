@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/routing";
+import { signUp } from "@/lib/auth-client";
 import FormField from "@/components/app/FormField";
 import { Loader2, ArrowRight } from "lucide-react";
 
@@ -22,15 +23,9 @@ export default function SignupForm() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
-      });
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(t(`errors.${data.error ?? "generic"}`));
+      const { error: signUpError } = await signUp.email({ name, email, password });
+      if (signUpError) {
+        setError(t("errors.email_taken"));
         setLoading(false);
         return;
       }

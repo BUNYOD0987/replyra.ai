@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/routing";
+import { signIn } from "@/lib/auth-client";
 import FormField from "@/components/app/FormField";
 import { Loader2, ArrowRight } from "lucide-react";
 
@@ -21,15 +22,9 @@ export default function LoginForm() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(t(`errors.${data.error ?? "generic"}`));
+      const { error: signInError } = await signIn.email({ email, password });
+      if (signInError) {
+        setError(t("errors.invalid_credentials"));
         setLoading(false);
         return;
       }

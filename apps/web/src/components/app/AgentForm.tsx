@@ -6,6 +6,7 @@ import { useRouter } from "@/i18n/routing";
 import FormField from "@/components/app/FormField";
 import { Loader2, ArrowRight } from "lucide-react";
 import type { Agent } from "@linza/db/schema";
+import { api } from "@/lib/api";
 
 type Props = {
   agent?: Agent; // present when editing
@@ -32,16 +33,11 @@ export default function AgentForm({ agent }: Props) {
     };
 
     try {
-      const url = agent ? `/api/agents/${agent.id}` : "/api/agents";
-      const method = agent ? "PUT" : "POST";
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(t(`errors.${data.error ?? "generic"}`));
+      const { error: reqError } = agent
+        ? await api.agents({ id: agent.id }).put(payload)
+        : await api.agents.post(payload);
+      if (reqError) {
+        setError(t("errors.generic"));
         setLoading(false);
         return;
       }

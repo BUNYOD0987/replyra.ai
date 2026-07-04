@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale, getLocale } from "next-intl/server";
-import { getUser } from "@/lib/auth";
+import { getUser } from "@/lib/auth-server";
 import PageHeader from "@/components/app/PageHeader";
 import StatCard from "@/components/app/StatCard";
 import DemoBadge from "@/components/app/DemoBadge";

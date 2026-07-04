@@ -1,5 +1,5 @@
 import { pgTable, text, timestamp } from "drizzle-orm/pg-core";
-import { users } from "./auth";
+import { user } from "./auth";
 
 /* ── Multi-tenant ─────────────────────────────────── */
 
@@ -10,7 +10,7 @@ export const workspaces = pgTable("workspaces", {
   name: text("name").notNull(),
   ownerId: text("owner_id")
     .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
+    .references(() => user.id, { onDelete: "cascade" }),
   plan: text("plan").default("free").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
@@ -26,7 +26,7 @@ export const workspaceMembers = pgTable("workspace_members", {
     .references(() => workspaces.id, { onDelete: "cascade" }),
   userId: text("user_id")
     .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
+    .references(() => user.id, { onDelete: "cascade" }),
   role: text("role").default("owner").notNull(),
 });
 

@@ -1,11 +1,11 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { getUser } from "@/lib/auth";
-import { requireUserWorkspace } from "@/lib/services/workspace";
-import { listAgents } from "@/lib/services/agents";
+import { redirect } from "next/navigation";
+import { getUser } from "@/lib/auth-server";
+import { serverApi } from "@/lib/api-server";
 import PageHeader from "@/components/app/PageHeader";
 import EmptyState from "@/components/app/EmptyState";
 import { Link } from "@/i18n/routing";
-import { Plus, Bot, Globe, MessageSquare } from "lucide-react";
+import { Plus, Bot } from "lucide-react";
 import AgentCard from "@/components/app/AgentCard";
 
 export default async function AgentsPage({
@@ -18,8 +18,14 @@ export default async function AgentsPage({
   const t = await getTranslations("agents");
 
   const user = await getUser();
-  const ws = await requireUserWorkspace(user!.id);
-  const agents = await listAgents(ws.id);
+  if (!user) redirect(`/${locale}/login`);
+
+  const api = await serverApi();
+  const { data: agents, error } = await api.agents.get();
+  if (error) {
+    // 401/403 — no workspace or session; redirect to login
+    redirect(`/${locale}/login`);
+  }
 
   return (
     <div>
@@ -37,7 +43,7 @@ export default async function AgentsPage({
         }
       />
 
-      {agents.length === 0 ? (
+      {(!agents || agents.length === 0) ? (
         <EmptyState
           icon={<Bot className="h-6 w-6" />}
           title={t("empty")}
