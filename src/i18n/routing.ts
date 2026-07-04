@@ -5,6 +5,7 @@ export const routing = defineRouting({
   locales: ["uz", "ru", "en"],
   defaultLocale: "uz",
   localePrefix: "always",
+  localeDetection: false,
 });
 
 export const { Link, redirect, usePathname, useRouter, getPathname } =

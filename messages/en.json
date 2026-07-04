@@ -176,16 +176,50 @@
         "features": ["1 agent", "500 messages/mo", "1 channel", "Basic analytics"]
       },
       "pro": {
+        "name": "Pro",
+        "price": "790,000 UZS",
+        "desc": "For small business",
+        "features": ["8 agents", "5,000 messages/mo", "3 channels", "Analytics & reports", "Click/Payme payments"]
+      },
+      "business": {
         "name": "Business",
-        "price": "490,000 UZS",
+        "price": "2,490,000 UZS",
         "desc": "For growing companies",
-        "features": ["10 agents", "10,000 messages/mo", "All channels", "RAG knowledge base", "Workflow builder", "CRM"]
+        "features": ["20 agents", "15,000 messages/mo", "All channels", "RAG knowledge base", "Workflow builder", "CRM", "Priority support"]
       },
       "ent": {
         "name": "Enterprise",
         "price": "Talk to us",
         "desc": "For large organizations",
         "features": ["Unlimited agents", "Custom quotas", "Your own server (ZRU-547)", "White-label", "Custom integration", "24/7 support"]
+      }
+    },
+    "voice": {
+      "eyebrow": "Voice AI",
+      "title": "Voice AI agents — a new revenue stream",
+      "subtitle": "Automate calls 24/7. Cut call center costs by up to 70%.",
+      "unit": "UZS/min",
+      "minMinutes": "Minimum 100 minutes",
+      "popular": "Most popular",
+      "plans": {
+        "starter": {
+          "name": "Voice Starter",
+          "price": "1,500",
+          "desc": "Starter — for small business",
+          "features": ["100 minutes/mo", "12 voices", "Uzb/Rus/Eng", "IVR builder", "Telegram & Website integration"]
+        },
+        "business": {
+          "name": "Voice Business",
+          "price": "1,200",
+          "desc": "For active call centers",
+          "features": ["500 minutes/mo", "12 voices", "CRM & Workflow integration", "Bitrix24 / 1C connector", "Dedicated number (SIP)"]
+        },
+        "custom": {
+          "name": "Voice Custom",
+          "price": "Request",
+          "desc": "For enterprise clients",
+          "features": ["10,000+ minutes/mo", "Custom voices & intonation", "Dedicated server (SLA)", "White-label", "24/7 support"]
+        }
       }
     }
   },
