@@ -1,0 +1,456 @@
+{
+  "meta": {
+    "title": "Linza — AI chatbot platform",
+    "description": "Build, test, and launch AI agents for your business. Connect to Telegram, WhatsApp, and your website. Built for the Uzbekistan market.",
+    "langLabel": "Language"
+  },
+  "nav": {
+    "features": "Features",
+    "how": "How it works",
+    "modules": "Modules",
+    "integrations": "Integrations",
+    "pricing": "Pricing",
+    "login": "Log in",
+    "cta": "Try free"
+  },
+  "hero": {
+    "badge": "Artificial intelligence for Uzbekistan",
+    "title": "AI agents — in the language of your business",
+    "titleAccent": "language",
+    "subtitle": "With Linza, build, test, and launch chatbots in a single platform — in Uzbek, Russian, and English. No code required.",
+    "ctaPrimary": "Start free",
+    "ctaSecondary": "Watch demo",
+    "demo": {
+      "label": "Live demo",
+      "placeholder": "Type a message…",
+      "typing": "typing",
+      "user1": "Do I have an order from yesterday?",
+      "bot1": "Yes — order #4821 was placed yesterday at 19:40. Delivery is today by 14:00. Anything else I can help with?",
+      "user2": "Thanks. Send the courier's number.",
+      "bot2": "Done. Driver Jamshid, +998 90 123 45 67. He'll call you 30 minutes before arrival."
+    },
+    "stats": {
+      "uptime": "Uptime",
+      "uptimeVal": "99.9%",
+      "response": "Avg. response",
+      "responseVal": "< 1 sec",
+      "lang": "Languages",
+      "langVal": "3"
+    }
+  },
+  "trust": {
+    "title": "Built to work in Uzbekistan",
+    "items": {
+      "payment": "Click · Payme · Uzcard · Humo payments",
+      "law": "ZRU-547: data localization",
+      "voice": "Uzbek language — first-class",
+      "phone": "Works with +998 numbers"
+    }
+  },
+  "how": {
+    "eyebrow": "Process",
+    "title": "From sign-up — to launch",
+    "subtitle": "Nine steps. Launch your first bot in 15 minutes.",
+    "steps": {
+      "1": { "title": "Sign up", "desc": "Create an account with phone or email." },
+      "2": { "title": "Workspace", "desc": "Set up a space for your team and project." },
+      "3": { "title": "Create agent", "desc": "Name your new AI agent and pick a language." },
+      "4": { "title": "Set prompt", "desc": "Describe the agent's character in Prompt Studio." },
+      "5": { "title": "Knowledge base", "desc": "Upload a PDF, DOCX, or a website URL." },
+      "6": { "title": "Workflow", "desc": "Build a flow: condition, action, delay." },
+      "7": { "title": "Telegram / Web", "desc": "Connect a channel or embed a site widget." },
+      "8": { "title": "Test", "desc": "Try it out in the live Playground." },
+      "9": { "title": "Launch", "desc": "One button — and conversations with customers begin." }
+    }
+  },
+  "modules": {
+    "eyebrow": "Platform",
+    "title": "One platform — a full toolkit",
+    "subtitle": "Every module solves a real business problem.",
+    "items": {
+      "agents": {
+        "title": "AI agents",
+        "desc": "Unlimited agents: sales, support, booking. Each with its own tone and language."
+      },
+      "prompt": {
+        "title": "Prompt Studio",
+        "desc": "Fine-tune the agent's character, rules, and variables."
+      },
+      "knowledge": {
+        "title": "Knowledge Base (RAG)",
+        "desc": "PDF, DOCX, TXT, URL, and FAQ. Documents become a vector store automatically."
+      },
+      "workflow": {
+        "title": "Workflow Builder",
+        "desc": "Visual flow: Start, AI, Condition, Action, Delay, API, Finish."
+      },
+      "crm": {
+        "title": "CRM",
+        "desc": "Lead, Deal, Pipeline, Tasks, Tags, and full conversation history in one place."
+      },
+      "integrations": {
+        "title": "Integrations",
+        "desc": "Telegram, WhatsApp, Instagram, Messenger, site widget, REST API."
+      },
+      "analytics": {
+        "title": "Analytics",
+        "desc": "Chats, leads, conversion, AI cost, and operator efficiency."
+      },
+      "billing": {
+        "title": "Billing",
+        "desc": "With Uzbek payment systems. Manage minutes and quotas."
+      }
+    }
+  },
+  "workflow": {
+    "eyebrow": "Visual builder",
+    "title": "Build complex scenarios by dragging",
+    "subtitle": "Connect nodes, add conditions — without code.",
+    "nodes": {
+      "start": "Start",
+      "ai": "AI reply",
+      "message": "Message",
+      "condition": "Condition",
+      "action": "Action",
+      "delay": "Delay",
+      "api": "API",
+      "webhook": "Webhook",
+      "handoff": "To operator",
+      "finish": "Finish"
+    }
+  },
+  "integrations": {
+    "eyebrow": "Channels",
+    "title": "Where your customers are — there's the bot",
+    "subtitle": "One bot — all channels. One voice, one memory.",
+    "list": ["Telegram", "WhatsApp", "Instagram", "Facebook Messenger", "Website widget", "REST API", "Webhook"]
+  },
+  "showcase": {
+    "eyebrow": "Prompt Studio",
+    "title": "Your agent's character — without code",
+    "subtitle": "Fine-tune language, tone, and rules. The agent always replies in your brand's voice.",
+    "codeTitle": "toko-market.agent",
+    "fields": {
+      "role": { "label": "Role", "value": "Sales assistant" },
+      "lang": { "label": "Language", "value": "Uzbek (Latin)" },
+      "tone": { "label": "Tone", "value": "Friendly, precise" }
+    },
+    "rules": [
+      "Always show product price in UZS",
+      "State delivery time precisely",
+      "If unsure — say \"I don't know\", don't invent"
+    ],
+    "kb": { "label": "Knowledge base", "value": "12 documents indexed" }
+  },
+  "social": {
+    "eyebrow": "Trust",
+    "title": "Business trusts Linza",
+    "logos": ["Uzum", "Korzinka", "Beeline", "Anor", "Click", "Payme"],
+    "quotes": [
+      { "text": "40% more leads in the first week. Operators freed up.", "author": "Dilnoza K.", "role": "Head of Sales, e-commerce" },
+      { "text": "Our Telegram bot now works at night too. Customers are happy.", "author": "Jasur M.", "role": "Founder, delivery" }
+    ]
+  },
+  "advantages": {
+    "eyebrow": "Why Linza",
+    "title": "Not a generic solution — the Uzbekistan solution",
+    "items": {
+      "speed": { "title": "Speed", "desc": "Answers in under a second. Customers don't wait." },
+      "payment": { "title": "Local payments", "desc": "Click, Payme, Uzcard, Humo — subscription without cash." },
+      "law": { "title": "ZRU-547", "desc": "Compliant with citizen data localization requirements." },
+      "language": { "title": "Uzbek language", "desc": "First-class in Latin script, not auto-translation." }
+    }
+  },
+  "pricing": {
+    "eyebrow": "Pricing",
+    "title": "Plans that grow with you",
+    "subtitle": "Start free. Expand as you grow.",
+    "month": "mo",
+    "cta": "Choose",
+    "popular": "Popular",
+    "plans": {
+      "free": {
+        "name": "Start",
+        "price": "0 UZS",
+        "desc": "Try your first bot",
+        "features": ["1 agent", "500 messages/mo", "1 channel", "Basic analytics"]
+      },
+      "pro": {
+        "name": "Business",
+        "price": "490,000 UZS",
+        "desc": "For growing companies",
+        "features": ["10 agents", "10,000 messages/mo", "All channels", "RAG knowledge base", "Workflow builder", "CRM"]
+      },
+      "ent": {
+        "name": "Enterprise",
+        "price": "Talk to us",
+        "desc": "For large organizations",
+        "features": ["Unlimited agents", "Custom quotas", "Your own server (ZRU-547)", "White-label", "Custom integration", "24/7 support"]
+      }
+    }
+  },
+  "analytics": {
+    "eyebrow": "Metrics",
+    "title": "Every conversation — in numbers",
+    "subtitle": "See what's working in real time.",
+    "metrics": {
+      "chats": "Total chats",
+      "leads": "New leads",
+      "conv": "Conversion",
+      "cost": "AI cost"
+    }
+  },
+  "faq": {
+    "eyebrow": "Questions",
+    "title": "Frequently asked questions",
+    "items": {
+      "1": { "q": "Do I need to know code?", "a": "No. Linza works with a visual builder — build bots by dragging." },
+      "2": { "q": "How is Uzbek supported?", "a": "As a first-class language. The interface, examples, and AI replies are in natural Uzbek Latin script." },
+      "3": { "q": "Where is my data stored?", "a": "On a server of your choice. On the Enterprise plan — in Uzbekistan, per ZRU-547." },
+      "4": { "q": "Can I pay via Click and Payme?", "a": "Yes. All local payment systems are supported." },
+      "5": { "q": "Does it work as a Telegram bot?", "a": "Yes — Telegram, WhatsApp, Instagram, and the site widget all at once." },
+      "6": { "q": "What's in the free plan?", "a": "One agent, 500 messages a month, and one channel — free, with no time limit." }
+    }
+  },
+  "cta": {
+    "title": "Build your first AI agent today",
+    "subtitle": "In 15 minutes. No credit card. In Uzbek.",
+    "button": "Start free"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "create": "Create",
+    "delete": "Delete",
+    "edit": "Edit",
+    "search": "Search",
+    "loading": "Loading…",
+    "back": "Back",
+    "comingSoon": "Coming soon",
+    "mockNote": "This page is in demo mode — data is sample"
+  },
+  "auth": {
+    "loginTitle": "Welcome back",
+    "loginSubtitle": "Sign in to continue to Linza",
+    "signupTitle": "Create your account",
+    "signupSubtitle": "Build your first AI agent in 15 minutes",
+    "name": "Name",
+    "namePlaceholder": "Dilnoza Karimova",
+    "email": "Email",
+    "emailPlaceholder": "you@company.uz",
+    "password": "Password",
+    "passwordPlaceholder": "••••••••",
+    "loginBtn": "Sign in",
+    "signupBtn": "Sign up",
+    "noAccount": "Don't have an account?",
+    "haveAccount": "Already have an account?",
+    "signupLink": "Sign up",
+    "loginLink": "Sign in",
+    "errors": {
+      "invalid_input": "Invalid details. Check and try again.",
+      "email_taken": "This email is already registered.",
+      "invalid_credentials": "Wrong email or password.",
+      "generic": "Something went wrong. Try again."
+    },
+    "passwordHint": "At least 8 characters",
+    "agree": "By continuing, you agree to the terms of use"
+  },
+  "sidebar": {
+    "dashboard": "Dashboard",
+    "agents": "AI Agents",
+    "promptStudio": "Prompt Studio",
+    "knowledge": "Knowledge Base",
+    "workflow": "Workflow Builder",
+    "crm": "CRM",
+    "integrations": "Integrations",
+    "analytics": "Analytics",
+    "billing": "Billing",
+    "settings": "Settings",
+    "workspace": "Workspace",
+    "groupMain": "Main",
+    "groupProduct": "Product",
+    "groupAccount": "Account"
+  },
+  "topbar": {
+    "search": "Search…",
+    "logout": "Log out",
+    "profile": "Profile"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome, {name}",
+    "subtitle": "Here's what's happening today",
+    "stats": {
+      "chats": "Total chats",
+      "leads": "New leads",
+      "agents": "Active agents",
+      "response": "Avg. response"
+    },
+    "recentActivity": "Recent activity",
+    "quickActions": "Quick actions",
+    "newAgent": "New agent",
+    "uploadDoc": "Upload document",
+    "connectChannel": "Connect channel",
+    "viewAnalytics": "View analytics",
+    "activity": {
+      "agentCreated": "Agent \"{name}\" created",
+      "docUploaded": "Document \"{name}\"\" uploaded",
+      "channelConnected": "{channel} connected",
+      "callEnded": "Conversation ended — {duration}"
+    }
+  },
+  "agents": {
+    "title": "AI Agents",
+    "subtitle": "Sales, support and other agents",
+    "new": "New agent",
+    "newTitle": "Create a new agent",
+    "fields": {
+      "name": "Agent name",
+      "namePlaceholder": "Sales assistant",
+      "language": "Language",
+      "voice": "Voice",
+      "tone": "Tone",
+      "toneFriendly": "Friendly",
+      "toneFormal": "Formal",
+      "toneNeutral": "Neutral",
+      "prompt": "System prompt",
+      "promptPlaceholder": "You are a sales assistant…",
+      "temperature": "Creativity (temperature)"
+    },
+    "empty": "No agents yet. Create your first!",
+    "create": "Create agent",
+    "status": {
+      "active": "Active",
+      "draft": "Draft",
+      "paused": "Paused"
+    }
+  },
+  "promptStudio": {
+    "title": "Prompt Studio",
+    "subtitle": "Fine-tune the agent's character",
+    "preview": "Live preview",
+    "test": "Test"
+  },
+  "knowledge": {
+    "title": "Knowledge Base",
+    "subtitle": "Documents are the agent's brain",
+    "upload": "Upload document",
+    "dragDrop": "Drag a file here or click to browse",
+    "formats": "PDF, DOCX, TXT — up to 10 MB",
+    "orUrl": "or enter a URL",
+    "urlPlaceholder": "https://company.uz/page",
+    "addUrl": "Add",
+    "documents": "Documents",
+    "status": {
+      "indexed": "Indexed",
+      "processing": "Processing",
+      "failed": "Failed"
+    },
+    "chunks": "chunks",
+    "empty": "No documents — upload some and the agent gets smarter"
+  },
+  "workflowB": {
+    "title": "Workflow Builder",
+    "subtitle": "Build flows by dragging",
+    "nodes": {
+      "start": "Start",
+      "ai": "AI",
+      "message": "Message",
+      "condition": "Condition",
+      "action": "Action",
+      "delay": "Delay",
+      "api": "API",
+      "webhook": "Webhook",
+      "handoff": "To operator",
+      "finish": "Finish"
+    },
+    "save": "Save",
+    "note": "This is a demo — full drag-n-drop coming later"
+  },
+  "crmB": {
+    "title": "CRM",
+    "subtitle": "Lead, deal and pipeline",
+    "newLead": "New lead",
+    "pipeline": "Pipeline",
+    "stages": {
+      "new": "New",
+      "contacted": "Contacted",
+      "qualified": "Qualified",
+      "won": "Won",
+      "lost": "Lost"
+    },
+    "name": "Name",
+    "source": "Source",
+    "value": "Value",
+    "stage": "Stage",
+    "empty": "No leads"
+  },
+  "integrationsB": {
+    "title": "Integrations",
+    "subtitle": "Connect channels — one bot, all platforms",
+    "connect": "Connect",
+    "connected": "Connected",
+    "configure": "Configure",
+    "channels": {
+      "telegram": { "name": "Telegram", "desc": "Connect via bot token" },
+      "whatsapp": { "name": "WhatsApp", "desc": "WhatsApp Business API" },
+      "instagram": { "name": "Instagram", "desc": "Direct messages" },
+      "messenger": { "name": "Messenger", "desc": "Your Facebook page" },
+      "widget": { "name": "Website widget", "desc": "With embed code" },
+      "api": { "name": "REST API", "desc": "For custom integration" }
+    }
+  },
+  "analyticsB": {
+    "title": "Analytics",
+    "subtitle": "Real-time metrics",
+    "range": "Range",
+    "chats": "Chats",
+    "leads": "Leads",
+    "conversion": "Conversion",
+    "cost": "AI cost",
+    "byChannel": "By channel"
+  },
+  "billingB": {
+    "title": "Billing",
+    "subtitle": "Your plan and usage",
+    "currentPlan": "Current plan",
+    "usage": "Usage",
+    "messages": "Messages",
+    "of": "/",
+    "upgrade": "Upgrade plan",
+    "payWith": "Pay with",
+    "invoices": "Invoices",
+    "plans": {
+      "free": "Start",
+      "pro": "Business",
+      "ent": "Enterprise"
+    }
+  },
+  "settingsB": {
+    "title": "Settings",
+    "subtitle": "Profile and workspace",
+    "profile": "Profile",
+    "workspace": "Workspace",
+    "team": "Team",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "agent": "Agent",
+      "viewer": "Viewer"
+    },
+    "invite": "Send invite",
+    "invitePlaceholder": "email@company.uz",
+    "members": "Members",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "language": "Language"
+  },
+  "footer": {
+    "tagline": "The AI platform for Uzbekistan.",
+    "product": "Product",
+    "company": "Company",
+    "legal": "Legal",
+    "rights": "All rights reserved"
+  }
+}
