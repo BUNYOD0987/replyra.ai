@@ -4,10 +4,9 @@ import { routing } from "./i18n/routing";
 
 const intlMiddleware = createMiddleware(routing);
 
-// better-auth cookie (cookiePrefix: "linza" in apps/api/src/lib/auth.ts).
-// Legacy "linza_session" kept as fallback during the auth migration window.
+// better-auth cookie name uses a dot: "linza.session_token" (cookiePrefix: "linza").
 const SESSION_COOKIE =
-  process.env.SESSION_COOKIE_NAME ?? "linza_session_token";
+  process.env.SESSION_COOKIE_NAME ?? "linza.session_token";
 
 export default function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;

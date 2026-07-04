@@ -6,7 +6,7 @@ import { agentsModule } from "./modules/agents";
 import { workflowsModule } from "./modules/workflows";
 
 const WEB_URL = process.env.WEB_URL ?? "http://localhost:3000";
-const PORT = Number(process.env.PORT ?? 3001);
+const PORT = Number(process.env.PORT ?? 3002);
 
 const app = new Elysia()
   .use(

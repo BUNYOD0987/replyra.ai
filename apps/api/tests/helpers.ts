@@ -2,7 +2,7 @@ import { expect, test, beforeAll, afterAll } from "bun:test";
 import { db, schema } from "@linza/db";
 import { eq } from "drizzle-orm";
 
-const API_URL = process.env.API_URL ?? "http://localhost:3001";
+const API_URL = process.env.API_URL ?? "http://localhost:3002";
 
 /** Unique email generator to avoid collisions between test runs. */
 function testEmail() {
@@ -22,7 +22,8 @@ async function register(email: string, password = "Test1234!") {
 
 /** Extract the session cookie value from a set-cookie header. */
 function cookieValue(setCookie: string): string {
-  const match = setCookie.match(/(linza_session_token=[^;]+)/);
+  // better-auth cookie name uses a dot: "linza.session_token"
+  const match = setCookie.match(/(linza\.session_token=[^;]+)/);
   return match ? match[1] : "";
 }
 

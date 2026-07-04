@@ -1,9 +1,12 @@
 import { expect, test, beforeAll, afterAll, testEmail, register, cookieValue, cleanupByEmail, API_URL } from "./helpers";
 
 let email: string;
+let sessionCookie: string;
 
-beforeAll(() => {
+beforeAll(async () => {
   email = testEmail();
+  const { cookie } = await register(email);
+  sessionCookie = cookieValue(cookie);
 });
 
 afterAll(async () => {
@@ -11,19 +14,17 @@ afterAll(async () => {
 });
 
 test("register → creates user, returns session cookie", async () => {
-  const { status, cookie } = await register(email);
-  expect(status).toBe(201);
-  expect(cookie).toContain("linza_session_token");
+  // registration happened in beforeAll; here we just assert the captured cookie
+  expect(sessionCookie).toContain("linza.session_token");
 });
 
 test("session → /api/auth/get-session returns the user", async () => {
-  const { cookie } = await register(email);
   const res = await fetch(`${API_URL}/api/auth/get-session`, {
-    headers: { cookie: cookieValue(cookie) },
+    headers: { cookie: sessionCookie },
   });
   const data = await res.json();
   expect(res.status).toBe(200);
-  expect(data.user.email).toBe(email);
+  expect(data?.user?.email).toBe(email);
 });
 
 test("sign-in → with correct password succeeds", async () => {
@@ -33,7 +34,7 @@ test("sign-in → with correct password succeeds", async () => {
     body: JSON.stringify({ email, password: "Test1234!" }),
   });
   expect(res.status).toBe(200);
-  expect(res.headers.get("set-cookie")).toContain("linza_session_token");
+  expect(res.headers.get("set-cookie")).toContain("linza.session_token");
 });
 
 test("sign-in → with wrong password fails (401)", async () => {
@@ -46,7 +47,6 @@ test("sign-in → with wrong password fails (401)", async () => {
 });
 
 test("auto-provision: workspace created on signup", async () => {
-  // The databaseHook user.create.after should insert a workspace owned by the new user.
   const { db, schema } = await import("@linza/db");
   const { eq } = await import("drizzle-orm");
   const users = await db.select().from(schema.user).where(eq(schema.user.email, email));
