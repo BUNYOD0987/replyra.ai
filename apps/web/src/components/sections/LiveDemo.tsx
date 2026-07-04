@@ -157,7 +157,7 @@ export default function LiveDemo() {
           {visible.map((m, idx) => (
             <Bubble key={idx} role={m.role} text={m.text} />
           ))}
-          {typing && <Bubble role="bot" text={typing} typing />}
+          {typing && <Bubble text={typing} typing />}
         </div>
 
         {/* Composer */}
@@ -204,7 +204,7 @@ function FloatCard({
       animate={{ opacity: 1, y: [0, -6, 0] }}
       transition={{
         opacity: { duration: 0.6, delay },
-        y: { duration: 4, repeat: Infinity, ease: "easeInOut", delay },
+        y: { duration: 4, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut", delay },
       }}
       className={cn(
         "absolute z-20 items-center gap-2.5 rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-2)]/95 backdrop-blur-xl px-3.5 py-2.5 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.8)]",

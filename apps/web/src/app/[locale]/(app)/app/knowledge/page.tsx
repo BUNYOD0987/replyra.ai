@@ -41,7 +41,7 @@ export default async function KnowledgePage({
             placeholder={t("urlPlaceholder")}
             className="w-full rounded-xl bg-white/[0.03] border border-[var(--color-line)] px-4 py-2.5 text-sm text-[var(--color-silk)] placeholder:text-[var(--color-muted)]/60 focus:outline-none focus:border-[var(--color-gold)]/60 mb-3"
           />
-          <button className="rounded-lg bg-white/5 border border-[var(--color-line)] px-4 py-2 text-sm text-[var(--color-silk)] hover:bg-white/10 transition-colors">
+          <button type="button" className="rounded-lg bg-white/5 border border-[var(--color-line)] px-4 py-2 text-sm text-[var(--color-silk)] hover:bg-white/10 transition-colors">
             {t("addUrl")}
           </button>
         </div>

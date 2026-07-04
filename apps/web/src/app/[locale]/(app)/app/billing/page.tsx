@@ -38,7 +38,7 @@ export default async function BillingPage({
             </div>
           </div>
 
-          <button className="mt-6 w-full rounded-lg bg-[var(--color-gold)] px-4 py-2.5 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-gold-soft)] transition-colors">
+          <button type="button" className="mt-6 w-full rounded-lg bg-[var(--color-gold)] px-4 py-2.5 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-gold-soft)] transition-colors">
             {t("upgrade")}
           </button>
         </div>

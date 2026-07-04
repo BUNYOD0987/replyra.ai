@@ -30,7 +30,7 @@ export default async function CrmPage({
         title={t("title")}
         subtitle={t("subtitle")}
         action={
-          <button className="inline-flex items-center gap-2 rounded-full bg-[var(--color-gold)] px-5 py-2.5 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-gold-soft)] transition-colors">
+          <button type="button" className="inline-flex items-center gap-2 rounded-full bg-[var(--color-gold)] px-5 py-2.5 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-gold-soft)] transition-colors">
             <Plus className="h-4 w-4" />
             {t("newLead")}
           </button>

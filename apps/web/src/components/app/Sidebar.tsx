@@ -89,7 +89,7 @@ export default function Sidebar({
               Linza
             </span>
           </Link>
-          <button
+          <button type="button"
             onClick={onClose}
             className="lg:hidden text-[var(--color-muted)] hover:text-[var(--color-silk)]"
             aria-label="Close"

@@ -45,7 +45,7 @@ export default async function Footer() {
           <FooterCol
             title={t("product")}
             links={[
-              { label: t("product") + " — Features", href: "/#features" },
+              { label: `${t("product")} — Features`, href: "/#features" },
               { label: "Modules", href: "/#modules" },
               { label: "Pricing", href: "/#pricing" },
             ]}
