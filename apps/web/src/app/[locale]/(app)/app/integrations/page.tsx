@@ -43,7 +43,7 @@ export default async function IntegrationsPage({
               {t(`channels.${key}.name`)}
             </h3>
             <p className="mt-1 text-xs text-[var(--color-muted)] mb-4">{t(`channels.${key}.desc`)}</p>
-            <button
+            <button type="button"
               className={`w-full rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
                 connected
                   ? "border border-[var(--color-line)] text-[var(--color-silk)]/70 hover:bg-white/5"

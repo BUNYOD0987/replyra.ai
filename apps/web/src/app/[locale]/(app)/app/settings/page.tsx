@@ -36,7 +36,7 @@ export default async function SettingsPage({
             <FormField name="email" label={t("email")} type="email" defaultValue={user?.email ?? ""} />
           </div>
           <div className="flex justify-end mt-5">
-            <button className="rounded-lg bg-[var(--color-gold)] px-5 py-2 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-gold-soft)] transition-colors">
+            <button type="button" className="rounded-lg bg-[var(--color-gold)] px-5 py-2 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-gold-soft)] transition-colors">
               Save
             </button>
           </div>
@@ -56,7 +56,7 @@ export default async function SettingsPage({
               placeholder={t("invitePlaceholder")}
               className="flex-1 rounded-xl bg-white/[0.03] border border-[var(--color-line)] px-4 py-2.5 text-sm text-[var(--color-silk)] placeholder:text-[var(--color-muted)]/60 focus:outline-none focus:border-[var(--color-gold)]/60"
             />
-            <button className="inline-flex items-center gap-2 rounded-xl bg-white/5 border border-[var(--color-line)] px-4 py-2.5 text-sm text-[var(--color-silk)] hover:bg-white/10 transition-colors">
+            <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-white/5 border border-[var(--color-line)] px-4 py-2.5 text-sm text-[var(--color-silk)] hover:bg-white/10 transition-colors">
               <UserPlus className="h-4 w-4" />
               {t("invite")}
             </button>

@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 export default function Reveal({
   children,

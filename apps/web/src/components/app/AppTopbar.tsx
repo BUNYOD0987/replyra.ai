@@ -43,7 +43,7 @@ export default function AppTopbar({
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-[var(--color-line)] bg-[var(--color-ink)]/80 backdrop-blur-xl px-4 lg:px-8">
       {/* Mobile menu */}
-      <button
+      <button type="button"
         onClick={onMenu}
         className="lg:hidden text-[var(--color-silk)]"
         aria-label="Menu"
@@ -65,7 +65,7 @@ export default function AppTopbar({
 
         {/* Profile */}
         <div className="relative" ref={ref}>
-          <button
+          <button type="button"
             onClick={() => setMenuOpen((o) => !o)}
             className="flex items-center gap-2 rounded-full border border-[var(--color-line)] py-1.5 pl-1.5 pr-2.5 hover:border-[var(--color-gold)]/40 transition-colors"
           >
@@ -85,7 +85,7 @@ export default function AppTopbar({
                   {userEmail}
                 </div>
               </div>
-              <button
+              <button type="button"
                 onClick={logout}
                 disabled={loggingOut}
                 className={cn(

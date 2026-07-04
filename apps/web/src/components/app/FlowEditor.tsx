@@ -129,7 +129,7 @@ export default function FlowEditor({
         </p>
         <div className="grid grid-cols-2 gap-2">
           {NODE_DEFS.map((n) => (
-            <button
+            <button type="button"
               key={n.type}
               onClick={() => addNode(n.type, n.labelKey)}
               style={{ borderColor: colorMap[n.color].border, color: colorMap[n.color].text }}
@@ -155,7 +155,7 @@ export default function FlowEditor({
               <Check className="h-3 w-3" /> Saqlandi
             </span>
           )}
-          <button
+          <button type="button"
             onClick={manualSave}
             className="flex items-center gap-1.5 text-xs bg-[var(--color-gold)] text-[var(--color-ink)] px-3 py-1 rounded-full font-medium hover:bg-[var(--color-gold-soft)]"
           >

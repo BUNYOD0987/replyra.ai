@@ -73,7 +73,7 @@ export default function AgentCard({ agent }: { agent: Agent }) {
         >
           <Pencil className="h-3.5 w-3.5" />
         </Link>
-        <button
+        <button type="button"
           onClick={toggleStatus}
           disabled={busy}
           title={isActive ? "Pause" : "Activate"}
@@ -81,7 +81,7 @@ export default function AgentCard({ agent }: { agent: Agent }) {
         >
           {isActive ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
         </button>
-        <button
+        <button type="button"
           onClick={onDelete}
           disabled={busy}
           title={t("delete" as never) || "Delete"}

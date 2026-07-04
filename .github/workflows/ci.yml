@@ -42,5 +42,8 @@ jobs:
       - name: Type check
         run: bunx turbo check-types
 
+      - name: Lint
+        run: bun run lint
+
       - name: Build
         run: bunx turbo build

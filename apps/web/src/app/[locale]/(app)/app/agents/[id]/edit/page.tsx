@@ -33,7 +33,7 @@ export default async function EditAgentPage({
         {t("title")}
       </Link>
 
-      <PageHeader title={t("fields.name") + ": " + agent.name} />
+      <PageHeader title={`${t("fields.name")}: ${agent.name}`} />
       <AgentForm agent={agent} />
     </div>
   );
