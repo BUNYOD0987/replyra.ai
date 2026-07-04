@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 
 const COOKIE_NAME =
-  process.env.SESSION_COOKIE_NAME ?? "davra_session";
+  process.env.SESSION_COOKIE_NAME ?? "linza_session";
 const MAX_AGE_DAYS = Number(process.env.SESSION_MAX_AGE_DAYS ?? 30);
 const MAX_AGE_MS = MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
 

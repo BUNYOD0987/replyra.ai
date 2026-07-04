@@ -4,7 +4,7 @@ import { routing } from "./i18n/routing";
 
 const intlMiddleware = createMiddleware(routing);
 
-const SESSION_COOKIE = process.env.SESSION_COOKIE_NAME ?? "davra_session";
+const SESSION_COOKIE = process.env.SESSION_COOKIE_NAME ?? "linza_session";
 
 export default function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
