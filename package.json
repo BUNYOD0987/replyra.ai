@@ -16,7 +16,10 @@
     "dev": "turbo dev",
     "build": "turbo build",
     "lint": "turbo lint",
-    "check-types": "turbo check-types"
+    "check-types": "turbo check-types",
+    "db:generate": "bun --filter @linza/db generate",
+    "db:migrate": "bun --filter @linza/db migrate",
+    "db:studio": "bun --filter @linza/db studio"
   },
   "devDependencies": {
     "turbo": "^2.10.0"

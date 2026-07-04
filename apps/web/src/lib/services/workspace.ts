@@ -1,7 +1,7 @@
 import "server-only";
 import { eq } from "drizzle-orm";
-import { db, schema } from "@/db";
-import type { Workspace } from "@/db/schema";
+import { db, schema } from "@linza/db";
+import type { Workspace } from "@linza/db/schema";
 
 /** Get the workspace owned by a user (or where they're owner). */
 export async function getUserWorkspace(userId: string): Promise<Workspace | null> {

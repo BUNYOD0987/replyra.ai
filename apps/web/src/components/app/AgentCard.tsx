@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/routing";
 import { Link } from "@/i18n/routing";
-import type { Agent } from "@/db/schema";
+import type { Agent } from "@linza/db/schema";
 import { Bot, Globe, Trash2, Play, Pause, Pencil, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 
