@@ -40,7 +40,7 @@ export default async function Analytics() {
                 <div className="flex items-end justify-between gap-1.5 h-32">
                   {bars.map((h, i) => (
                     <div
-                      key={i}
+                      key={`b-${i}-${h}`}
                       className="flex-1 rounded-t-sm bg-gradient-to-t from-[var(--color-lapis-deep)] to-[var(--color-lapis-glow)] hover:from-[var(--color-gold-deep)] hover:to-[var(--color-gold)] transition-colors"
                       style={{ height: `${(h / maxBar) * 100}%` }}
                     />

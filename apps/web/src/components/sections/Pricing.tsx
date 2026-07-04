@@ -86,7 +86,7 @@ export default async function Pricing() {
 
                   <ul className="mt-7 space-y-3 flex-1">
                     {features.map((f, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-sm">
+                      <li key={`feat-${idx}-${f}`} className="flex items-start gap-2.5 text-sm">
                         <span
                           className={cn(
                             "mt-0.5 shrink-0 h-4 w-4 rounded-full grid place-items-center",
@@ -178,7 +178,7 @@ export default async function Pricing() {
 
                     <ul className="mt-7 space-y-3 flex-1">
                       {features.map((f, idx) => (
-                        <li key={idx} className="flex items-start gap-2.5 text-sm">
+                        <li key={`vfeat-${idx}-${f}`} className="flex items-start gap-2.5 text-sm">
                           <span className="mt-0.5 shrink-0 h-4 w-4 rounded-full grid place-items-center bg-[var(--color-lapis)]/20 text-[var(--color-lapis-glow)]">
                             <Check className="h-2.5 w-2.5" strokeWidth={3} />
                           </span>

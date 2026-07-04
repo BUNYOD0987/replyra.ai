@@ -91,9 +91,9 @@ export default function FlowEditor({
     }, 1000);
   }, [agentId, nodes, edges]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: triggerSave depends on nodes/edges via useCallback; including it would double-fire
   useEffect(() => {
     triggerSave();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nodes, edges]);
 
   function addNode(type: string, labelKey: string) {

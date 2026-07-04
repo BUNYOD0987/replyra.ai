@@ -70,6 +70,7 @@ export default function Nav() {
         </div>
 
         <button
+          type="button"
           className="lg:hidden p-2 text-[var(--color-silk)]"
           onClick={() => setMobileOpen((o) => !o)}
           aria-label="Menu"

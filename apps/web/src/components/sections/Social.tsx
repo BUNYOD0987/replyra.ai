@@ -31,7 +31,7 @@ export default async function Social() {
         {/* Testimonials */}
         <div className="grid md:grid-cols-2 gap-5">
           {quotes.map((q, i) => (
-            <Reveal key={i} delay={i * 0.1}>
+            <Reveal key={q.author} delay={i * 0.1}>
               <figure className="card-pro relative h-full rounded-3xl p-8">
                 <Quote className="absolute top-6 right-6 h-8 w-8 text-[var(--color-gold)]/15" />
                 <blockquote className="font-[var(--font-display)] text-xl md:text-2xl font-medium leading-snug text-[var(--color-silk)] [text-wrap:balance]">

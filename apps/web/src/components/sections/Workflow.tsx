@@ -91,10 +91,12 @@ export default async function Workflow() {
 
               {/* Sample connecting curve (decorative SVG overlay) */}
               <svg
+                aria-hidden="true"
                 className="absolute inset-0 w-full h-full pointer-events-none"
                 viewBox="0 0 400 300"
                 preserveAspectRatio="none"
               >
+                <title>Workflow connection diagram (decorative)</title>
                 <path
                   d="M 40 50 Q 120 10, 200 80 T 360 120"
                   stroke="var(--color-gold)"
