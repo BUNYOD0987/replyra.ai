@@ -1,0 +1,456 @@
+{
+  "meta": {
+    "title": "Linza — Sun'iy intellekt chatbot platformasi",
+    "description": "Korxonangiz uchun AI agentlarni yaratish, boshqarish va Telegram, WhatsApp va saytga ulash. O'zbekiston bozori uchun yaratilgan.",
+    "langLabel": "Til"
+  },
+  "nav": {
+    "features": "Imkoniyatlar",
+    "how": "Qanday ishlaydi",
+    "modules": "Modullar",
+    "integrations": "Integratsiyalar",
+    "pricing": "Narxlar",
+    "login": "Kirish",
+    "cta": "Bepul sinash"
+  },
+  "hero": {
+    "badge": "O'zbekiston uchun sun'iy intellekt",
+    "title": "Sun'iy intellekt agentlaringiz — biznesingiz tili bilan",
+    "titleAccent": "tili bilan",
+    "subtitle": "Linza bilan AI chatbotlarni qur­ing, sinang va ishga tushiring — bitta platforma, o'zbek, rus va ingliz tillarida. Hech qanday kod kerak emas.",
+    "ctaPrimary": "Bepul boshlash",
+    "ctaSecondary": "Demo ko'rish",
+    "demo": {
+      "label": "Jonli demo",
+      "placeholder": "Xabar yozing…",
+      "typing": "yozmoqda",
+      "user1": "Kecha qoldirilgan buyurtmam bor­mi?",
+      "bot1": "Ha, #4821-sonli buyurtmangiz kechagi 19:40 da qabul qilingan. Bugun soat 14:00 ga yetkazib beriladi. Yana yordam kerakmi?",
+      "user2": "Rahmat. Yetkazib beruvchining raqamini yuboring.",
+      "bot2": "Aniq. Haydovchi Jamshid, raqami +998 90 123 45 67. U sizga 30 daqiqa oldin qo'ng'iroq qiladi."
+    },
+    "stats": {
+      "uptime": "Ishlash vaqti",
+      "uptimeVal": "99.9%",
+      "response": "O'rtacha javob",
+      "responseVal": "< 1 sek",
+      "lang": "Qo'llab-quvvatlash",
+      "langVal": "3 til"
+    }
+  },
+  "trust": {
+    "title": "O'zbekistonda ishlashga yaratilgan",
+    "items": {
+      "payment": "Click · Payme · Uzcard · Humo to'lovlari",
+      "law": "ZRU-547: ma'lumotlar lokalizatsiyasi",
+      "voice": "O'zbek tili — birinchi darajali",
+      "phone": "+998 raqamlari bilan ishlaydi"
+    }
+  },
+  "how": {
+    "eyebrow": "Jarayon",
+    "title": "Ro'yxatdan o'tishdan — ishga tushirishgacha",
+    "subtitle": "To'qqiz qadam. Birinchi botingizni 15 daqiqada ishga tushiring.",
+    "steps": {
+      "1": { "title": "Ro'yxatdan o'tish", "desc": "Telefon yoki email bilan hisob yarating." },
+      "2": { "title": "Workspace", "desc": "Jamoa va loyihangiz uchun bo'shliq yarating." },
+      "3": { "title": "Agent yaratish", "desc": "Yangi AI agentga nom bering va tilini tanlang." },
+      "4": { "title": "Prompt sozlash", "desc": "Prompt Studiyada agent xarakterini yozing." },
+      "5": { "title": "Knowledge Base", "desc": "PDF, DOCX yoki sayt manzilini yuklang." },
+      "6": { "title": "Workflow", "desc": "Sxema tuzing: shart, harakat, kechiktirish." },
+      "7": { "title": "Telegram / Web", "desc": "Kanalga ulang yoki saytga vidjet qo'ying." },
+      "8": { "title": "Sinash", "desc": "Playground'da real holatda tekshiring." },
+      "9": { "title": "Ishga tushirish", "desc": "Bir tugma — mijozlar bilan suhbat boshlanadi." }
+    }
+  },
+  "modules": {
+    "eyebrow": "Platforma",
+    "title": "Bitta platforma — to'liq qurollar to'plami",
+    "subtitle": "Har bir modul haqiqiy biznes muammosini hal qiladi.",
+    "items": {
+      "agents": {
+        "title": "AI Agentlar",
+        "desc": "Cheksiz agentlar: sotuv, qo'llab-quvvatlash, bron qilish. Har biri o'z tili va tonusida."
+      },
+      "prompt": {
+        "title": "Prompt Studio",
+        "desc": "Agentning xarakteri, qoidalar va o'zgaruvchilarini aniqlik bilan sozlang."
+      },
+      "knowledge": {
+        "title": "Knowledge Base (RAG)",
+        "desc": "PDF, DOCX, TXT, URL va FAQ. Hujjatlar avtomatik vector bazaga aylanadi."
+      },
+      "workflow": {
+        "title": "Workflow Builder",
+        "desc": "Vizual sxema: Start, AI, Shart, Harakat, Kechiktirish, API, Tugatish."
+      },
+      "crm": {
+        "title": "CRM",
+        "desc": "Lead, Deal, Pipeline, Vazifalar, Teglar va to'liq suhbat tarixi bir joyda."
+      },
+      "integrations": {
+        "title": "Integratsiyalar",
+        "desc": "Telegram, WhatsApp, Instagram, Messenger, sayt vidjeti, REST API."
+      },
+      "analytics": {
+        "title": "Tahlil",
+        "desc": "Chatlar, leadlar, konversiya, AI xarajati va operator samaradorligi."
+      },
+      "billing": {
+        "title": "To'lovlar",
+        "desc": "O'zbek to'lov tizimlari bilan. Daqiqalar va kvotalarni boshqaring."
+      }
+    }
+  },
+  "workflow": {
+    "eyebrow": "Vizual tuzuvchi",
+    "title": "Murakkab stsenariylarni sudrab tashlab quring",
+    "subtitle": "Tugunlarni bog'lang, shartlarni qo'shing — kod yozmasdan.",
+    "nodes": {
+      "start": "Boshlash",
+      "ai": "AI javobi",
+      "message": "Xabar",
+      "condition": "Shart",
+      "action": "Harakat",
+      "delay": "Kechiktirish",
+      "api": "API",
+      "webhook": "Webhook",
+      "handoff": "Operatorga",
+      "finish": "Tugatish"
+    }
+  },
+  "integrations": {
+    "eyebrow": "Kanallar",
+    "title": "Mijozlar qayerda bo'lsa — shu yerda",
+    "subtitle": "Bir bot — barcha kanallar. Yagona ovoz, yagona xotira.",
+    "list": ["Telegram", "WhatsApp", "Instagram", "Facebook Messenger", "Sayt vidjeti", "REST API", "Webhook"]
+  },
+  "showcase": {
+    "eyebrow": "Prompt Studio",
+    "title": "Agentingiz xarakterini — kod yozmasdan",
+    "subtitle": "Til, tonus va qoidalarni aniqlik bilan sozlang. Agent har doim brendingiz ovozida javob beradi.",
+    "codeTitle": "toko-market.agent",
+    "fields": {
+      "role": { "label": "Rol", "value": "Sotuv bo'yicha yordamchi" },
+      "lang": { "label": "Til", "value": "O'zbek (lotin)" },
+      "tone": { "label": "Ton", "value": "Do'stona, aniq" }
+    },
+    "rules": [
+      "Har doim mahsulot narxini so'mda ko'rsat",
+      "Yetkazib berish vaqtini aniq ayt",
+      "Bilmasa — \"Bilmayman\" de, o'ylab topma"
+    ],
+    "kb": { "label": "Knowledge base", "value": "12 ta hujjat indekslangan" }
+  },
+  "social": {
+    "eyebrow": "Ishonch",
+    "title": "BiznesLinza ishonadi",
+    "logos": ["Uzum", "Korzinka", "Beeline", "Anor", "Click", "Payme"],
+    "quotes": [
+      { "text": "Birinchi haftada 40% ko'p lead. Operatorlar yukdan ozod bo'ldi.", "author": "Dilnoza K.", "role": "Sotuv direktori, e-commerce" },
+      { "text": "Telegram botimiz endi tunda ham ishlaydi. Mijozlar mamnun.", "author": "Jasur M.", "role": "Asoschi, yetkazib berish" }
+    ]
+  },
+  "advantages": {
+    "eyebrow": "Nima uchun Linza",
+    "title": "Umumiy yechim emas — O'zbekiston yechimi",
+    "items": {
+      "speed": { "title": "Tezlik", "desc": "Bir soniyadan kam javob. Mijoz kutmaydi." },
+      "payment": { "title": "Mahalliy to'lovlar", "desc": "Click, Payme, Uzcard, Humo — naqd pulsiz obuna." },
+      "law": { "title": "ZRU-547", "desc": "Fuqarolar ma'lumotlarini lokalizatsiya qilish talablariga mos." },
+      "language": { "title": "O'zbek tili", "desc": "Lotin yozuvida birinchi darajali, avtomatik tarjima emas." }
+    }
+  },
+  "pricing": {
+    "eyebrow": "Narxlar",
+    "title": "O'sib boruvchi tariflar",
+    "subtitle": "Bepul boshlang. Ishlayotganda kengaytiring.",
+    "month": "oy",
+    "cta": "Tanlash",
+    "popular": "Mashhur",
+    "plans": {
+      "free": {
+        "name": "Start",
+        "price": "0 so'm",
+        "desc": "Birinchi botingizni sinang",
+        "features": ["1 ta agent", "500 xabar/oy", "1 kanal", "Asosiy tahlil"]
+      },
+      "pro": {
+        "name": "Business",
+        "price": "490 000 so'm",
+        "desc": "O'sayotgan kompaniyalar uchun",
+        "features": ["10 ta agent", "10 000 xabar/oy", "Barcha kanallar", "RAG knowledge base", "Workflow builder", "CRM"]
+      },
+      "ent": {
+        "name": "Enterprise",
+        "price": "Suhbat",
+        "desc": "Yirik tashkilotlar uchun",
+        "features": ["Cheksiz agentlar", "Maxsus kvotа", "O'z serveringiz (ZRU-547)", "White-label", "Shaxsiy integratsiya", "24/7 qo'llab-quvvatlash"]
+      }
+    }
+  },
+  "analytics": {
+    "eyebrow": "Ko'rsatkichlar",
+    "title": "Har bir suhbat — raqamlarda",
+    "subtitle": "Real vaqtda nima ishlayotganini ko'ring.",
+    "metrics": {
+      "chats": "Jami chatlar",
+      "leads": "Yangi leadlar",
+      "conv": "Konversiya",
+      "cost": "AI xarajati"
+    }
+  },
+  "faq": {
+    "eyebrow": "Savollar",
+    "title": "Tez-tez beriladigan savollar",
+    "items": {
+      "1": { "q": "Kod bilishim shartmi?", "a": "Yo'q. Linza vizual tuzuvchi bilan ishlaydi — botlarni sudrab tashlab quring." },
+      "2": { "q": "O'zbek tili qanday qo'llab-quvvatlanadi?", "a": "Birinchi darajali sifatda. Interfeys, namunalar va AI javoblari lotin yozuvida tabiiy o'zbek tilida." },
+      "3": { "q": "Mening ma'lumotlarim qayerda saqlanadi?", "a": "Siz tanlagan serverda. Enterprise tarifida — O'zbekistonda, ZRU-547 talablariga muvofiq." },
+      "4": { "q": "Click va Payme orqali to'lasam bo'ladimi?", "a": "Ha. Barcha mahalliy to'lov tizimlari qo'llab-quvvatlanadi." },
+      "5": { "q": "Telegram bot sifatida ishlaydimi?", "a": "Ha — Telegram, WhatsApp, Instagram va sayt vidjeti bir vaqtning o'zida." },
+      "6": { "q": "Bepul tarifda nima bor?", "a": "Bitta agent, oyiga 500 xabar va bitta kanal — bepul, vaqt cheklovisiz." }
+    }
+  },
+  "cta": {
+    "title": "Bugun birinchi AI agentingizni quring",
+    "subtitle": "15 daqiqada. Kredit kartasiz. O'zbek tilida.",
+    "button": "Bepul boshlash"
+  },
+  "common": {
+    "save": "Saqlash",
+    "cancel": "Bekor qilish",
+    "create": "Yaratish",
+    "delete": "O'chirish",
+    "edit": "Tahrirlash",
+    "search": "Qidirish",
+    "loading": "Yuklanmoqda…",
+    "back": "Orqaga",
+    "comingSoon": "Tez orada",
+    "mockNote": "Bu sahifa demo rejimida — ma'lumotlar namunaviy"
+  },
+  "auth": {
+    "loginTitle": "Xush kelibsiz",
+    "loginSubtitle": "Linzaga kirishingiz bilan davom eting",
+    "signupTitle": "Hisob yarating",
+    "signupSubtitle": "Birinchi AI agentingizni 15 daqiqada quring",
+    "name": "Ism",
+    "namePlaceholder": "Dilnoza Karimova",
+    "email": "Email",
+    "emailPlaceholder": "siz@kompaniya.uz",
+    "password": "Parol",
+    "passwordPlaceholder": "••••••••",
+    "loginBtn": "Kirish",
+    "signupBtn": "Ro'yxatdan o'tish",
+    "noAccount": "Hisobingiz yo'qmi?",
+    "haveAccount": "Hisobingiz bormi?",
+    "signupLink": "Ro'yxatdan o'tish",
+    "loginLink": "Kirish",
+    "errors": {
+      "invalid_input": "Ma'lumotlar noto'g'ri. Tekshirib qayta urinib ko'ring.",
+      "email_taken": "Bu email allaqachon ro'yxatdan o'tgan.",
+      "invalid_credentials": "Email yoki parol noto'g'ri.",
+      "generic": "Xatolik yuz berdi. Qaytadan urinib ko'ring."
+    },
+    "passwordHint": "Kamida 8 ta belgi",
+    "agree": "Davom etib, foydalanish shartlariga rozilik bildirasiz"
+  },
+  "sidebar": {
+    "dashboard": "Boshqaruv paneli",
+    "agents": "AI Agentlar",
+    "promptStudio": "Prompt Studio",
+    "knowledge": "Knowledge Base",
+    "workflow": "Workflow Builder",
+    "crm": "CRM",
+    "integrations": "Integratsiyalar",
+    "analytics": "Tahlil",
+    "billing": "To'lovlar",
+    "settings": "Sozlamalar",
+    "workspace": "Ish maydoni",
+    "groupMain": "Asosiy",
+    "groupProduct": "Mahsulot",
+    "groupAccount": "Hisob"
+  },
+  "topbar": {
+    "search": "Qidirish…",
+    "logout": "Chiqish",
+    "profile": "Profil"
+  },
+  "dashboard": {
+    "title": "Boshqaruv paneli",
+    "welcome": "Xush kelibsiz, {name}",
+    "subtitle": "Bugun nima sodir bo'layotganini ko'ring",
+    "stats": {
+      "chats": "Jami chatlar",
+      "leads": "Yangi leadlar",
+      "agents": "Faol agentlar",
+      "response": "O'rtacha javob"
+    },
+    "recentActivity": "So'nggi faollik",
+    "quickActions": "Tezkor amallar",
+    "newAgent": "Yangi agent",
+    "uploadDoc": "Hujjat yuklash",
+    "connectChannel": "Kanal ulash",
+    "viewAnalytics": "Tahlilni ko'rish",
+    "activity": {
+      "agentCreated": "«{name}» agenti yaratildi",
+      "docUploaded": "«{name}» hujjati yuklandi",
+      "channelConnected": "{channel} ulandi",
+      "callEnded": "Suhbat yakunlandi — {duration}"
+    }
+  },
+  "agents": {
+    "title": "AI Agentlar",
+    "subtitle": "Sotuv, qo'llab-quvvatlash va boshqa agentlar",
+    "new": "Yangi agent",
+    "newTitle": "Yangi agent yaratish",
+    "fields": {
+      "name": "Agent nomi",
+      "namePlaceholder": "Sotuv yordamchisi",
+      "language": "Til",
+      "voice": "Ovoz",
+      "tone": "Ton",
+      "toneFriendly": "Do'stona",
+      "toneFormal": "Rasmiy",
+      "toneNeutral": "Neytral",
+      "prompt": "Tizim prompti",
+      "promptPlaceholder": "Sen — sotuv bo'yicha yordamchisan…",
+      "temperature": "Ijodiyolik (harorat)"
+    },
+    "empty": "Hali agentlar yo'q. Birinchisini quring!",
+    "create": "Agentni yaratish",
+    "status": {
+      "active": "Faol",
+      "draft": "Qoralama",
+      "paused": "To'xtatilgan"
+    }
+  },
+  "promptStudio": {
+    "title": "Prompt Studio",
+    "subtitle": "Agent xarakterini aniqlik bilan sozlang",
+    "preview": "Jonli ko'rish",
+    "test": "Sinash"
+  },
+  "knowledge": {
+    "title": "Knowledge Base",
+    "subtitle": "Hujjatlar — agent aqli",
+    "upload": "Hujjat yuklash",
+    "dragDrop": "Faylni sudrab tashlang yoki bosing",
+    "formats": "PDF, DOCX, TXT — 10 MB gacha",
+    "orUrl": "yoki URL manzilini kiriting",
+    "urlPlaceholder": "https://kompaniya.uz/sahifa",
+    "addUrl": "Qo'shish",
+    "documents": "Hujjatlar",
+    "status": {
+      "indexed": "Indekslangan",
+      "processing": "Qayta ishlanmoqda",
+      "failed": "Xatolik"
+    },
+    "chunks": "bo'lak",
+    "empty": "Hujjatlar yo'q — yuklang va agent aqlli bo'ladi"
+  },
+  "workflowB": {
+    "title": "Workflow Builder",
+    "subtitle": "Sxemani sudrab tashlab quring",
+    "nodes": {
+      "start": "Boshlash",
+      "ai": "AI",
+      "message": "Xabar",
+      "condition": "Shart",
+      "action": "Harakat",
+      "delay": "Kechiktirish",
+      "api": "API",
+      "webhook": "Webhook",
+      "handoff": "Operatorga",
+      "finish": "Tugatish"
+    },
+    "save": "Saqlash",
+    "note": "Bu demo — to'liq drag-n-drop keyinroq"
+  },
+  "crmB": {
+    "title": "CRM",
+    "subtitle": "Lead, deal va pipeline",
+    "newLead": "Yangi lead",
+    "pipeline": "Pipeline",
+    "stages": {
+      "new": "Yangi",
+      "contacted": "Bog'langan",
+      "qualified": "Tasdiqlangan",
+      "won": "Yutgan",
+      "lost": "Yo'qotgan"
+    },
+    "name": "Ism",
+    "source": "Manba",
+    "value": "Qiymat",
+    "stage": "Bosqich",
+    "empty": "Leadlar yo'q"
+  },
+  "integrationsB": {
+    "title": "Integratsiyalar",
+    "subtitle": "Kanallarni ulang — bir bot, barcha platformalar",
+    "connect": "Ulash",
+    "connected": "Ulangan",
+    "configure": "Sozlash",
+    "channels": {
+      "telegram": { "name": "Telegram", "desc": "Bot tokeni orqali ulang" },
+      "whatsapp": { "name": "WhatsApp", "desc": "WhatsApp Business API" },
+      "instagram": { "name": "Instagram", "desc": "Direct xabarlar" },
+      "messenger": { "name": "Messenger", "desc": "Facebook sahifangiz" },
+      "widget": { "name": "Sayt vidjeti", "desc": "Embed kod bilan" },
+      "api": { "name": "REST API", "desc": "Maxsus integratsiya uchun" }
+    }
+  },
+  "analyticsB": {
+    "title": "Tahlil",
+    "subtitle": "Real vaqtda ko'rsatkichlar",
+    "range": "Davr",
+    "chats": "Chatlar",
+    "leads": "Leadlar",
+    "conversion": "Konversiya",
+    "cost": "AI xarajati",
+    "byChannel": "Kanallar bo'yicha"
+  },
+  "billingB": {
+    "title": "To'lovlar",
+    "subtitle": "Tarifingiz va foydalanish",
+    "currentPlan": "Joriy tarif",
+    "usage": "Foydalanish",
+    "messages": "Xabarlar",
+    "of": "/",
+    "upgrade": "Tarifni yangilash",
+    "payWith": "To'lash tizimi",
+    "invoices": "Invoyslar",
+    "plans": {
+      "free": "Start",
+      "pro": "Business",
+      "ent": "Enterprise"
+    }
+  },
+  "settingsB": {
+    "title": "Sozlamalar",
+    "subtitle": "Profil va ish maydoni",
+    "profile": "Profil",
+    "workspace": "Ish maydoni",
+    "team": "Jamoa",
+    "roles": {
+      "owner": "Egasi",
+      "admin": "Administrator",
+      "agent": "Agent",
+      "viewer": "Kuzatuvchi"
+    },
+    "invite": "Taklifnoma yuborish",
+    "invitePlaceholder": "email@kompaniya.uz",
+    "members": "A'zolar",
+    "name": "Ism",
+    "email": "Email",
+    "role": "Rol",
+    "language": "Til"
+  },
+  "footer": {
+    "tagline": "O'zbekiston uchun sun'iy intellekt platformasi.",
+    "product": "Mahsulot",
+    "company": "Kompaniya",
+    "legal": "Hujjatlar",
+    "rights": "Barcha huquqlar himoyalangan"
+  }
+}

@@ -1,0 +1,105 @@
+import { getTranslations } from "next-intl/server";
+import Container from "@/components/ui/Container";
+import Reveal from "@/components/ui/Reveal";
+import Button from "@/components/ui/Button";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const PLANS = [
+  { key: "free", popular: false },
+  { key: "pro", popular: true },
+  { key: "ent", popular: false },
+] as const;
+
+export default async function Pricing() {
+  const t = await getTranslations("pricing");
+
+  return (
+    <section id="pricing" className="py-24 md:py-32 border-t border-[var(--color-line)]">
+      <Container>
+        <div className="text-center mb-16">
+          <div className="eyebrow mb-5 text-[var(--color-gold)] flex justify-center">
+            <span className="inline-flex items-center gap-2">
+              <span className="h-px w-6 bg-[var(--color-gold)]/60" />
+              {t("eyebrow")}
+            </span>
+          </div>
+          <h2 className="font-[var(--font-display)] text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] [text-wrap:balance] mx-auto max-w-3xl">
+            {t("title")}
+          </h2>
+          <p className="mt-5 text-lg text-[var(--color-muted)] max-w-2xl mx-auto">
+            {t("subtitle")}
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6 items-stretch">
+          {PLANS.map(({ key, popular }, i) => {
+            const features = t.raw(`plans.${key}.features`) as string[];
+            return (
+              <Reveal key={key} delay={i * 0.1} className="h-full">
+                <div
+                  className={cn(
+                    "relative h-full flex flex-col rounded-3xl p-8 transition-all duration-400",
+                    popular
+                      ? "border border-[var(--color-gold)]/50 bg-gradient-to-b from-[var(--color-gold)]/[0.06] to-transparent glow"
+                      : "border border-[var(--color-line)] bg-white/[0.02] hover:border-[var(--color-line)] hover:bg-white/[0.03]"
+                  )}
+                >
+                  {popular && (
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[var(--color-gold)] px-4 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-ink)]">
+                      {t("popular")}
+                    </span>
+                  )}
+
+                  <h3 className="font-[var(--font-display)] text-xl font-semibold text-[var(--color-silk)]">
+                    {t(`plans.${key}.name`)}
+                  </h3>
+                  <p className="mt-1 text-sm text-[var(--color-muted)]">
+                    {t(`plans.${key}.desc`)}
+                  </p>
+
+                  <div className="mt-6 mb-6">
+                    <span className="font-[var(--font-display)] text-4xl font-bold text-[var(--color-silk)]">
+                      {t(`plans.${key}.price`)}
+                    </span>
+                    {key !== "ent" && (
+                      <span className="ml-2 text-sm text-[var(--color-muted)]">
+                        / {t("month")}
+                      </span>
+                    )}
+                  </div>
+
+                  <Button
+                    variant={popular ? "primary" : "outline"}
+                    href="/signup"
+                    className="w-full"
+                  >
+                    {t("cta")}
+                  </Button>
+
+                  <ul className="mt-7 space-y-3 flex-1">
+                    {features.map((f, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5 text-sm">
+                        <span
+                          className={cn(
+                            "mt-0.5 shrink-0 h-4 w-4 rounded-full grid place-items-center",
+                            popular
+                              ? "bg-[var(--color-gold)]/20 text-[var(--color-gold)]"
+                              : "bg-[var(--color-lapis)]/20 text-[var(--color-lapis-glow)]"
+                          )}
+                        >
+                          <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                        </span>
+                        <span className="text-[var(--color-silk)]/85">{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            );
+          })}
+        </div>
+      </Container>
+    </section>
+  );
+}
