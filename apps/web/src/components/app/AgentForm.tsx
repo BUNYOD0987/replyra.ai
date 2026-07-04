@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/routing";
 import FormField from "@/components/app/FormField";
 import { Loader2, ArrowRight } from "lucide-react";
-import type { Agent } from "@/db/schema";
+import type { Agent } from "@linza/db/schema";
 
 type Props = {
   agent?: Agent; // present when editing

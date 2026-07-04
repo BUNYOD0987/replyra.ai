@@ -13,6 +13,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@ai-sdk/openai": "^4.0.5",
+        "@linza/db": "workspace:*",
         "ai": "catalog:",
         "bcryptjs": "^3.0.3",
         "drizzle-orm": "catalog:",
@@ -33,7 +34,6 @@
         "@types/node": "^24.0.14",
         "@types/react": "^19.1.9",
         "@types/react-dom": "^19.1.7",
-        "drizzle-kit": "^0.31.10",
         "tailwindcss": "^4.1.11",
         "typescript": "catalog:",
       },
@@ -41,6 +41,19 @@
     "packages/config": {
       "name": "@linza/config",
       "version": "0.0.0",
+    },
+    "packages/db": {
+      "name": "@linza/db",
+      "version": "0.0.0",
+      "dependencies": {
+        "drizzle-orm": "catalog:",
+        "postgres": "^3.4.9",
+      },
+      "devDependencies": {
+        "@types/node": "^24.0.14",
+        "drizzle-kit": "^0.31.10",
+        "typescript": "catalog:",
+      },
     },
   },
   "catalog": {
@@ -189,6 +202,8 @@
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
     "@linza/config": ["@linza/config@workspace:packages/config"],
+
+    "@linza/db": ["@linza/db@workspace:packages/db"],
 
     "@linza/web": ["@linza/web@workspace:apps/web"],
 

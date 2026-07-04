@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { eq } from "drizzle-orm";
-import { db, schema } from "@/db";
+import { db, schema } from "@linza/db";
 
 const COOKIE_NAME =
   process.env.SESSION_COOKIE_NAME ?? "linza_session";
