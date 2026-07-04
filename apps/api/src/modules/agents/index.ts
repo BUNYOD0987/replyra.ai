@@ -89,6 +89,12 @@ export const agentsModule = new Elysia({ prefix: "/agents", tags: ["agents"] })
     "/:id",
     async ({ user, params, set }) => {
       const ws = await requireUserWorkspace(user.id);
+      // Verify the agent exists in this workspace before deleting (404 if not).
+      const existing = await getAgent(ws.id, params.id);
+      if (!existing) {
+        set.status = 404;
+        return { error: "agent_not_found" };
+      }
       await deleteAgent(ws.id, params.id);
       set.status = 204;
     },

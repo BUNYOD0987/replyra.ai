@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002";
 
 export type SessionUser = {
   id: string;
@@ -17,8 +17,9 @@ export type SessionUser = {
  */
 export async function getUser(): Promise<SessionUser | null> {
   const store = await cookies();
-  // better-auth cookie prefix is "linza" (configured in apps/api/src/lib/auth.ts)
-  const cookie = store.get("linza_session_token") ?? store.get("better-auth.session_token");
+  // better-auth cookie name uses a dot: "linza.session_token" (cookiePrefix: "linza").
+  const cookie =
+    store.get("linza.session_token") ?? store.get("better-auth.session_token");
   if (!cookie) return null;
 
   try {
