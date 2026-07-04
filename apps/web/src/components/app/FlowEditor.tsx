@@ -13,6 +13,7 @@ import ReactFlow, {
   type NodeTypes,
 } from "reactflow";
 import "reactflow/dist/style.css";
+import { api } from "@/lib/api";
 import { useTranslations } from "next-intl";
 import { Save, Check, Loader2 } from "lucide-react";
 
@@ -77,14 +78,10 @@ export default function FlowEditor({
     setSaveState("saving");
     saveTimer.current = setTimeout(async () => {
       try {
-        await fetch("/api/workflows", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            agentId,
-            nodesJson: JSON.stringify(nodes),
-            edgesJson: JSON.stringify(edges),
-          }),
+        await api.workflows.post({
+          agentId,
+          nodesJson: JSON.stringify(nodes),
+          edgesJson: JSON.stringify(edges),
         });
         setSaveState("saved");
         setTimeout(() => setSaveState("idle"), 1500);
@@ -111,18 +108,16 @@ export default function FlowEditor({
 
   function manualSave() {
     setSaveState("saving");
-    fetch("/api/workflows", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    api.workflows
+      .post({
         agentId,
         nodesJson: JSON.stringify(nodes),
         edgesJson: JSON.stringify(edges),
-      }),
-    }).then(() => {
-      setSaveState("saved");
-      setTimeout(() => setSaveState("idle"), 1500);
-    });
+      })
+      .then(() => {
+        setSaveState("saved");
+        setTimeout(() => setSaveState("idle"), 1500);
+      });
   }
 
   return (

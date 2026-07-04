@@ -5,15 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1783007146188,
-      "tag": "0000_watery_warbound",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1783177965893,
-      "tag": "0001_grey_human_fly",
+      "when": 1783179707188,
+      "tag": "0000_calm_zombie",
       "breakpoints": true
     }
   ]

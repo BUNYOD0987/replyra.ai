@@ -1,6 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { getUser } from "@/lib/auth";
+import { getUser } from "@/lib/auth-server";
 import AppShell from "@/components/app/AppShell";
 
 type Props = {

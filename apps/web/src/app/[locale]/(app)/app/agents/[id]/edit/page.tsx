@@ -1,8 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { getUser } from "@/lib/auth";
-import { requireUserWorkspace } from "@/lib/services/workspace";
-import { getAgent } from "@/lib/services/agents";
-import { notFound } from "next/navigation";
+import { getUser } from "@/lib/auth-server";
+import { serverApi } from "@/lib/api-server";
+import { notFound, redirect } from "next/navigation";
 import PageHeader from "@/components/app/PageHeader";
 import AgentForm from "@/components/app/AgentForm";
 import { Link } from "@/i18n/routing";
@@ -18,9 +17,11 @@ export default async function EditAgentPage({
   const t = await getTranslations("agents");
 
   const user = await getUser();
-  const ws = await requireUserWorkspace(user!.id);
-  const agent = await getAgent(ws.id, id);
-  if (!agent) notFound();
+  if (!user) redirect(`/${locale}/login`);
+
+  const api = await serverApi();
+  const { data: agent } = await api.agents({ id }).get();
+  if (!agent || "error" in agent) notFound();
 
   return (
     <div className="max-w-2xl">

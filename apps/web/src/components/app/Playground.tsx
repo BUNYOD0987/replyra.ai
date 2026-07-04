@@ -26,29 +26,16 @@ export default function Playground({ agentId, agentName }: { agentId: string; ag
     setLoading(true);
 
     try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          agentId,
-          messages: [...messages, { role: "user", content: text }].map((m) => ({
-            role: m.role,
-            content: m.content,
-          })),
-        }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setMessages((m) => [
-          ...m,
-          { role: "assistant", content: data.content, mock: data.mock },
-        ]);
-      } else {
-        setMessages((m) => [
-          ...m,
-          { role: "assistant", content: "⚠️ Xatolik: " + (data.error ?? "unknown") },
-        ]);
-      }
+      // NOTE: chat streaming moves to @linza/api in Phase 3.
+      // Until then, the playground shows a placeholder so the UI compiles.
+      setMessages((m) => [
+        ...m,
+        {
+          role: "assistant",
+          content: `💭 "${text}" — AI chat will be wired up in Phase 3 (chat streaming via @linza/api).`,
+          mock: true,
+        },
+      ]);
     } catch {
       setMessages((m) => [
         ...m,

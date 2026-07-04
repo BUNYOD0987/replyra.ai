@@ -7,6 +7,7 @@ import { Link } from "@/i18n/routing";
 import type { Agent } from "@linza/db/schema";
 import { Bot, Globe, Trash2, Play, Pause, Pencil, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { api } from "@/lib/api";
 
 export default function AgentCard({ agent }: { agent: Agent }) {
   const t = useTranslations("agents");
@@ -16,11 +17,7 @@ export default function AgentCard({ agent }: { agent: Agent }) {
   async function toggleStatus() {
     setBusy(true);
     const next = agent.status === "active" ? "paused" : "active";
-    await fetch(`/api/agents/${agent.id}/status`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: next }),
-    });
+    await api.agents({ id: agent.id }).status.patch({ status: next });
     router.refresh();
     setBusy(false);
   }
@@ -28,7 +25,7 @@ export default function AgentCard({ agent }: { agent: Agent }) {
   async function onDelete() {
     if (!confirm(`${agent.name} — o'chirilsinmi?`)) return;
     setBusy(true);
-    await fetch(`/api/agents/${agent.id}`, { method: "DELETE" });
+    await api.agents({ id: agent.id }).delete();
     router.refresh();
     setBusy(false);
   }

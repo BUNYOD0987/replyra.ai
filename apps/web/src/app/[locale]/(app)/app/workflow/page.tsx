@@ -1,10 +1,8 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { getUser } from "@/lib/auth";
-import { requireUserWorkspace } from "@/lib/services/workspace";
-import { listAgents } from "@/lib/services/agents";
-import { getWorkflow } from "@/lib/services/workflows";
+import { getUser } from "@/lib/auth-server";
+import { serverApi } from "@/lib/api-server";
+import { redirect } from "next/navigation";
 import PageHeader from "@/components/app/PageHeader";
-import DemoBadge from "@/components/app/DemoBadge";
 import FlowEditor from "@/components/app/FlowEditor";
 import EmptyState from "@/components/app/EmptyState";
 import { Link } from "@/i18n/routing";
@@ -21,10 +19,13 @@ export default async function WorkflowPage({
   const t = await getTranslations("workflowB");
 
   const user = await getUser();
-  const ws = await requireUserWorkspace(user!.id);
-  const agents = await listAgents(ws.id);
+  if (!user) redirect(`/${locale}/login`);
 
-  if (agents.length === 0) {
+  const api = await serverApi();
+  const { data: agents, error } = await api.agents.get();
+  if (error) redirect(`/${locale}/login`);
+
+  if (!agents || agents.length === 0) {
     return (
       <div>
         <PageHeader title={t("title")} subtitle={t("subtitle")} />
@@ -47,37 +48,39 @@ export default async function WorkflowPage({
 
   // Use first agent's workflow (future: agent selector)
   const agent = agents[0];
-  const wf = await getWorkflow(ws.id, agent.id);
+  const { data: wf } = await api.workflows.get({ query: { agentId: agent.id } });
 
-  const initialNodes: Node[] = wf?.nodesJson
-    ? JSON.parse(wf.nodesJson)
-    : [
-        {
-          id: "start-1",
-          type: "custom",
-          position: { x: 80, y: 200 },
-          data: { label: t("nodes.start"), nodeType: "start" },
-        },
-        {
-          id: "ai-1",
-          type: "custom",
-          position: { x: 320, y: 200 },
-          data: { label: t("nodes.ai"), nodeType: "ai" },
-        },
-        {
-          id: "finish-1",
-          type: "custom",
-          position: { x: 560, y: 200 },
-          data: { label: t("nodes.finish"), nodeType: "finish" },
-        },
-      ];
+  const initialNodes: Node[] =
+    wf && "nodesJson" in wf && wf.nodesJson
+      ? JSON.parse(wf.nodesJson)
+      : [
+          {
+            id: "start-1",
+            type: "custom",
+            position: { x: 80, y: 200 },
+            data: { label: t("nodes.start"), nodeType: "start" },
+          },
+          {
+            id: "ai-1",
+            type: "custom",
+            position: { x: 320, y: 200 },
+            data: { label: t("nodes.ai"), nodeType: "ai" },
+          },
+          {
+            id: "finish-1",
+            type: "custom",
+            position: { x: 560, y: 200 },
+            data: { label: t("nodes.finish"), nodeType: "finish" },
+          },
+        ];
 
-  const initialEdges: Edge[] = wf?.edgesJson
-    ? JSON.parse(wf.edgesJson)
-    : [
-        { id: "e1", source: "start-1", target: "ai-1", animated: true },
-        { id: "e2", source: "ai-1", target: "finish-1", animated: true },
-      ];
+  const initialEdges: Edge[] =
+    wf && "edgesJson" in wf && wf.edgesJson
+      ? JSON.parse(wf.edgesJson)
+      : [
+          { id: "e1", source: "start-1", target: "ai-1", animated: true },
+          { id: "e2", source: "ai-1", target: "finish-1", animated: true },
+        ];
 
   return (
     <div>
