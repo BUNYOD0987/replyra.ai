@@ -34,6 +34,7 @@ export default function Faq() {
             return (
               <div key={key}>
                 <button
+                  type="button"
                   onClick={() => setOpen(isOpen ? null : key)}
                   className="flex w-full items-center justify-between gap-4 py-5 text-left group"
                   aria-expanded={isOpen}

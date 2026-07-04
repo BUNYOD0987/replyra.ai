@@ -25,14 +25,16 @@ export default async function Footer() {
             </p>
             <div className="mt-5 flex items-center gap-3">
               {[
-                { Icon: Send, label: "Telegram" },
-                { Icon: Twitter, label: "Twitter" },
-                { Icon: Github, label: "GitHub" },
-              ].map(({ Icon, label }) => (
+                { Icon: Send, label: "Telegram", href: "https://t.me" },
+                { Icon: Twitter, label: "Twitter", href: "https://twitter.com" },
+                { Icon: Github, label: "GitHub", href: "https://github.com" },
+              ].map(({ Icon, label, href }) => (
                 <a
                   key={label}
-                  href="#"
+                  href={href}
                   aria-label={label}
+                  rel="noopener noreferrer"
+                  target="_blank"
                   className="h-9 w-9 rounded-full border border-[var(--color-line)] grid place-items-center text-[var(--color-muted)] hover:text-[var(--color-gold)] hover:border-[var(--color-gold)]/40 transition-colors"
                 >
                   <Icon className="h-4 w-4" />

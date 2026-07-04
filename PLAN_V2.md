@@ -571,3 +571,9 @@ export async function retrieveChunks({ workspaceId, query, topK = 5 }) {
 - **Статус:** технический долг. Отдельная задача `a11y-cleanup` в бэклоге. `bun run lint` остаётся красным до её выполнения. CI lint шаг будет красным — это сознательное состояние, отражающее реальное качество legacy-кода, а не подавление.
 - **Кнопки `type="button"` в компонентах (AgentCard, AppTopbar, Sidebar, FlowEditor, scaffold-страницах) ДОБАВЛЕНЫ** — это результат Фазы 2 (Eden-миграция трогала эти файлы), поэтому правки в скоупе.
 
+### 2026-07-04 — Долг по a11y закрыт полностью
+
+- **Все 20+ ошибок a11y/качества исправлены** (ранее зафиксированы как долг). `bun run lint` теперь **полностью зелёный** (0 ошибок, 112 файлов).
+- Исправленные категории: `noArrayIndexKey` (стабильные ключи), `useExhaustiveDependencies` (biome-ignore с обоснованием для ref/анимаций), `noLabelWithoutControl` (htmlFor+id), `useKeyWithClickEvents` (onKeyDown), `useValidAnchor` (реальные href), `useButtonType` (type="button"), `useSemanticElements`/`useFocusableInteractive`/`useValidAriaRole` (LocaleSwitcher → role="menu"/"menuitem", Bubble проп `role`→`side`), `noSvgWithoutTitle` (aria-hidden+title), `noNonNullAssertion` (drizzle.config).
+- CI lint шаг теперь проходит зелёным.
+

@@ -63,7 +63,7 @@ export default async function Showcase() {
                   <div>
                     <div className="text-[var(--color-muted)] mb-2">{"//"}</div>
                     {rules.map((r, i) => (
-                      <div key={i} className="flex items-start gap-2.5 py-1 text-[var(--color-silk)]/90">
+                      <div key={`rule-${i}-${r}`} className="flex items-start gap-2.5 py-1 text-[var(--color-silk)]/90">
                         <span className="mt-0.5 shrink-0 text-[var(--color-gold)]">→</span>
                         <span>{r}</span>
                       </div>

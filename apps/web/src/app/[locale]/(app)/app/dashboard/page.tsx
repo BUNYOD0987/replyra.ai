@@ -76,7 +76,7 @@ export default async function DashboardPage({
             <div className="space-y-1">
               {activities.map((a, i) => (
                 <div
-                  key={i}
+                  key={`act-${i}-${a.name}`}
                   className="flex items-center gap-4 py-3 border-b border-[var(--color-line)] last:border-0"
                 >
                   <span

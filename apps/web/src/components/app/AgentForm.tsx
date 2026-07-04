@@ -63,10 +63,11 @@ export default function AgentForm({ agent }: Props) {
 
       <div className="grid sm:grid-cols-2 gap-5">
         <div className="space-y-1.5">
-          <label className="block text-xs font-medium text-[var(--color-silk)]/80 uppercase tracking-wider">
+          <label htmlFor="agent-language" className="block text-xs font-medium text-[var(--color-silk)]/80 uppercase tracking-wider">
             {t("fields.language")}
           </label>
           <select
+            id="agent-language"
             name="language"
             defaultValue={agent?.language ?? "uz"}
             className="w-full rounded-xl bg-white/[0.03] border border-[var(--color-line)] px-4 py-3 text-sm text-[var(--color-silk)] focus:outline-none focus:border-[var(--color-gold)]/60"
@@ -77,10 +78,11 @@ export default function AgentForm({ agent }: Props) {
           </select>
         </div>
         <div className="space-y-1.5">
-          <label className="block text-xs font-medium text-[var(--color-silk)]/80 uppercase tracking-wider">
+          <label htmlFor="agent-tone" className="block text-xs font-medium text-[var(--color-silk)]/80 uppercase tracking-wider">
             {t("fields.tone")}
           </label>
           <select
+            id="agent-tone"
             name="tone"
             defaultValue={agent?.tone ?? "friendly"}
             className="w-full rounded-xl bg-white/[0.03] border border-[var(--color-line)] px-4 py-3 text-sm text-[var(--color-silk)] focus:outline-none focus:border-[var(--color-gold)]/60"
@@ -93,10 +95,11 @@ export default function AgentForm({ agent }: Props) {
       </div>
 
       <div className="space-y-1.5">
-        <label className="block text-xs font-medium text-[var(--color-silk)]/80 uppercase tracking-wider">
+        <label htmlFor="agent-prompt" className="block text-xs font-medium text-[var(--color-silk)]/80 uppercase tracking-wider">
           {t("fields.prompt")}
         </label>
         <textarea
+          id="agent-prompt"
           name="systemPrompt"
           rows={5}
           defaultValue={agent?.systemPrompt ?? ""}
@@ -106,10 +109,11 @@ export default function AgentForm({ agent }: Props) {
       </div>
 
       <div className="space-y-1.5">
-        <label className="block text-xs font-medium text-[var(--color-silk)]/80 uppercase tracking-wider">
+        <label htmlFor="agent-temperature" className="block text-xs font-medium text-[var(--color-silk)]/80 uppercase tracking-wider">
           {t("fields.temperature")} — <span id="temp-val">{temp.toFixed(1)}</span>
         </label>
         <input
+          id="agent-temperature"
           name="temperature"
           type="range"
           min="0"

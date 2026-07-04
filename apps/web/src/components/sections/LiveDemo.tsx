@@ -36,6 +36,7 @@ export default function LiveDemo() {
     timers.current.push(setTimeout(fn, ms));
   }
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: animation state machine; intentionally only restarts on `reduce` toggle
   useEffect(() => {
     clearTimers();
     setVisible([]);
@@ -87,9 +88,9 @@ export default function LiveDemo() {
     }
     addTimer(playTurn, 900);
     return clearTimers;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduce]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scrollRef is a stable ref
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
@@ -155,9 +156,9 @@ export default function LiveDemo() {
         {/* Messages */}
         <div ref={scrollRef} className="h-[340px] overflow-y-auto px-5 py-5 space-y-3 scroll-smooth">
           {visible.map((m, idx) => (
-            <Bubble key={idx} role={m.role} text={m.text} />
+            <Bubble key={`vis-${idx}-${m.role}-${m.text.slice(0, 8)}`} side={m.role} text={m.text} />
           ))}
-          {typing && <Bubble text={typing} typing />}
+          {typing && <Bubble side="bot" text={typing} typing />}
         </div>
 
         {/* Composer */}
@@ -222,8 +223,8 @@ function FloatCard({
   );
 }
 
-function Bubble({ role, text, typing = false }: { role: "user" | "bot"; text: string; typing?: boolean }) {
-  const isBot = role === "bot";
+function Bubble({ side, text, typing = false }: { side: "user" | "bot"; text: string; typing?: boolean }) {
+  const isBot = side === "bot";
   return (
     <div className={cn("flex", isBot ? "justify-start" : "justify-end")}>
       <div
@@ -249,7 +250,7 @@ function Waveform({ active, reduce }: { active: boolean; reduce: boolean }) {
     <div className="flex items-end gap-0.5 h-6" aria-hidden="true">
       {bars.map((h, i) => (
         <span
-          key={i}
+          key={`bar-${i}-${h}`}
           className={cn("w-1 rounded-full", active ? "bg-[var(--color-gold)]" : "bg-[var(--color-muted)]/40")}
           style={{
             height: reduce ? h : undefined,

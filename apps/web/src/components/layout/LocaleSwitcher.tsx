@@ -47,6 +47,7 @@ export default function LocaleSwitcher() {
   return (
     <div className="relative" ref={ref}>
       <button
+        type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={t("langLabel")}
         aria-haspopup="listbox"
@@ -60,14 +61,16 @@ export default function LocaleSwitcher() {
 
       {open && (
         <div
-          role="listbox"
+          role="menu"
+          aria-label={t("langLabel")}
           className="absolute right-0 mt-2 w-40 overflow-hidden rounded-2xl border border-[var(--color-line)] bg-[var(--color-ink-2)]/95 backdrop-blur-xl shadow-2xl z-50"
         >
           {routing.locales.map((l) => (
             <button
+              type="button"
               key={l}
-              role="option"
-              aria-selected={l === locale}
+              role="menuitem"
+              aria-current={l === locale ? "true" : undefined}
               onClick={() => onSelect(l)}
               className={cn(
                 "flex w-full items-center justify-between px-4 py-2.5 text-sm transition-colors",

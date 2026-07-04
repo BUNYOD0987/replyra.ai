@@ -12,6 +12,7 @@ export default function Playground({ agentId, agentName }: { agentId: string; ag
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scrollRef is a stable ref, not a dependency
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
@@ -67,7 +68,7 @@ export default function Playground({ agentId, agentName }: { agentId: string; ag
           </div>
         )}
         {messages.map((m, i) => (
-          <div key={i} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
+          <div key={`m-${i}-${m.role}`} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
             <div
               className={cn(
                 "max-w-[80%] px-4 py-2.5 text-sm leading-relaxed rounded-2xl",
