@@ -201,6 +201,7 @@
       "unit": "UZS/min",
       "minMinutes": "Minimum 100 minutes",
       "popular": "Most popular",
+      "comingSoon": "Coming soon",
       "plans": {
         "starter": {
           "name": "Voice Starter",

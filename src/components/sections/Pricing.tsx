@@ -114,6 +114,9 @@ export default async function Pricing() {
               <span className="inline-flex items-center gap-2">
                 <span className="h-px w-6 bg-[var(--color-lapis-glow)]/60" />
                 {t("voice.eyebrow")}
+                <span className="ml-2 rounded-full bg-[var(--color-lapis)]/15 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-lapis-glow)]">
+                  {t("voice.comingSoon")}
+                </span>
               </span>
             </div>
             <h2 className="font-[var(--font-display)] text-4xl md:text-5xl font-bold tracking-tight leading-[1.05] [text-wrap:balance] mx-auto max-w-3xl">
@@ -168,10 +171,9 @@ export default async function Pricing() {
 
                     <Button
                       variant={popular ? "primary" : "outline"}
-                      href="/signup"
-                      className="w-full mt-auto"
+                      className="w-full mt-auto opacity-50 cursor-not-allowed"
                     >
-                      {t("cta")}
+                      {t("voice.comingSoon")}
                     </Button>
 
                     <ul className="mt-7 space-y-3 flex-1">

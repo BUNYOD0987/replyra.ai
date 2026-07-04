@@ -201,6 +201,7 @@
       "unit": "сум/мин",
       "minMinutes": "Минимум 100 минут",
       "popular": "Популярный",
+      "comingSoon": "Скоро",
       "plans": {
         "starter": {
           "name": "Voice Starter",
