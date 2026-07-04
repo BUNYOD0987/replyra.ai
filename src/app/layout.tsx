@@ -23,16 +23,16 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Linza — AI chatbot platform",
+    default: "Linza — Sun'iy intellekt chatbot platformasi",
     template: "%s · Linza",
   },
   description:
-    "Build, test, and launch AI agents for your business. Built for the Uzbekistan market.",
+    "Korxonangiz uchun AI agentlarni yaratish, boshqarish va Telegram, WhatsApp va saytga ulash. O'zbekiston bozori uchun yaratilgan.",
   metadataBase: new URL("https://linza.uz"),
   openGraph: {
-    title: "Linza — AI chatbot platform",
+    title: "Linza — Sun'iy intellekt chatbot platformasi",
     description:
-      "Build, test, and launch AI agents for your business. Built for Uzbekistan.",
+      "Korxonangiz uchun AI agentlarni yaratish va ulash. O'zbekiston uchun yaratilgan.",
     type: "website",
     locale: "uz_UZ",
     siteName: "Linza",

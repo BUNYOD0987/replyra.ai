@@ -176,16 +176,50 @@
         "features": ["1 ta agent", "500 xabar/oy", "1 kanal", "Asosiy tahlil"]
       },
       "pro": {
+        "name": "Pro",
+        "price": "790 000 so'm",
+        "desc": "Kichik biznes uchun",
+        "features": ["8 ta agent", "5 000 xabar/oy", "3 kanal", "Tahlil va hisobotlar", "Click/Payme to'lovlar"]
+      },
+      "business": {
         "name": "Business",
-        "price": "490 000 so'm",
+        "price": "2 490 000 so'm",
         "desc": "O'sayotgan kompaniyalar uchun",
-        "features": ["10 ta agent", "10 000 xabar/oy", "Barcha kanallar", "RAG knowledge base", "Workflow builder", "CRM"]
+        "features": ["20 ta agent", "15 000 xabar/oy", "Barcha kanallar", "RAG knowledge base", "Workflow builder", "CRM", "Priority qo'llab-quvvatlash"]
       },
       "ent": {
         "name": "Enterprise",
         "price": "Suhbat",
         "desc": "Yirik tashkilotlar uchun",
-        "features": ["Cheksiz agentlar", "Maxsus kvotа", "O'z serveringiz (ZRU-547)", "White-label", "Shaxsiy integratsiya", "24/7 qo'llab-quvvatlash"]
+        "features": ["Cheksiz agentlar", "Maxsus kvota", "O'z serveringiz (ZRU-547)", "White-label", "Shaxsiy integratsiya", "24/7 qo'llab-quvvatlash"]
+      }
+    },
+    "voice": {
+      "eyebrow": "Voice AI",
+      "title": "Ovozli AI agentlar — yangi daromad oqimi",
+      "subtitle": "24/7 qo'ng'iroqlarni avtomatlashtiring. Call-center xarajatlarini 70% gacha kamayting.",
+      "unit": "so'm/min",
+      "minMinutes": "Minimum 100 daqiqa",
+      "popular": "Eng mashhur",
+      "plans": {
+        "starter": {
+          "name": "Voice Starter",
+          "price": "1 500",
+          "desc": "Boshlang'ich — kichik biznes uchun",
+          "features": ["100 daqiqa/oy", "12 ta ovoz", "O'zbek/Rus/Ingliz", "IVR konstruktor", "Telegram va Sayt integratsiyasi"]
+        },
+        "business": {
+          "name": "Voice Business",
+          "price": "1 200",
+          "desc": "Faol call-markazlar uchun",
+          "features": ["500 daqiqa/oy", "12 ta ovoz", "CRM vaWorkflow integratsiyasi", "Bitrix24 / 1C ulagich", "Maxsus raqam (SIP)"]
+        },
+        "custom": {
+          "name": "Voice Custom",
+          "price": "So'rov",
+          "desc": "Korporativ mijozlar uchun",
+          "features": ["10 000+ daqiqa/oy", "Maxsus ovozlar va intonatsiya", "Alohida server (SLA)", "White-label", "24/7 qo'llab-quvvatlash"]
+        }
       }
     }
   },
