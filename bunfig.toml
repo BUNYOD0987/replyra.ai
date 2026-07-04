@@ -1,0 +1,4 @@
+[install]
+# isolated (default) symlinks deps like pnpm — compatible with a future Node-based
+# queue worker that needs to resolve packages from node_modules.
+linker = "isolated"
