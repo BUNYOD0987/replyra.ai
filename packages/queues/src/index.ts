@@ -4,6 +4,8 @@ export {
   type IngestionPayload,
   telegramOutboundPayload,
   type TelegramOutboundPayload,
+  telegramInboundPayload,
+  type TelegramInboundPayload,
   maintenancePayload,
   type MaintenancePayload,
 } from "./payloads";

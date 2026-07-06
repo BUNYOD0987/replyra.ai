@@ -11,6 +11,8 @@
     "AI_GATEWAY_API_KEY",
     "REDIS_URL",
     "ADMIN_EMAILS",
+    "ENCRYPTION_KEY",
+    "API_PUBLIC_URL",
     "NODE_ENV"
   ],
   "tasks": {

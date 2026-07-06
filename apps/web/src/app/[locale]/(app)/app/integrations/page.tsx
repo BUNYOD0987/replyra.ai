@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import PageHeader from "@/components/app/PageHeader";
 import DemoBadge from "@/components/app/DemoBadge";
+import TelegramConnect from "@/components/app/TelegramConnect";
 import { Send, MessageCircle, Instagram, Facebook, Globe, Code, Check } from "lucide-react";
 
 const CHANNELS = [
@@ -24,6 +25,9 @@ export default async function IntegrationsPage({
   return (
     <div>
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
+
+      <TelegramConnect />
+
       <DemoBadge />
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
