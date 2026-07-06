@@ -42,10 +42,13 @@
         "@linza/db": "workspace:*",
         "@linza/queues": "workspace:*",
         "@linza/shared": "workspace:*",
+        "ai": "catalog:",
         "bullmq": "^5.79.2",
         "drizzle-orm": "catalog:",
         "grammy": "^1.44.0",
         "ioredis": "5.10.1",
+        "postgres": "^3.4.9",
+        "undici": "^6.21.0",
         "unpdf": "^1.6.2",
       },
       "devDependencies": {
@@ -137,6 +140,9 @@
     "packages/shared": {
       "name": "@linza/shared",
       "version": "0.0.0",
+      "dependencies": {
+        "undici": "^6.21.0",
+      },
       "devDependencies": {
         "@types/node": "^24.0.14",
         "typescript": "catalog:",
@@ -973,6 +979,8 @@
     "ufo": ["ufo@1.6.4", "", {}, "sha512-JFNbkD1Svwe0KvGi8GOeLcP4kAWQ609twvCdcHxq1oSL8svv39ZuSvajcD8B+5D0eL4+s1Is2D/O6KN3qcTeRA=="],
 
     "uint8array-extras": ["uint8array-extras@1.5.0", "", {}, "sha512-rvKSBiC5zqCCiDZ9kAOszZcDvdAHwwIKJG33Ykj43OKcWsnmcBRL09YTU4nOeHZ8Y2a7l1MgTd08SBe9A8Qj6A=="],
+
+    "undici": ["undici@6.27.0", "", {}, "sha512-YmfV3YnEDzXRC5lZ2jWtWWHKGUm1zIt8AhesR1tens+HTNv+YZlN/dp6G727LOvMJ8xjP9Be7Y2Sdr96LDm+pg=="],
 
     "undici-types": ["undici-types@7.18.2", "", {}, "sha512-AsuCzffGHJybSaRrmr5eHr81mwJU3kjw6M+uprWvCXiNeN9SOGwQ3Jn8jb8m3Z6izVgknn1R0FTCEAP2QrLY/w=="],
 

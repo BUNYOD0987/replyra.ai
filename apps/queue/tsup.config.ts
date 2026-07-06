@@ -5,10 +5,20 @@ export default defineConfig({
   format: ["esm"],
   target: "node22",
   clean: true,
-  // Native/heavy deps stay external — resolved from node_modules in prod.
-  external: ["bullmq", "ioredis"],
-  // Workspace packages export TS sources (exports: "./src/index.ts"); tsup
-  // leaves `dependencies` external by default, so `node dist` would fail on a
-  // raw TS import. noExternal inlines @linza/* into the bundle.
+  // Externalize third-party deps (resolved from node_modules at runtime).
+  // Bundling them into ESM breaks on CJS internals — e.g. ai → @vercel/oidc
+  // does require("path"). All are direct deps of this package so they resolve.
+  external: [
+    "bullmq",
+    "ioredis",
+    "undici",
+    "unpdf",
+    "ai",
+    "drizzle-orm",
+    "postgres",
+    "grammy",
+  ],
+  // Inline the workspace @linza/* packages — they export raw TS sources that
+  // Node can't run from dist, so they must be compiled into the bundle.
   noExternal: [/^@linza\//],
 });

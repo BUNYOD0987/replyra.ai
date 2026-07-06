@@ -9,6 +9,9 @@
     "check-types": "tsc --noEmit",
     "test": "bun test"
   },
+  "dependencies": {
+    "undici": "^6.21.0"
+  },
   "devDependencies": {
     "@types/node": "^24.0.14",
     "typescript": "catalog:"
