@@ -8,6 +8,7 @@ import {
   persistMessage,
   recordUsage,
 } from "../../services/chat";
+import { hasKnowledge } from "../../services/knowledge";
 import { requireUserWorkspace } from "../../services/workspace";
 import { authPlugin } from "../auth/plugin";
 
@@ -53,7 +54,7 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] })
           temperature: agent.temperature / 100, // DB stores 0..100
           workspaceId: ws.id,
           agentId: agent.id,
-          ragEnabled: false, // real RAG lands in Phase 6
+          ragEnabled: await hasKnowledge(ws.id), // KB tool only if sources are ready
         }),
         uiMessages,
         abortSignal: request.signal,
