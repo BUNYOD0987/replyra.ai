@@ -6,5 +6,8 @@ import type { App } from "@linza/api";
  * Types are inferred from `App` exported by @linza/api.
  */
 export const api = treaty<App>(
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002",
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3011",
+  // Send the better-auth session cookie on cross-origin (3000 → API) requests.
+  // Without this, protected mutations (agents, etc.) hit the auth guard as 401.
+  { fetch: { credentials: "include" } },
 );
