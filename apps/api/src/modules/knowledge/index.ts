@@ -1,0 +1,74 @@
+import { Elysia, t } from "elysia";
+import {
+  createFileSource,
+  createTextSource,
+  createUrlSource,
+  deleteSource,
+  getChunks,
+  listSources,
+} from "../../services/knowledge";
+import { requireUserWorkspace } from "../../services/workspace";
+import { authPlugin } from "../auth/plugin";
+
+export const knowledgeModule = new Elysia({
+  prefix: "/knowledge",
+  tags: ["knowledge"],
+})
+  .use(authPlugin)
+  .get(
+    "/sources",
+    async ({ user }) => {
+      const ws = await requireUserWorkspace(user.id);
+      return listSources(ws.id);
+    },
+    { auth: true },
+  )
+  .post(
+    "/sources/text",
+    async ({ user, body, set }) => {
+      const ws = await requireUserWorkspace(user.id);
+      set.status = 201;
+      return createTextSource(ws.id, body.name, body.text);
+    },
+    {
+      auth: true,
+      body: t.Object({ name: t.String(), text: t.String({ minLength: 1 }) }),
+    },
+  )
+  .post(
+    "/sources/url",
+    async ({ user, body, set }) => {
+      const ws = await requireUserWorkspace(user.id);
+      set.status = 201;
+      return createUrlSource(ws.id, body.url);
+    },
+    { auth: true, body: t.Object({ url: t.String() }) },
+  )
+  .post(
+    "/sources/file",
+    async ({ user, body, set }) => {
+      const ws = await requireUserWorkspace(user.id);
+      const file = body.file;
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      set.status = 201;
+      return createFileSource(ws.id, file.name, file.type, bytes);
+    },
+    { auth: true, body: t.Object({ file: t.File() }) },
+  )
+  .get(
+    "/sources/:id/chunks",
+    async ({ user, params }) => {
+      const ws = await requireUserWorkspace(user.id);
+      return getChunks(ws.id, params.id);
+    },
+    { auth: true, params: t.Object({ id: t.String() }) },
+  )
+  .delete(
+    "/sources/:id",
+    async ({ user, params, set }) => {
+      const ws = await requireUserWorkspace(user.id);
+      await deleteSource(ws.id, params.id);
+      set.status = 204;
+    },
+    { auth: true, params: t.Object({ id: t.String() }) },
+  );

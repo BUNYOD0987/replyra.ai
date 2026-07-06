@@ -1,11 +1,69 @@
 import type { Job } from "bullmq";
+import { eq } from "drizzle-orm";
+import { chunkText, embedTexts } from "@linza/ai";
+import { db, schema } from "@linza/db";
 import { ingestionPayload } from "@linza/queues";
+import { extractSourceText } from "../services/ingest";
 
-/** Stub until Phase 6 (RAG): parse → chunk → embed → store. */
-export async function processIngestion(job: Job): Promise<{ ok: true }> {
-  const data = ingestionPayload.parse(job.data);
-  console.log(
-    `[ingestion] received source=${data.sourceId} ws=${data.workspaceId} (stub)`,
-  );
-  return { ok: true };
+/** Full RAG ingestion: read → parse → chunk → embed → store, with progress. */
+export async function processIngestion(
+  job: Job,
+): Promise<{ ok: true; chunks: number }> {
+  const { sourceId, workspaceId } = ingestionPayload.parse(job.data);
+
+  const [src] = await db
+    .select()
+    .from(schema.knowledgeSources)
+    .where(eq(schema.knowledgeSources.id, sourceId))
+    .limit(1);
+  if (!src) return { ok: true, chunks: 0 };
+
+  try {
+    await db
+      .update(schema.knowledgeSources)
+      .set({ status: "processing" })
+      .where(eq(schema.knowledgeSources.id, sourceId));
+    await job.updateProgress(10);
+
+    const meta = src.metaJson ? JSON.parse(src.metaJson) : {};
+    const text = await extractSourceText(src.type, meta);
+    const chunks = chunkText(text);
+    await job.updateProgress(40);
+    if (chunks.length === 0) throw new Error("no_text_extracted");
+
+    const embeddings = await embedTexts(chunks);
+    await job.updateProgress(80);
+
+    // Idempotent re-ingest: drop any prior chunks first.
+    await db
+      .delete(schema.knowledgeChunks)
+      .where(eq(schema.knowledgeChunks.sourceId, sourceId));
+    await db.insert(schema.knowledgeChunks).values(
+      chunks.map((content, i) => ({
+        sourceId,
+        workspaceId,
+        content,
+        embedding: embeddings[i],
+        chunkIndex: i,
+        tokenCount: Math.ceil(content.length / 4),
+      })),
+    );
+
+    await db
+      .update(schema.knowledgeSources)
+      .set({ status: "ready" })
+      .where(eq(schema.knowledgeSources.id, sourceId));
+    await job.updateProgress(100);
+    return { ok: true, chunks: chunks.length };
+  } catch (e) {
+    const prevMeta = src.metaJson ? JSON.parse(src.metaJson) : {};
+    await db
+      .update(schema.knowledgeSources)
+      .set({
+        status: "error",
+        metaJson: JSON.stringify({ ...prevMeta, error: (e as Error).message }),
+      })
+      .where(eq(schema.knowledgeSources.id, sourceId));
+    throw e;
+  }
 }

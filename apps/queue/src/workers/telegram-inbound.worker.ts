@@ -38,6 +38,18 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   );
   await saveTelegramMessage(conv.id, "user", d.text);
 
+  // Enable the knowledge tool only if the workspace has a ready source.
+  const [kb] = await db
+    .select({ id: schema.knowledgeSources.id })
+    .from(schema.knowledgeSources)
+    .where(
+      and(
+        eq(schema.knowledgeSources.workspaceId, d.workspaceId),
+        eq(schema.knowledgeSources.status, "ready"),
+      ),
+    )
+    .limit(1);
+
   const history = await loadHistory(conv.id);
   const reply = await generateAgentReply(
     {
@@ -48,7 +60,7 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
       temperature: agent.temperature / 100,
       workspaceId: d.workspaceId,
       agentId: d.agentId,
-      ragEnabled: false,
+      ragEnabled: Boolean(kb),
     },
     history,
   );
