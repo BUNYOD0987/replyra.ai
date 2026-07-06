@@ -1,49 +1,48 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { Send, Loader2, Sparkles, AlertCircle } from "lucide-react";
+import type { AgentUIMessage } from "@linza/ai";
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
+import { AlertCircle, Loader2, Send, Sparkles, Square } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-type Msg = { role: "user" | "assistant"; content: string; mock?: boolean };
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002";
 
-export default function Playground({ agentId, agentName }: { agentId: string; agentName: string }) {
-  const [messages, setMessages] = useState<Msg[]>([]);
+export default function Playground({
+  agentId,
+  agentName,
+}: {
+  agentId: string;
+  agentName: string;
+}) {
   const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const { messages, sendMessage, status, stop, error } = useChat<AgentUIMessage>({
+    transport: new DefaultChatTransport({
+      api: `${API_URL}/chat`,
+      credentials: "include", // send better-auth session cookie to :3002
+      body: { agentId },
+    }),
+  });
+
+  const busy = status === "submitted" || status === "streaming";
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: scrollRef is a stable ref, not a dependency
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, loading]);
+    scrollRef.current?.scrollTo({
+      top: scrollRef.current.scrollHeight,
+      behavior: "smooth",
+    });
+  }, [messages, status]);
 
-  async function send(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const text = input.trim();
-    if (!text || loading) return;
-
+    if (!text || busy) return;
+    sendMessage({ text });
     setInput("");
-    setMessages((m) => [...m, { role: "user", content: text }]);
-    setLoading(true);
-
-    try {
-      // NOTE: chat streaming moves to @linza/api in Phase 3.
-      // Until then, the playground shows a placeholder so the UI compiles.
-      setMessages((m) => [
-        ...m,
-        {
-          role: "assistant",
-          content: `💭 "${text}" — AI chat will be wired up in Phase 3 (chat streaming via @linza/api).`,
-          mock: true,
-        },
-      ]);
-    } catch {
-      setMessages((m) => [
-        ...m,
-        { role: "assistant", content: "⚠️ Tarmoq xatosi" },
-      ]);
-    }
-    setLoading(false);
   }
 
   return (
@@ -67,49 +66,73 @@ export default function Playground({ agentId, agentName }: { agentId: string; ag
             <p className="text-sm">Agent bilan suhbatni boshlang — xabar yozing.</p>
           </div>
         )}
-        {messages.map((m, i) => (
-          <div key={`m-${i}-${m.role}`} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
+        {messages.map((m) => {
+          const text = m.parts
+            .filter((p) => p.type === "text")
+            .map((p) => (p.type === "text" ? p.text : ""))
+            .join("");
+          return (
             <div
-              className={cn(
-                "max-w-[80%] px-4 py-2.5 text-sm leading-relaxed rounded-2xl",
-                m.role === "user"
-                  ? "bg-[var(--color-lapis-deep)] text-white rounded-tr-md"
-                  : "bg-white/[0.04] text-[var(--color-silk)] rounded-tl-md border border-[var(--color-line)]"
-              )}
+              key={m.id}
+              className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}
             >
-              {m.content}
-              {m.mock && (
-                <div className="mt-2 flex items-center gap-1 text-[10px] text-[var(--color-gold)]/70 border-t border-[var(--color-line)] pt-1.5">
-                  <AlertCircle className="h-3 w-3" /> Demo (AI kaliti ulanmagan)
-                </div>
-              )}
+              <div
+                className={cn(
+                  "max-w-[80%] px-4 py-2.5 text-sm leading-relaxed rounded-2xl whitespace-pre-wrap",
+                  m.role === "user"
+                    ? "bg-[var(--color-lapis-deep)] text-white rounded-tr-md"
+                    : "bg-white/[0.04] text-[var(--color-silk)] rounded-tl-md border border-[var(--color-line)]",
+                )}
+              >
+                {text}
+              </div>
             </div>
-          </div>
-        ))}
-        {loading && (
+          );
+        })}
+        {status === "submitted" && (
           <div className="flex justify-start">
             <div className="bg-white/[0.04] border border-[var(--color-line)] rounded-2xl rounded-tl-md px-4 py-3">
               <Loader2 className="h-4 w-4 animate-spin text-[var(--color-gold)]" />
             </div>
           </div>
         )}
+        {error && (
+          <div className="flex items-center gap-1.5 text-[11px] text-red-400/80">
+            <AlertCircle className="h-3.5 w-3.5" /> Xatolik yuz berdi. Qayta urinib ko'ring.
+          </div>
+        )}
       </div>
 
       {/* Composer */}
-      <form onSubmit={send} className="flex items-center gap-2 px-5 py-4 border-t border-[var(--color-line)]">
+      <form
+        onSubmit={handleSubmit}
+        className="flex items-center gap-2 px-5 py-4 border-t border-[var(--color-line)]"
+      >
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Xabar yozing…"
           className="flex-1 rounded-full bg-white/5 border border-[var(--color-line)] px-4 py-2.5 text-sm text-[var(--color-silk)] placeholder:text-[var(--color-muted)]/60 focus:outline-none focus:border-[var(--color-gold)]/60"
         />
-        <button
-          type="submit"
-          disabled={loading || !input.trim()}
-          className="h-9 w-9 rounded-full bg-[var(--color-gold)] grid place-items-center text-[var(--color-ink)] hover:bg-[var(--color-gold-soft)] disabled:opacity-40 transition-colors"
-        >
-          <Send className="h-4 w-4" />
-        </button>
+        {busy ? (
+          <button
+            type="button"
+            onClick={() => stop()}
+            className="h-9 w-9 rounded-full bg-white/10 grid place-items-center text-[var(--color-silk)] hover:bg-white/20 transition-colors"
+            aria-label="To'xtatish"
+          >
+            <Square className="h-3.5 w-3.5" />
+          </button>
+        ) : (
+          <button
+            type="submit"
+            disabled={!input.trim()}
+            className="h-9 w-9 rounded-full bg-[var(--color-gold)] grid place-items-center text-[var(--color-ink)] hover:bg-[var(--color-gold-soft)] disabled:opacity-40 transition-colors"
+            aria-label="Yuborish"
+          >
+            <Send className="h-4 w-4" />
+          </button>
+        )}
       </form>
     </div>
   );

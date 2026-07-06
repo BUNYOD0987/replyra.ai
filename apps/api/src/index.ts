@@ -4,6 +4,7 @@ import { openapi } from "@elysiajs/openapi";
 import { authPlugin } from "./modules/auth/plugin";
 import { agentsModule } from "./modules/agents";
 import { workflowsModule } from "./modules/workflows";
+import { chatModule } from "./modules/chat";
 
 const WEB_URL = process.env.WEB_URL ?? "http://localhost:3000";
 const PORT = Number(process.env.PORT ?? 3002);
@@ -30,6 +31,7 @@ const app = new Elysia()
   .use(authPlugin)
   .use(agentsModule)
   .use(workflowsModule)
+  .use(chatModule)
   .onError(({ code, error, set }) => {
     console.error(`[api] ${code}:`, error);
     if (error instanceof Error && error.message === "NO_WORKSPACE") {
