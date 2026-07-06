@@ -12,6 +12,10 @@ export const auth = betterAuth({
   }),
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.API_URL ?? "http://localhost:3002",
+  trustedOrigins: [
+    process.env.WEB_URL ?? "http://localhost:3000",
+    "http://localhost:3000",
+  ],
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
