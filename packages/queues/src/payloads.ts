@@ -14,6 +14,16 @@ export const telegramOutboundPayload = z.object({
 });
 export type TelegramOutboundPayload = z.infer<typeof telegramOutboundPayload>;
 
+export const telegramInboundPayload = z.object({
+  botId: z.string(),
+  workspaceId: z.string(),
+  agentId: z.string(),
+  chatId: z.string(),
+  text: z.string(),
+  contactName: z.string().optional(),
+});
+export type TelegramInboundPayload = z.infer<typeof telegramInboundPayload>;
+
 // Ping-задача для e2e / health — Фаза 4.
 export const maintenancePayload = z.object({
   task: z.string(),

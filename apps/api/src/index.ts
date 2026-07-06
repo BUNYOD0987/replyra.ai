@@ -5,6 +5,7 @@ import { authPlugin } from "./modules/auth/plugin";
 import { agentsModule } from "./modules/agents";
 import { workflowsModule } from "./modules/workflows";
 import { chatModule } from "./modules/chat";
+import { telegramModule } from "./modules/telegram";
 import { adminBoard } from "./modules/admin";
 import { auth } from "./lib/auth";
 
@@ -60,6 +61,7 @@ const app = new Elysia()
   .use(agentsModule)
   .use(workflowsModule)
   .use(chatModule)
+  .use(telegramModule)
   .use(adminBoard)
   .onError(({ code, error, set }) => {
     console.error(`[api] ${code}:`, error);

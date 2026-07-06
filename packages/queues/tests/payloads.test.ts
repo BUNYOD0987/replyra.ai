@@ -1,5 +1,10 @@
 import { expect, test } from "bun:test";
-import { QUEUE, ingestionPayload, maintenancePayload } from "../src";
+import {
+  QUEUE,
+  ingestionPayload,
+  maintenancePayload,
+  telegramInboundPayload,
+} from "../src";
 
 test("QUEUE has stable string names", () => {
   expect(QUEUE.ingestion).toBe("ingestion");
@@ -15,4 +20,11 @@ test("ingestionPayload rejects missing workspaceId", () => {
 test("maintenancePayload requires task + at", () => {
   expect(maintenancePayload.safeParse({ task: "ping", at: 1 }).success).toBe(true);
   expect(maintenancePayload.safeParse({ task: "ping" }).success).toBe(false);
+});
+
+test("telegramInboundPayload requires botId + chatId + text", () => {
+  const ok = { botId: "b", workspaceId: "w", agentId: "a", chatId: "42", text: "hi" };
+  expect(telegramInboundPayload.safeParse(ok).success).toBe(true);
+  expect(telegramInboundPayload.safeParse({ ...ok, text: undefined }).success).toBe(false);
+  expect(telegramInboundPayload.safeParse({ ...ok, contactName: "Ali" }).success).toBe(true);
 });

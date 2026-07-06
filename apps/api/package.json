@@ -21,10 +21,12 @@
     "@linza/ai": "workspace:*",
     "@linza/db": "workspace:*",
     "@linza/queues": "workspace:*",
+    "@linza/shared": "workspace:*",
     "ai": "catalog:",
     "better-auth": "^1.6.0",
     "drizzle-orm": "catalog:",
     "elysia": "^1.4.29",
+    "grammy": "^1.44.0",
     "zod": "catalog:"
   },
   "devDependencies": {
