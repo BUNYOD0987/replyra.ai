@@ -13,11 +13,14 @@
     "test": "bun test"
   },
   "dependencies": {
+    "@bull-board/api": "^8.1.0",
+    "@bull-board/elysia": "^8.1.0",
     "@elysiajs/cors": "^1.1.1",
     "@elysiajs/eden": "^1.1.0",
     "@elysiajs/openapi": "^1.1.0",
     "@linza/ai": "workspace:*",
     "@linza/db": "workspace:*",
+    "@linza/queues": "workspace:*",
     "ai": "catalog:",
     "better-auth": "^1.6.0",
     "drizzle-orm": "catalog:",
