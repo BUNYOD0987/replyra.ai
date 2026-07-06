@@ -8,7 +8,7 @@ const intlMiddleware = createMiddleware(routing);
 const SESSION_COOKIE =
   process.env.SESSION_COOKIE_NAME ?? "linza.session_token";
 
-export default function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // Let next-intl handle locale routing first
@@ -17,7 +17,7 @@ export default function middleware(req: NextRequest) {
   // Guard: any /app route requires a session cookie.
   // Strict verification happens server-side in the (app) layout.
   const isAppRoute = routing.locales.some(
-    (l) => pathname === `/${l}/app` || pathname.startsWith(`/${l}/app/`)
+    (l) => pathname === `/${l}/app` || pathname.startsWith(`/${l}/app/`),
   );
 
   if (isAppRoute && !req.cookies.get(SESSION_COOKIE)?.value) {
