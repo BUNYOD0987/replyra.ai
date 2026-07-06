@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { safeFetch } from "@linza/shared";
 import { extractText, getDocumentProxy } from "unpdf";
 
 type SourceMeta = {
@@ -16,8 +17,9 @@ export async function extractSourceText(
   if (type === "text") return meta.text ?? "";
 
   if (type === "url") {
-    const res = await fetch(meta.url ?? "");
-    const buf = new Uint8Array(await res.arrayBuffer());
+    // SSRF-safe: validates target resolves to a public IP, re-validates
+    // redirects, caps body size.
+    const buf = await safeFetch(meta.url ?? "");
     if ((meta.url ?? "").toLowerCase().endsWith(".pdf")) return pdfToText(buf);
     // Strip tags for HTML-ish content.
     return new TextDecoder().decode(buf).replace(/<[^>]+>/g, " ");

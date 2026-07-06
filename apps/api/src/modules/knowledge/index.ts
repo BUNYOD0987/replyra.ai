@@ -1,3 +1,4 @@
+import { assertPublicUrl } from "@linza/shared";
 import { Elysia, t } from "elysia";
 import {
   createFileSource,
@@ -39,6 +40,13 @@ export const knowledgeModule = new Elysia({
     "/sources/url",
     async ({ user, body, set }) => {
       const ws = await requireUserWorkspace(user.id);
+      // Reject SSRF-unsafe targets early (private/loopback/metadata IPs).
+      try {
+        await assertPublicUrl(body.url);
+      } catch {
+        set.status = 400;
+        return { error: "invalid_url" };
+      }
       set.status = 201;
       return createUrlSource(ws.id, body.url);
     },
