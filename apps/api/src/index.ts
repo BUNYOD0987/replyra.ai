@@ -5,9 +5,20 @@ import { authPlugin } from "./modules/auth/plugin";
 import { agentsModule } from "./modules/agents";
 import { workflowsModule } from "./modules/workflows";
 import { chatModule } from "./modules/chat";
+import { adminBoard } from "./modules/admin";
+import { auth } from "./lib/auth";
 
 const WEB_URL = process.env.WEB_URL ?? "http://localhost:3000";
 const PORT = Number(process.env.PORT ?? 3002);
+
+function isAdminEmail(email: string | undefined): boolean {
+  if (!email) return false;
+  const admins = (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  return admins.includes(email.toLowerCase());
+}
 
 const app = new Elysia()
   .use(
@@ -28,10 +39,28 @@ const app = new Elysia()
   .get("/health", () => ({ status: "ok", ts: Date.now() }), {
     detail: { summary: "Health check", tags: ["system"] },
   })
+  // Global guard for the Bull Board dashboard: gate the /admin/queues prefix by
+  // ADMIN_EMAILS. onRequest runs before routing, so it covers Bull Board's own
+  // scoped routes reliably.
+  .onRequest(async ({ request, set }) => {
+    const { pathname } = new URL(request.url);
+    if (!pathname.startsWith("/admin/queues")) return;
+    if (request.method === "OPTIONS") return; // let CORS handle preflight
+    const session = await auth.api.getSession({ headers: request.headers });
+    if (!session) {
+      set.status = 401;
+      return { error: "unauthorized" };
+    }
+    if (!isAdminEmail(session.user.email)) {
+      set.status = 403;
+      return { error: "forbidden" };
+    }
+  })
   .use(authPlugin)
   .use(agentsModule)
   .use(workflowsModule)
   .use(chatModule)
+  .use(adminBoard)
   .onError(({ code, error, set }) => {
     console.error(`[api] ${code}:`, error);
     if (error instanceof Error && error.message === "NO_WORKSPACE") {

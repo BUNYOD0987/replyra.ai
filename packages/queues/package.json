@@ -1,0 +1,21 @@
+{
+  "name": "@linza/queues",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "bullmq": "^5.79.2",
+    "ioredis": "5.10.1",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.14",
+    "typescript": "catalog:"
+  }
+}
