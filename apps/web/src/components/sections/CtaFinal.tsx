@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/ui/Container";
-import Button from "@/components/ui/Button";
+import Button from "@/components/ui/MarketingButton";
 import { ArrowRight } from "lucide-react";
 
 export default async function CtaFinal() {

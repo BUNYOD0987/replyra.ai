@@ -1,8 +1,9 @@
-"use client";
-
-import { useState } from "react";
-import Sidebar from "./Sidebar";
+import AppSidebar from "./AppSidebar";
 import AppTopbar from "./AppTopbar";
+import {
+  SidebarInset,
+  SidebarProvider,
+} from "@/components/ui/sidebar";
 
 export default function AppShell({
   userName,
@@ -13,21 +14,13 @@ export default function AppShell({
   userEmail: string;
   children: React.ReactNode;
 }) {
-  const [mobileOpen, setMobileOpen] = useState(false);
-
   return (
-    <div className="min-h-screen">
-      <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
-      <div className="lg:pl-64">
-        <AppTopbar
-          userName={userName}
-          userEmail={userEmail}
-          onMenu={() => setMobileOpen(true)}
-        />
-        <main className="px-4 py-8 lg:px-8 lg:py-10 max-w-[1600px] mx-auto">
-          {children}
-        </main>
-      </div>
-    </div>
+    <SidebarProvider>
+      <AppSidebar userName={userName} userEmail={userEmail} />
+      <SidebarInset>
+        <AppTopbar />
+        <main className="flex-1 p-4 lg:p-6">{children}</main>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
