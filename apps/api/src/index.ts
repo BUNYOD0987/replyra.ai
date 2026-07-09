@@ -7,6 +7,9 @@ import { workflowsModule } from "./modules/workflows";
 import { chatModule } from "./modules/chat";
 import { telegramModule } from "./modules/telegram";
 import { knowledgeModule } from "./modules/knowledge";
+import { billingModule } from "./modules/billing";
+import { paymeModule } from "./modules/billing/payme";
+import { clickModule } from "./modules/billing/click";
 import { adminBoard } from "./modules/admin";
 import { auth } from "./lib/auth";
 
@@ -64,6 +67,9 @@ const app = new Elysia()
   .use(chatModule)
   .use(telegramModule)
   .use(knowledgeModule)
+  .use(billingModule)
+  .use(paymeModule)
+  .use(clickModule)
   .use(adminBoard)
   .onError(({ code, error, set }) => {
     console.error(`[api] ${code}:`, error);

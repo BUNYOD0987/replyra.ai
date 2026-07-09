@@ -1,9 +1,7 @@
 import { Elysia, t } from "elysia";
-import { PLANS, VOICE_PLANS, PAID_PLANS, type PlanId } from "@linza/shared";
-import { createPayment } from "../../services/billing";
+import { PLANS, VOICE_PLANS, PAID_PLANS, getPlan, type PlanId } from "@linza/shared";
 import { requireUserWorkspace } from "../../services/workspace";
 import { authPlugin } from "../auth/plugin";
-import { getPlan } from "@linza/shared";
 
 /**
  * Public billing module: plans list + authenticated checkout link generation.
@@ -32,22 +30,17 @@ export const billingModule = new Elysia({ prefix: "/billing", tags: ["billing"] 
         return { error: "plan_is_free" };
       }
 
-      const externalId = `${body.planId}:${ws.id}:${Date.now()}`;
-      const payment = await createPayment({
-        workspaceId: ws.id,
-        provider: body.provider,
-        amountUZS: plan.priceUZS,
-        externalId,
-        planId: plan.id,
-      });
-
+      // The webhook owns the payment lifecycle (Click prepare / Payme
+      // CreateTransaction insert the row), so checkout only builds the redirect
+      // URL — no pre-created payment row to orphan.
       const checkoutUrl = generateCheckoutUrl(
         body.provider,
-        externalId,
+        plan.id,
+        ws.id,
         plan.priceUZS,
       );
 
-      return { paymentId: payment.id, checkoutUrl, amountUZS: plan.priceUZS };
+      return { checkoutUrl, amountUZS: plan.priceUZS };
     },
     {
       auth: true,
@@ -80,18 +73,22 @@ export const billingModule = new Elysia({ prefix: "/billing", tags: ["billing"] 
 /** Build a provider-specific checkout URL for redirect. */
 function generateCheckoutUrl(
   provider: "payme" | "click",
-  transactionParam: string,
+  planId: string,
+  workspaceId: string,
   amountUZS: number,
 ): string {
   if (provider === "payme") {
     const merchantId = process.env.PAYME_MERCHANT_ID ?? "test";
     const base = process.env.PAYME_CHECKOUT_URL ?? "https://test.paycom.uz";
     const amountTiyin = amountUZS * 100;
-    return `${base}?m=${merchantId};ac.id=${transactionParam};a=${amountTiyin}`;
+    // Account fields must match the Payme webhook parser (account.plan +
+    // account.workspace).
+    return `${base}?m=${merchantId};ac.plan=${planId};ac.workspace=${workspaceId};a=${amountTiyin}`;
   }
-  // click
+  // Click: merchant_trans_id carries the composite "planId:workspaceId".
   const serviceId = process.env.CLICK_SERVICE_ID ?? "test";
   const merchantId = process.env.CLICK_MERCHANT_USER_ID ?? "test";
   const base = process.env.CLICK_BASE_URL ?? "https://test.click.uz";
+  const transactionParam = `${planId}:${workspaceId}`;
   return `${base}/services/pay?service_id=${serviceId}&merchant_id=${merchantId}&amount=${amountUZS}&transaction_param=${transactionParam}`;
 }

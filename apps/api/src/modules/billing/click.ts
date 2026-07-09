@@ -39,7 +39,8 @@ export const clickModule = new Elysia({ prefix: "/billing/click", tags: ["billin
         return clickResponse(set, 0, "Success", Number(body.click_paydoc_id ?? 0));
       }
 
-      const planId = body.merchant_trans_id as PlanId;
+      // merchant_trans_id is our composite "planId:workspaceId" (built by checkout).
+      const [planId, workspaceId = ""] = String(body.merchant_trans_id).split(":");
       const plan = getPlan(planId);
       if (!plan) return clickResponse(set, -4, "User/plan not found");
 
@@ -47,14 +48,12 @@ export const clickModule = new Elysia({ prefix: "/billing/click", tags: ["billin
       if (amountTiyin !== planPriceTiyin(plan)) {
         return clickResponse(set, -9, "Invalid amount");
       }
-
-      const workspaceId = String(body.merchant_trans_id).split(":")[1] ?? "";
       const payment = await createPayment({
         workspaceId,
         provider: "click",
         amountUZS: plan.priceUZS,
         externalId,
-        planId,
+        planId: plan.id,
       });
 
       return clickResponse(set, 0, "Success", Number(body.click_paydoc_id ?? 0), payment.id);
@@ -140,7 +139,11 @@ export const clickModule = new Elysia({ prefix: "/billing/click", tags: ["billin
  * Format: md5(click_trans_id + service_id + secret_key + merchant_trans_id + amount + action + sign_time)
  */
 function verifyClickSignature(params: Record<string, string>): boolean {
-  const secret = process.env.CLICK_SECRET_KEY ?? "";
+  const secret = process.env.CLICK_SECRET_KEY;
+  // Fail closed: the sign_string is the ONLY auth on this webhook. Without a
+  // configured secret, any attacker could forge a valid signature over the
+  // known fields and trigger subscription activation.
+  if (!secret) return false;
   const raw = [
     params.click_trans_id,
     params.service_id,
@@ -155,7 +158,7 @@ function verifyClickSignature(params: Record<string, string>): boolean {
 }
 
 function clickResponse(
-  set: { status: number },
+  set: { status?: number | string },
   error: number,
   note: string,
   paydocId = 0,

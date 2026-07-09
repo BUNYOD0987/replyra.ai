@@ -37,7 +37,7 @@ export async function checkQuota(workspaceId: string): Promise<QuotaCheck> {
 
   if (quota === 0) {
     // Unlimited plan
-    return { allowed: true, used, quota: 0, planId: sub.plan as PlanId, remaining: Infinity };
+    return { allowed: true, used, quota: 0, planId: sub.plan as PlanId, remaining: Number.POSITIVE_INFINITY };
   }
 
   const remaining = Math.max(0, quota - used);
@@ -50,14 +50,9 @@ export async function checkQuota(workspaceId: string): Promise<QuotaCheck> {
   };
 }
 
-/** Increment usage for a workspace (called after each chat message). */
-export async function recordUsage(
-  workspaceId: string,
-  kind: "message" | "embedding" | "ingestion",
-  qty: number,
-): Promise<void> {
-  await db.insert(schema.usageEvents).values({ workspaceId, kind, qty });
-}
+// NOTE: usage is written on the chat/telegram reply path (services/chat.ts
+// `recordUsage` in onFinish, telegram-inbound worker). Quota is READ-only here
+// — a second write would double-count and exhaust free quota at half.
 
 /** Start of the current calendar month (used for usage reset). */
 function startOfMonth(): Date {
