@@ -317,7 +317,7 @@
     "subtitle": "Bugun nima sodir bo'layotganini ko'ring",
     "stats": {
       "chats": "Jami chatlar",
-      "leads": "Yangi leadlar",
+      "leads": "Yangi kontaktlar",
       "agents": "Faol agentlar",
       "response": "O'rtacha javob"
     },
@@ -331,7 +331,9 @@
       "agentCreated": "«{name}» agenti yaratildi",
       "docUploaded": "«{name}» hujjati yuklandi",
       "channelConnected": "{channel} ulandi",
-      "callEnded": "Suhbat yakunlandi — {duration}"
+      "callEnded": "Suhbat yakunlandi — {duration}",
+      "conversationStarted": "Yangi suhbat: {name}",
+      "emptyActivity": "Hozircha faollik yo'q"
     }
   },
   "agents": {
