@@ -6,6 +6,10 @@ export {
   type TelegramOutboundPayload,
   telegramInboundPayload,
   type TelegramInboundPayload,
+  instagramInboundPayload,
+  type InstagramInboundPayload,
+  instagramOutboundPayload,
+  type InstagramOutboundPayload,
   maintenancePayload,
   type MaintenancePayload,
 } from "./payloads";

@@ -24,6 +24,27 @@ export const telegramInboundPayload = z.object({
 });
 export type TelegramInboundPayload = z.infer<typeof telegramInboundPayload>;
 
+// ── Instagram (Meta Graph API) ───────────────────────────────────
+// Inbound: a customer DM. `senderId` is the IG-scoped id the Send API expects
+// back as the recipient. `accountId` routes to the connected IG account row.
+export const instagramInboundPayload = z.object({
+  accountId: z.string(),
+  workspaceId: z.string(),
+  agentId: z.string(),
+  senderId: z.string(),
+  text: z.string(),
+  senderName: z.string().optional(),
+});
+export type InstagramInboundPayload = z.infer<typeof instagramInboundPayload>;
+
+export const instagramOutboundPayload = z.object({
+  accountId: z.string(),
+  recipientId: z.string(),
+  conversationId: z.string(),
+  text: z.string(),
+});
+export type InstagramOutboundPayload = z.infer<typeof instagramOutboundPayload>;
+
 // Ping-задача для e2e / health — Фаза 4.
 export const maintenancePayload = z.object({
   task: z.string(),
