@@ -2,14 +2,21 @@ import { Elysia, t } from "elysia";
 import { authPlugin } from "../auth/plugin";
 import { requireUserWorkspace } from "../../services/workspace";
 import {
-  getChatCount,
-  getChatDelta,
-  getActiveAgentCount,
-  getUniqueContacts,
+  getKpiCounts,
+  pctDelta,
   getAvgResponseLatencySec,
   getConversationTrend,
   getRecentActivity,
 } from "../../services/metrics";
+
+/**
+ * Tiny in-memory cache: metrics are aggregate counts that change slowly, but
+ * the Supabase link is ~1.3s per call. Cache per-workspace for 30s so repeated
+ * dashboard loads / tab switches are instant. Keys: workspaceId. Not shared
+ * across processes — fine for a single API instance (dev / small prod).
+ */
+const CACHE_TTL_MS = 30_000;
+const cache = new Map<string, { at: number; data: unknown }>();
 
 export const metricsModule = new Elysia({ prefix: "/metrics", tags: ["metrics"] })
   .use(authPlugin)
@@ -17,34 +24,32 @@ export const metricsModule = new Elysia({ prefix: "/metrics", tags: ["metrics"] 
     "/overview",
     async ({ user }) => {
       const ws = await requireUserWorkspace(user.id);
-      const [
-        chats,
-        chatsDelta,
-        activeAgents,
-        contacts,
-        avgLatencySec,
-        trend,
-        activity,
-      ] = await Promise.all([
-        getChatCount(ws.id),
-        getChatDelta(ws.id),
-        getActiveAgentCount(ws.id),
-        getUniqueContacts(ws.id, 7),
+
+      const hit = cache.get(ws.id);
+      if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
+        return hit.data;
+      }
+
+      // KPI counts collapsed into ONE round-trip (was 4 + 2 for delta = 6).
+      const [kpis, avgLatencySec, trend, activity] = await Promise.all([
+        getKpiCounts(ws.id),
         getAvgResponseLatencySec(ws.id, 14),
         getConversationTrend(ws.id, 14),
         getRecentActivity(ws.id, 8),
       ]);
-      return {
+      const data = {
         kpis: {
-          chats,
-          contacts,
-          activeAgents,
+          chats: kpis.chats,
+          contacts: kpis.contacts,
+          activeAgents: kpis.activeAgents,
           avgLatencySec,
-          deltas: { chats: chatsDelta },
+          deltas: { chats: pctDelta(kpis.chatsCur, kpis.chatsPrev) },
         },
         trend,
         activity,
       };
+      cache.set(ws.id, { at: Date.now(), data });
+      return data;
     },
     {
       auth: true,

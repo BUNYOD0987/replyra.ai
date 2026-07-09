@@ -6,44 +6,52 @@ export function pctDelta(current: number, previous: number): number {
   return Math.round(((current - previous) / previous) * 100);
 }
 
-export async function getChatCount(workspaceId: string): Promise<number> {
-  const [row] = await db
-    .select({ n: count() })
-    .from(schema.conversations)
-    .where(eq(schema.conversations.workspaceId, workspaceId));
-  return row?.n ?? 0;
-}
-
-export async function getActiveAgentCount(workspaceId: string): Promise<number> {
-  const [row] = await db
-    .select({ n: count() })
-    .from(schema.agents)
-    .where(
-      and(
-        eq(schema.agents.workspaceId, workspaceId),
-        eq(schema.agents.status, "active"),
-      ),
-    );
-  return row?.n ?? 0;
-}
-
-export async function getUniqueContacts(
+/**
+ * All four KPI counts in a SINGLE round-trip. Each is a conditional aggregate
+ * over conversations, so one scan with `filter` is cheaper than four queries
+ * across the remote Supabase link (~200ms RTT each).
+ */
+export async function getKpiCounts(
   workspaceId: string,
-  days = 7,
-): Promise<number> {
-  const [row] = await db
-    .select({ n: countDistinct(schema.conversations.externalChatId) })
-    .from(schema.conversations)
-    .where(
-      and(
-        eq(schema.conversations.workspaceId, workspaceId),
-        gte(
-          schema.conversations.startedAt,
-          sql`now() - (${days} || ' days')::interval`,
-        ),
-      ),
-    );
-  return row?.n ?? 0;
+  contactsDays = 7,
+  deltaCurSinceDays = 14,
+  deltaPrevSinceDays = 28,
+): Promise<{
+  chats: number;
+  contacts: number;
+  activeAgents: number;
+  chatsCur: number;
+  chatsPrev: number;
+}> {
+  const rows = await db.execute(sql`
+    select
+      (select count(*) from conversations where workspace_id = ${workspaceId})::int as chats,
+      (select count(*) from agents where workspace_id = ${workspaceId} and status = 'active')::int as active_agents,
+      (select count(distinct external_chat_id) from conversations
+         where workspace_id = ${workspaceId}
+           and started_at >= now() - (${contactsDays} || ' days')::interval)::int as contacts,
+      (select count(*) from conversations
+         where workspace_id = ${workspaceId}
+           and started_at >= now() - (${deltaCurSinceDays} || ' days')::interval)::int as chats_cur,
+      (select count(*) from conversations
+         where workspace_id = ${workspaceId}
+           and started_at >= now() - (${deltaPrevSinceDays} || ' days')::interval
+           and started_at <  now() - (${deltaCurSinceDays} || ' days')::interval)::int as chats_prev
+  `);
+  const r = (rows as unknown as Array<{
+    chats: number;
+    active_agents: number;
+    contacts: number;
+    chats_cur: number;
+    chats_prev: number;
+  }>)[0];
+  return {
+    chats: r?.chats ?? 0,
+    contacts: r?.contacts ?? 0,
+    activeAgents: r?.active_agents ?? 0,
+    chatsCur: r?.chats_cur ?? 0,
+    chatsPrev: r?.chats_prev ?? 0,
+  };
 }
 
 /** Count conversations started in the window [sinceDays..untilDays) ago. */

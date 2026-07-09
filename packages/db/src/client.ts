@@ -8,8 +8,15 @@ if (!connectionString) {
   throw new Error("DATABASE_URL is not set");
 }
 
-// max: 1 — serverless-friendly; bumped to a pool in Phase 2 when Elysia lands.
-const sql = postgres(connectionString, { max: 1, prepare: false });
+// Connection pool. `max: 1` serialized every query (a 7-way Promise.all in
+// /metrics/overview became 7 sequential round-trips → 5s+ dashboard load).
+// A pool lets concurrent queries run in parallel over the remote Supabase link.
+const sql = postgres(connectionString, {
+  max: 10,
+  prepare: false,
+  idle_timeout: 20,
+  connect_timeout: 10,
+});
 
 export const db = drizzle(sql, { schema });
 export { schema };
