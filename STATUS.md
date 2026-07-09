@@ -15,10 +15,12 @@
 | 4 `apps/queue` | ✅ | BullMQ worker (Node), Bull Board `/admin/queues`, graceful shutdown |
 | 5 Telegram | ✅ | webhook (secret+botInfo), inbound→генерация→outbound, AES-256-GCM токены, UI |
 | 6 Knowledge (RAG) | ✅ | ингестия (text/url/file+PDF), pgvector retrieval, searchKnowledge tool (проверено вживую), SSRF-гард |
-| **7 Биллинг** | ⬜ **следующая** | Click + Payme вебхуки, тарифы, квоты |
-| 8 Prod hardening | ⬜ | деплой, S3, мониторинг |
+| 7 Биллинг | ✅ | Click + Payme вебхуки (mock/sandbox), тарифы (`packages/shared/plans.ts`), квоты, checkout UI |
+| **8 Prod hardening** | ⬜ **следующая** | деплой, S3, мониторинг |
 
-Все фазы 0–6 запушены в `origin/main` (`BUNYOD0987/better-than-zowy-ai`).
+Все фазы 0–7 запушены в `origin/main` (`BUNYOD0987/better-than-zowy-ai`).
+
+**Фаза 7 (биллинг) — mock/sandbox:** state-machine платежей + идемпотентность + подписи готовы к проду, но реальных мерчант-ключей Click/Payme нет. Тест-креды в `.env` (`CLICK_SECRET_KEY`, `PAYME_KEY` и др.). Живой sandbox-цикл — когда будут ключи от Click/Payme.
 
 ## Как поднять локально
 
