@@ -1,8 +1,11 @@
-import { getTranslations, setRequestLocale, getLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale, getFormatter } from "next-intl/server";
+import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth-server";
+import { serverApi } from "@/lib/api-server";
 import PageHeader from "@/components/app/PageHeader";
-import StatCard from "@/components/app/StatCard";
-import DemoBadge from "@/components/app/DemoBadge";
+import KpiCard from "@/components/app/KpiCard";
+import TrendChart from "@/components/app/TrendChart";
+import ActivityFeed from "@/components/app/ActivityFeed";
 import { Link } from "@/i18n/routing";
 import {
   MessageSquare,
@@ -23,8 +26,17 @@ export default async function DashboardPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const user = await getUser();
+  if (!user) redirect(`/${locale}/login`);
   const t = await getTranslations("dashboard");
-  const tA = await getTranslations("agents");
+  const format = await getFormatter();
+
+  const api = await serverApi();
+  const { data, error } = await api.metrics.overview.get();
+  if (error) redirect(`/${locale}/login`);
+
+  const { kpis, trend, activity } = data;
+  const spark = trend.map((d) => d.count);
+  const fmtLatency = kpis.avgLatencySec == null ? "—" : `${kpis.avgLatencySec}s`;
 
   const quickActions = [
     { icon: Plus, label: t("newAgent"), href: "/app/agents/new" },
@@ -33,74 +45,62 @@ export default async function DashboardPage({
     { icon: BarChart3, label: t("viewAnalytics"), href: "/app/analytics" },
   ];
 
-  type Activity = {
-    type: "agentCreated" | "docUploaded" | "channelConnected" | "callEnded";
-    name: string;
-    channel: string;
-    duration: string;
-    time: string;
-    color: "lapis" | "gold";
-  };
-
-  const activities: Activity[] = [
-    { type: "agentCreated", name: "Sotuv yordamchisi", channel: "", duration: "", time: "5 daqiqa oldin", color: "lapis" },
-    { type: "channelConnected", name: "", channel: "Telegram", duration: "", time: "1 soat oldin", color: "gold" },
-    { type: "docUploaded", name: "mahsulotlar.pdf", channel: "", duration: "", time: "3 soat oldin", color: "lapis" },
-    { type: "callEnded", name: "", channel: "", duration: "4:12", time: "Bugun, 14:30", color: "gold" },
-  ];
-
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
-        title={t("welcome", { name: user?.name ?? "" })}
+        title={t("welcome", { name: user.name ?? "" })}
         subtitle={t("subtitle")}
       />
 
-      <DemoBadge />
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <StatCard label={t("stats.chats")} value="2 481" delta="18%" icon={<MessageSquare className="h-4 w-4" />} />
-        <StatCard label={t("stats.leads")} value="342" delta="24%" icon={<UserPlus className="h-4 w-4" />} />
-        <StatCard label={t("stats.agents")} value="5" delta="2" icon={<Bot className="h-4 w-4" />} />
-        <StatCard label={t("stats.response")} value="0.8s" delta="0.2s" up={false} icon={<Zap className="h-4 w-4" />} />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard
+          label={t("stats.chats")}
+          value={String(kpis.chats)}
+          delta={kpis.deltas.chats}
+          series={spark}
+          icon={<MessageSquare className="h-4 w-4" />}
+        />
+        <KpiCard
+          label={t("stats.leads")}
+          value={String(kpis.contacts)}
+          series={spark}
+          icon={<UserPlus className="h-4 w-4" />}
+        />
+        <KpiCard
+          label={t("stats.agents")}
+          value={String(kpis.activeAgents)}
+          icon={<Bot className="h-4 w-4" />}
+        />
+        <KpiCard
+          label={t("stats.response")}
+          value={fmtLatency}
+          deltaGoodWhenUp={false}
+          icon={<Zap className="h-4 w-4" />}
+        />
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Activity */}
+      <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <div className="card-pro rounded-2xl p-6">
-            <h3 className="font-[var(--font-display)] text-base font-semibold text-[var(--color-silk)] mb-5">
-              {t("recentActivity")}
-            </h3>
-            <div className="space-y-1">
-              {activities.map((a, i) => (
-                <div
-                  key={`act-${i}-${a.name}`}
-                  className="flex items-center gap-4 py-3 border-b border-[var(--color-line)] last:border-0"
-                >
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      a.color === "gold" ? "bg-[var(--color-gold)]" : "bg-[var(--color-lapis-glow)]"
-                    }`}
-                  />
-                  <span className="flex-1 text-sm text-[var(--color-silk)]/90">
-                    {a.type === "agentCreated" && t("activity.agentCreated", { name: a.name })}
-                    {a.type === "docUploaded" && t("activity.docUploaded", { name: a.name })}
-                    {a.type === "channelConnected" && t("activity.channelConnected", { channel: a.channel })}
-                    {a.type === "callEnded" && t("activity.callEnded", { duration: a.duration })}
-                  </span>
-                  <span className="text-xs text-[var(--color-muted)]">{a.time}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <TrendChart title={t("trendTitle")} data={trend} />
         </div>
-
-        {/* Quick actions */}
-        <div>
-          <div className="card-pro rounded-2xl p-6">
-            <h3 className="font-[var(--font-display)] text-base font-semibold text-[var(--color-silk)] mb-5">
+        <div className="space-y-6">
+          <ActivityFeed
+            title={t("recentActivity")}
+            emptyLabel={t("activity.emptyActivity")}
+            items={activity}
+            formatTime={(iso) => format.relativeTime(new Date(iso))}
+            render={(a) =>
+              a.type === "agentCreated"
+                ? t("activity.agentCreated", { name: a.label })
+                : a.type === "docUploaded"
+                  ? t("activity.docUploaded", { name: a.label })
+                  : t("activity.conversationStarted", {
+                      name: a.label || a.channel || "",
+                    })
+            }
+          />
+          <div className="rounded-xl border border-border bg-card p-6">
+            <h3 className="mb-4 font-[var(--font-display)] text-base font-semibold text-foreground">
               {t("quickActions")}
             </h3>
             <div className="space-y-2">
@@ -110,9 +110,9 @@ export default async function DashboardPage({
                   <Link
                     key={a.href}
                     href={a.href}
-                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-[var(--color-silk)]/80 hover:bg-white/[0.04] hover:text-[var(--color-silk)] transition-colors group"
+                    className="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground/80 transition-colors hover:bg-white/[0.04] hover:text-foreground"
                   >
-                    <span className="h-8 w-8 rounded-lg border border-[var(--color-line)] grid place-items-center text-[var(--color-gold)] group-hover:border-[var(--color-gold)]/40 transition-colors">
+                    <span className="grid h-8 w-8 place-items-center rounded-lg border border-border text-primary transition-colors group-hover:border-primary/40">
                       <Icon className="h-4 w-4" strokeWidth={1.5} />
                     </span>
                     {a.label}

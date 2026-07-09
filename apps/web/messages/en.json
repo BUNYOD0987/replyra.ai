@@ -322,6 +322,7 @@
       "response": "Avg. response"
     },
     "recentActivity": "Recent activity",
+    "trendTitle": "Chats over time",
     "quickActions": "Quick actions",
     "newAgent": "New agent",
     "uploadDoc": "Upload document",
