@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /*
   DAVRA — Design System
@@ -186,4 +187,60 @@ body {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ── shadcn semantic tokens → Digital Silk Road palette (dark-only) ── */
+:root {
+  --background: var(--color-ink);
+  --foreground: var(--color-silk);
+  --card: var(--color-ink-2);
+  --card-foreground: var(--color-silk);
+  --popover: var(--color-ink-2);
+  --popover-foreground: var(--color-silk);
+  --primary: var(--color-gold);
+  --primary-foreground: var(--color-ink);
+  --secondary: var(--color-lapis);
+  --secondary-foreground: var(--color-silk);
+  --accent: var(--color-ink-3);
+  --accent-foreground: var(--color-silk);
+  --muted: var(--color-ink-3);
+  --muted-foreground: var(--color-muted);
+  --destructive: #ff6b6b;
+  --destructive-foreground: var(--color-silk);
+  --border: var(--color-line);
+  --input: var(--color-line);
+  --ring: var(--color-gold);
+  --radius: 0.75rem;
+  --chart-1: var(--color-gold);
+  --chart-2: var(--color-lapis-glow);
+  --chart-3: var(--color-lapis);
+  --chart-4: var(--color-gold-soft);
+  --chart-5: var(--color-muted);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted-token: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-shadcn: var(--radius);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
 }
