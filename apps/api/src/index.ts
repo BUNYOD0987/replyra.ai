@@ -8,6 +8,7 @@ import { workflowsModule } from "./modules/workflows";
 import { chatModule } from "./modules/chat";
 import { telegramModule } from "./modules/telegram";
 import { instagramModule } from "./modules/instagram";
+import { whatsappModule } from "./modules/whatsapp";
 import { knowledgeModule } from "./modules/knowledge";
 import { billingModule } from "./modules/billing";
 import { paymeModule } from "./modules/billing/payme";
@@ -70,6 +71,7 @@ const app = new Elysia()
   .use(chatModule)
   .use(telegramModule)
   .use(instagramModule)
+  .use(whatsappModule)
   .use(knowledgeModule)
   .use(billingModule)
   .use(paymeModule)

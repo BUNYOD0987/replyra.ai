@@ -10,9 +10,9 @@ import {
   getAccountByIgUserId,
   listAccounts,
   listPagesWithInstagram,
-  verifyMetaSignature,
   InstagramError,
 } from "../../services/instagram";
+import { verifyMetaSignature } from "../../services/meta";
 
 /**
  * Instagram channel — Meta Graph API (v21.0).

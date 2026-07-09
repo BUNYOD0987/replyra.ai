@@ -3,11 +3,12 @@ import PageHeader from "@/components/app/PageHeader";
 import DemoBadge from "@/components/app/DemoBadge";
 import TelegramConnect from "@/components/app/TelegramConnect";
 import InstagramConnect from "@/components/app/InstagramConnect";
+import WhatsAppConnect from "@/components/app/WhatsAppConnect";
 import { Send, MessageCircle, Instagram, Facebook, Globe, Code, Check } from "lucide-react";
 
 const CHANNELS = [
   { key: "telegram", Icon: Send, connected: true },
-  { key: "whatsapp", Icon: MessageCircle, connected: false },
+  { key: "whatsapp", Icon: MessageCircle, connected: true },
   { key: "instagram", Icon: Instagram, connected: true },
   { key: "messenger", Icon: Facebook, connected: false },
   { key: "widget", Icon: Globe, connected: true },
@@ -29,6 +30,7 @@ export default async function IntegrationsPage({
 
       <TelegramConnect />
       <InstagramConnect />
+      <WhatsAppConnect />
 
       <DemoBadge />
 

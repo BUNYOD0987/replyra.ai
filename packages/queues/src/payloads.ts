@@ -45,6 +45,27 @@ export const instagramOutboundPayload = z.object({
 });
 export type InstagramOutboundPayload = z.infer<typeof instagramOutboundPayload>;
 
+// ── WhatsApp (Meta Cloud API) ────────────────────────────────────
+// Inbound: a customer message. `fromPhone` is the E.164 the Send API expects
+// back as `to`. `accountId` routes to the connected WhatsApp number row.
+export const whatsappInboundPayload = z.object({
+  accountId: z.string(),
+  workspaceId: z.string(),
+  agentId: z.string(),
+  fromPhone: z.string(),
+  text: z.string(),
+  contactName: z.string().optional(),
+});
+export type WhatsappInboundPayload = z.infer<typeof whatsappInboundPayload>;
+
+export const whatsappOutboundPayload = z.object({
+  accountId: z.string(),
+  toPhone: z.string(),
+  conversationId: z.string(),
+  text: z.string(),
+});
+export type WhatsappOutboundPayload = z.infer<typeof whatsappOutboundPayload>;
+
 // Ping-задача для e2e / health — Фаза 4.
 export const maintenancePayload = z.object({
   task: z.string(),

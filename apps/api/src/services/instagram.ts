@@ -6,18 +6,12 @@ import {
   encryptSecret,
   generateWebhookSecret,
 } from "@linza/shared";
-import { createHmac, timingSafeEqual } from "node:crypto";
-
-const GRAPH = "https://graph.facebook.com/v21.0";
-
-// Needed to build the Facebook OAuth authorize URL and verify Meta's webhook
-// signature (X-Hub-Signature-256 = HMAC-SHA256 of the raw body with the app
-// secret). Both live in .env — see .env.example.
-const APP_ID = process.env.FB_APP_ID ?? "";
-const APP_SECRET = process.env.FB_APP_SECRET ?? "";
-const REDIRECT_URL =
-  process.env.IG_OAUTH_REDIRECT_URL ??
-  "http://localhost:3002/instagram/oauth/callback";
+import {
+  META_GRAPH,
+  META_OAUTH_REDIRECT_URL,
+  buildMetaOAuthUrl,
+  exchangeCodeForToken as metaExchange,
+} from "./meta";
 
 export class InstagramError extends Error {
   constructor(public code: string) {
@@ -26,39 +20,25 @@ export class InstagramError extends Error {
   }
 }
 
-/* ── OAuth ──────────────────────────────────────────────────────── */
+/* ── OAuth (delegates to the shared Meta service) ───────────────── */
 
-/** Build the Facebook OAuth authorize URL the browser is redirected to.
- *  Scopes: pages_show_list (pick a Page), instagram_basic + instagram_manage_messages.
- *  `state` carries the signed workspace id so the callback knows who started the flow. */
-export function buildOAuthUrl(workspaceId: string, state: string): string {
-  const params = new URLSearchParams({
-    client_id: APP_ID,
-    redirect_uri: REDIRECT_URL,
-    response_type: "code",
-    scope: "pages_show_list,instagram_basic,instagram_manage_messages,pages_messaging",
-    state,
-  });
-  // `state` encodes workspaceId so the callback can scope the new account.
-  void workspaceId;
-  return `https://www.facebook.com/v21.0/dialog/oauth?${params}`;
+const IG_SCOPES =
+  "pages_show_list,instagram_basic,instagram_manage_messages,pages_messaging";
+
+/** Build the Facebook OAuth authorize URL for Instagram. `state` embeds the
+ *  workspaceId so the callback can scope the new account. */
+export function buildOAuthUrl(_workspaceId: string, state: string): string {
+  return buildMetaOAuthUrl(IG_SCOPES, META_OAUTH_REDIRECT_URL, state);
 }
 
-/** Exchange the OAuth code for a short-lived user access token. */
 export async function exchangeCodeForToken(code: string): Promise<{
   accessToken: string;
 }> {
-  const url = `${GRAPH}/oauth/access_token?${new URLSearchParams({
-    client_id: APP_ID,
-    client_secret: APP_SECRET,
-    redirect_uri: REDIRECT_URL,
-    code,
-  })}`;
-  const res = await fetch(url).then((r) => r.json()).catch(() => ({ error: true }));
-  if ("error" in res || !res.access_token) {
+  try {
+    return await metaExchange(code, META_OAUTH_REDIRECT_URL);
+  } catch {
     throw new InstagramError("token_exchange_failed");
   }
-  return { accessToken: res.access_token };
 }
 
 /** List the Pages the user manages, with their connected IG business account. */
@@ -78,7 +58,7 @@ export async function listPagesWithInstagram(
   igUserId: string;
   igUsername: string | null;
 }>> {
-  const url = `${GRAPH}/me/accounts?fields=id,name,access_token,instagram_business_account{id,username}&access_token=${userAccessToken}`;
+  const url = `${META_GRAPH}/me/accounts?fields=id,name,access_token,instagram_business_account{id,username}&access_token=${userAccessToken}`;
   const res = await fetch(url).then((r) => r.json()).catch(() => ({ error: true }));
   if ("error" in res || !res.data) {
     throw new InstagramError("pages_fetch_failed");
@@ -103,7 +83,7 @@ export async function subscribeAppToPage(
   pageId: string,
   pageAccessToken: string,
 ): Promise<void> {
-  const res = await fetch(`${GRAPH}/${pageId}/subscribed_apps`, {
+  const res = await fetch(`${META_GRAPH}/${pageId}/subscribed_apps`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -130,9 +110,8 @@ export async function connectAccount(
   igUserId: string,
   igUsername: string | null,
 ): Promise<InstagramAccount> {
-  // Validate the token before storing anything.
   const me = await fetch(
-    `${GRAPH}/${pageId}?fields=id,name&access_token=${pageAccessToken}`,
+    `${META_GRAPH}/${pageId}?fields=id,name&access_token=${pageAccessToken}`,
   )
     .then((r) => r.json())
     .catch(() => ({ error: true }));
@@ -200,7 +179,7 @@ export async function deleteAccount(
   if (!row) return;
   // Best-effort unsubscribe; ignore failures (token may already be revoked).
   const token = decryptSecret(row.accessTokenEncrypted);
-  await fetch(`${GRAPH}/${row.pageId}/subscribed_apps?access_token=${token}`, {
+  await fetch(`${META_GRAPH}/${row.pageId}/subscribed_apps?access_token=${token}`, {
     method: "DELETE",
   }).catch(() => {});
   await db
@@ -211,20 +190,4 @@ export async function deleteAccount(
         eq(schema.instagramAccounts.workspaceId, workspaceId),
       ),
     );
-}
-
-/* ── Webhook signature verification (X-Hub-Signature-256) ───────── */
-
-/** Verify Meta's HMAC-SHA256 signature of the raw request body.
- *  `signature` is the full header value, e.g. "sha256=<hex>". */
-export function verifyMetaSignature(rawBody: string, signature: string): boolean {
-  if (!APP_SECRET) return false;
-  const expected = signature.startsWith("sha256=")
-    ? signature.slice(7)
-    : signature;
-  const hmac = createHmac("sha256", APP_SECRET).update(rawBody).digest("hex");
-  const a = Buffer.from(expected);
-  const b = Buffer.from(hmac);
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
 }

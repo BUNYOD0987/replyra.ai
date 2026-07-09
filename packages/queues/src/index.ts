@@ -10,6 +10,10 @@ export {
   type InstagramInboundPayload,
   instagramOutboundPayload,
   type InstagramOutboundPayload,
+  whatsappInboundPayload,
+  type WhatsappInboundPayload,
+  whatsappOutboundPayload,
+  type WhatsappOutboundPayload,
   maintenancePayload,
   type MaintenancePayload,
 } from "./payloads";
