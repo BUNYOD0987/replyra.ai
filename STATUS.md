@@ -17,6 +17,7 @@
 | 6 Knowledge (RAG) | ✅ | ингестия (text/url/file+PDF), pgvector retrieval, searchKnowledge tool (проверено вживую), SSRF-гард |
 | 7 Биллинг | ✅ | Click + Payme вебхуки (mock/sandbox), тарифы (`packages/shared/plans.ts`), квоты, checkout UI |
 | **5b Instagram** | 🟡 **код готов, ждёт App Review** | Meta Graph API, OAuth-флоу, webhook (HMAC-SHA256), очереди, воркеры, UI |
+| **5c WhatsApp** | 🟡 **код готов, ждёт App Review** | WhatsApp Cloud API, OAuth, webhook, Send API, воркеры, UI. Общий `services/meta.ts` (HMAC) для IG+WA |
 | **8 Prod hardening** | ⬜ **следующая** | деплой, S3, мониторинг |
 
 Все фазы 0–7 запушены в `origin/main` (`BUNYOD0987/better-than-zowy-ai`).

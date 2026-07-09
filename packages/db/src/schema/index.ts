@@ -9,5 +9,6 @@ export * from "./chat";
 export * from "./knowledge";
 export * from "./telegram";
 export * from "./instagram";
+export * from "./whatsapp";
 export * from "./billing";
 export * from "./audit";
