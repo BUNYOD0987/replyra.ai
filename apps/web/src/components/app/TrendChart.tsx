@@ -18,6 +18,13 @@ export default function TrendChart({
   title: string;
   data: { day: string; count: number }[];
 }) {
+  // Precompute the short axis label (MM-DD) from the known-string SQL value,
+  // instead of relying on what recharts passes into tickFormatter.
+  const chartData = data.map((d) => ({
+    ...d,
+    label: String(d.day).slice(5),
+  }));
+
   return (
     <Card>
       <CardHeader>
@@ -26,7 +33,7 @@ export default function TrendChart({
       <CardContent>
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
+            <AreaChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
               <defs>
                 <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="var(--color-gold)" stopOpacity={0.35} />
@@ -39,8 +46,7 @@ export default function TrendChart({
                 strokeDasharray="3 3"
               />
               <XAxis
-                dataKey="day"
-                tickFormatter={(d: string) => d.slice(5)}
+                dataKey="label"
                 tick={{ fill: "var(--color-muted)", fontSize: 11 }}
                 axisLine={false}
                 tickLine={false}
