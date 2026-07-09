@@ -3,6 +3,7 @@ import { cors } from "@elysiajs/cors";
 import { openapi } from "@elysiajs/openapi";
 import { authPlugin } from "./modules/auth/plugin";
 import { agentsModule } from "./modules/agents";
+import { metricsModule } from "./modules/metrics";
 import { workflowsModule } from "./modules/workflows";
 import { chatModule } from "./modules/chat";
 import { telegramModule } from "./modules/telegram";
@@ -63,6 +64,7 @@ const app = new Elysia()
   })
   .use(authPlugin)
   .use(agentsModule)
+  .use(metricsModule)
   .use(workflowsModule)
   .use(chatModule)
   .use(telegramModule)
