@@ -5,8 +5,10 @@ import { routing } from "./i18n/routing";
 const intlMiddleware = createMiddleware(routing);
 
 // better-auth cookie name uses a dot: "linza.session_token" (cookiePrefix: "linza").
-const SESSION_COOKIE =
-  process.env.SESSION_COOKIE_NAME ?? "linza.session_token";
+// NOTE: SESSION_COOKIE_NAME in .env is a legacy value and does NOT match the
+// cookie better-auth actually sets (it's controlled by `cookiePrefix` in
+// lib/auth.ts). Always check the real cookie name here, not the env var.
+const SESSION_COOKIE = "linza.session_token";
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;

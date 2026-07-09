@@ -28,7 +28,11 @@ export default function LoginForm() {
         setLoading(false);
         return;
       }
-      router.push("/app/dashboard");
+      // Success — navigate. Keep loading=true so the button stays disabled
+      // during navigation, but cap it: if the dashboard route is slow to
+      // compile in dev, reset after 4s so the UI never looks frozen.
+      setTimeout(() => setLoading(false), 4000);
+      await router.push("/app/dashboard");
       router.refresh();
     } catch {
       setError(t("errors.generic"));
