@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import Container from "@/components/ui/Container";
-import Button from "@/components/ui/Button";
+import Button from "@/components/ui/MarketingButton";
 import LocaleSwitcher from "./LocaleSwitcher";
 import Logo from "./Logo";
 import { Menu, X } from "lucide-react";

@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/ui/Container";
 import Reveal from "@/components/ui/Reveal";
-import Button from "@/components/ui/Button";
+import Button from "@/components/ui/MarketingButton";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 

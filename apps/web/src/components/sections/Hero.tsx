@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
 import Container from "@/components/ui/Container";
-import Button from "@/components/ui/Button";
+import Button from "@/components/ui/MarketingButton";
 import LiveDemo from "./LiveDemo";
 import { ArrowRight, Play } from "lucide-react";
 
