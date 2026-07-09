@@ -8,5 +8,6 @@ export * from "./workflows";
 export * from "./chat";
 export * from "./knowledge";
 export * from "./telegram";
+export * from "./instagram";
 export * from "./billing";
 export * from "./audit";

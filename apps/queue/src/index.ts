@@ -5,13 +5,22 @@ import { processIngestion } from "./workers/ingestion.worker";
 import { processMaintenance } from "./workers/maintenance.worker";
 import { processTelegramInbound } from "./workers/telegram-inbound.worker";
 import { makeOutboundProcessor } from "./workers/telegram-outbound.worker";
+import { processInstagramInbound } from "./workers/instagram-inbound.worker";
+import { makeInstagramOutboundProcessor } from "./workers/instagram-outbound.worker";
 
-// Outbound worker holds a self-reference so its processor can call rateLimit()
-// on a Telegram 429. Global limiter caps us well under Telegram's 30 msg/s.
+// Outbound workers hold a self-reference so their processors can call
+// rateLimit() on a platform 429/throttle. Limiters stay well under each
+// platform's burst cap (Telegram ~30 msg/s; Meta Send API is lower).
 const outboundWorker: Worker = new Worker(
   QUEUE.telegramOutbound,
   (job) => makeOutboundProcessor(() => outboundWorker)(job),
   { connection, concurrency: 10, limiter: { max: 25, duration: 1000 } },
+);
+
+const igOutboundWorker: Worker = new Worker(
+  QUEUE.instagramOutbound,
+  (job) => makeInstagramOutboundProcessor(() => igOutboundWorker)(job),
+  { connection, concurrency: 5, limiter: { max: 10, duration: 1000 } },
 );
 
 const workers = [
@@ -22,6 +31,11 @@ const workers = [
     concurrency: 4,
   }),
   outboundWorker,
+  new Worker(QUEUE.instagramInbound, processInstagramInbound, {
+    connection,
+    concurrency: 4,
+  }),
+  igOutboundWorker,
 ];
 
 for (const w of workers) {
