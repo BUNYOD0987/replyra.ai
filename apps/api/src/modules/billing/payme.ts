@@ -28,9 +28,14 @@ export const paymeModule = new Elysia({ prefix: "/billing/payme", tags: ["billin
   // Payme calls this endpoint server-to-server; no browser session/CORS needed.
   .post("/", async ({ request, set }) => {
     // --- Basic auth: Paycom:{PAYME_KEY} ---
+    // Fail closed: without a configured key, Basic auth is the only gate on a
+    // webhook that activates paid subscriptions — never accept when unset.
+    const paymeKey = process.env.PAYME_KEY;
     const authHeader = request.headers.get("authorization") ?? "";
-    const expected = `Basic ${Buffer.from(`Paycom:${process.env.PAYME_KEY}`).toString("base64")}`;
-    if (authHeader !== expected) {
+    const expected = paymeKey
+      ? `Basic ${Buffer.from(`Paycom:${paymeKey}`).toString("base64")}`
+      : null;
+    if (!expected || authHeader !== expected) {
       set.status = 200; // Payme expects 200 with error body, not 401
       return paymeError(null, -32504, "Insufficient privilege to perform this method.");
     }
@@ -104,7 +109,8 @@ async function handleCreate(params: PaymeParams, id: string) {
   if (!planId) return paymeError(id, -31099, "Invalid account.");
 
   const workspaceId = String((params.account as Record<string, string>)?.workspace ?? "");
-  const plan = getPlan(planId)!;
+  const plan = getPlan(planId);
+  if (!plan) return paymeError(id, -31050, "Plan not found.");
   const payment = await createPayment({
     workspaceId,
     provider: "payme",

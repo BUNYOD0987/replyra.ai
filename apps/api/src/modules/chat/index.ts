@@ -9,6 +9,7 @@ import {
   recordUsage,
 } from "../../services/chat";
 import { hasKnowledge } from "../../services/knowledge";
+import { checkQuota } from "../../services/quota";
 import { requireUserWorkspace } from "../../services/workspace";
 import { authPlugin } from "../auth/plugin";
 
@@ -31,6 +32,19 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] })
       if (!agent) {
         set.status = 404;
         return { error: "agent_not_found" };
+      }
+
+      // Quota gate (read-only): block when the workspace exceeded its monthly
+      // message allowance. Usage itself is written on the reply path.
+      const quota = await checkQuota(ws.id);
+      if (!quota.allowed) {
+        set.status = 402; // Payment Required
+        return {
+          error: "quota_exceeded",
+          used: quota.used,
+          quota: quota.quota,
+          planId: quota.planId,
+        };
       }
 
       const uiMessages = await validateUIMessages({ messages: body.messages });

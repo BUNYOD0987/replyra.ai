@@ -162,7 +162,7 @@ export async function getWorkspaceSubscription(workspaceId: string) {
     workspaceId,
     plan: "free" as PlanId,
     status: "active" as const,
-    messageQuota: getPlan("free")!.messageQuota,
+    messageQuota: getPlan("free")?.messageQuota ?? 500,
     periodEnd: null,
   };
 }
