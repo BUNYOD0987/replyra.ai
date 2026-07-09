@@ -317,7 +317,7 @@
     "subtitle": "Here's what's happening today",
     "stats": {
       "chats": "Total chats",
-      "leads": "New leads",
+      "leads": "New contacts",
       "agents": "Active agents",
       "response": "Avg. response"
     },
@@ -331,7 +331,9 @@
       "agentCreated": "Agent \"{name}\" created",
       "docUploaded": "Document \"{name}\"\" uploaded",
       "channelConnected": "{channel} connected",
-      "callEnded": "Conversation ended — {duration}"
+      "callEnded": "Conversation ended — {duration}",
+      "conversationStarted": "New conversation: {name}",
+      "emptyActivity": "No activity yet"
     }
   },
   "agents": {

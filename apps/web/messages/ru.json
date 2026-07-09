@@ -317,7 +317,7 @@
     "subtitle": "Что происходит сегодня",
     "stats": {
       "chats": "Всего чатов",
-      "leads": "Новые лиды",
+      "leads": "Новые контакты",
       "agents": "Активные агенты",
       "response": "Средний ответ"
     },
@@ -331,7 +331,9 @@
       "agentCreated": "Создан агент «{name}»",
       "docUploaded": "Загружен документ «{name}»",
       "channelConnected": "Подключён {channel}",
-      "callEnded": "Завершён диалог — {duration}"
+      "callEnded": "Завершён диалог — {duration}",
+      "conversationStarted": "Новый диалог: {name}",
+      "emptyActivity": "Пока нет активности"
     }
   },
   "agents": {
