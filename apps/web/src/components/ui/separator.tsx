@@ -11,8 +11,8 @@ function Separator({
   return (
     <div
       data-slot="separator"
-      role="separator"
-      aria-orientation={orientation}
+      aria-hidden="true"
+      data-orientation={orientation}
       className={cn(
         "bg-border shrink-0",
         orientation === "horizontal" ? "h-px w-full" : "h-full w-px",
