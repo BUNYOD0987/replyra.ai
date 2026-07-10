@@ -136,6 +136,36 @@ test("Click: prepare → complete activates exactly one subscription; replay is 
   expect(subs[0].plan).toBe("pro")
 })
 
+test("Click: prepare with wrong action → -3 (action not found)", async () => {
+  const out = await clickPost(
+    "prepare",
+    clickBody({ click_trans_id: `CLK-ACT-${Date.now()}`, action: "1" }),
+  )
+  expect(out.error).toBe(-3)
+})
+
+test("Click: complete with Click-side error (<0) cancels the payment → -9", async () => {
+  await checkout("click")
+  const transId = `CLK-CANCEL-${Date.now()}`
+
+  const prep = await clickPost("prepare", clickBody({ click_trans_id: transId }))
+  expect(prep.error).toBe(0)
+  expect(prep.click_trans_id).toBe(transId)
+  expect(typeof prep.merchant_prepare_id).toBe("string")
+
+  const comp = await clickPost(
+    "complete",
+    clickBody({ click_trans_id: transId, action: "1", error: "-1" }),
+  )
+  expect(comp.error).toBe(-9)
+
+  const rows = await db
+    .select()
+    .from(schema.payments)
+    .where(eq(schema.payments.externalId, transId))
+  expect(rows[0].status).toBe("cancelled")
+})
+
 /* ── Payme ─────────────────────────────────────────── */
 
 function paymeAuth(key = PAYME_KEY): string {
