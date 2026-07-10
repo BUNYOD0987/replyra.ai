@@ -32,6 +32,13 @@ export async function processIngestion(
     if (chunks.length === 0) throw new Error("no_text_extracted");
 
     const embeddings = await embedTexts(chunks);
+    if (embeddings.length !== chunks.length) {
+      // Never zip mismatched arrays: chunks[i] would get embedding undefined
+      // and become invisible to vector search. Fail the job instead.
+      throw new Error(
+        `embedding_count_mismatch: ${embeddings.length} embeddings for ${chunks.length} chunks`,
+      );
+    }
     await job.updateProgress(80);
 
     // Idempotent re-ingest: drop any prior chunks first.
