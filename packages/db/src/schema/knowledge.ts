@@ -1,23 +1,25 @@
-import { index, pgTable, text, integer, timestamp, vector } from "drizzle-orm/pg-core";
-import { workspaces } from "./workspaces";
+import { index, pgTable, text, integer, timestamp, vector } from "drizzle-orm/pg-core"
+import { workspaces } from "./workspaces"
 
 /* ── Knowledge (RAG) — §1.4 / §3 ──────────────────── */
 
-export const knowledgeSources = pgTable("knowledge_sources", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
-  workspaceId: text("workspace_id")
-    .notNull()
-    .references(() => workspaces.id, { onDelete: "cascade" }),
-  type: text("type").notNull(), // file | url | text
-  name: text("name").notNull(),
-  status: text("status").default("pending").notNull(), // pending | processing | ready | error
-  metaJson: text("meta_json"),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .defaultNow()
-    .notNull(),
-});
+export const knowledgeSources = pgTable(
+  "knowledge_sources",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    type: text("type").notNull(), // file | url | text
+    name: text("name").notNull(),
+    status: text("status").default("pending").notNull(), // pending | processing | ready | error
+    metaJson: text("meta_json"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("ks_workspace_idx").on(t.workspaceId)],
+)
 
 export const knowledgeChunks = pgTable(
   "knowledge_chunks",
@@ -39,8 +41,9 @@ export const knowledgeChunks = pgTable(
   (t) => [
     index("kc_embedding_idx").using("hnsw", t.embedding.op("vector_cosine_ops")),
     index("kc_workspace_idx").on(t.workspaceId),
+    index("kc_source_idx").on(t.sourceId),
   ],
-);
+)
 
-export type KnowledgeSource = typeof knowledgeSources.$inferSelect;
-export type KnowledgeChunk = typeof knowledgeChunks.$inferSelect;
+export type KnowledgeSource = typeof knowledgeSources.$inferSelect
+export type KnowledgeChunk = typeof knowledgeChunks.$inferSelect
