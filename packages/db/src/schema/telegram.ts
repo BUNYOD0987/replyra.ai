@@ -18,4 +18,16 @@ export const telegramBots = pgTable("telegram_bots", {
   status: text("status").default("active").notNull(),
 });
 
+/**
+ * Outbound send ledger — one row per successfully delivered Telegram message,
+ * keyed by the BullMQ job id (`tg-out:<jobId>`). A retry that finds its row
+ * here must NOT resend (telegram-outbound.worker.ts).
+ */
+export const telegramOutboundSends = pgTable("telegram_outbound_sends", {
+  jobId: text("job_id").primaryKey(),
+  conversationId: text("conversation_id"),
+  sentAt: timestamp("sent_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 export type TelegramBot = typeof telegramBots.$inferSelect;
+export type TelegramOutboundSend = typeof telegramOutboundSends.$inferSelect;
