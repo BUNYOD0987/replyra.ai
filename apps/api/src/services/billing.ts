@@ -166,49 +166,67 @@ export function isValidTransition(from: PaymentState, to: PaymentState): boolean
 /**
  * Activate (or extend) the workspace subscription for a plan.
  * Idempotent: if the subscription is already on this plan and active, no-op.
+ *
+ * `subscriptions.plan` is the SOURCE OF TRUTH for the workspace plan.
+ * `workspaces.plan` is a denormalized cache of it and is updated in the SAME
+ * transaction — never write one without the other. (The only other writer of
+ * workspaces.plan is the signup hook in lib/auth.ts, which seeds "free" for a
+ * brand-new workspace with no subscription.)
  */
 export async function activateSubscription(workspaceId: string, planId: PlanId) {
   const plan = getPlan(planId)
   if (!plan) throw new Error(`UNKNOWN_PLAN:${planId}`)
 
-  const existing = await db
-    .select()
-    .from(schema.subscriptions)
-    .where(eq(schema.subscriptions.workspaceId, workspaceId))
-    .limit(1)
-
   const periodEnd = new Date(Date.now() + BILLING_PERIOD_DAYS * 24 * 60 * 60 * 1000)
 
-  if (existing[0]) {
-    // Only update if the plan changed or the period ended
-    const sub = existing[0]
-    if (
-      sub.plan === planId &&
-      sub.status === "active" &&
-      sub.periodEnd &&
-      sub.periodEnd > new Date()
-    ) {
-      return sub // idempotent — already active on this plan
-    }
-    const [updated] = await db
-      .update(schema.subscriptions)
-      .set({ plan: planId, status: "active", messageQuota: plan.messageQuota, periodEnd })
-      .where(eq(schema.subscriptions.id, sub.id))
-      .returning()
-    return updated
-  }
+  return db.transaction(async (tx) => {
+    const existing = await tx
+      .select()
+      .from(schema.subscriptions)
+      .where(eq(schema.subscriptions.workspaceId, workspaceId))
+      .limit(1)
 
-  const [created] = await db
-    .insert(schema.subscriptions)
-    .values({
-      workspaceId,
-      plan: planId,
-      status: "active",
-      messageQuota: plan.messageQuota,
-      periodEnd,
-    })
-    .returning()
-  return created
+    let subscription: typeof schema.subscriptions.$inferSelect
+    if (existing[0]) {
+      const sub = existing[0]
+      if (
+        sub.plan === planId &&
+        sub.status === "active" &&
+        sub.periodEnd &&
+        sub.periodEnd > new Date()
+      ) {
+        subscription = sub // idempotent — already active on this plan
+      } else {
+        const [updated] = await tx
+          .update(schema.subscriptions)
+          .set({ plan: planId, status: "active", messageQuota: plan.messageQuota, periodEnd })
+          .where(eq(schema.subscriptions.id, sub.id))
+          .returning()
+        subscription = updated
+      }
+    } else {
+      const [created] = await tx
+        .insert(schema.subscriptions)
+        .values({
+          workspaceId,
+          plan: planId,
+          status: "active",
+          messageQuota: plan.messageQuota,
+          periodEnd,
+        })
+        .returning()
+      subscription = created
+    }
+
+    // Sync the denormalized cache (also on the idempotent path, so any
+    // pre-existing drift self-heals on the next activation).
+    await tx
+      .update(schema.workspaces)
+      .set({ plan: subscription.plan })
+      .where(eq(schema.workspaces.id, workspaceId))
+
+    return subscription
+  })
 }
 
 /** Get the active subscription for a workspace, or a free default. */
