@@ -13,6 +13,7 @@ import {
   loadInstagramConversation,
   saveInstagramMessage,
 } from "../services/instagram-conversation";
+import { syncLeadIfNew } from "../services/crm-sync";
 
 /** Inbound Instagram DM → agent reply → persist → enqueue outbound.
  *  Mirrors telegram-inbound.worker.ts; only the channel + id fields differ. */
@@ -38,6 +39,8 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
     d.senderName,
   );
   await saveInstagramMessage(conv.id, "user", d.text);
+  // Best-effort CRM sync (idempotent — fires only on first message).
+  await syncLeadIfNew(conv, d.text);
 
   // Enable the knowledge tool only if the workspace has a ready source.
   const [kb] = await db

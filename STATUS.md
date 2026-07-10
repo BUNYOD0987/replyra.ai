@@ -18,6 +18,7 @@
 | 7 Биллинг | ✅ | Click + Payme вебхуки (mock/sandbox), тарифы (`packages/shared/plans.ts`), квоты, checkout UI |
 | **5b Instagram** | 🟡 **код готов, ждёт App Review** | Meta Graph API, OAuth-флоу, webhook (HMAC-SHA256), очереди, воркеры, UI |
 | **5c WhatsApp** | 🟡 **код готов, ждёт App Review** | WhatsApp Cloud API, OAuth, webhook, Send API, воркеры, UI. Общий `services/meta.ts` (HMAC) для IG+WA |
+| **5d Bitrix24 CRM** | ✅ **код готов** | Webhook-based (нет OAuth/Review), авто-создание лидов из всех каналов, CRM Kanban, crmLeadId идемпотентность |
 | **8 Prod hardening** | ⬜ **следующая** | деплой, S3, мониторинг |
 
 Все фазы 0–7 запушены в `origin/main` (`BUNYOD0987/better-than-zowy-ai`).

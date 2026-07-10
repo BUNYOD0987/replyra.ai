@@ -13,6 +13,7 @@ import {
   loadTelegramConversation,
   saveTelegramMessage,
 } from "../services/telegram-conversation";
+import { syncLeadIfNew } from "../services/crm-sync";
 
 /** Inbound Telegram message → agent reply → persist → enqueue outbound. */
 export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
@@ -37,6 +38,8 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     d.contactName,
   );
   await saveTelegramMessage(conv.id, "user", d.text);
+  // Best-effort CRM sync (idempotent — fires only on first message).
+  await syncLeadIfNew(conv, d.text);
 
   // Enable the knowledge tool only if the workspace has a ready source.
   const [kb] = await db

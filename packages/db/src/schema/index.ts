@@ -10,5 +10,6 @@ export * from "./knowledge";
 export * from "./telegram";
 export * from "./instagram";
 export * from "./whatsapp";
+export * from "./bitrix24";
 export * from "./billing";
 export * from "./audit";
