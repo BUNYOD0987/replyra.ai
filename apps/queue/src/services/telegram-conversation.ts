@@ -65,21 +65,35 @@ function textFromParts(partsJson: string): string {
   }
 }
 
+/**
+ * Persist a message and bump the conversation's lastMessageAt atomically.
+ * `dedupeKey` (unique column) makes the write idempotent under BullMQ retries:
+ * a duplicate insert is a no-op (ON CONFLICT DO NOTHING) and skips the bump.
+ */
 export async function saveTelegramMessage(
   conversationId: string,
   role: string,
   text: string,
-  tokens: { tokensIn: number; tokensOut: number } = { tokensIn: 0, tokensOut: 0 },
-) {
-  await db.insert(schema.messages).values({
-    conversationId,
-    role,
-    partsJson: JSON.stringify([{ type: "text", text }]),
-    tokensIn: tokens.tokensIn,
-    tokensOut: tokens.tokensOut,
+  opts: { tokensIn?: number; tokensOut?: number; dedupeKey?: string } = {},
+): Promise<{ inserted: boolean }> {
+  return db.transaction(async (tx) => {
+    const rows = await tx
+      .insert(schema.messages)
+      .values({
+        conversationId,
+        role,
+        partsJson: JSON.stringify([{ type: "text", text }]),
+        tokensIn: opts.tokensIn ?? 0,
+        tokensOut: opts.tokensOut ?? 0,
+        dedupeKey: opts.dedupeKey,
+      })
+      .onConflictDoNothing({ target: schema.messages.dedupeKey })
+      .returning({ id: schema.messages.id });
+    if (rows.length === 0) return { inserted: false }; // retry duplicate — already saved
+    await tx
+      .update(schema.conversations)
+      .set({ lastMessageAt: new Date() })
+      .where(eq(schema.conversations.id, conversationId));
+    return { inserted: true };
   });
-  await db
-    .update(schema.conversations)
-    .set({ lastMessageAt: new Date() })
-    .where(eq(schema.conversations.id, conversationId));
 }
