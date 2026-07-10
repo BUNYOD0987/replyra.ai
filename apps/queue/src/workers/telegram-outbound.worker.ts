@@ -15,6 +15,20 @@ export function makeOutboundProcessor(getWorker: () => Worker) {
     job: Job,
   ): Promise<{ ok: true }> {
     const d = telegramOutboundPayload.parse(job.data);
+    const sendKey = `tg-out:${job.id}`;
+
+    // sendMessage is not idempotent on Telegram's side. The ledger row written
+    // after a successful send makes a retried job (e.g. worker crashed or lost
+    // its lock post-send) a no-op instead of a duplicate chat message. Residual
+    // window: a crash between Telegram's ack and the insert below can still
+    // resend once — unavoidable without provider-side idempotency keys.
+    const [already] = await db
+      .select({ jobId: schema.telegramOutboundSends.jobId })
+      .from(schema.telegramOutboundSends)
+      .where(eq(schema.telegramOutboundSends.jobId, sendKey))
+      .limit(1);
+    if (already) return { ok: true };
+
     const [rec] = await db
       .select()
       .from(schema.telegramBots)
@@ -33,6 +47,11 @@ export function makeOutboundProcessor(getWorker: () => Worker) {
       }
       throw e;
     }
+
+    await db
+      .insert(schema.telegramOutboundSends)
+      .values({ jobId: sendKey, conversationId: d.conversationId })
+      .onConflictDoNothing();
     return { ok: true };
   };
 }
