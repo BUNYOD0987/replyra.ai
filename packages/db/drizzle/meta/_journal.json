@@ -8,6 +8,13 @@
       "when": 1783179707188,
       "tag": "0000_calm_zombie",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1783694971409,
+      "tag": "0001_organic_giant_man",
+      "breakpoints": true
     }
   ]
 }
