@@ -28,7 +28,9 @@ export const knowledgeChunks = pgTable(
     sourceId: text("source_id")
       .notNull()
       .references(() => knowledgeSources.id, { onDelete: "cascade" }),
-    workspaceId: text("workspace_id").notNull(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
     content: text("content").notNull(),
     embedding: vector("embedding", { dimensions: 1536 }),
     chunkIndex: integer("chunk_index").notNull(),
