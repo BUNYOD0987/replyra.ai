@@ -99,6 +99,21 @@ export const clickModule = new Elysia({ prefix: "/billing/click", tags: ["billin
       })
       if (!session) return clickResponse(set, body, -5, "Order not found")
 
+      // Atomically claim the session (conditional UPDATE ... WHERE status =
+      // 'pending' RETURNING) BEFORE creating the payment row. This closes the
+      // race where two concurrent prepare calls both pass the pending-session
+      // check above and both insert a payment: only the caller that wins the
+      // claim proceeds to createPayment; the loser falls back to the same
+      // idempotent-replay response used for a retried request.
+      const claimed = await consumeCheckoutSession(session.id)
+      if (!claimed) {
+        const existing = await findPayment("click", externalId)
+        if (existing) {
+          return clickResponse(set, body, 0, "Success", { prepareId: existing.id })
+        }
+        return clickResponse(set, body, -5, "Order not found")
+      }
+
       const payment = await createPayment({
         workspaceId,
         provider: "click",
@@ -106,7 +121,6 @@ export const clickModule = new Elysia({ prefix: "/billing/click", tags: ["billin
         externalId,
         planId: plan.id,
       })
-      await consumeCheckoutSession(session.id)
 
       return clickResponse(set, body, 0, "Success", { prepareId: payment.id })
     },
