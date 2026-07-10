@@ -1,5 +1,5 @@
-import { pgTable, text, integer, timestamp } from "drizzle-orm/pg-core";
-import { workspaces } from "./workspaces";
+import { integer, pgTable, text, timestamp } from "drizzle-orm/pg-core"
+import { workspaces } from "./workspaces"
 
 /* ── Billing ──────────────────────────────────────── */
 
@@ -14,7 +14,22 @@ export const subscriptions = pgTable("subscriptions", {
   status: text("status").default("active").notNull(),
   messageQuota: integer("message_quota").default(0).notNull(),
   periodEnd: timestamp("period_end", { withTimezone: true }),
-});
+})
+
+export const checkoutSessions = pgTable("checkout_sessions", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  workspaceId: text("workspace_id")
+    .notNull()
+    .references(() => workspaces.id, { onDelete: "cascade" }),
+  planId: text("plan_id").notNull(), // pro | business (paid plans only)
+  provider: text("provider").notNull(), // click | payme
+  amount: integer("amount").notNull(), // in tiyin (1/100 UZS)
+  status: text("status").default("pending").notNull(), // pending | consumed
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+})
 
 export const payments = pgTable("payments", {
   id: text("id")
@@ -30,10 +45,8 @@ export const payments = pgTable("payments", {
   externalId: text("external_id"),
   externalTime: timestamp("external_time", { withTimezone: true }),
   metaJson: text("meta_json"),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .defaultNow()
-    .notNull(),
-});
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+})
 
 export const usageEvents = pgTable("usage_events", {
   id: text("id")
@@ -45,11 +58,10 @@ export const usageEvents = pgTable("usage_events", {
   kind: text("kind").notNull(), // message | embedding | ingestion
   qty: integer("qty").default(1).notNull(),
   metaJson: text("meta_json"),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .defaultNow()
-    .notNull(),
-});
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+})
 
-export type Subscription = typeof subscriptions.$inferSelect;
-export type Payment = typeof payments.$inferSelect;
-export type UsageEvent = typeof usageEvents.$inferSelect;
+export type Subscription = typeof subscriptions.$inferSelect
+export type CheckoutSession = typeof checkoutSessions.$inferSelect
+export type Payment = typeof payments.$inferSelect
+export type UsageEvent = typeof usageEvents.$inferSelect
