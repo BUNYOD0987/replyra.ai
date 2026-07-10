@@ -1,13 +1,15 @@
-import { Elysia } from "elysia";
+import { db, schema } from "@linza/db"
+import { type PlanId, getPlan, planPriceTiyin } from "@linza/shared"
+import { eq } from "drizzle-orm"
+import { Elysia } from "elysia"
 import {
+  activateSubscription,
+  consumeCheckoutSession,
   createPayment,
   findPayment,
+  findPendingCheckoutSession,
   transitionPayment,
-  activateSubscription,
-} from "../../services/billing";
-import { getPlan, planPriceTiyin, type PlanId } from "@linza/shared";
-import { db, schema } from "@linza/db";
-import { eq } from "drizzle-orm";
+} from "../../services/billing"
 
 /**
  * Payme Merchant JSON-RPC 2.0 endpoint.
@@ -30,68 +32,80 @@ export const paymeModule = new Elysia({ prefix: "/billing/payme", tags: ["billin
     // --- Basic auth: Paycom:{PAYME_KEY} ---
     // Fail closed: without a configured key, Basic auth is the only gate on a
     // webhook that activates paid subscriptions — never accept when unset.
-    const paymeKey = process.env.PAYME_KEY;
-    const authHeader = request.headers.get("authorization") ?? "";
+    const paymeKey = process.env.PAYME_KEY
+    const authHeader = request.headers.get("authorization") ?? ""
     const expected = paymeKey
       ? `Basic ${Buffer.from(`Paycom:${paymeKey}`).toString("base64")}`
-      : null;
+      : null
     if (!expected || authHeader !== expected) {
-      set.status = 200; // Payme expects 200 with error body, not 401
-      return paymeError(null, -32504, "Insufficient privilege to perform this method.");
+      set.status = 200 // Payme expects 200 with error body, not 401
+      return paymeError(null, -32504, "Insufficient privilege to perform this method.")
     }
 
-    const body = await request.json().catch(() => null);
+    const body = await request.json().catch(() => null)
     if (!body || typeof body.method !== "string") {
-      return paymeError(body?.id ?? null, -32600, "Invalid JSON-RPC request.");
+      return paymeError(body?.id ?? null, -32600, "Invalid JSON-RPC request.")
     }
 
-    const { method, params, id } = body;
+    const { method, params, id } = body
 
     try {
       switch (method) {
         case "CheckPerformTransaction":
-          return await handleCheckPerform(params, id);
+          return await handleCheckPerform(params, id)
         case "CreateTransaction":
-          return await handleCreate(params, id);
+          return await handleCreate(params, id)
         case "PerformTransaction":
-          return await handlePerform(params, id);
+          return await handlePerform(params, id)
         case "CancelTransaction":
-          return await handleCancel(params, id);
+          return await handleCancel(params, id)
         case "CheckTransaction":
-          return await handleCheck(params, id);
+          return await handleCheck(params, id)
         case "GetStatement":
-          return await handleStatement(params, id);
+          return await handleStatement(params, id)
         default:
-          return paymeError(id, -32601, "Method not found.");
+          return paymeError(id, -32601, "Method not found.")
       }
     } catch (err) {
-      console.error("[payme]", method, err);
-      return paymeError(id, -31099, "Internal error.");
+      console.error("[payme]", method, err)
+      return paymeError(id, -31099, "Internal error.")
     }
-  });
+  })
 
 // --- Handlers ---
 
-type PaymeParams = Record<string, unknown>;
+type PaymeParams = Record<string, unknown>
 
 async function handleCheckPerform(params: PaymeParams, id: string) {
-  const amount = Number(params.amount ?? 0);
-  const planId = parsePlanFromAccount(params.account);
+  const amount = Number(params.amount ?? 0)
+  const planId = parsePlanFromAccount(params.account)
 
-  if (!planId) return paymeError(id, -31099, "Invalid account.");
-  const plan = getPlan(planId);
-  if (!plan) return paymeError(id, -31050, "Plan not found.");
+  if (!planId) return paymeError(id, -31099, "Invalid account.")
+  const plan = getPlan(planId)
+  if (!plan) return paymeError(id, -31050, "Plan not found.")
 
   if (amount !== planPriceTiyin(plan)) {
-    return paymeError(id, -31001, "Incorrect amount.");
+    return paymeError(id, -31001, "Incorrect amount.")
   }
 
-  return { jsonrpc: "2.0", id, result: { allow: true, detail: {} } };
+  // Only allow transactions that match a pending checkout session created by
+  // an authenticated user. A leaked PAYME_KEY alone must not be enough to
+  // activate subscriptions for arbitrary workspace ids.
+  const workspaceId = parseWorkspaceFromAccount(params.account)
+  if (!workspaceId) return paymeError(id, -31099, "Invalid account.")
+  const session = await findPendingCheckoutSession({
+    workspaceId,
+    planId,
+    provider: "payme",
+  })
+  if (!session) return paymeError(id, -31050, "Order not found.")
+
+  return { jsonrpc: "2.0", id, result: { allow: true, detail: {} } }
 }
 
 async function handleCreate(params: PaymeParams, id: string) {
-  const externalId = String(params.id ?? "");
-  const existing = await findPayment("payme", externalId);
+  const externalId = String(params.id ?? "")
+  const existing = await findPayment("payme", externalId)
   if (existing) {
     // Idempotent: return the existing transaction
     return {
@@ -102,22 +116,37 @@ async function handleCreate(params: PaymeParams, id: string) {
         transaction: existing.id,
         state: stateToPaymeState(existing.status),
       },
-    };
+    }
   }
 
-  const planId = parsePlanFromAccount(params.account);
-  if (!planId) return paymeError(id, -31099, "Invalid account.");
+  const planId = parsePlanFromAccount(params.account)
+  if (!planId) return paymeError(id, -31099, "Invalid account.")
+  const workspaceId = parseWorkspaceFromAccount(params.account)
+  if (!workspaceId) return paymeError(id, -31099, "Invalid account.")
 
-  const workspaceId = String((params.account as Record<string, string>)?.workspace ?? "");
-  const plan = getPlan(planId);
-  if (!plan) return paymeError(id, -31050, "Plan not found.");
+  const plan = getPlan(planId)
+  if (!plan) return paymeError(id, -31050, "Plan not found.")
+
+  // Same gate as CheckPerformTransaction: a payment may only be created
+  // against a pending checkout session (see services/billing.ts).
+  const session = await findPendingCheckoutSession({
+    workspaceId,
+    planId,
+    provider: "payme",
+  })
+  if (!session) return paymeError(id, -31050, "Order not found.")
+  if (Number(params.amount ?? 0) !== session.amount) {
+    return paymeError(id, -31001, "Incorrect amount.")
+  }
+
   const payment = await createPayment({
     workspaceId,
     provider: "payme",
     amountUZS: plan.priceUZS,
     externalId,
     planId,
-  });
+  })
+  await consumeCheckoutSession(session.id)
 
   return {
     jsonrpc: "2.0",
@@ -127,84 +156,92 @@ async function handleCreate(params: PaymeParams, id: string) {
       transaction: payment.id,
       state: 1, // Created
     },
-  };
+  }
 }
 
 async function handlePerform(params: PaymeParams, id: string) {
-  const externalId = String(params.id ?? "");
-  const paymentId = String(params.transaction ?? "");
-  const payment = await findPayment("payme", externalId);
-  const target = payment ?? (await findPaymentById(paymentId));
+  const externalId = String(params.id ?? "")
+  const paymentId = String(params.transaction ?? "")
+  const payment = await findPayment("payme", externalId)
+  const target = payment ?? (await findPaymentById(paymentId))
 
-  if (!target) return paymeError(id, -31003, "Transaction not found.");
+  if (!target) return paymeError(id, -31003, "Transaction not found.")
 
   // Idempotent: if already performed, return existing result
   if (target.status === "performed") {
     return {
       jsonrpc: "2.0",
       id,
-      result: { perform_time: target.externalTime?.getTime() ?? Date.now(), transaction: target.id, state: 2 },
-    };
+      result: {
+        perform_time: target.externalTime?.getTime() ?? Date.now(),
+        transaction: target.id,
+        state: 2,
+      },
+    }
   }
 
-  const updated = await transitionPayment(target.id, "performing");
-  await transitionPayment(updated.id, "performed");
+  const updated = await transitionPayment(target.id, "performing")
+  await transitionPayment(updated.id, "performed")
 
   // Activate the subscription
-  const planId = parsePlanFromMeta(target.metaJson);
-  if (planId) await activateSubscription(target.workspaceId, planId);
+  const planId = parsePlanFromMeta(target.metaJson)
+  if (planId) await activateSubscription(target.workspaceId, planId)
 
   return {
     jsonrpc: "2.0",
     id,
     result: { perform_time: Date.now(), transaction: target.id, state: 2 },
-  };
+  }
 }
 
 async function handleCancel(params: PaymeParams, id: string) {
-  const paymentId = String(params.transaction ?? "");
-  const target = await findPaymentById(paymentId);
-  if (!target) return paymeError(id, -31003, "Transaction not found.");
+  const paymentId = String(params.transaction ?? "")
+  const target = await findPaymentById(paymentId)
+  if (!target) return paymeError(id, -31003, "Transaction not found.")
 
   if (target.status === "cancelled") {
     return {
       jsonrpc: "2.0",
       id,
-      result: { cancel_time: target.externalTime?.getTime() ?? Date.now(), transaction: target.id, state: -2 },
-    };
+      result: {
+        cancel_time: target.externalTime?.getTime() ?? Date.now(),
+        transaction: target.id,
+        state: -2,
+      },
+    }
   }
 
-  const updated = await transitionPayment(target.id, "cancelling");
-  await transitionPayment(updated.id, "cancelled");
+  const updated = await transitionPayment(target.id, "cancelling")
+  await transitionPayment(updated.id, "cancelled")
 
   return {
     jsonrpc: "2.0",
     id,
     result: { cancel_time: Date.now(), transaction: target.id, state: -2 },
-  };
+  }
 }
 
 async function handleCheck(params: PaymeParams, id: string) {
-  const target = await findPaymentById(String(params.transaction ?? ""));
-  if (!target) return paymeError(id, -31003, "Transaction not found.");
+  const target = await findPaymentById(String(params.transaction ?? ""))
+  if (!target) return paymeError(id, -31003, "Transaction not found.")
 
   return {
     jsonrpc: "2.0",
     id,
     result: {
       create_time: target.createdAt.getTime(),
-      perform_time: target.status === "performed" ? target.externalTime?.getTime() ?? 0 : 0,
-      cancel_time: target.status === "cancelled" ? target.externalTime?.getTime() ?? 0 : 0,
+      perform_time: target.status === "performed" ? (target.externalTime?.getTime() ?? 0) : 0,
+      cancel_time: target.status === "cancelled" ? (target.externalTime?.getTime() ?? 0) : 0,
       amount: target.amount,
       state: stateToPaymeState(target.status),
       reason: null,
     },
-  };
+  }
 }
 
 async function handleStatement(_params: PaymeParams, id: string) {
   // Minimal implementation: return empty list (Payme reconciles via CheckTransaction)
-  return { jsonrpc: "2.0", id, result: { transactions: [] } };
+  return { jsonrpc: "2.0", id, result: { transactions: [] } }
 }
 
 // --- Helpers ---
@@ -214,40 +251,46 @@ function paymeError(id: string | null, code: number, message: string) {
     jsonrpc: "2.0",
     id,
     error: { code, message, data: null },
-  };
+  }
 }
 
 function parsePlanFromAccount(account: unknown): PlanId | null {
-  if (!account || typeof account !== "object") return null;
-  const plan = (account as Record<string, string>)?.plan;
-  return (plan as PlanId) ?? null;
+  if (!account || typeof account !== "object") return null
+  const plan = (account as Record<string, string>)?.plan
+  return (plan as PlanId) ?? null
+}
+
+function parseWorkspaceFromAccount(account: unknown): string | null {
+  if (!account || typeof account !== "object") return null
+  const ws = (account as Record<string, unknown>).workspace
+  return typeof ws === "string" && ws.length > 0 ? ws : null
 }
 
 function parsePlanFromMeta(metaJson: string | null): PlanId | null {
-  if (!metaJson) return null;
+  if (!metaJson) return null
   try {
-    const meta = JSON.parse(metaJson);
-    return (meta.planId as PlanId) ?? null;
+    const meta = JSON.parse(metaJson)
+    return (meta.planId as PlanId) ?? null
   } catch {
-    return null;
+    return null
   }
 }
 
 function stateToPaymeState(status: string): number {
   switch (status) {
-    case "created": return 1;
-    case "performed": return 2;
-    case "cancelled": return -2;
-    default: return 1;
+    case "created":
+      return 1
+    case "performed":
+      return 2
+    case "cancelled":
+      return -2
+    default:
+      return 1
   }
 }
 
 // Direct DB access helper for handlers that resolve by internal payment id.
 async function findPaymentById(id: string) {
-  const rows = await db
-    .select()
-    .from(schema.payments)
-    .where(eq(schema.payments.id, id))
-    .limit(1);
-  return rows[0] ?? null;
+  const rows = await db.select().from(schema.payments).where(eq(schema.payments.id, id)).limit(1)
+  return rows[0] ?? null
 }
