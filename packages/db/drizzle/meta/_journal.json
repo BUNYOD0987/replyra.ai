@@ -15,6 +15,13 @@
       "when": 1783694971409,
       "tag": "0001_organic_giant_man",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1783696225547,
+      "tag": "0002_wet_whirlwind",
+      "breakpoints": true
     }
   ]
 }

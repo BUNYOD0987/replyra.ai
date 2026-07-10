@@ -37,6 +37,8 @@ export const messages = pgTable("messages", {
   partsJson: text("parts_json").notNull(), // UIMessage parts (AI SDK v7)
   tokensIn: integer("tokens_in").default(0).notNull(),
   tokensOut: integer("tokens_out").default(0).notNull(),
+  /** Idempotency key (e.g. `tg-in:<jobId>:user`) — dedupes queue-job retries. */
+  dedupeKey: text("dedupe_key").unique(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),

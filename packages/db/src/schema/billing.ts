@@ -58,6 +58,8 @@ export const usageEvents = pgTable("usage_events", {
   kind: text("kind").notNull(), // message | embedding | ingestion
   qty: integer("qty").default(1).notNull(),
   metaJson: text("meta_json"),
+  /** Idempotency key (e.g. `tg-in:<jobId>`) — dedupes queue-job retries. */
+  dedupeKey: text("dedupe_key").unique(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 })
 
