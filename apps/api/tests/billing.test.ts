@@ -166,8 +166,29 @@ test("Payme: wrong auth → -32504", async () => {
   expect(out.error.code).toBe(-32504)
 })
 
+test("Payme: CheckPerform without a checkout session → -31050", async () => {
+  const out = await paymePost({
+    jsonrpc: "2.0",
+    id: "n1",
+    method: "CheckPerformTransaction",
+    params: { amount: PRO_TIYIN, account: acct() },
+  })
+  expect(out.error.code).toBe(-31050)
+})
+
+test("Payme: CreateTransaction without a checkout session → -31050", async () => {
+  const out = await paymePost({
+    jsonrpc: "2.0",
+    id: "n2",
+    method: "CreateTransaction",
+    params: { id: `PAYME-NOSESS-${Date.now()}`, time: 1, amount: PRO_TIYIN, account: acct() },
+  })
+  expect(out.error.code).toBe(-31050)
+})
+
 test("Payme: CheckPerform → allow, Create → state 1, Perform → state 2 + sub active (idempotent replay)", async () => {
   const txnId = "PAYME-TXN-2001"
+  await checkout("payme")
 
   const check = await paymePost({
     jsonrpc: "2.0",
