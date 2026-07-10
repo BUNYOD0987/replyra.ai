@@ -433,6 +433,7 @@
       "telegram": { "name": "Telegram", "desc": "Через токен бота" },
       "whatsapp": { "name": "WhatsApp", "desc": "WhatsApp Business API" },
       "instagram": { "name": "Instagram", "desc": "Прямые сообщения" },
+      "bitrix24": { "name": "Bitrix24 CRM", "desc": "Авто-создание лидов" },
       "messenger": { "name": "Messenger", "desc": "Ваша страница Facebook" },
       "widget": { "name": "Виджет сайта", "desc": "Embed-кодом" },
       "api": { "name": "REST API", "desc": "Для кастомной интеграции" }

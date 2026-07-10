@@ -14,10 +14,13 @@ export const conversations = pgTable("conversations", {
   agentId: text("agent_id")
     .notNull()
     .references(() => agents.id, { onDelete: "cascade" }),
-  channel: text("channel").notNull(), // web | telegram | playground
+  channel: text("channel").notNull(), // web | telegram | instagram | whatsapp
   externalChatId: text("external_chat_id"),
   contactName: text("contact_name"),
   status: text("status").default("active").notNull(),
+  // Bitrix24 lead id once the conversation has been synced to CRM. Doubles as
+  // an idempotency guard: sync only fires when this is null.
+  crmLeadId: text("crm_lead_id"),
   startedAt: timestamp("started_at", { withTimezone: true })
     .defaultNow()
     .notNull(),

@@ -16,7 +16,24 @@ import {
  * across processes — fine for a single API instance (dev / small prod).
  */
 const CACHE_TTL_MS = 30_000;
-const cache = new Map<string, { at: number; data: unknown }>();
+
+type OverviewData = {
+  kpis: {
+    chats: number;
+    contacts: number;
+    activeAgents: number;
+    avgLatencySec: number | null;
+    deltas: { chats: number };
+  };
+  trend: { day: string; count: number }[];
+  activity: {
+    type: string;
+    label: string;
+    at: string;
+    channel?: string;
+  }[];
+};
+const cache = new Map<string, { at: number; data: OverviewData }>();
 
 export const metricsModule = new Elysia({ prefix: "/metrics", tags: ["metrics"] })
   .use(authPlugin)
@@ -37,7 +54,7 @@ export const metricsModule = new Elysia({ prefix: "/metrics", tags: ["metrics"] 
         getConversationTrend(ws.id, 14),
         getRecentActivity(ws.id, 8),
       ]);
-      const data = {
+      const data: OverviewData = {
         kpis: {
           chats: kpis.chats,
           contacts: kpis.contacts,
