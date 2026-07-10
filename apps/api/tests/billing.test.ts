@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto"
 import { db, schema } from "@linza/db"
 import { eq } from "drizzle-orm"
+import { activateSubscription } from "../src/services/billing"
 import {
   API_URL,
   afterAll,
@@ -134,6 +135,11 @@ test("Click: prepare → complete activates exactly one subscription; replay is 
     .where(eq(schema.subscriptions.workspaceId, wsId))
   expect(subs.length).toBe(1)
   expect(subs[0].plan).toBe("pro")
+
+  // workspaces.plan is a denormalized cache of subscriptions.plan (source of
+  // truth) and must be updated in the same transaction.
+  const ws = await db.select().from(schema.workspaces).where(eq(schema.workspaces.id, wsId))
+  expect(ws[0].plan).toBe("pro")
 })
 
 test("Click: prepare with wrong action → -3 (action not found)", async () => {
@@ -263,4 +269,18 @@ test("Payme: CheckPerform with wrong amount → -31001", async () => {
     params: { amount: 123, account: acct() },
   })
   expect(out.error.code).toBe(-31001)
+})
+
+/* ── Plan denormalization (subscriptions = source of truth) ── */
+
+test("activateSubscription keeps workspaces.plan in sync with subscriptions.plan", async () => {
+  await activateSubscription(wsId, "business")
+
+  const subs = await db
+    .select()
+    .from(schema.subscriptions)
+    .where(eq(schema.subscriptions.workspaceId, wsId))
+  const ws = await db.select().from(schema.workspaces).where(eq(schema.workspaces.id, wsId))
+  expect(subs[0].plan).toBe("business")
+  expect(ws[0].plan).toBe("business")
 })
