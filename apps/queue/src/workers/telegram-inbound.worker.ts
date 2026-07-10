@@ -36,7 +36,13 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     d.chatId,
     d.contactName,
   );
-  await saveTelegramMessage(conv.id, "user", d.text);
+  // All writes below are idempotent per BullMQ job: retries after a mid-flight
+  // failure (e.g. generateAgentReply throwing) must not duplicate the user
+  // message, the assistant message, the usage event, or the outbound job.
+  const jobKey = String(job.id);
+  await saveTelegramMessage(conv.id, "user", d.text, {
+    dedupeKey: `tg-in:${jobKey}:user`,
+  });
 
   // Enable the knowledge tool only if the workspace has a ready source.
   const [kb] = await db
@@ -68,12 +74,17 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   await saveTelegramMessage(conv.id, "assistant", reply.text, {
     tokensIn: reply.usage.inputTokens,
     tokensOut: reply.usage.outputTokens,
+    dedupeKey: `tg-in:${jobKey}:assistant`,
   });
-  await db.insert(schema.usageEvents).values({
-    workspaceId: d.workspaceId,
-    kind: "message",
-    qty: reply.usage.inputTokens + reply.usage.outputTokens,
-  });
+  await db
+    .insert(schema.usageEvents)
+    .values({
+      workspaceId: d.workspaceId,
+      kind: "message",
+      qty: reply.usage.inputTokens + reply.usage.outputTokens,
+      dedupeKey: `tg-in:${jobKey}`,
+    })
+    .onConflictDoNothing({ target: schema.usageEvents.dedupeKey });
 
   const out: TelegramOutboundPayload = {
     botId: d.botId,
@@ -81,6 +92,11 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     conversationId: conv.id,
     text: reply.text,
   };
-  await getQueue(QUEUE.telegramOutbound).add("outbound", out);
+  // Deterministic jobId: BullMQ ignores an add() whose jobId already exists,
+  // so a retried inbound job cannot enqueue a second outbound send. Dash, not
+  // colon — BullMQ rejects custom ids containing ":".
+  await getQueue(QUEUE.telegramOutbound).add("outbound", out, {
+    jobId: `in-${jobKey}`,
+  });
   return { ok: true };
 }
