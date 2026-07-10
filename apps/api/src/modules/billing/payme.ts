@@ -139,6 +139,29 @@ async function handleCreate(params: PaymeParams, id: string) {
     return paymeError(id, -31001, "Incorrect amount.")
   }
 
+  // Atomically claim the session (conditional UPDATE ... WHERE status =
+  // 'pending' RETURNING) BEFORE creating the payment row. This closes the
+  // race where two concurrent CreateTransaction calls both pass the
+  // pending-session check above and both insert a payment: only the caller
+  // that wins the claim proceeds to createPayment; the loser falls back to
+  // the same idempotent-replay response used for a retried request.
+  const claimed = await consumeCheckoutSession(session.id)
+  if (!claimed) {
+    const existing = await findPayment("payme", externalId)
+    if (existing) {
+      return {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          create_time: existing.externalTime?.getTime() ?? Date.now(),
+          transaction: existing.id,
+          state: stateToPaymeState(existing.status),
+        },
+      }
+    }
+    return paymeError(id, -31050, "Order not found.")
+  }
+
   const payment = await createPayment({
     workspaceId,
     provider: "payme",
@@ -146,7 +169,6 @@ async function handleCreate(params: PaymeParams, id: string) {
     externalId,
     planId,
   })
-  await consumeCheckoutSession(session.id)
 
   return {
     jsonrpc: "2.0",
