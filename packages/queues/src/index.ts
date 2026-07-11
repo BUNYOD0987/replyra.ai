@@ -9,5 +9,5 @@ export {
   maintenancePayload,
   type MaintenancePayload,
 } from "./payloads";
-export { getQueue, DEFAULT_JOB_OPTIONS } from "./producer";
+export { getQueue, closeQueues, DEFAULT_JOB_OPTIONS } from "./producer";
 export { producerConnection } from "./connection";

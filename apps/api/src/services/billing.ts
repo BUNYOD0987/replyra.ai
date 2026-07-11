@@ -1,6 +1,6 @@
-import { eq, and, sql } from "drizzle-orm";
-import { db, schema } from "@linza/db";
-import { getPlan, type PlanId, BILLING_PERIOD_DAYS } from "@linza/shared";
+import { db, schema } from "@linza/db"
+import { BILLING_PERIOD_DAYS, type PlanId, getPlan, planPriceTiyin } from "@linza/shared"
+import { and, desc, eq, gt, sql } from "drizzle-orm"
 
 /**
  * Payment state machine (shared by Payme and Click).
@@ -19,31 +19,26 @@ export const PAYMENT_STATES = [
   "performed",
   "cancelling",
   "cancelled",
-] as const;
-export type PaymentState = (typeof PAYMENT_STATES)[number];
+] as const
+export type PaymentState = (typeof PAYMENT_STATES)[number]
 
 /** Find a payment by provider + external transaction id (idempotency key). */
 export async function findPayment(provider: string, externalId: string) {
   const rows = await db
     .select()
     .from(schema.payments)
-    .where(
-      and(
-        eq(schema.payments.provider, provider),
-        eq(schema.payments.externalId, externalId),
-      ),
-    )
-    .limit(1);
-  return rows[0] ?? null;
+    .where(and(eq(schema.payments.provider, provider), eq(schema.payments.externalId, externalId)))
+    .limit(1)
+  return rows[0] ?? null
 }
 
 /** Create a payment in the "created" state. */
 export async function createPayment(args: {
-  workspaceId: string;
-  provider: "click" | "payme";
-  amountUZS: number;
-  externalId: string;
-  planId: PlanId;
+  workspaceId: string
+  provider: "click" | "payme"
+  amountUZS: number
+  externalId: string
+  planId: PlanId
 }) {
   const [payment] = await db
     .insert(schema.payments)
@@ -56,8 +51,78 @@ export async function createPayment(args: {
       externalId: args.externalId,
       metaJson: JSON.stringify({ planId: args.planId }),
     })
-    .returning();
-  return payment;
+    .returning()
+  return payment
+}
+
+/** Checkout sessions are valid for 24 hours after being issued. */
+const CHECKOUT_SESSION_TTL_MS = 24 * 60 * 60 * 1000
+
+/**
+ * Record a checkout intent BEFORE redirecting the user to the provider.
+ *
+ * The Payme/Click webhooks only accept transactions that match a pending
+ * session, so a leaked webhook secret (PAYME_KEY / CLICK_SECRET_KEY) cannot
+ * activate subscriptions for arbitrary workspace ids.
+ */
+export async function createCheckoutSession(args: {
+  workspaceId: string
+  planId: PlanId
+  provider: "click" | "payme"
+}) {
+  const plan = getPlan(args.planId)
+  if (!plan) throw new Error(`UNKNOWN_PLAN:${args.planId}`)
+  const [session] = await db
+    .insert(schema.checkoutSessions)
+    .values({
+      workspaceId: args.workspaceId,
+      planId: args.planId,
+      provider: args.provider,
+      amount: planPriceTiyin(plan),
+      status: "pending",
+      expiresAt: new Date(Date.now() + CHECKOUT_SESSION_TTL_MS),
+    })
+    .returning()
+  return session
+}
+
+/** Most recent pending, unexpired session for (workspace, plan, provider). */
+export async function findPendingCheckoutSession(args: {
+  workspaceId: string
+  planId: string
+  provider: "click" | "payme"
+}) {
+  const rows = await db
+    .select()
+    .from(schema.checkoutSessions)
+    .where(
+      and(
+        eq(schema.checkoutSessions.workspaceId, args.workspaceId),
+        eq(schema.checkoutSessions.planId, args.planId),
+        eq(schema.checkoutSessions.provider, args.provider),
+        eq(schema.checkoutSessions.status, "pending"),
+        gt(schema.checkoutSessions.expiresAt, new Date()),
+      ),
+    )
+    .orderBy(desc(schema.checkoutSessions.createdAt))
+    .limit(1)
+  return rows[0] ?? null
+}
+
+/**
+ * Mark a session consumed once a payment row has been created for it — from
+ * then on the payment row (idempotent by externalId) owns the flow.
+ * Only flips pending sessions; returns null if it was already consumed.
+ */
+export async function consumeCheckoutSession(sessionId: string) {
+  const [updated] = await db
+    .update(schema.checkoutSessions)
+    .set({ status: "consumed" })
+    .where(
+      and(eq(schema.checkoutSessions.id, sessionId), eq(schema.checkoutSessions.status, "pending")),
+    )
+    .returning()
+  return updated ?? null
 }
 
 /**
@@ -65,28 +130,25 @@ export async function createPayment(args: {
  * Validates that the transition is legal; throws on illegal transitions.
  * Returns the updated payment row.
  */
-export async function transitionPayment(
-  paymentId: string,
-  newState: PaymentState,
-) {
+export async function transitionPayment(paymentId: string, newState: PaymentState) {
   const current = await db
     .select()
     .from(schema.payments)
     .where(eq(schema.payments.id, paymentId))
-    .limit(1);
-  if (!current[0]) throw new Error("PAYMENT_NOT_FOUND");
+    .limit(1)
+  if (!current[0]) throw new Error("PAYMENT_NOT_FOUND")
 
-  const from = current[0].status as PaymentState;
+  const from = current[0].status as PaymentState
   if (!isValidTransition(from, newState)) {
-    throw new Error(`INVALID_TRANSITION:${from}:${newState}`);
+    throw new Error(`INVALID_TRANSITION:${from}:${newState}`)
   }
 
   const [updated] = await db
     .update(schema.payments)
     .set({ status: newState, externalTime: new Date() })
     .where(eq(schema.payments.id, paymentId))
-    .returning();
-  return updated;
+    .returning()
+  return updated
 }
 
 /** Check whether a state transition is legal per the state machine. */
@@ -97,56 +159,74 @@ export function isValidTransition(from: PaymentState, to: PaymentState): boolean
     performed: ["cancelled"], // refund
     cancelling: ["cancelled"],
     cancelled: [],
-  };
-  return allowed[from]?.includes(to) ?? false;
+  }
+  return allowed[from]?.includes(to) ?? false
 }
 
 /**
  * Activate (or extend) the workspace subscription for a plan.
  * Idempotent: if the subscription is already on this plan and active, no-op.
+ *
+ * `subscriptions.plan` is the SOURCE OF TRUTH for the workspace plan.
+ * `workspaces.plan` is a denormalized cache of it and is updated in the SAME
+ * transaction — never write one without the other. (The only other writer of
+ * workspaces.plan is the signup hook in lib/auth.ts, which seeds "free" for a
+ * brand-new workspace with no subscription.)
  */
-export async function activateSubscription(
-  workspaceId: string,
-  planId: PlanId,
-) {
-  const plan = getPlan(planId);
-  if (!plan) throw new Error(`UNKNOWN_PLAN:${planId}`);
+export async function activateSubscription(workspaceId: string, planId: PlanId) {
+  const plan = getPlan(planId)
+  if (!plan) throw new Error(`UNKNOWN_PLAN:${planId}`)
 
-  const existing = await db
-    .select()
-    .from(schema.subscriptions)
-    .where(eq(schema.subscriptions.workspaceId, workspaceId))
-    .limit(1);
+  const periodEnd = new Date(Date.now() + BILLING_PERIOD_DAYS * 24 * 60 * 60 * 1000)
 
-  const periodEnd = new Date(
-    Date.now() + BILLING_PERIOD_DAYS * 24 * 60 * 60 * 1000,
-  );
+  return db.transaction(async (tx) => {
+    const existing = await tx
+      .select()
+      .from(schema.subscriptions)
+      .where(eq(schema.subscriptions.workspaceId, workspaceId))
+      .limit(1)
 
-  if (existing[0]) {
-    // Only update if the plan changed or the period ended
-    const sub = existing[0];
-    if (sub.plan === planId && sub.status === "active" && sub.periodEnd && sub.periodEnd > new Date()) {
-      return sub; // idempotent — already active on this plan
+    let subscription: typeof schema.subscriptions.$inferSelect
+    if (existing[0]) {
+      const sub = existing[0]
+      if (
+        sub.plan === planId &&
+        sub.status === "active" &&
+        sub.periodEnd &&
+        sub.periodEnd > new Date()
+      ) {
+        subscription = sub // idempotent — already active on this plan
+      } else {
+        const [updated] = await tx
+          .update(schema.subscriptions)
+          .set({ plan: planId, status: "active", messageQuota: plan.messageQuota, periodEnd })
+          .where(eq(schema.subscriptions.id, sub.id))
+          .returning()
+        subscription = updated
+      }
+    } else {
+      const [created] = await tx
+        .insert(schema.subscriptions)
+        .values({
+          workspaceId,
+          plan: planId,
+          status: "active",
+          messageQuota: plan.messageQuota,
+          periodEnd,
+        })
+        .returning()
+      subscription = created
     }
-    const [updated] = await db
-      .update(schema.subscriptions)
-      .set({ plan: planId, status: "active", messageQuota: plan.messageQuota, periodEnd })
-      .where(eq(schema.subscriptions.id, sub.id))
-      .returning();
-    return updated;
-  }
 
-  const [created] = await db
-    .insert(schema.subscriptions)
-    .values({
-      workspaceId,
-      plan: planId,
-      status: "active",
-      messageQuota: plan.messageQuota,
-      periodEnd,
-    })
-    .returning();
-  return created;
+    // Sync the denormalized cache (also on the idempotent path, so any
+    // pre-existing drift self-heals on the next activation).
+    await tx
+      .update(schema.workspaces)
+      .set({ plan: subscription.plan })
+      .where(eq(schema.workspaces.id, workspaceId))
+
+    return subscription
+  })
 }
 
 /** Get the active subscription for a workspace, or a free default. */
@@ -155,8 +235,8 @@ export async function getWorkspaceSubscription(workspaceId: string) {
     .select()
     .from(schema.subscriptions)
     .where(eq(schema.subscriptions.workspaceId, workspaceId))
-    .limit(1);
-  if (rows[0] && rows[0].status === "active") return rows[0];
+    .limit(1)
+  if (rows[0] && rows[0].status === "active") return rows[0]
   // Default: free tier
   return {
     workspaceId,
@@ -164,5 +244,5 @@ export async function getWorkspaceSubscription(workspaceId: string) {
     status: "active" as const,
     messageQuota: getPlan("free")?.messageQuota ?? 500,
     periodEnd: null,
-  };
+  }
 }

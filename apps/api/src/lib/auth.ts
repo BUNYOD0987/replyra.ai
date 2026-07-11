@@ -11,7 +11,7 @@ export const auth = betterAuth({
     provider: "pg",
   }),
   secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.API_URL ?? "http://localhost:3002",
+  baseURL: process.env.API_URL ?? "http://localhost:3011",
   trustedOrigins: [
     process.env.WEB_URL ?? "http://localhost:3000",
     "http://localhost:3000",

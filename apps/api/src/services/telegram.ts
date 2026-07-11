@@ -93,9 +93,38 @@ export async function deleteBot(
     .limit(1);
   if (!row) return;
   const token = decryptSecret(row.botTokenEncrypted);
-  await fetch(`https://api.telegram.org/bot${token}/deleteWebhook`).catch(
-    () => {},
-  );
+  // Best-effort: webhook removal must not block bot deletion, but a silent
+  // failure leaves Telegram POSTing to a dangling webhook URL — record it.
+  try {
+    const res = await fetch(
+      `https://api.telegram.org/bot${token}/deleteWebhook`,
+    );
+    const body = (await res.json().catch(() => null)) as {
+      ok?: boolean;
+      error_code?: number;
+      description?: string;
+    } | null;
+    if (!res.ok || !body?.ok) {
+      // Never log the raw body/error — the bot token is in the request URL and
+      // can surface in error objects. Log only Telegram's own status fields.
+      console.error(
+        "[telegram] deleteWebhook failed for bot",
+        botId,
+        res.status,
+        body?.error_code ?? null,
+        body?.description ?? null,
+      );
+    }
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message.split(token).join("[REDACTED]") : "unknown error";
+    console.error(
+      "[telegram] deleteWebhook failed for bot",
+      botId,
+      err instanceof Error ? err.name : "unknown",
+      message,
+    );
+  }
   await db
     .delete(schema.telegramBots)
     .where(

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/routing";
@@ -22,7 +23,9 @@ export default async function LoginPage({
       </p>
 
       <div className="mt-8">
-        <LoginForm />
+        <Suspense fallback={null}>
+          <LoginForm />
+        </Suspense>
       </div>
 
       <p className="mt-8 text-sm text-[var(--color-muted)] text-center">

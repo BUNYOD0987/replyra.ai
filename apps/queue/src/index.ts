@@ -1,5 +1,5 @@
 import { Worker } from "bullmq";
-import { QUEUE } from "@linza/queues";
+import { closeQueues, QUEUE } from "@linza/queues";
 import { connection } from "./redis";
 import { processIngestion } from "./workers/ingestion.worker";
 import { processMaintenance } from "./workers/maintenance.worker";
@@ -14,6 +14,10 @@ const outboundWorker: Worker = new Worker(
   { connection, concurrency: 10, limiter: { max: 25, duration: 1000 } },
 );
 
+// Sharing one ioredis connection across Workers is safe: BullMQ v5 (verified
+// in bullmq@5.79.2 dist/cjs/classes/worker.js) calls `connection.duplicate()`
+// internally to create each Worker's dedicated *blocking* connection, so the
+// shared client below only ever serves non-blocking commands.
 const workers = [
   new Worker(QUEUE.maintenance, processMaintenance, { connection, concurrency: 4 }),
   new Worker(QUEUE.ingestion, processIngestion, { connection, concurrency: 4 }),
@@ -37,6 +41,7 @@ async function shutdown() {
   shuttingDown = true;
   console.log("[queue] shutting down — waiting for active jobs…");
   await Promise.all(workers.map((w) => w.close())); // waits for active jobs
+  await closeQueues(); // producer side (getQueue): close Queues + quit shared producer connection
   await connection.quit();
   process.exit(0);
 }
