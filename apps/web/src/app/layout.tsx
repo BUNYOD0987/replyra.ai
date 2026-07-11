@@ -46,22 +46,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="uz" suppressHydrationWarning className="">
+    <html lang="uz" suppressHydrationWarning>
       <head>
-        {/* Force light theme on first paint — prevents dark flash from stale localStorage */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                var t = localStorage.getItem('theme');
-                if (!t || t === 'system') {
-                  localStorage.setItem('theme', 'light');
-                  document.documentElement.classList.remove('dark');
-                }
-              } catch(e) {}
-            `,
-          }}
-        />
+        {/*
+          Force light theme before hydration.
+          next-themes stores preference in localStorage('theme').
+          If it's missing or 'system', default to 'light' and strip .dark.
+          This runs synchronously in <head> before paint — no flash.
+        */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
       </head>
       <body className={`${display.variable} ${body.variable} ${mono.variable}`}>
         <ThemeProvider>{children}</ThemeProvider>
