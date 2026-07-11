@@ -311,7 +311,12 @@
   "topbar": {
     "search": "Qidirish…",
     "logout": "Chiqish",
-    "profile": "Profil"
+    "profile": "Profil",
+    "quickCreate": "Yaratish",
+    "newAgent": "Yangi agent",
+    "uploadDoc": "Hujjat yuklash",
+    "connectChannel": "Kanal ulash",
+    "theme": "Mavzu"
   },
   "dashboard": {
     "title": "Boshqaruv paneli",
@@ -337,6 +342,36 @@
       "callEnded": "Suhbat yakunlandi — {duration}",
       "conversationStarted": "Yangi suhbat: {name}",
       "emptyActivity": "Hozircha faollik yo'q"
+    },
+    "insights": {
+      "up": "Oxirgi 14 kunda o'sish",
+      "down": "Pasayish — e'tibor kerak",
+      "flat": "Bu davrda o'zgarish yo'q",
+      "latency": "Agentning o'rtacha javob vaqti"
+    },
+    "chart": {
+      "title": "Suhbatlar",
+      "d7": "7 kun",
+      "d30": "30 kun",
+      "d90": "3 oy"
+    },
+    "channels": {
+      "title": "Kanallar",
+      "empty": "Hozircha suhbatlar yo'q",
+      "web": "Sayt vidjeti",
+      "telegram": "Telegram",
+      "instagram": "Instagram",
+      "whatsapp": "WhatsApp"
+    },
+    "recent": {
+      "title": "Oxirgi suhbatlar",
+      "contact": "Kontakt",
+      "channel": "Kanal",
+      "agent": "Agent",
+      "status": "Holat",
+      "time": "Faollik",
+      "empty": "Hozircha suhbatlar yo'q",
+      "viewAll": "Barcha suhbatlar"
     }
   },
   "agents": {
