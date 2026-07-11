@@ -15,7 +15,7 @@ import { adminBoard } from "./modules/admin";
 import { auth } from "./lib/auth";
 
 const WEB_URL = process.env.WEB_URL ?? "http://localhost:3000";
-const PORT = Number(process.env.PORT ?? 3002);
+const PORT = Number(process.env.PORT ?? 3011);
 
 function isAdminEmail(email: string | undefined): boolean {
   if (!email) return false;

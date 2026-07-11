@@ -1,6 +1,6 @@
 import { createAuthClient } from "better-auth/react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3011";
 
 /**
  * Browser-side better-auth client (React hooks: useSession, signIn, signUp, signOut).

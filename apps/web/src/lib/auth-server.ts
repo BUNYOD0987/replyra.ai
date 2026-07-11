@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3011";
 
 export type SessionUser = {
   id: string;

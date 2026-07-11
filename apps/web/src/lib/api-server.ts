@@ -2,7 +2,7 @@ import { treaty } from "@elysiajs/eden";
 import { headers } from "next/headers";
 import type { App } from "@linza/api";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3011";
 
 /**
  * Server-side Eden client for Next.js server components.
