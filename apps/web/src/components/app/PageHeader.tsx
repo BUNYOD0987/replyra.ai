@@ -22,13 +22,13 @@ export default function PageHeader({
     >
       <div>
         {eyebrow && (
-          <div className="eyebrow mb-2 text-[var(--color-gold)]">{eyebrow}</div>
+          <div className="text-xs uppercase tracking-widest text-muted-foreground mb-2">{eyebrow}</div>
         )}
-        <h1 className="font-[var(--font-display)] text-2xl md:text-3xl font-bold tracking-tight text-[var(--color-silk)]">
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
           {title}
         </h1>
         {subtitle && (
-          <p className="mt-1.5 text-sm text-[var(--color-muted)]">{subtitle}</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
         )}
       </div>
       {action && <div className="shrink-0">{action}</div>}

@@ -58,16 +58,16 @@ export default function Bitrix24Connect() {
   }
 
   return (
-    <div className="card-pro rounded-2xl p-6 mb-6">
+    <div className="rounded-2xl border bg-card shadow-xs p-6 mb-6">
       <div className="flex items-center gap-3 mb-4">
         <div className="h-10 w-10 rounded-xl bg-[#2fc7f7]/15 grid place-items-center text-[#2fc7f7]">
           <Link2 className="h-5 w-5" strokeWidth={1.5} />
         </div>
         <div>
-          <h3 className="font-semibold text-[var(--color-silk)]">
+          <h3 className="font-semibold text-foreground">
             Bitrix24 CRM
           </h3>
-          <p className="text-xs text-[var(--color-muted)]">
+          <p className="text-xs text-muted-foreground">
             Har bir yangi mijoz avtomatik Bitrix24 CRM ga lider sifatida
             qo'shiladi.
           </p>
@@ -75,15 +75,15 @@ export default function Bitrix24Connect() {
       </div>
 
       {connection ? (
-        <div className="flex items-center justify-between rounded-lg border border-[var(--color-line)] bg-white/[0.03] px-3 py-2 transition-all duration-300 hover:border-primary/15 hover:bg-white/[0.05]">
-          <div className="text-sm text-[var(--color-silk)]">
+        <div className="flex items-center justify-between rounded-lg border border-border bg-accent/50 px-3 py-2 transition-all duration-300 hover:border-primary/15 hover:bg-accent">
+          <div className="text-sm text-foreground">
             {connection.portalUrl}{" "}
             <span className="text-[11px] text-success">· {connection.status}</span>
           </div>
           <button
             type="button"
             onClick={() => remove(connection.id)}
-            className="text-[var(--color-muted)] transition-colors duration-300 hover:text-destructive"
+            className="text-muted-foreground transition-colors duration-300 hover:text-destructive"
             aria-label="O'chirish"
           >
             <Trash2 className="h-4 w-4" />
@@ -95,12 +95,12 @@ export default function Bitrix24Connect() {
             value={webhookUrl}
             onChange={(e) => setWebhookUrl(e.target.value)}
             placeholder="https://xxx.bitrix24.ru/rest/1/CODE/"
-            className="flex-1 h-10 rounded-lg bg-white/[0.02] border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-silk)] placeholder:text-[var(--color-muted)]/60 transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 focus:ring-[3px] focus:ring-primary/20 focus:bg-white/[0.04]"
+            className="flex-1 h-10 rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 focus:ring-[3px] focus:ring-primary/20 focus:bg-accent"
           />
           <button
             type="submit"
             disabled={loading || !webhookUrl.trim()}
-            className="h-10 rounded-lg bg-[var(--color-gold)] px-4 py-2 text-sm font-medium text-[var(--color-ink)] transition-all duration-300 hover:bg-[var(--color-gold-soft)] hover:shadow-[0_0_30px_-8px_rgba(242,198,97,0.5)] active:scale-[0.97] disabled:opacity-40 flex items-center gap-2"
+            className="h-10 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all duration-300 hover:bg-primary/90 active:scale-[0.97] disabled:opacity-40 flex items-center gap-2"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Ulash

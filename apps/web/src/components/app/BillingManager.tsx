@@ -81,7 +81,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
       {loadError && (
         <div
           role="alert"
-          className="flex items-center justify-between rounded-lg border border-[#ff6b6b]/30 bg-[#ff6b6b]/[0.06] px-3 py-2 text-sm text-[#ff6b6b]"
+          className="flex items-center justify-between rounded-lg border border-destructive/30 bg-destructive/[0.06] px-3 py-2 text-sm text-destructive"
         >
           <span>{tc("loadError")}</span>
           <button
@@ -95,23 +95,23 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
       )}
       {/* Current subscription */}
       {sub && (
-        <div className="card-pro rounded-2xl p-6">
-          <span className="text-xs text-[var(--color-muted)] uppercase tracking-wider">
+        <div className="rounded-2xl border bg-card shadow-xs p-6">
+          <span className="text-xs text-muted-foreground uppercase tracking-wider">
             Joriy tarif
           </span>
-          <div className="mt-2 font-[var(--font-display)] text-3xl font-bold text-gradient capitalize">
+          <div className="mt-2 text-3xl font-bold text-foreground capitalize">
             {sub.plan}
           </div>
           <div className="mt-6 max-w-md">
             <div className="flex justify-between text-sm mb-2">
-              <span className="text-[var(--color-silk)]/80">Xabarlar</span>
-              <span className="text-[var(--color-muted)]">
+              <span className="text-foreground/80">Xabarlar</span>
+              <span className="text-muted-foreground">
                 {fmt(sub.usage)} / {sub.messageQuota === 0 ? "∞" : fmt(sub.messageQuota)}
               </span>
             </div>
-            <div className="h-2.5 rounded-full bg-white/5 overflow-hidden">
+            <div className="h-2.5 rounded-full bg-accent overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[var(--color-lapis)] to-[var(--color-gold)]"
+                className="h-full rounded-full bg-primary"
                 style={{ width: `${usagePct}%` }}
               />
             </div>
@@ -127,24 +127,24 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
           return (
             <div
               key={plan.id}
-              className={`card-pro rounded-2xl p-6 flex flex-col ${
-                plan.popular ? "border-[var(--color-gold)]/50" : ""
+              className={`rounded-2xl border bg-card shadow-xs p-6 flex flex-col ${
+                plan.popular ? "border-primary/50" : ""
               }`}
             >
-              <div className="font-[var(--font-display)] text-xl font-semibold text-[var(--color-silk)]">
+              <div className="text-xl font-semibold text-foreground">
                 {plan.name[locale]}
               </div>
-              <div className="mt-2 text-2xl font-bold text-[var(--color-silk)]">
+              <div className="mt-2 text-2xl font-bold text-foreground">
                 {plan.priceUZS === 0 ? "0" : fmt(plan.priceUZS)}
-                <span className="text-sm text-[var(--color-muted)] font-normal"> so'm/oy</span>
+                <span className="text-sm text-muted-foreground font-normal"> so'm/oy</span>
               </div>
-              <div className="text-xs text-[var(--color-muted)] mt-1">
+              <div className="text-xs text-muted-foreground mt-1">
                 {plan.messageQuota === 0 ? "Cheksiz" : `${fmt(plan.messageQuota)} xabar/oy`}
               </div>
 
               <ul className="mt-4 space-y-2 flex-1">
                 {plan.features[locale]?.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-sm text-[var(--color-silk)]/80">
+                  <li key={f} className="flex items-start gap-2 text-sm text-foreground/80">
                     <Check className="h-4 w-4 text-success mt-0.5 shrink-0" />
                     {f}
                   </li>
@@ -152,7 +152,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
               </ul>
 
               {isCurrent ? (
-                <div className="mt-5 text-center text-sm text-[var(--color-muted)] py-2.5">
+                <div className="mt-5 text-center text-sm text-muted-foreground py-2.5">
                   Joriy tarif
                 </div>
               ) : paid ? (
@@ -163,7 +163,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                       type="button"
                       onClick={() => pay(plan.id, prov)}
                       disabled={busy !== null}
-                      className="rounded-lg bg-[var(--color-gold)] px-3 py-2.5 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-gold-soft)] disabled:opacity-40 flex items-center justify-center gap-1.5 capitalize"
+                      className="rounded-lg bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40 flex items-center justify-center gap-1.5 capitalize"
                     >
                       {busy === `${plan.id}:${prov}` ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -174,7 +174,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                   ))}
                 </div>
               ) : (
-                <div className="mt-5 text-center text-sm text-[var(--color-muted)] py-2.5">
+                <div className="mt-5 text-center text-sm text-muted-foreground py-2.5">
                   Bepul
                 </div>
               )}
@@ -183,7 +183,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
         })}
       </div>
 
-      <p className="text-xs text-[var(--color-muted)]">
+      <p className="text-xs text-muted-foreground">
         To'lov Payme yoki Click orqali. Test rejimi — real to'lov amalga oshmaydi.
       </p>
     </div>

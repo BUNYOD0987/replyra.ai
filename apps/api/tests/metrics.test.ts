@@ -45,6 +45,40 @@ test("GET /metrics/overview returns the overview shape for a fresh workspace", a
   expect(data.kpis.activeAgents).toBe(0);
   expect(data.kpis.contacts).toBe(0);
   expect(Array.isArray(data.trend)).toBe(true);
-  expect(data.trend.length).toBe(14);
+  expect(data.trend.length).toBe(30);
   expect(Array.isArray(data.activity)).toBe(true);
+});
+
+test("GET /metrics/overview includes channels and recentConversations", async () => {
+  const res = await fetch(`${API_URL}/metrics/overview`, {
+    headers: { cookie },
+  });
+  expect(res.status).toBe(200);
+  const data = await res.json();
+  expect(Array.isArray(data.channels)).toBe(true);
+  expect(Array.isArray(data.recentConversations)).toBe(true);
+  expect(data.trend.length).toBe(30);
+});
+
+test("GET /metrics/trend returns zero-filled series for requested window", async () => {
+  const res = await fetch(`${API_URL}/metrics/trend?days=7`, {
+    headers: { cookie },
+  });
+  expect(res.status).toBe(200);
+  const data = await res.json();
+  expect(data.trend.length).toBe(7);
+});
+
+test("GET /metrics/trend clamps invalid days to 30", async () => {
+  const res = await fetch(`${API_URL}/metrics/trend?days=9999`, {
+    headers: { cookie },
+  });
+  expect(res.status).toBe(200);
+  const data = await res.json();
+  expect(data.trend.length).toBe(30);
+});
+
+test("GET /metrics/trend requires auth", async () => {
+  const res = await fetch(`${API_URL}/metrics/trend`);
+  expect(res.status).toBe(401);
 });

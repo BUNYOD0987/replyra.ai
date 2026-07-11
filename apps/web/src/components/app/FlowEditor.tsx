@@ -123,8 +123,8 @@ export default function FlowEditor({
   return (
     <div className="grid lg:grid-cols-[200px_1fr] gap-4 h-[600px]">
       {/* Palette */}
-      <div className="card-pro rounded-2xl p-4 overflow-y-auto">
-        <p className="text-[10px] font-[var(--font-mono)] uppercase tracking-[0.2em] text-[var(--color-muted)]/70 mb-3">
+      <div className="rounded-2xl border bg-card shadow-xs p-4 overflow-y-auto">
+        <p className="text-[10px] font-[var(--font-mono)] uppercase tracking-[0.2em] text-muted-foreground/70 mb-3">
           Nodes
         </p>
         <div className="grid grid-cols-2 gap-2">
@@ -143,21 +143,21 @@ export default function FlowEditor({
       </div>
 
       {/* Canvas */}
-      <div className="card-pro rounded-2xl overflow-hidden relative">
+      <div className="rounded-2xl border bg-card shadow-xs overflow-hidden relative">
         <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
           {saveState === "saving" && (
-            <span className="flex items-center gap-1.5 text-[11px] text-[var(--color-muted)] bg-[var(--color-ink)]/80 px-2.5 py-1 rounded-full">
+            <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground bg-background/80 px-2.5 py-1 rounded-full">
               <Loader2 className="h-3 w-3 animate-spin" /> Saqlanmoqda…
             </span>
           )}
           {saveState === "saved" && (
-            <span className="flex items-center gap-1.5 text-[11px] text-success bg-[var(--color-ink)]/80 px-2.5 py-1 rounded-full">
+            <span className="flex items-center gap-1.5 text-[11px] text-success bg-background/80 px-2.5 py-1 rounded-full">
               <Check className="h-3 w-3" /> Saqlandi
             </span>
           )}
           <button type="button"
             onClick={manualSave}
-            className="flex items-center gap-1.5 text-xs bg-[var(--color-gold)] text-[var(--color-ink)] px-3 py-1 rounded-full font-medium hover:bg-[var(--color-gold-soft)]"
+            className="flex items-center gap-1.5 text-xs bg-primary text-primary-foreground px-3 py-1 rounded-full font-medium hover:bg-primary/90"
           >
             <Save className="h-3 w-3" /> {t("save")}
           </button>
@@ -173,7 +173,7 @@ export default function FlowEditor({
           proOptions={{ hideAttribution: true }}
         >
           <Background gap={20} size={1} color="rgba(245,239,224,0.06)" />
-          <Controls className="!bg-[var(--color-ink-2)] !border-[var(--color-line)]" />
+          <Controls className="!bg-card !border-border" />
         </ReactFlow>
       </div>
     </div>
