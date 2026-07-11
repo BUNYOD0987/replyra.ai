@@ -11,9 +11,15 @@ import { toDbTemperature, toSliderTemperature } from "@/lib/temperature";
 
 type Props = {
   agent?: Agent; // present when editing
+  /** Called after a successful create/update instead of navigating to /app/agents. */
+  onSuccess?: () => void;
+  /** Called by the Cancel button instead of navigating to /app/agents. */
+  onCancel?: () => void;
+  /** Drop the card chrome for embedding in a Sheet. */
+  frameless?: boolean;
 };
 
-export default function AgentForm({ agent }: Props) {
+export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Props) {
   const t = useTranslations("agents");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -42,8 +48,12 @@ export default function AgentForm({ agent }: Props) {
         setLoading(false);
         return;
       }
-      router.push("/app/agents");
-      router.refresh();
+      if (onSuccess) {
+        onSuccess();
+      } else {
+        router.push("/app/agents");
+        router.refresh();
+      }
     } catch {
       setError("Error");
       setLoading(false);
@@ -53,7 +63,14 @@ export default function AgentForm({ agent }: Props) {
   const temp = agent ? toSliderTemperature(agent.temperature) : 0.7;
 
   return (
-    <form onSubmit={onSubmit} className="rounded-2xl border bg-card shadow-xs p-6 space-y-5">
+    <form
+      onSubmit={onSubmit}
+      className={
+        frameless
+          ? "space-y-5"
+          : "rounded-2xl border bg-card shadow-xs p-6 space-y-5"
+      }
+    >
       <FormField
         name="name"
         label={t("fields.name")}
@@ -138,7 +155,7 @@ export default function AgentForm({ agent }: Props) {
       <div className="flex justify-end gap-3 pt-2">
         <button
           type="button"
-          onClick={() => router.push("/app/agents")}
+          onClick={onCancel ?? (() => router.push("/app/agents"))}
           className="rounded-full border border-border px-5 py-2.5 text-sm text-foreground hover:bg-accent transition-colors"
         >
           Cancel
