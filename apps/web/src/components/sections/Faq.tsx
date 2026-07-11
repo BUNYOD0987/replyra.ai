@@ -1,17 +1,19 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 import Container from "@/components/ui/Container";
-import { Plus, Minus } from "lucide-react";
-import { cn } from "@/lib/utils";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 const KEYS = ["1", "2", "3", "4", "5", "6"] as const;
 
 export default function Faq() {
   const t = useTranslations("faq");
   const tRoot = useTranslations("faq.items");
-  const [open, setOpen] = useState<string | null>("1");
 
   return (
     <section className="py-24 md:py-32 border-t border-[var(--color-line)]">
@@ -28,60 +30,18 @@ export default function Faq() {
           </h2>
         </div>
 
-        <div className="divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
-          {KEYS.map((key) => {
-            const isOpen = open === key;
-            return (
-              <div key={key}>
-                <button
-                  type="button"
-                  onClick={() => setOpen(isOpen ? null : key)}
-                  className="flex w-full items-center justify-between gap-4 py-5 text-left group"
-                  aria-expanded={isOpen}
-                >
-                  <span
-                    className={cn(
-                      "font-[var(--font-display)] text-lg font-medium transition-colors",
-                      isOpen
-                        ? "text-[var(--color-gold)]"
-                        : "text-[var(--color-silk)] group-hover:text-[var(--color-gold)]"
-                    )}
-                  >
-                    {tRoot(`${key}.q`)}
-                  </span>
-                  <span
-                    className={cn(
-                      "shrink-0 h-8 w-8 rounded-full grid place-items-center border transition-colors",
-                      isOpen
-                        ? "border-[var(--color-gold)] text-[var(--color-gold)] bg-[var(--color-gold)]/5"
-                        : "border-[var(--color-line)] text-[var(--color-muted)]"
-                    )}
-                  >
-                    {isOpen ? (
-                      <Minus className="h-4 w-4" />
-                    ) : (
-                      <Plus className="h-4 w-4" />
-                    )}
-                  </span>
-                </button>
-                <div
-                  className={cn(
-                    "grid transition-all duration-300",
-                    isOpen
-                      ? "grid-rows-[1fr] opacity-100 pb-5"
-                      : "grid-rows-[0fr] opacity-0"
-                  )}
-                >
-                  <div className="overflow-hidden">
-                    <p className="text-[var(--color-muted)] leading-relaxed pr-12">
-                      {tRoot(`${key}.a`)}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <Accordion type="single" defaultValue="1" className="border-y border-[var(--color-line)]">
+          {KEYS.map((key) => (
+            <AccordionItem key={key} value={key} className="border-b border-[var(--color-line)] last:border-0">
+              <AccordionTrigger className="font-[var(--font-display)] text-lg font-medium text-left py-5 hover:text-[var(--color-gold)] transition-colors duration-300 hover:no-underline [&[data-state=open]]:text-[var(--color-gold)]">
+                {tRoot(`${key}.q`)}
+              </AccordionTrigger>
+              <AccordionContent className="text-[var(--color-muted)] leading-relaxed pr-12 text-base">
+                {tRoot(`${key}.a`)}
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
       </Container>
     </section>
   );

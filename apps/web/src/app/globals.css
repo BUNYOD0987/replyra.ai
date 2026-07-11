@@ -2,28 +2,44 @@
 @import "tw-animate-css";
 
 /*
-  DAVRA — Design System
+  DAVRA v2 — Premium Design System
   "Digital Silk Road": lapis lazuli + Samarkand gold on deep ink.
   All colors trace back to one family. No template SaaS purple.
+
+  v2 changes: formalized semantic colors (success/danger/info),
+  reusable gradient/shadow/easing tokens, enhanced card-glass variant,
+  unified button glow utility.
 */
 
 @theme {
-  /* --- Palette --- */
+  /* --- Palette: Inks (deep backgrounds) --- */
   --color-ink: #07090f;
   --color-ink-2: #0c1120;
   --color-ink-3: #131a2e;
 
+  /* --- Palette: Lapis (primary blue) --- */
   --color-lapis: #2d7dd2;
   --color-lapis-deep: #1b5ea8;
   --color-lapis-glow: #4ba3ff;
 
+  /* --- Palette: Gold (accent / CTA) --- */
   --color-gold: #f2c661;
   --color-gold-deep: #e8b14c;
   --color-gold-soft: #fbe4a6;
 
+  /* --- Palette: Foreground --- */
   --color-silk: #f6f1e3;
   --color-muted: #8993ab;
 
+  /* --- Semantic: Success / Danger / Info (v2 — replaces hardcoded hex) --- */
+  --color-success: #3ddc84;
+  --color-success-soft: rgba(61, 220, 132, 0.10);
+  --color-danger: #ff6b6b;
+  --color-danger-soft: rgba(255, 107, 107, 0.10);
+  --color-info: #4ba3ff;
+  --color-info-soft: rgba(75, 163, 255, 0.10);
+
+  /* --- Palette: Hairline borders --- */
   --color-line: rgba(245, 239, 224, 0.08);
 
   /* --- Type --- */
@@ -37,6 +53,28 @@
   --radius-md: 16px;
   --radius-lg: 24px;
   --radius-xl: 32px;
+
+  /* --- Gradients (v2 — reusable) --- */
+  --gradient-gold: linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-deep) 100%);
+  --gradient-lapis: linear-gradient(135deg, var(--color-lapis-glow) 0%, var(--color-lapis-deep) 100%);
+  --gradient-surface: linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.005) 100%);
+  --gradient-aurora: radial-gradient(1000px 700px at 10% -10%, rgba(45, 125, 210, 0.16), transparent 55%),
+                     radial-gradient(900px 600px at 92% 0%, rgba(242, 198, 97, 0.08), transparent 50%),
+                     radial-gradient(800px 800px at 50% 120%, rgba(27, 94, 168, 0.10), transparent 60%);
+
+  /* --- Shadows (v2 — depth system) --- */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.25);
+  --shadow-glow-gold: 0 0 0 1px rgba(242, 198, 97, 0.2), 0 8px 40px -12px rgba(242, 198, 97, 0.3);
+  --shadow-glow-lapis: 0 0 0 1px rgba(75, 163, 255, 0.2), 0 8px 40px -12px rgba(75, 163, 255, 0.25);
+
+  /* --- Motion (v2 — premium easing) --- */
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --duration-slow: 500ms;
 }
 
 :root {
@@ -82,12 +120,13 @@ body {
   border-radius: 4px;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 10px; height: 10px; }
+/* Scrollbar — thin, premium */
+::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--color-ink); }
 ::-webkit-scrollbar-thumb {
   background: var(--color-ink-3);
   border-radius: 999px;
+  border: 2px solid var(--color-ink);
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--color-lapis-deep); }
 
@@ -103,10 +142,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: -2;
-  background:
-    radial-gradient(1000px 700px at 10% -10%, rgba(45, 125, 210, 0.16), transparent 55%),
-    radial-gradient(900px 600px at 92% 0%, rgba(242, 198, 97, 0.08), transparent 50%),
-    radial-gradient(800px 800px at 50% 120%, rgba(27, 94, 168, 0.10), transparent 60%);
+  background: var(--gradient-aurora);
   pointer-events: none;
 }
 /* Fine film-grain noise overlay — adds tactile depth, kills the flat AI look */
@@ -120,7 +156,7 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Utility: hairline gradient text */
+/* Utility: gradient text */
 .text-gradient {
   background: linear-gradient(120deg, var(--color-silk) 0%, var(--color-gold-soft) 60%, var(--color-gold) 100%);
   -webkit-background-clip: text;
@@ -149,11 +185,17 @@ body {
   border: 1px solid var(--color-line);
 }
 
-/* Gradient-border card — the "expensive" look via mask trick */
+/*
+  Gradient-border card — the "expensive" look via mask trick.
+  v2: now includes hover lift + shadow for more depth.
+*/
 .card-pro {
   position: relative;
-  background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.005));
+  background: var(--gradient-surface);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--duration-normal) var(--ease-premium),
+              box-shadow var(--duration-normal) var(--ease-premium);
 }
 .card-pro::before {
   content: "";
@@ -167,17 +209,45 @@ body {
   mask-composite: exclude;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity var(--duration-normal) var(--ease-premium);
+}
+.card-pro:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
 }
 .card-pro:hover::before {
   opacity: 1;
 }
 
+/*
+  Card-glass — lighter premium surface for app context (v2).
+  Less noise than card-pro, but still has depth + hover.
+*/
+.card-glass {
+  background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.005));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--duration-normal) var(--ease-premium),
+              border-color var(--duration-normal) var(--ease-premium),
+              box-shadow var(--duration-normal) var(--ease-premium);
+}
+.card-glass:hover {
+  transform: translateY(-1px);
+  border-color: rgba(242, 198, 97, 0.15);
+  box-shadow: var(--shadow-md);
+}
+
 /* Glow chip */
 .glow {
-  box-shadow:
-    0 0 0 1px rgba(242, 198, 97, 0.2),
-    0 8px 40px -12px rgba(242, 198, 97, 0.25);
+  box-shadow: var(--shadow-glow-gold);
+}
+
+/* Button hover glow — reusable (v2) */
+.btn-glow:hover {
+  box-shadow: 0 0 30px -8px rgba(242, 198, 97, 0.45);
 }
 
 /* Mono eyebrow label */
@@ -214,8 +284,10 @@ body {
   --accent-foreground: var(--color-silk);
   --muted: var(--color-ink-3);
   --muted-foreground: var(--color-muted);
-  --destructive: #ff6b6b;
+  --destructive: var(--color-danger);
   --destructive-foreground: var(--color-silk);
+  --success: var(--color-success);
+  --success-foreground: var(--color-ink);
   --border: var(--color-line);
   --input: var(--color-line);
   --ring: var(--color-gold);
@@ -243,6 +315,7 @@ body {
   --color-muted-token: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

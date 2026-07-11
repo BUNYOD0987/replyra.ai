@@ -87,7 +87,7 @@ export default function InstagramConnect() {
         <select
           value={agentId}
           onChange={(e) => setAgentId(e.target.value)}
-          className="flex-1 rounded-lg bg-white/5 border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-silk)]"
+          className="flex-1 h-10 rounded-lg bg-white/[0.02] border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-silk)] transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 cursor-pointer"
         >
           <option value="">Agent tanlang…</option>
           {agents.map((a) => (
@@ -100,7 +100,7 @@ export default function InstagramConnect() {
           type="button"
           onClick={connect}
           disabled={loading}
-          className="rounded-lg bg-[var(--color-gold)] px-4 py-2 text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-gold-soft)] disabled:opacity-40 flex items-center gap-2"
+          className="h-10 rounded-lg bg-[var(--color-gold)] px-4 py-2 text-sm font-medium text-[var(--color-ink)] transition-all duration-300 hover:bg-[var(--color-gold-soft)] hover:shadow-[0_0_30px_-8px_rgba(242,198,97,0.5)] active:scale-[0.97] disabled:opacity-40 flex items-center gap-2"
         >
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           Instagram ulash
@@ -108,7 +108,7 @@ export default function InstagramConnect() {
       </div>
 
       {error && (
-        <p className="text-[11px] text-red-400/80 mb-3">
+        <p className="text-[11px] text-destructive mb-3">
           Ulanish amalga oshmadi. Facebook App sozlamalarini tekshiring.
         </p>
       )}
@@ -122,16 +122,16 @@ export default function InstagramConnect() {
         {accounts.map((acc) => (
           <div
             key={acc.id}
-            className="flex items-center justify-between rounded-lg border border-[var(--color-line)] bg-white/[0.03] px-3 py-2"
+            className="flex items-center justify-between rounded-lg border border-[var(--color-line)] bg-white/[0.03] px-3 py-2 transition-all duration-300 hover:border-primary/15 hover:bg-white/[0.05]"
           >
             <div className="text-sm text-[var(--color-silk)]">
               @{acc.igUsername ?? "instagram"}{" "}
-              <span className="text-[11px] text-[#3ddc84]">· {acc.status}</span>
+              <span className="text-[11px] text-success">· {acc.status}</span>
             </div>
             <button
               type="button"
               onClick={() => remove(acc.id)}
-              className="text-[var(--color-muted)] hover:text-red-400"
+              className="text-[var(--color-muted)] transition-colors duration-300 hover:text-destructive"
               aria-label="O'chirish"
             >
               <Trash2 className="h-4 w-4" />

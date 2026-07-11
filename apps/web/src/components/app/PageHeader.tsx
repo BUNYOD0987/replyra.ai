@@ -4,11 +4,13 @@ export default function PageHeader({
   title,
   subtitle,
   action,
+  eyebrow,
   className,
 }: {
   title: string;
   subtitle?: string;
   action?: React.ReactNode;
+  eyebrow?: string;
   className?: string;
 }) {
   return (
@@ -19,6 +21,9 @@ export default function PageHeader({
       )}
     >
       <div>
+        {eyebrow && (
+          <div className="eyebrow mb-2 text-[var(--color-gold)]">{eyebrow}</div>
+        )}
         <h1 className="font-[var(--font-display)] text-2xl md:text-3xl font-bold tracking-tight text-[var(--color-silk)]">
           {title}
         </h1>

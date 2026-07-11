@@ -48,8 +48,8 @@ export default async function Pricing() {
                   className={cn(
                     "relative h-full flex flex-col rounded-3xl p-8 transition-all duration-400",
                     popular
-                      ? "border border-[var(--color-gold)]/50 bg-gradient-to-b from-[var(--color-gold)]/[0.06] to-transparent glow"
-                      : "border border-[var(--color-line)] bg-white/[0.02] hover:border-[var(--color-line)] hover:bg-white/[0.03]"
+                      ? "border border-[var(--color-gold)]/50 bg-gradient-to-b from-[var(--color-gold)]/[0.06] to-transparent glow transition-all duration-300 hover:-translate-y-1"
+                      : "border border-[var(--color-line)] bg-white/[0.02] hover:border-[var(--color-line)] hover:bg-white/[0.03] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
                   )}
                 >
                   {popular && (
@@ -136,8 +136,8 @@ export default async function Pricing() {
                     className={cn(
                       "relative h-full flex flex-col rounded-3xl p-8 transition-all duration-400",
                       popular
-                        ? "border border-[var(--color-lapis)]/60 bg-gradient-to-b from-[var(--color-lapis)]/[0.08] to-transparent glow"
-                        : "border border-[var(--color-line)] bg-white/[0.02] hover:border-[var(--color-line)] hover:bg-white/[0.03]"
+                        ? "border border-[var(--color-lapis)]/60 bg-gradient-to-b from-[var(--color-lapis)]/[0.08] to-transparent glow transition-all duration-300 hover:-translate-y-1"
+                        : "border border-[var(--color-line)] bg-white/[0.02] hover:border-[var(--color-line)] hover:bg-white/[0.03] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
                     )}
                   >
                     {popular && (
