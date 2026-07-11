@@ -20,20 +20,31 @@ export const subscriptions = pgTable(
   (t) => [index("subscriptions_workspace_idx").on(t.workspaceId)],
 )
 
-export const checkoutSessions = pgTable("checkout_sessions", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
-  workspaceId: text("workspace_id")
-    .notNull()
-    .references(() => workspaces.id, { onDelete: "cascade" }),
-  planId: text("plan_id").notNull(), // pro | business (paid plans only)
-  provider: text("provider").notNull(), // click | payme
-  amount: integer("amount").notNull(), // in tiyin (1/100 UZS)
-  status: text("status").default("pending").notNull(), // pending | consumed
-  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-})
+export const checkoutSessions = pgTable(
+  "checkout_sessions",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    planId: text("plan_id").notNull(), // pro | business (paid plans only)
+    provider: text("provider").notNull(), // click | payme
+    amount: integer("amount").notNull(), // in tiyin (1/100 UZS)
+    status: text("status").default("pending").notNull(), // pending | consumed
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    index("checkout_sessions_lookup_idx").on(
+      t.workspaceId,
+      t.planId,
+      t.provider,
+      t.status,
+    ),
+  ],
+)
 
 export const payments = pgTable(
   "payments",
