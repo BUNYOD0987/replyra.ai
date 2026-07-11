@@ -23,6 +23,16 @@ import { cn } from "@/lib/utils";
 const RANGES = [7, 30, 90] as const;
 type Range = (typeof RANGES)[number];
 
+// Eden Treaty auto-revives date-like strings ("2026-07-11") into Date objects,
+// so `day` may arrive as either a string or a Date. Normalize to "MM-DD".
+function dayLabel(day: string | Date): string {
+  const d = day instanceof Date ? day : new Date(day);
+  if (Number.isNaN(d.getTime())) return String(day).slice(5, 10);
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${mm}-${dd}`;
+}
+
 export default function DashboardChart({
   initialData,
 }: {
@@ -55,7 +65,7 @@ export default function DashboardChart({
     });
   }
 
-  const chartData = data.map((d) => ({ ...d, label: String(d.day).slice(5) }));
+  const chartData = data.map((d) => ({ ...d, label: dayLabel(d.day) }));
   const rangeLabel: Record<Range, string> = {
     7: t("d7"),
     30: t("d30"),
@@ -89,7 +99,7 @@ export default function DashboardChart({
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={chartData}
-              margin={{ top: 8, right: 8, bottom: 0, left: -20 }}
+              margin={{ top: 8, right: 8, bottom: 0, left: -8 }}
             >
               <defs>
                 <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
