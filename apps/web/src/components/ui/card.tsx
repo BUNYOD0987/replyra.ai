@@ -2,24 +2,17 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 import { type VariantProps, cva } from "class-variance-authority";
 
-const cardVariants = cva(
-  "flex flex-col gap-6 transition-all duration-300",
-  {
-    variants: {
-      variant: {
-        default:
-          "bg-card text-card-foreground rounded-xl border py-6 shadow-sm hover:border-primary/15 hover:shadow-md",
-        pro:
-          "card-pro text-card-foreground",
-        glass:
-          "card-glass text-card-foreground",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
+const cardVariants = cva("flex flex-col gap-6", {
+  variants: {
+    variant: {
+      default:
+        "bg-card text-card-foreground rounded-xl border py-6 shadow-xs",
+      pro: "bg-card text-card-foreground rounded-xl border py-6 shadow-xs",
+      glass: "bg-card text-card-foreground rounded-xl border py-6 shadow-xs",
     },
   },
-);
+  defaultVariants: { variant: "default" },
+});
 
 function Card({
   className,
