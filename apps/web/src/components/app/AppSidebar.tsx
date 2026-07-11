@@ -70,15 +70,25 @@ export default function AppSidebar({
 }) {
   const t = useTranslations("sidebar");
   const tt = useTranslations("topbar");
+  const ta = useTranslations("auth");
   const pathname = usePathname();
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
 
   async function logout() {
     setLoggingOut(true);
-    await signOut();
-    router.push("/login");
-    router.refresh();
+    setLogoutError("");
+    try {
+      const { error } = await signOut();
+      if (error) throw new Error(error.message ?? "signOut failed");
+      router.push("/login");
+      router.refresh();
+    } catch {
+      // Session is still active — stay on the page and let the user retry.
+      setLogoutError(ta("errors.generic"));
+      setLoggingOut(false);
+    }
   }
 
   return (
@@ -152,6 +162,14 @@ export default function AppSidebar({
               <LogOut />
               <span>{tt("logout")}</span>
             </SidebarMenuButton>
+            {logoutError && (
+              <div
+                role="alert"
+                className="mt-1 rounded-lg border border-[#ff6b6b]/30 bg-[#ff6b6b]/[0.06] px-2 py-1.5 text-xs text-[#ff6b6b] group-data-[collapsible=icon]:hidden"
+              >
+                {logoutError}
+              </div>
+            )}
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

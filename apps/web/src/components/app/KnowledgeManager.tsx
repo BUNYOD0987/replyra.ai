@@ -9,7 +9,9 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "@/i18n/routing";
 import { api } from "@/lib/api";
 
 type Source = {
@@ -22,7 +24,10 @@ type Source = {
 type Chunk = { chunkIndex: number; content: string };
 
 export default function KnowledgeManager() {
+  const tc = useTranslations("common");
+  const router = useRouter();
   const [sources, setSources] = useState<Source[]>([]);
+  const [loadError, setLoadError] = useState(false);
   const [name, setName] = useState("");
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
@@ -31,12 +36,27 @@ export default function KnowledgeManager() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const refresh = useCallback(async () => {
-    const { data } = await api.knowledge.sources.get();
-    if (data) setSources(data as Source[]);
-  }, []);
+    try {
+      const { data, error } = await api.knowledge.sources.get();
+      if (error) {
+        // Session expired mid-use: send to login. Other errors: show state.
+        if (error.status === 401 || error.status === 403) {
+          router.push("/login");
+          return;
+        }
+        setLoadError(true);
+        return;
+      }
+      setLoadError(false);
+      setSources(data as Source[]);
+    } catch {
+      // Network failure (Eden throws on fetch rejection)
+      setLoadError(true);
+    }
+  }, [router]);
 
   useEffect(() => {
-    refresh().catch(() => {});
+    void refresh();
   }, [refresh]);
 
   // Poll while anything is still processing.
@@ -46,7 +66,7 @@ export default function KnowledgeManager() {
     );
     if (!pending) return;
     const t = setInterval(() => {
-      refresh().catch(() => {});
+      void refresh();
     }, 3000);
     return () => clearInterval(t);
   }, [sources, refresh]);
@@ -101,6 +121,21 @@ export default function KnowledgeManager() {
 
   return (
     <div className="space-y-6">
+      {loadError && (
+        <div
+          role="alert"
+          className="flex items-center justify-between rounded-lg border border-[#ff6b6b]/30 bg-[#ff6b6b]/[0.06] px-3 py-2 text-sm text-[#ff6b6b]"
+        >
+          <span>{tc("loadError")}</span>
+          <button
+            type="button"
+            onClick={() => void refresh()}
+            className="font-medium underline underline-offset-2 hover:opacity-80"
+          >
+            {tc("retry")}
+          </button>
+        </div>
+      )}
       {/* Add sources */}
       <div className="grid md:grid-cols-[1.4fr_1fr] gap-4">
         <div className="card-pro rounded-2xl p-5">

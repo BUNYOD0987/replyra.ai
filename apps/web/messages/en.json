@@ -262,7 +262,9 @@
     "loading": "Loading…",
     "back": "Back",
     "comingSoon": "Coming soon",
-    "mockNote": "This page is in demo mode — data is sample"
+    "mockNote": "This page is in demo mode — data is sample",
+    "loadError": "Failed to load data. Please try again.",
+    "retry": "Retry"
   },
   "auth": {
     "loginTitle": "Welcome back",

@@ -1,5 +1,5 @@
 import IORedis from "ioredis";
-import { REDIS_URL } from "./env";
+import { REDIS_PASSWORD, REDIS_URL } from "./env";
 
 /**
  * Worker connection. `maxRetriesPerRequest: null` is REQUIRED by BullMQ Worker:
@@ -8,4 +8,5 @@ import { REDIS_URL } from "./env";
  */
 export const connection = new IORedis(REDIS_URL, {
   maxRetriesPerRequest: null,
+  ...(REDIS_PASSWORD ? { password: REDIS_PASSWORD } : {}),
 });

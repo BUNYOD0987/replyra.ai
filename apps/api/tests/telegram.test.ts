@@ -1,7 +1,9 @@
 import { eq } from "drizzle-orm";
+import { spyOn } from "bun:test";
 import { db, schema } from "@linza/db";
 import { getQueue, QUEUE } from "@linza/queues";
 import { encryptSecret } from "@linza/shared";
+import { deleteBot } from "../src/services/telegram";
 import {
   afterAll,
   API_URL,
@@ -105,4 +107,49 @@ test("webhook with valid secret → 200 and enqueues inbound job", async () => {
   const afterTotal =
     (after.wait ?? 0) + (after.active ?? 0) + (after.completed ?? 0) + (after.delayed ?? 0);
   expect(afterTotal).toBe(beforeTotal + 1);
+});
+
+test("deleteBot logs deleteWebhook failure and still deletes the row", async () => {
+  const [row] = await db
+    .insert(schema.telegramBots)
+    .values({
+      workspaceId,
+      agentId,
+      botTokenEncrypted: encryptSecret(DUMMY_TOKEN),
+      botUsername: "test_bot_delete",
+      webhookSecret: "delete-test-secret",
+      status: "active",
+    })
+    .returning();
+
+  let loggedFailure = false;
+  const errorSpy = spyOn(console, "error").mockImplementation(
+    (...args: unknown[]) => {
+      if (
+        typeof args[0] === "string" &&
+        args[0].includes("[telegram] deleteWebhook failed")
+      ) {
+        loggedFailure = true;
+      }
+    },
+  );
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () => {
+    throw new Error("simulated network failure");
+  }) as unknown as typeof fetch;
+
+  try {
+    // Must resolve (best-effort webhook removal), not reject.
+    await deleteBot(workspaceId, row.id);
+  } finally {
+    globalThis.fetch = originalFetch;
+    errorSpy.mockRestore();
+  }
+
+  const remaining = await db
+    .select()
+    .from(schema.telegramBots)
+    .where(eq(schema.telegramBots.id, row.id));
+  expect(remaining.length).toBe(0); // row deleted despite Telegram failure
+  expect(loggedFailure).toBe(true); // ...but the failure was recorded
 });

@@ -24,3 +24,19 @@ export function getQueue(name: QueueName): Queue {
   }
   return q;
 }
+
+/**
+ * Graceful-shutdown hook for the producer side. `Queue.close()` never quits a
+ * connection passed in as an ioredis instance (BullMQ marks it `shared`), so
+ * the explicit `producerConnection.quit()` here is what actually releases the
+ * socket. Safe to call when the lazy connection never opened: ioredis resolves
+ * quit() immediately for a never-connected client.
+ */
+export async function closeQueues(): Promise<void> {
+  const open = [...queues.values()];
+  queues.clear();
+  await Promise.all(open.map((q) => q.close()));
+  if (producerConnection.status !== "end") {
+    await producerConnection.quit();
+  }
+}

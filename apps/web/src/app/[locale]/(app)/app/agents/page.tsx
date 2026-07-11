@@ -16,6 +16,7 @@ export default async function AgentsPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("agents");
+  const tc = await getTranslations("common");
 
   const user = await getUser();
   if (!user) redirect(`/${locale}/login`);
@@ -23,8 +24,16 @@ export default async function AgentsPage({
   const api = await serverApi();
   const { data: agents, error } = await api.agents.get();
   if (error) {
-    // 401/403 — no workspace or session; redirect to login
-    redirect(`/${locale}/login`);
+    // Only auth failures go to login; anything else is an API problem.
+    if (error.status === 401 || error.status === 403) {
+      redirect(`/${locale}/login`);
+    }
+    return (
+      <div>
+        <PageHeader title={t("title")} subtitle={t("subtitle")} />
+        <EmptyState icon={<Bot className="h-6 w-6" />} title={tc("loadError")} />
+      </div>
+    );
   }
 
   return (

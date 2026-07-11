@@ -33,3 +33,40 @@ test("respects custom maxChars", () => {
   const chunks = chunkText("a. ".repeat(500), { maxChars: 200, overlapChars: 20 });
   expect(chunks.length).toBeGreaterThan(1);
 });
+
+test("overlapChars >= maxChars must not drop middle content", () => {
+  // Regression: rest.slice(maxChars - overlapChars) with a NEGATIVE index
+  // slices from the string END, silently losing the middle of the text.
+  // 120 unique 10-char markers, zero sentence delimiters → hard-split path.
+  const markers = Array.from(
+    { length: 120 },
+    (_, i) => `X${String(i).padStart(8, "0")}|`,
+  );
+  const text = markers.join(""); // exactly 1200 chars, no whitespace
+  const chunks = chunkText(text, { maxChars: 500, overlapChars: 600 });
+  const joined = chunks.join(" ");
+  for (const m of markers) {
+    // Old behavior: chunks were [0:500] and [1100:1200] → markers 50..109
+    // (chars 500..1100) vanished entirely.
+    expect(joined).toContain(m);
+  }
+  // Overlap is clamped to maxChars - 1, so no chunk exceeds max + clamped overlap.
+  for (const c of chunks) expect(c.length).toBeLessThanOrEqual(2 * 500);
+});
+
+test("chunk shorter than overlapChars is not duplicated wholesale into next chunk", () => {
+  // current = "Qisqa gap. " (11 chars) < overlapChars (80): old code computed
+  // current.slice(Math.max(0, 11 - 80)) = current.slice(0) → prepended the
+  // ENTIRE previous chunk to the next one.
+  const shortSentence = "Qisqa gap. "; // 11 chars incl. trailing space
+  const longSentence = `${"a".repeat(93)}. `; // 95 chars; 11 + 95 > maxChars
+  const chunks = chunkText(shortSentence + longSentence, {
+    maxChars: 100,
+    overlapChars: 80,
+  });
+  expect(chunks.length).toBe(2);
+  expect(chunks[0]).toBe("Qisqa gap.");
+  // The second chunk must NOT contain the whole first chunk.
+  expect(chunks[1]).not.toContain("Qisqa gap.");
+  expect(chunks[1]).toBe(`${"a".repeat(93)}.`);
+});

@@ -262,7 +262,9 @@
     "loading": "Yuklanmoqda…",
     "back": "Orqaga",
     "comingSoon": "Tez orada",
-    "mockNote": "Bu sahifa demo rejimida — ma'lumotlar namunaviy"
+    "mockNote": "Bu sahifa demo rejimida — ma'lumotlar namunaviy",
+    "loadError": "Ma'lumotlarni yuklab bo'lmadi. Qayta urinib ko'ring.",
+    "retry": "Qayta urinish"
   },
   "auth": {
     "loginTitle": "Xush kelibsiz",
