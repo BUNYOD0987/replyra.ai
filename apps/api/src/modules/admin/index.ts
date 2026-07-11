@@ -12,7 +12,9 @@ import { Elysia } from "elysia";
  * issue on some runtimes), the API still starts and serves a 503 on the admin
  * path instead of crashing the whole server.
  */
-let adminBoard: Elysia = new Elysia();
+// biome-ignore lint: Elysia plugin types are incompatible across versions; cast to any.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let adminBoard: any = new Elysia();
 
 try {
   const { createBullBoard } = await import("@bull-board/api");
