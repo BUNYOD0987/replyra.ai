@@ -116,6 +116,23 @@
   --sidebar-accent-foreground: #171717;
   --sidebar-border: #e5e5e5;
   --sidebar-ring: #c9962e;
+
+  /* DAVRA palette overrides for LIGHT theme */
+  --color-ink: #fafafa;
+  --color-ink-2: #f5f5f5;
+  --color-ink-3: #efefef;
+  --color-silk: #0a0a0a;
+  --color-muted: #737373;
+  --color-line: rgba(0, 0, 0, 0.08);
+  --color-gold: #c9962e;
+  --color-gold-deep: #b8861f;
+  --color-gold-soft: #e8c97a;
+  --color-lapis: #2d7dd2;
+  --color-lapis-deep: #1b5ea8;
+  --color-lapis-glow: #4ba3ff;
+  --gradient-aurora: radial-gradient(1000px 700px at 10% -10%, rgba(45, 125, 210, 0.06), transparent 55%),
+                     radial-gradient(900px 600px at 92% 0%, rgba(201, 150, 46, 0.04), transparent 50%);
+  --gradient-surface: linear-gradient(180deg, rgba(0,0,0,0.015) 0%, rgba(0,0,0,0.003) 100%);
 }
 
 /* ── Semantic tokens — "Linza Clean" (dark) ── */
@@ -155,6 +172,24 @@
   --sidebar-accent-foreground: #fafafa;
   --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #e8b14c;
+
+  /* DAVRA palette overrides for DARK theme */
+  --color-ink: #07090f;
+  --color-ink-2: #0c1120;
+  --color-ink-3: #131a2e;
+  --color-silk: #f6f1e3;
+  --color-muted: #8993ab;
+  --color-line: rgba(245, 239, 224, 0.08);
+  --color-gold: #e8b14c;
+  --color-gold-deep: #c9962e;
+  --color-gold-soft: #fbe4a6;
+  --color-lapis: #2d7dd2;
+  --color-lapis-deep: #1b5ea8;
+  --color-lapis-glow: #4ba3ff;
+  --gradient-aurora: radial-gradient(1000px 700px at 10% -10%, rgba(45, 125, 210, 0.16), transparent 55%),
+                     radial-gradient(900px 600px at 92% 0%, rgba(242, 198, 97, 0.08), transparent 50%),
+                     radial-gradient(800px 800px at 50% 120%, rgba(27, 94, 168, 0.10), transparent 60%);
+  --gradient-surface: linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.005) 100%);
 }
 
 * {
@@ -237,12 +272,12 @@ body {
 /* Hairline container border */
 .hairline {
   border: 1px solid var(--color-line);
-  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-silk) 2%, transparent), transparent);
 }
 
 /* Glass surface — frosted card with depth */
 .glass {
-  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-silk) 4%, transparent), color-mix(in srgb, var(--color-silk) 1%, transparent));
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--color-line);
@@ -266,7 +301,7 @@ body {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(160deg, rgba(242,198,97,0.35), rgba(255,255,255,0.05) 30%, transparent 60%);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--color-gold) 35%, transparent), color-mix(in srgb, var(--color-silk) 5%, transparent) 30%, transparent 60%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -287,7 +322,7 @@ body {
   Less noise than card-pro, but still has depth + hover.
 */
 .card-glass {
-  background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.005));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-silk) 2.5%, transparent), color-mix(in srgb, var(--color-silk) 0.5%, transparent));
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--color-line);
@@ -299,7 +334,7 @@ body {
 }
 .card-glass:hover {
   transform: translateY(-1px);
-  border-color: rgba(242, 198, 97, 0.15);
+  border-color: color-mix(in srgb, var(--color-gold) 20%, transparent);
   box-shadow: var(--shadow-md);
 }
 
