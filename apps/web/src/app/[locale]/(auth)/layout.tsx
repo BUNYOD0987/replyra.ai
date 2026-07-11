@@ -47,7 +47,7 @@ export default function AuthLayout({
           </p>
           <div className="mt-10 flex items-center gap-6 text-sm text-[var(--color-muted)]">
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#3ddc84]" /> Click · Payme
+              <span className="h-1.5 w-1.5 rounded-full bg-success" /> Click · Payme
             </span>
             <span className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-gold)]" /> ZRU-547

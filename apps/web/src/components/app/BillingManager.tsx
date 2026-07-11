@@ -108,7 +108,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
               <ul className="mt-4 space-y-2 flex-1">
                 {plan.features[locale]?.map((f) => (
                   <li key={f} className="flex items-start gap-2 text-sm text-[var(--color-silk)]/80">
-                    <Check className="h-4 w-4 text-[#3ddc84] mt-0.5 shrink-0" />
+                    <Check className="h-4 w-4 text-success mt-0.5 shrink-0" />
                     {f}
                   </li>
                 ))}

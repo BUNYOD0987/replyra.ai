@@ -151,7 +151,7 @@ export default function FlowEditor({
             </span>
           )}
           {saveState === "saved" && (
-            <span className="flex items-center gap-1.5 text-[11px] text-[#3ddc84] bg-[var(--color-ink)]/80 px-2.5 py-1 rounded-full">
+            <span className="flex items-center gap-1.5 text-[11px] text-success bg-[var(--color-ink)]/80 px-2.5 py-1 rounded-full">
               <Check className="h-3 w-3" /> Saqlandi
             </span>
           )}

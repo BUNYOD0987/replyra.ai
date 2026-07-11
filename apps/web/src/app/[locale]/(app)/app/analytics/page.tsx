@@ -39,7 +39,7 @@ export default async function AnalyticsPage({
         <div className="card-pro rounded-2xl p-6">
           <div className="flex items-center justify-between mb-5">
             <span className="text-xs text-[var(--color-muted)] uppercase tracking-wider">{t("chats")}</span>
-            <span className="text-xs text-[#3ddc84] flex items-center gap-1">
+            <span className="text-xs text-success flex items-center gap-1">
               <TrendingUp className="h-3 w-3" /> +18.4%
             </span>
           </div>

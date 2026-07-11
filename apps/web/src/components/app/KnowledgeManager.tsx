@@ -263,7 +263,7 @@ export default function KnowledgeManager() {
 function StatusBadge({ status }: { status: string }) {
   if (status === "ready")
     return (
-      <span className="flex items-center gap-1.5 text-xs text-[#3ddc84]">
+      <span className="flex items-center gap-1.5 text-xs text-success">
         <CheckCircle2 className="h-3.5 w-3.5" /> tayyor
       </span>
     );

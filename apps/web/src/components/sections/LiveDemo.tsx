@@ -130,7 +130,7 @@ export default function LiveDemo() {
             <span className="h-3 w-3 rounded-full bg-[#28c840]/70" />
           </div>
           <div className="flex items-center gap-2 text-[11px] text-[var(--color-muted)] font-[var(--font-mono)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#3ddc84]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-success" />
             app.linza.uz/chat
           </div>
           <div className="w-12" />
@@ -143,11 +143,11 @@ export default function LiveDemo() {
               <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[var(--color-lapis)] to-[var(--color-lapis-deep)] grid place-items-center">
                 <Sparkles className="h-4 w-4 text-[var(--color-gold)]" />
               </div>
-              <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-[#3ddc84] ring-2 ring-[var(--color-ink-2)]" />
+              <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-success ring-2 ring-[var(--color-ink-2)]" />
             </div>
             <div>
               <div className="text-sm font-medium text-[var(--color-silk)]">Linza Agent</div>
-              <div className="text-[11px] text-[#3ddc84]">{t("label")}</div>
+              <div className="text-[11px] text-success">{t("label")}</div>
             </div>
           </div>
           <Waveform active={isBotSpeaking} reduce={!!reduce} />
