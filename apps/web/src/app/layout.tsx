@@ -46,7 +46,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="uz" suppressHydrationWarning>
+    <html lang="uz" suppressHydrationWarning className="">
+      <head>
+        {/* Force light theme on first paint — prevents dark flash from stale localStorage */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                var t = localStorage.getItem('theme');
+                if (!t || t === 'system') {
+                  localStorage.setItem('theme', 'light');
+                  document.documentElement.classList.remove('dark');
+                }
+              } catch(e) {}
+            `,
+          }}
+        />
+      </head>
       <body className={`${display.variable} ${body.variable} ${mono.variable}`}>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
