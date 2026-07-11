@@ -6,6 +6,7 @@ import { Link } from "@/i18n/routing";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/MarketingButton";
 import LocaleSwitcher from "./LocaleSwitcher";
+import ThemeToggle from "@/components/app/ThemeToggle";
 import Logo from "./Logo";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -61,6 +62,7 @@ export default function Nav() {
 
         <div className="hidden lg:flex items-center gap-3">
           <LocaleSwitcher />
+          <ThemeToggle />
           <Button variant="ghost" href="/login">
             {t("login")}
           </Button>
@@ -94,7 +96,10 @@ export default function Nav() {
               </Link>
             ))}
             <div className="flex items-center justify-between mt-4">
-              <LocaleSwitcher />
+              <div className="flex items-center gap-3">
+                <LocaleSwitcher />
+                <ThemeToggle />
+              </div>
               <Button variant="primary" href="/signup" onClick={() => setMobileOpen(false)}>
                 {t("cta")}
               </Button>
