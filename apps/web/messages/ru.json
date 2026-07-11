@@ -537,7 +537,9 @@
       "active": "Активен",
       "draft": "Черновик",
       "paused": "Остановлен"
-    }
+    },
+    "delete": "Удалить",
+    "confirmDelete": "Удалить агента?"
   },
   "promptStudio": {
     "title": "Prompt Studio",

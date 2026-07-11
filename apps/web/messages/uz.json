@@ -537,7 +537,9 @@
       "active": "Faol",
       "draft": "Qoralama",
       "paused": "To'xtatilgan"
-    }
+    },
+    "delete": "O'chirish",
+    "confirmDelete": "Agentni o'chirish?"
   },
   "promptStudio": {
     "title": "Prompt Studio",
