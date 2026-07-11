@@ -5,8 +5,8 @@ import { redirect } from "next/navigation";
 import PageHeader from "@/components/app/PageHeader";
 import FlowEditor from "@/components/app/FlowEditor";
 import EmptyState from "@/components/app/EmptyState";
-import { Link } from "@/i18n/routing";
-import { Plus, Workflow as WorkflowIcon } from "lucide-react";
+import { Workflow as WorkflowIcon } from "lucide-react";
+import NewAgentSheet from "@/components/app/NewAgentSheet";
 import type { Node, Edge } from "reactflow";
 
 export default async function WorkflowPage({
@@ -31,16 +31,9 @@ export default async function WorkflowPage({
         <PageHeader title={t("title")} subtitle={t("subtitle")} />
         <EmptyState
           icon={<WorkflowIcon className="h-6 w-6" />}
-          title="Avval agent yarating"
-          description="Workflow Builder ishlashi uchun kamida bitta agent kerak."
-          action={
-            <Link
-              href="/app/agents/new"
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
-            >
-              <Plus className="h-4 w-4" /> Yangi agent
-            </Link>
-          }
+          title={t("emptyTitle")}
+          description={t("emptyDesc")}
+          action={<NewAgentSheet label={t("newAgent")} />}
         />
       </div>
     );
