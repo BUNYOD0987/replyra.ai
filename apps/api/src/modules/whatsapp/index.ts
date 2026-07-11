@@ -1,0 +1,205 @@
+import { Elysia, t } from "elysia";
+import { getQueue, QUEUE, type WhatsappInboundPayload } from "@linza/queues";
+import { authPlugin } from "../auth/plugin";
+import { requireUserWorkspace } from "../../services/workspace";
+import { verifyMetaSignature } from "../../services/meta";
+import {
+  buildOAuthUrl,
+  connectAccount,
+  deleteAccount,
+  exchangeCodeForToken,
+  getAccountByPhoneNumberId,
+  listAccounts,
+  listPhoneNumbers,
+  WhatsappError,
+} from "../../services/whatsapp";
+
+/**
+ * WhatsApp channel — Meta Cloud API (v21.0).
+ *
+ * Same global-webhook pattern as Instagram: one POST endpoint receives all
+ * events, signature verified via X-Hub-Signature-256 (HMAC-SHA256). Routing
+ * is by `metadata.phone_number_id` (the business number that received the DM).
+ */
+export const whatsappModule = new Elysia({
+  prefix: "/whatsapp",
+  tags: ["whatsapp"],
+})
+  /* ── Public webhook (NO auth) — before authPlugin ─────────────── */
+
+  // GET: Meta's subscription verification handshake.
+  .get(
+    "/webhook",
+    ({ query, set }) => {
+      const q = query as Record<string, string>;
+      if (q["hub.mode"] === "subscribe" && q["hub.verify_token"]) {
+        return q["hub.challenge"];
+      }
+      set.status = 403;
+      return { error: "verification_failed" };
+    },
+    {
+      query: t.Any(),
+      detail: { summary: "Meta webhook verification handshake" },
+    },
+  )
+
+  // POST: incoming events from Meta. Signature checked before any parsing.
+  .post(
+    "/webhook",
+    async ({ request, set, body }) => {
+      const sig = request.headers.get("x-hub-signature-256") ?? "";
+      const rawBody = JSON.stringify(body);
+      if (!verifyMetaSignature(rawBody, sig)) {
+        set.status = 401;
+        return { error: "bad_signature" };
+      }
+
+      // WhatsApp payload shape:
+      //   entry[].changes[].value.{ messages[], contacts[], metadata.phone_number_id }
+      const payload = body as {
+        entry?: Array<{
+          changes?: Array<{
+            value?: {
+              metadata?: { phone_number_id?: string };
+              messages?: Array<{
+                from?: string;
+                text?: { body?: string };
+                type?: string;
+              }>;
+              contacts?: Array<{
+                wa_id?: string;
+                profile?: { name?: string };
+              }>;
+            };
+          }>;
+        }>;
+      };
+
+      for (const entry of payload.entry ?? []) {
+        for (const change of entry.changes ?? []) {
+          const value = change.value;
+          if (!value?.messages?.length) continue;
+
+          const phoneNumberId = value.metadata?.phone_number_id;
+          if (!phoneNumberId) continue;
+
+          const account = await getAccountByPhoneNumberId(phoneNumberId);
+          if (!account || !account.agentId) continue;
+
+          // Contact name lookup by the sender's wa_id.
+          const contacts = value.contacts ?? [];
+          const nameByWaId = new Map<string, string>();
+          for (const c of contacts) {
+            if (c.wa_id && c.profile?.name) nameByWaId.set(c.wa_id, c.profile.name);
+          }
+
+          for (const msg of value.messages) {
+            // Only plain text; skip button/interactive/media for now.
+            if (msg.type !== "text") continue;
+            const text = msg.text?.body;
+            const fromPhone = msg.from;
+            if (!text || !fromPhone) continue;
+
+            const inbound: WhatsappInboundPayload = {
+              accountId: account.id,
+              workspaceId: account.workspaceId,
+              agentId: account.agentId,
+              fromPhone,
+              text,
+              contactName: nameByWaId.get(fromPhone),
+            };
+            await getQueue(QUEUE.whatsappInbound).add("inbound", inbound);
+          }
+        }
+      }
+      return { received: true };
+    },
+    {
+      detail: { summary: "WhatsApp inbound webhook (Meta Cloud API)" },
+    },
+  )
+
+  /* ── Session-auth routes (mounted with authPlugin + auth macro) ── */
+
+  .use(authPlugin)
+
+  .get(
+    "/accounts",
+    async ({ user }) => {
+      const ws = await requireUserWorkspace(user.id);
+      return listAccounts(ws.id);
+    },
+    { auth: true },
+  )
+
+  // Step 1 of OAuth: return the authorize URL for the browser to redirect to.
+  .post(
+    "/accounts",
+    async ({ user, body }) => {
+      const ws = await requireUserWorkspace(user.id);
+      const state = `${ws.id}:${crypto.randomUUID()}`;
+      const url = buildOAuthUrl(state);
+      void body;
+      return { url };
+    },
+    { auth: true, body: t.Object({ agentId: t.Optional(t.String()) }) },
+  )
+
+  // Step 2 of OAuth: Meta redirects here with ?code=...&state=...
+  .get(
+    "/oauth/callback",
+    async ({ query, set }) => {
+      const code = query.code;
+      const state = query.state ?? "";
+      const workspaceId = state.split(":")[0];
+      if (!code || !workspaceId) {
+        set.status = 400;
+        return { error: "missing_code_or_state" };
+      }
+      try {
+        const { accessToken } = await exchangeCodeForToken(code);
+        const phones = await listPhoneNumbers(accessToken);
+        if (phones.length === 0) {
+          set.status = 400;
+          return { error: "no_whatsapp_number" };
+        }
+        // Connect the first available number. (UI picker for multi-number later.)
+        const p = phones[0];
+        await connectAccount(
+          workspaceId,
+          null,
+          p.phoneNumberId,
+          p.displayNumber,
+          p.wabaId,
+          accessToken,
+        );
+        const webUrl = process.env.WEB_URL ?? "http://localhost:3000";
+        set.redirect = `${webUrl}/uz/app/integrations?wa=connected`;
+        return;
+      } catch (e) {
+        set.status = 400;
+        return {
+          error: e instanceof WhatsappError ? e.code : "oauth_failed",
+        };
+      }
+    },
+    {
+      query: t.Object({
+        code: t.Optional(t.String()),
+        state: t.Optional(t.String()),
+        error: t.Optional(t.String()),
+      }),
+      detail: { summary: "OAuth callback — exchange code for token" },
+    },
+  )
+
+  .delete(
+    "/accounts/:id",
+    async ({ user, params, set }) => {
+      const ws = await requireUserWorkspace(user.id);
+      await deleteAccount(ws.id, params.id);
+      set.status = 204;
+    },
+    { auth: true, params: t.Object({ id: t.String() }) },
+  );

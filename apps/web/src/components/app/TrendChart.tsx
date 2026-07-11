@@ -26,7 +26,7 @@ export default function TrendChart({
   }));
 
   return (
-    <Card>
+    <Card variant="glass">
       <CardHeader>
         <CardTitle className="text-base">{title}</CardTitle>
       </CardHeader>
@@ -63,7 +63,8 @@ export default function TrendChart({
                 contentStyle={{
                   background: "var(--color-ink-2)",
                   border: "1px solid var(--color-line)",
-                  borderRadius: 12,
+                  borderRadius: "var(--radius-sm)",
+                  boxShadow: "var(--shadow-lg)",
                   color: "var(--color-silk)",
                 }}
                 labelStyle={{ color: "var(--color-muted)" }}

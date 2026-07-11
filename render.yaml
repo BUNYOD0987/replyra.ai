@@ -1,0 +1,33 @@
+# Render Blueprint — deploys @linza/api as a Docker web service.
+# https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: linza-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile.api
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false  # set manually in Render dashboard
+      - key: REDIS_URL
+        sync: false
+      - key: BETTER_AUTH_SECRET
+        sync: false
+      - key: AI_GATEWAY_API_KEY
+        sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: WEB_URL
+        value: https://linza-app.vercel.app
+      - key: API_URL
+        sync: false  # set to the Render URL after first deploy
+      - key: API_PUBLIC_URL
+        sync: false
+      - key: ADMIN_EMAILS
+        value: bunyod@linza.uz
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3002

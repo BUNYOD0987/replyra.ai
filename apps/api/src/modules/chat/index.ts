@@ -11,6 +11,7 @@ import {
 import { hasKnowledge } from "../../services/knowledge";
 import { checkQuota } from "../../services/quota";
 import { requireUserWorkspace } from "../../services/workspace";
+import { syncLeadIfNew } from "../../services/crm-sync";
 import { authPlugin } from "../auth/plugin";
 
 /** Fallback Uzbek system prompt when an agent has none configured. */
@@ -56,6 +57,16 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] })
       if (lastUser) {
         await persistMessage(conversation.id, "user", lastUser.parts);
       }
+
+      // Best-effort CRM sync: create a Bitrix24 lead on the first message of
+      // this conversation (idempotent — guarded by crmLeadId). Fire-and-forget
+      // so the chat stream isn't delayed by the external REST call.
+      const firstText =
+        lastUser?.parts
+          ?.filter((p) => p.type === "text")
+          .map((p) => ("text" in p ? p.text : ""))
+          .join(" ") ?? "";
+      void syncLeadIfNew(conversation, firstText);
 
       // AI SDK v7 `onFinish` carries no usage; accumulate it from step results.
       let tokensIn = 0;

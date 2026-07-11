@@ -35,7 +35,7 @@ export default async function Footer() {
                   aria-label={label}
                   rel="noopener noreferrer"
                   target="_blank"
-                  className="h-9 w-9 rounded-full border border-[var(--color-line)] grid place-items-center text-[var(--color-muted)] hover:text-[var(--color-gold)] hover:border-[var(--color-gold)]/40 transition-colors"
+                  className="h-9 w-9 rounded-full border border-[var(--color-line)] grid place-items-center text-[var(--color-muted)] hover:text-[var(--color-gold)] hover:border-[var(--color-gold)]/40 transition-all duration-300 hover:shadow-[0_0_20px_-6px_rgba(242,198,97,0.4)] hover:scale-105"
                 >
                   <Icon className="h-4 w-4" />
                 </a>

@@ -1,23 +1,36 @@
 import { Worker } from "bullmq";
-import { closeQueues, QUEUE } from "@linza/queues";
+import { QUEUE } from "@linza/queues";
 import { connection } from "./redis";
 import { processIngestion } from "./workers/ingestion.worker";
 import { processMaintenance } from "./workers/maintenance.worker";
 import { processTelegramInbound } from "./workers/telegram-inbound.worker";
 import { makeOutboundProcessor } from "./workers/telegram-outbound.worker";
+import { processInstagramInbound } from "./workers/instagram-inbound.worker";
+import { makeInstagramOutboundProcessor } from "./workers/instagram-outbound.worker";
+import { processWhatsappInbound } from "./workers/whatsapp-inbound.worker";
+import { makeWhatsappOutboundProcessor } from "./workers/whatsapp-outbound.worker";
 
-// Outbound worker holds a self-reference so its processor can call rateLimit()
-// on a Telegram 429. Global limiter caps us well under Telegram's 30 msg/s.
+// Outbound workers hold a self-reference so their processors can call
+// rateLimit() on a platform 429/throttle. Limiters stay well under each
+// platform's burst cap (Telegram ~30 msg/s; Meta Send API is lower).
 const outboundWorker: Worker = new Worker(
   QUEUE.telegramOutbound,
   (job) => makeOutboundProcessor(() => outboundWorker)(job),
   { connection, concurrency: 10, limiter: { max: 25, duration: 1000 } },
 );
 
-// Sharing one ioredis connection across Workers is safe: BullMQ v5 (verified
-// in bullmq@5.79.2 dist/cjs/classes/worker.js) calls `connection.duplicate()`
-// internally to create each Worker's dedicated *blocking* connection, so the
-// shared client below only ever serves non-blocking commands.
+const igOutboundWorker: Worker = new Worker(
+  QUEUE.instagramOutbound,
+  (job) => makeInstagramOutboundProcessor(() => igOutboundWorker)(job),
+  { connection, concurrency: 5, limiter: { max: 10, duration: 1000 } },
+);
+
+const waOutboundWorker: Worker = new Worker(
+  QUEUE.whatsappOutbound,
+  (job) => makeWhatsappOutboundProcessor(() => waOutboundWorker)(job),
+  { connection, concurrency: 5, limiter: { max: 10, duration: 1000 } },
+);
+
 const workers = [
   new Worker(QUEUE.maintenance, processMaintenance, { connection, concurrency: 4 }),
   new Worker(QUEUE.ingestion, processIngestion, { connection, concurrency: 4 }),
@@ -26,6 +39,16 @@ const workers = [
     concurrency: 4,
   }),
   outboundWorker,
+  new Worker(QUEUE.instagramInbound, processInstagramInbound, {
+    connection,
+    concurrency: 4,
+  }),
+  igOutboundWorker,
+  new Worker(QUEUE.whatsappInbound, processWhatsappInbound, {
+    connection,
+    concurrency: 4,
+  }),
+  waOutboundWorker,
 ];
 
 for (const w of workers) {
@@ -41,7 +64,6 @@ async function shutdown() {
   shuttingDown = true;
   console.log("[queue] shutting down — waiting for active jobs…");
   await Promise.all(workers.map((w) => w.close())); // waits for active jobs
-  await closeQueues(); // producer side (getQueue): close Queues + quit shared producer connection
   await connection.quit();
   process.exit(0);
 }

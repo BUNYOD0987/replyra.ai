@@ -1,14 +1,35 @@
 import type * as React from "react";
 import { cn } from "@/lib/utils";
+import { type VariantProps, cva } from "class-variance-authority";
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+const cardVariants = cva(
+  "flex flex-col gap-6 transition-all duration-300",
+  {
+    variants: {
+      variant: {
+        default:
+          "bg-card text-card-foreground rounded-xl border py-6 shadow-sm hover:border-primary/15 hover:shadow-md",
+        pro:
+          "card-pro text-card-foreground",
+        glass:
+          "card-glass text-card-foreground",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  },
+);
+
+function Card({
+  className,
+  variant,
+  ...props
+}: React.ComponentProps<"div"> & VariantProps<typeof cardVariants>) {
   return (
     <div
       data-slot="card"
-      className={cn(
-        "bg-card text-card-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-sm",
-        className,
-      )}
+      className={cn(cardVariants({ variant, className }))}
       {...props}
     />
   );
@@ -67,4 +88,5 @@ export {
   CardTitle,
   CardDescription,
   CardContent,
+  cardVariants,
 };

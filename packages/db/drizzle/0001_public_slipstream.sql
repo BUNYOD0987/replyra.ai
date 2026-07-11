@@ -1,0 +1,17 @@
+CREATE TABLE "instagram_accounts" (
+	"id" text PRIMARY KEY NOT NULL,
+	"workspace_id" text NOT NULL,
+	"agent_id" text,
+	"ig_user_id" text NOT NULL,
+	"ig_username" text,
+	"page_id" text NOT NULL,
+	"access_token_encrypted" text NOT NULL,
+	"verify_token" text NOT NULL,
+	"status" text DEFAULT 'active' NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+ALTER TABLE "instagram_accounts" ADD CONSTRAINT "instagram_accounts_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "instagram_accounts" ADD CONSTRAINT "instagram_accounts_agent_id_agents_id_fk" FOREIGN KEY ("agent_id") REFERENCES "public"."agents"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+CREATE UNIQUE INDEX "instagram_accounts_ws_ig_unique" ON "instagram_accounts" USING btree ("workspace_id","ig_user_id");

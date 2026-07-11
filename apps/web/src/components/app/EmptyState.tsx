@@ -16,12 +16,12 @@ export default function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center text-center rounded-2xl border border-dashed border-[var(--color-line)] py-16 px-6",
+        "card-glass flex flex-col items-center justify-center text-center py-16 px-6",
         className
       )}
     >
       {icon && (
-        <div className="h-14 w-14 rounded-2xl border border-[var(--color-line)] bg-white/[0.02] grid place-items-center text-[var(--color-muted)] mb-4">
+        <div className="h-14 w-14 rounded-2xl border border-[var(--color-line)] bg-white/[0.03] grid place-items-center text-[var(--color-muted)] mb-4 transition-colors duration-300 hover:text-[var(--color-gold)] hover:border-primary/20">
           {icon}
         </div>
       )}

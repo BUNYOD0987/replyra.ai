@@ -16,7 +16,7 @@ export default function ActivityFeed({
   formatTime: (iso: string) => string;
 }) {
   return (
-    <Card>
+    <Card variant="glass">
       <CardHeader>
         <CardTitle className="text-base">{title}</CardTitle>
       </CardHeader>
@@ -30,17 +30,19 @@ export default function ActivityFeed({
             {items.map((a, i) => (
               <div
                 key={`${a.type}-${a.at}-${i}`}
-                className="flex items-center gap-4 border-b border-border py-3 last:border-0"
+                className="flex items-center gap-4 border-b border-border py-3 last:border-0 transition-colors duration-300 hover:bg-white/[0.02] -mx-2 px-2 rounded-lg"
               >
                 <span
-                  className={`h-2 w-2 rounded-full ${
-                    a.type === "conversationStarted" ? "bg-secondary" : "bg-primary"
+                  className={`h-2 w-2 rounded-full shrink-0 ${
+                    a.type === "conversationStarted"
+                      ? "bg-secondary shadow-[0_0_8px_var(--color-lapis-glow)]"
+                      : "bg-primary shadow-[0_0_8px_var(--color-gold)]"
                   }`}
                 />
                 <span className="flex-1 text-sm text-foreground/90">
                   {render(a)}
                 </span>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-xs text-muted-foreground shrink-0">
                   {formatTime(a.at)}
                 </span>
               </div>
