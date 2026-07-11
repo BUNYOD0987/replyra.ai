@@ -34,20 +34,20 @@ export default function AgentCard({ agent }: { agent: Agent }) {
   const isActive = agent.status === "active";
 
   return (
-    <div className="card-pro rounded-2xl p-6">
+    <div className="rounded-2xl border bg-card shadow-xs p-6">
       <div className="flex items-start justify-between mb-4">
-        <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-[var(--color-lapis)] to-[var(--color-lapis-deep)] grid place-items-center">
-          <Bot className="h-5 w-5 text-[var(--color-gold)]" />
+        <div className="h-11 w-11 rounded-xl bg-primary/15 grid place-items-center">
+          <Bot className="h-5 w-5 text-primary" />
         </div>
         <Badge variant={isActive ? "success" : "secondary"}>
           {t(`status.${agent.status}`)}
         </Badge>
       </div>
 
-      <h3 className="font-[var(--font-display)] text-lg font-semibold text-[var(--color-silk)]">
+      <h3 className="text-lg font-semibold text-foreground">
         {agent.name}
       </h3>
-      <div className="mt-2 space-y-1 text-sm text-[var(--color-muted)]">
+      <div className="mt-2 space-y-1 text-sm text-muted-foreground">
         <div className="flex items-center gap-2">
           <Globe className="h-3.5 w-3.5" /> {agent.language} · {t(`fields.tone${agent.tone.charAt(0).toUpperCase()}${agent.tone.slice(1)}` as never)}
         </div>
@@ -57,14 +57,14 @@ export default function AgentCard({ agent }: { agent: Agent }) {
       <div className="mt-5 flex items-center gap-2">
         <Link
           href={`/app/agents/${agent.id}/playground`}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-white/5 border border-[var(--color-line)] px-3 py-2 text-xs text-[var(--color-silk)] transition-all duration-300 hover:bg-white/10 hover:border-primary/20"
+          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent/50 border border-border px-3 py-2 text-xs text-foreground transition-all duration-300 hover:bg-accent hover:border-primary/20"
         >
           <MessageSquare className="h-3.5 w-3.5" />
           Playground
         </Link>
         <Link
           href={`/app/agents/${agent.id}/edit`}
-          className="inline-flex items-center justify-center rounded-lg border border-[var(--color-line)] px-2.5 py-2 text-[var(--color-muted)] transition-all duration-300 hover:text-[var(--color-silk)] hover:border-primary/20"
+          className="inline-flex items-center justify-center rounded-lg border border-border px-2.5 py-2 text-muted-foreground transition-all duration-300 hover:text-foreground hover:border-primary/20"
           title={t("title")}
         >
           <Pencil className="h-3.5 w-3.5" />
@@ -73,7 +73,7 @@ export default function AgentCard({ agent }: { agent: Agent }) {
           onClick={toggleStatus}
           disabled={busy}
           title={isActive ? "Pause" : "Activate"}
-          className="inline-flex items-center justify-center rounded-lg border border-[var(--color-line)] px-2.5 py-2 text-[var(--color-muted)] transition-all duration-300 hover:text-[var(--color-gold)] hover:border-primary/20 disabled:opacity-50"
+          className="inline-flex items-center justify-center rounded-lg border border-border px-2.5 py-2 text-muted-foreground transition-all duration-300 hover:text-primary hover:border-primary/20 disabled:opacity-50"
         >
           {isActive ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
         </button>
@@ -81,7 +81,7 @@ export default function AgentCard({ agent }: { agent: Agent }) {
           onClick={onDelete}
           disabled={busy}
           title={t("delete" as never) || "Delete"}
-          className="inline-flex items-center justify-center rounded-lg border border-[var(--color-line)] px-2.5 py-2 text-[var(--color-muted)] transition-all duration-300 hover:text-destructive hover:border-destructive/20 disabled:opacity-50"
+          className="inline-flex items-center justify-center rounded-lg border border-border px-2.5 py-2 text-muted-foreground transition-all duration-300 hover:text-destructive hover:border-destructive/20 disabled:opacity-50"
         >
           <Trash2 className="h-3.5 w-3.5" />
         </button>
