@@ -1,0 +1,13 @@
+node_modules
+.next
+dist
+.git
+.vercel
+.turbo
+apps/web/.next
+apps/queue/dist
+*.log
+.env
+.env.local
+apps/*/.env
+packages/*/.env
