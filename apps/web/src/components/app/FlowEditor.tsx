@@ -1,21 +1,44 @@
 "use client";
 
-import { useCallback, useRef, useState, useEffect } from "react";
+import { useCallback, useRef, useState, useEffect, type KeyboardEvent } from "react";
 import ReactFlow, {
   Background,
   Controls,
+  MiniMap,
   addEdge,
   useNodesState,
   useEdgesState,
+  useReactFlow,
+  getConnectedEdges,
   type Node,
   type Edge,
   type Connection,
   type NodeTypes,
+  type NodeProps,
 } from "reactflow";
 import "reactflow/dist/style.css";
 import { api } from "@/lib/api";
 import { useTranslations } from "next-intl";
-import { Save, Check, Loader2 } from "lucide-react";
+import { Save, Check, Loader2, Trash2 } from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetFooter,
+} from "@/components/ui/sheet";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+
+/* ── Node definitions (palette) ── */
 
 const NODE_DEFS = [
   { type: "start", labelKey: "start", color: "gold", icon: "▶" },
@@ -36,21 +59,61 @@ const colorMap: Record<string, { border: string; bg: string; text: string }> = {
   muted: { border: "rgba(245,239,224,0.12)", bg: "rgba(255,255,255,0.02)", text: "#8993ab" },
 };
 
-function CustomNode({ data }: { data: { label: string; nodeType: string } }) {
-  const def = NODE_DEFS.find((n) => n.type === data.nodeType);
+/* ── Node data model ── */
+
+type NodeData = {
+  label: string;
+  nodeType: string;
+  config?: Record<string, string>;
+};
+
+/* ── Which config fields each node type shows in the edit panel ── */
+
+const CONFIG_FIELDS: Record<string, { key: string; type: "textarea" | "input" | "select" | "number"; options?: string[] }[]> = {
+  ai: [
+    { key: "prompt", type: "textarea" },
+    { key: "model", type: "select", options: ["gemini-2.5-flash", "gemini-2.5-pro", "gpt-4o-mini"] },
+  ],
+  message: [{ key: "text", type: "textarea" }],
+  condition: [{ key: "expression", type: "input" }],
+  delay: [{ key: "seconds", type: "number" }],
+  action: [
+    { key: "url", type: "input" },
+    { key: "method", type: "select", options: ["GET", "POST", "PUT", "DELETE"] },
+  ],
+  api: [
+    { key: "url", type: "input" },
+    { key: "method", type: "select", options: ["GET", "POST", "PUT", "DELETE"] },
+  ],
+  webhook: [{ key: "url", type: "input" }],
+  handoff: [{ key: "department", type: "input" }],
+};
+
+/* ── Custom node renderer ── */
+
+function CustomNode({ data, selected }: NodeProps) {
+  const d = data as NodeData;
+  const def = NODE_DEFS.find((n) => n.type === d.nodeType);
   const c = def ? colorMap[def.color] : colorMap.muted;
   return (
     <div
-      style={{ borderColor: c.border, background: c.bg, color: c.text }}
-      className="px-4 py-2.5 rounded-xl border-2 text-xs font-medium flex items-center gap-2 min-w-[120px]"
+      style={{
+        borderColor: selected ? "var(--primary)" : c.border,
+        background: c.bg,
+        color: c.text,
+        boxShadow: selected ? "0 0 0 2px var(--primary)" : "none",
+      }}
+      className="px-4 py-2.5 rounded-xl border-2 text-xs font-medium flex items-center gap-2 min-w-[120px] transition-all"
     >
       <span className="text-sm">{def?.icon}</span>
-      {data.label}
+      {d.label}
     </div>
   );
 }
 
 const nodeTypes: NodeTypes = { custom: CustomNode };
+
+/* ── Main component ── */
 
 export default function FlowEditor({
   agentId,
@@ -66,6 +129,13 @@ export default function FlowEditor({
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Node edit panel state
+  const [editNodeId, setEditNodeId] = useState<string | null>(null);
+  const editNode = nodes.find((n) => n.id === editNodeId) ?? null;
+
+  // ReactFlow hooks for node deletion
+  const { getNode, getEdges, deleteElements } = useReactFlow();
 
   const onConnect = useCallback(
     (params: Connection) => setEdges((eds) => addEdge({ ...params, animated: true }, eds)),
@@ -120,8 +190,54 @@ export default function FlowEditor({
       });
   }
 
+  // Delete selected node + connected edges
+  function deleteSelectedNode() {
+    if (!editNodeId) return;
+    const node = getNode(editNodeId);
+    if (!node) return;
+    const connectedEdges = getConnectedEdges([node], edges);
+    const edgeIds = new Set(connectedEdges.map((e) => e.id));
+    setEdges((eds) => eds.filter((e) => !edgeIds.has(e.id)));
+    setNodes((nds) => nds.filter((n) => n.id !== editNodeId));
+    setEditNodeId(null);
+  }
+
+  // Update node config from edit panel
+  function updateNodeConfig(nodeId: string, updates: Partial<NodeData>) {
+    setNodes((nds) =>
+      nds.map((n) =>
+        n.id === nodeId
+          ? {
+              ...n,
+              data: {
+                ...(n.data as NodeData),
+                ...updates,
+                config: {
+                  ...((n.data as NodeData).config ?? {}),
+                  ...(updates.config ?? {}),
+                },
+              },
+            }
+          : n
+      )
+    );
+  }
+
+  // Keyboard delete
+  function onKeyDown(e: KeyboardEvent) {
+    if ((e.key === "Delete" || e.key === "Backspace") && editNodeId) {
+      // Don't intercept if focus is in an input/textarea
+      const target = e.target as HTMLElement;
+      if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT") {
+        return;
+      }
+      e.preventDefault();
+      deleteSelectedNode();
+    }
+  }
+
   return (
-    <div className="grid lg:grid-cols-[200px_1fr] gap-4 h-[600px]">
+    <div className="grid lg:grid-cols-[200px_1fr] gap-4 h-[calc(100vh-280px)] min-h-[600px]">
       {/* Palette */}
       <div className="rounded-2xl border bg-card shadow-xs p-4 overflow-y-auto">
         <p className="text-[10px] font-[var(--font-mono)] uppercase tracking-[0.2em] text-muted-foreground/70 mb-3">
@@ -143,21 +259,21 @@ export default function FlowEditor({
       </div>
 
       {/* Canvas */}
-      <div className="rounded-2xl border bg-card shadow-xs overflow-hidden relative">
+      <div className="rounded-2xl border bg-card shadow-xs overflow-hidden relative" onKeyDown={onKeyDown}>
         <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
           {saveState === "saving" && (
             <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground bg-background/80 px-2.5 py-1 rounded-full">
-              <Loader2 className="h-3 w-3 animate-spin" /> Saqlanmoqda…
+              <Loader2 className="h-3 w-3 animate-spin" /> {t("saving")}
             </span>
           )}
           {saveState === "saved" && (
             <span className="flex items-center gap-1.5 text-[11px] text-success bg-background/80 px-2.5 py-1 rounded-full">
-              <Check className="h-3 w-3" /> Saqlandi
+              <Check className="h-3 w-3" /> {t("saved")}
             </span>
           )}
           <button type="button"
             onClick={manualSave}
-            className="flex items-center gap-1.5 text-xs bg-primary text-primary-foreground px-3 py-1 rounded-full font-medium hover:bg-primary/90"
+            className="flex items-center gap-1.5 text-xs bg-primary text-primary-foreground px-3 py-1 rounded-full font-medium hover:bg-primary/90 transition-all duration-300"
           >
             <Save className="h-3 w-3" /> {t("save")}
           </button>
@@ -169,13 +285,123 @@ export default function FlowEditor({
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
           nodeTypes={nodeTypes}
+          onNodeDoubleClick={(_e, node) => setEditNodeId(node.id)}
           fitView
           proOptions={{ hideAttribution: true }}
         >
           <Background gap={20} size={1} color="rgba(245,239,224,0.06)" />
           <Controls className="!bg-card !border-border" />
+          <MiniMap
+            nodeColor={(n) => {
+              const def = NODE_DEFS.find((d) => d.type === (n.data as NodeData)?.nodeType);
+              return def ? colorMap[def.color].border : "#8993ab";
+            }}
+            maskColor="rgba(0,0,0,0.4)"
+            className="!bg-card !border-border !rounded-lg"
+          />
         </ReactFlow>
       </div>
+
+      {/* Node Edit Panel — right Sheet */}
+      <Sheet open={!!editNode} onOpenChange={(open) => { if (!open) setEditNodeId(null); }}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          {editNode && (
+            <>
+              <SheetHeader>
+                <SheetTitle>{t("editTitle")}</SheetTitle>
+                <p className="text-sm text-muted-foreground">
+                  {t(`nodes.${(editNode.data as NodeData).nodeType}`)}
+                </p>
+              </SheetHeader>
+
+              <div className="px-4 py-4 space-y-4">
+                {/* Label — shown for ALL node types */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    {t("label")}
+                  </label>
+                  <Input
+                    value={(editNode.data as NodeData).label}
+                    onChange={(e) => updateNodeConfig(editNode.id, { label: e.target.value })}
+                  />
+                </div>
+
+                {/* Type-specific config fields */}
+                {CONFIG_FIELDS[(editNode.data as NodeData).nodeType]?.map((field) => {
+                  const nodeData = editNode.data as NodeData;
+                  const val = nodeData.config?.[field.key] ?? "";
+                  return (
+                    <div key={field.key} className="space-y-1.5">
+                      <label className="block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        {t(`fields.${field.key}` as never)}
+                      </label>
+                      {field.type === "textarea" && (
+                        <Textarea
+                          value={val}
+                          onChange={(e) =>
+                            updateNodeConfig(editNode.id, { config: { [field.key]: e.target.value } })
+                          }
+                          rows={4}
+                        />
+                      )}
+                      {field.type === "input" && (
+                        <Input
+                          value={val}
+                          onChange={(e) =>
+                            updateNodeConfig(editNode.id, { config: { [field.key]: e.target.value } })
+                          }
+                        />
+                      )}
+                      {field.type === "number" && (
+                        <Input
+                          type="number"
+                          value={val}
+                          onChange={(e) =>
+                            updateNodeConfig(editNode.id, { config: { [field.key]: e.target.value } })
+                          }
+                        />
+                      )}
+                      {field.type === "select" && field.options && (
+                        <Select
+                          value={val}
+                          onValueChange={(v) =>
+                            updateNodeConfig(editNode.id, { config: { [field.key]: v } })
+                          }
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="—" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {field.options.map((opt) => (
+                              <SelectItem key={opt} value={opt}>
+                                {opt}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <SheetFooter className="flex-row gap-2">
+                <Button
+                  variant="destructive"
+                  onClick={deleteSelectedNode}
+                  className="gap-1.5"
+                >
+                  <Trash2 className="h-4 w-4" />
+                  {t("delete")}
+                </Button>
+                <Button onClick={() => setEditNodeId(null)} className="flex-1">
+                  {t("save")}
+                </Button>
+              </SheetFooter>
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
