@@ -48,6 +48,7 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
         setLoading(false);
         return;
       }
+      setLoading(false);
       if (onSuccess) {
         onSuccess();
       } else {
