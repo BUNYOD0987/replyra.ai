@@ -8,7 +8,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen grid lg:grid-cols-2">
+    <div className="dark bg-background text-foreground min-h-screen grid lg:grid-cols-2">
       {/* Left — form */}
       <div className="flex flex-col px-6 py-8 sm:px-12 lg:px-20">
         <div className="flex items-center justify-between">

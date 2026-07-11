@@ -39,9 +39,9 @@ export default async function IntegrationsPage({
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {CHANNELS.map(({ key, Icon, connected }) => (
-          <div key={key} className="card-pro rounded-2xl p-6">
+          <div key={key} className="rounded-2xl border bg-card shadow-xs p-6">
             <div className="flex items-start justify-between mb-4">
-              <div className="h-11 w-11 rounded-xl border border-[var(--color-line)] bg-white/[0.03] grid place-items-center text-[var(--color-silk)]/80">
+              <div className="h-11 w-11 rounded-xl border border-border bg-accent/50 grid place-items-center text-foreground/80">
                 <Icon className="h-5 w-5" strokeWidth={1.5} />
               </div>
               {connected && (
@@ -50,15 +50,15 @@ export default async function IntegrationsPage({
                 </span>
               )}
             </div>
-            <h3 className="font-[var(--font-display)] text-base font-semibold text-[var(--color-silk)]">
+            <h3 className="text-base font-semibold text-foreground">
               {t(`channels.${key}.name`)}
             </h3>
-            <p className="mt-1 text-xs text-[var(--color-muted)] mb-4">{t(`channels.${key}.desc`)}</p>
+            <p className="mt-1 text-xs text-muted-foreground mb-4">{t(`channels.${key}.desc`)}</p>
             <button type="button"
               className={`w-full rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
                 connected
-                  ? "border border-[var(--color-line)] text-[var(--color-silk)]/70 hover:bg-white/5"
-                  : "bg-[var(--color-gold)] text-[var(--color-ink)] hover:bg-[var(--color-gold-soft)]"
+                  ? "border border-border text-foreground/70 hover:bg-accent"
+                  : "bg-primary text-primary-foreground hover:bg-primary/90"
               }`}
             >
               {connected ? t("configure") : t("connect")}

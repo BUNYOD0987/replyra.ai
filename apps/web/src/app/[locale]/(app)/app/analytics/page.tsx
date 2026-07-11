@@ -36,9 +36,9 @@ export default async function AnalyticsPage({
 
       <div className="grid lg:grid-cols-[1.5fr_1fr] gap-6">
         {/* Chart */}
-        <div className="card-pro rounded-2xl p-6">
+        <div className="rounded-2xl border bg-card shadow-xs p-6">
           <div className="flex items-center justify-between mb-5">
-            <span className="text-xs text-[var(--color-muted)] uppercase tracking-wider">{t("chats")}</span>
+            <span className="text-xs text-muted-foreground uppercase tracking-wider">{t("chats")}</span>
             <span className="text-xs text-success flex items-center gap-1">
               <TrendingUp className="h-3 w-3" /> +18.4%
             </span>
@@ -47,7 +47,7 @@ export default async function AnalyticsPage({
             {BARS.map((h, i) => (
               <div
                 key={`bar-${i}-${h}`}
-                className="flex-1 rounded-t-sm bg-gradient-to-t from-[var(--color-lapis-deep)] to-[var(--color-lapis-glow)] hover:from-[var(--color-gold-deep)] hover:to-[var(--color-gold)] transition-colors"
+                className="flex-1 rounded-t-sm bg-chart-2 hover:bg-primary transition-colors"
                 style={{ height: `${(h / MAX) * 100}%` }}
               />
             ))}
@@ -55,20 +55,20 @@ export default async function AnalyticsPage({
         </div>
 
         {/* By channel */}
-        <div className="card-pro rounded-2xl p-6">
-          <span className="text-xs text-[var(--color-muted)] uppercase tracking-wider mb-5 block">
+        <div className="rounded-2xl border bg-card shadow-xs p-6">
+          <span className="text-xs text-muted-foreground uppercase tracking-wider mb-5 block">
             {t("byChannel")}
           </span>
           <div className="space-y-4">
             {CHANNEL_DATA.map((c) => (
               <div key={c.name}>
                 <div className="flex justify-between text-sm mb-1.5">
-                  <span className="text-[var(--color-silk)]/80">{c.name}</span>
-                  <span className="text-[var(--color-muted)]">{c.value}%</span>
+                  <span className="text-foreground/80">{c.name}</span>
+                  <span className="text-muted-foreground">{c.value}%</span>
                 </div>
-                <div className="h-2 rounded-full bg-white/5 overflow-hidden">
+                <div className="h-2 rounded-full bg-accent overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[var(--color-lapis)] to-[var(--color-gold)]"
+                    className="h-full rounded-full bg-primary"
                     style={{ width: `${c.value}%` }}
                   />
                 </div>

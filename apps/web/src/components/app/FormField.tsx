@@ -15,7 +15,7 @@ const FormField = forwardRef<HTMLInputElement, Props>(
       <div className="space-y-1.5">
         <label
           htmlFor={inputId}
-          className="block text-xs font-medium text-[var(--color-silk)]/80 uppercase tracking-wider"
+          className="block text-xs font-medium text-foreground/80 uppercase tracking-wider"
         >
           {label}
         </label>
@@ -23,12 +23,12 @@ const FormField = forwardRef<HTMLInputElement, Props>(
           ref={ref}
           id={inputId}
           className={cn(
-            "w-full h-11 rounded-lg bg-white/[0.02] border px-4 py-3 text-sm text-[var(--color-silk)] placeholder:text-[var(--color-muted)]/60",
+            "w-full h-11 rounded-lg bg-accent/50 border px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60",
             "transition-all duration-300 outline-none hover:border-primary/20",
-            "focus:border-primary/40 focus:ring-[3px] focus:ring-primary/20 focus:bg-white/[0.04]",
+            "focus:border-primary/40 focus:ring-[3px] focus:ring-primary/20 focus:bg-accent",
             error
               ? "border-destructive/50"
-              : "border-[var(--color-line)]",
+              : "border-border",
             className
           )}
           {...rest}

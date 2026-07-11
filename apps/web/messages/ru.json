@@ -311,7 +311,15 @@
   "topbar": {
     "search": "Поиск…",
     "logout": "Выйти",
-    "profile": "Профиль"
+    "profile": "Профиль",
+    "quickCreate": "Создать",
+    "newAgent": "Новый агент",
+    "uploadDoc": "Загрузить документ",
+    "connectChannel": "Подключить канал",
+    "theme": "Тема",
+    "light": "Светлая",
+    "dark": "Тёмная",
+    "system": "Системная"
   },
   "dashboard": {
     "title": "Панель управления",
@@ -337,6 +345,36 @@
       "callEnded": "Завершён диалог — {duration}",
       "conversationStarted": "Новый диалог: {name}",
       "emptyActivity": "Пока нет активности"
+    },
+    "insights": {
+      "up": "Рост за последние 14 дней",
+      "down": "Снижение — нужно внимание",
+      "flat": "Без изменений за период",
+      "latency": "Среднее время ответа агента"
+    },
+    "chart": {
+      "title": "Диалоги",
+      "d7": "7 дней",
+      "d30": "30 дней",
+      "d90": "3 месяца"
+    },
+    "channels": {
+      "title": "Каналы",
+      "empty": "Пока нет диалогов",
+      "web": "Виджет на сайте",
+      "telegram": "Telegram",
+      "instagram": "Instagram",
+      "whatsapp": "WhatsApp"
+    },
+    "recent": {
+      "title": "Последние диалоги",
+      "contact": "Контакт",
+      "channel": "Канал",
+      "agent": "Агент",
+      "status": "Статус",
+      "time": "Активность",
+      "empty": "Диалогов пока нет",
+      "viewAll": "Все диалоги"
     }
   },
   "agents": {

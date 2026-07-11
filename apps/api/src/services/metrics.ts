@@ -201,3 +201,56 @@ export async function getRecentActivity(
 
   return items.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, limit);
 }
+
+/** Conversation counts per channel over the last `days`, highest first. */
+export async function getChannelBreakdown(
+  workspaceId: string,
+  days = 30,
+): Promise<{ channel: string; count: number }[]> {
+  const rows = await db.execute(sql`
+    select channel, count(*)::int as count
+    from conversations
+    where workspace_id = ${workspaceId}
+      and started_at >= now() - (${days} || ' days')::interval
+    group by channel
+    order by count desc
+  `);
+  return rows as unknown as { channel: string; count: number }[];
+}
+
+export type RecentConversation = {
+  id: string;
+  contactName: string | null;
+  channel: string;
+  agentName: string;
+  status: string;
+  lastMessageAt: string;
+};
+
+/** Latest conversations with their agent name, newest activity first. */
+export async function getRecentConversations(
+  workspaceId: string,
+  limit = 8,
+): Promise<RecentConversation[]> {
+  const rows = await db
+    .select({
+      id: schema.conversations.id,
+      contactName: schema.conversations.contactName,
+      channel: schema.conversations.channel,
+      agentName: schema.agents.name,
+      status: schema.conversations.status,
+      lastMessageAt: schema.conversations.lastMessageAt,
+    })
+    .from(schema.conversations)
+    .innerJoin(
+      schema.agents,
+      eq(schema.agents.id, schema.conversations.agentId),
+    )
+    .where(eq(schema.conversations.workspaceId, workspaceId))
+    .orderBy(desc(schema.conversations.lastMessageAt))
+    .limit(limit);
+  return rows.map((r) => ({
+    ...r,
+    lastMessageAt: r.lastMessageAt.toISOString(),
+  }));
+}

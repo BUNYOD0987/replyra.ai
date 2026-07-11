@@ -53,14 +53,14 @@ export default function TelegramConnect() {
   }
 
   return (
-    <div className="card-pro rounded-2xl p-6 mb-6">
+    <div className="rounded-2xl border bg-card shadow-xs p-6 mb-6">
       <div className="flex items-center gap-3 mb-4">
         <div className="h-10 w-10 rounded-xl bg-[#229ED9]/15 grid place-items-center text-[#229ED9]">
           <Send className="h-5 w-5" strokeWidth={1.5} />
         </div>
         <div>
-          <h3 className="font-semibold text-[var(--color-silk)]">Telegram bot</h3>
-          <p className="text-xs text-[var(--color-muted)]">
+          <h3 className="font-semibold text-foreground">Telegram bot</h3>
+          <p className="text-xs text-muted-foreground">
             Bot tokenini @BotFather'dan oling va agentga ulang.
           </p>
         </div>
@@ -71,12 +71,12 @@ export default function TelegramConnect() {
           value={token}
           onChange={(e) => setToken(e.target.value)}
           placeholder="Bot token (123456:ABC-...)"
-          className="flex-1 h-10 rounded-lg bg-white/[0.02] border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-silk)] placeholder:text-[var(--color-muted)]/60 transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 focus:ring-[3px] focus:ring-primary/20 focus:bg-white/[0.04]"
+          className="flex-1 h-10 rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 focus:ring-[3px] focus:ring-primary/20 focus:bg-accent"
         />
         <select
           value={agentId}
           onChange={(e) => setAgentId(e.target.value)}
-          className="h-10 rounded-lg bg-white/[0.02] border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-silk)] transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 cursor-pointer"
+          className="h-10 rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 cursor-pointer"
         >
           <option value="">Agent tanlang…</option>
           {agents.map((a) => (
@@ -88,7 +88,7 @@ export default function TelegramConnect() {
         <button
           type="submit"
           disabled={loading || !token.trim() || !agentId}
-          className="h-10 rounded-lg bg-[var(--color-gold)] px-4 py-2 text-sm font-medium text-[var(--color-ink)] transition-all duration-300 hover:bg-[var(--color-gold-soft)] hover:shadow-[0_0_30px_-8px_rgba(242,198,97,0.5)] active:scale-[0.97] disabled:opacity-40 flex items-center gap-2"
+          className="h-10 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all duration-300 hover:bg-primary/90 active:scale-[0.97] disabled:opacity-40 flex items-center gap-2"
         >
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           Ulash
@@ -103,21 +103,21 @@ export default function TelegramConnect() {
 
       <div className="space-y-2">
         {bots.length === 0 && (
-          <p className="text-xs text-[var(--color-muted)]">Ulangan botlar yo'q.</p>
+          <p className="text-xs text-muted-foreground">Ulangan botlar yo'q.</p>
         )}
         {bots.map((b) => (
           <div
             key={b.id}
-            className="flex items-center justify-between rounded-lg border border-[var(--color-line)] bg-white/[0.03] px-3 py-2 transition-all duration-300 hover:border-primary/15 hover:bg-white/[0.05]"
+            className="flex items-center justify-between rounded-lg border border-border bg-accent/50 px-3 py-2 transition-all duration-300 hover:border-primary/15 hover:bg-accent"
           >
-            <div className="text-sm text-[var(--color-silk)]">
+            <div className="text-sm text-foreground">
               @{b.botUsername ?? "bot"}{" "}
               <span className="text-[11px] text-success">· {b.status}</span>
             </div>
             <button
               type="button"
               onClick={() => remove(b.id)}
-              className="text-[var(--color-muted)] transition-colors duration-300 hover:text-destructive"
+              className="text-muted-foreground transition-colors duration-300 hover:text-destructive"
               aria-label="O'chirish"
             >
               <Trash2 className="h-4 w-4" />

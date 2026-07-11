@@ -311,7 +311,15 @@
   "topbar": {
     "search": "Search…",
     "logout": "Log out",
-    "profile": "Profile"
+    "profile": "Profile",
+    "quickCreate": "Create",
+    "newAgent": "New agent",
+    "uploadDoc": "Upload document",
+    "connectChannel": "Connect channel",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -337,6 +345,36 @@
       "callEnded": "Conversation ended — {duration}",
       "conversationStarted": "New conversation: {name}",
       "emptyActivity": "No activity yet"
+    },
+    "insights": {
+      "up": "Trending up over the last 14 days",
+      "down": "Trending down — needs attention",
+      "flat": "No change this period",
+      "latency": "Average agent response time"
+    },
+    "chart": {
+      "title": "Conversations",
+      "d7": "7 days",
+      "d30": "30 days",
+      "d90": "3 months"
+    },
+    "channels": {
+      "title": "Channels",
+      "empty": "No conversations yet",
+      "web": "Website widget",
+      "telegram": "Telegram",
+      "instagram": "Instagram",
+      "whatsapp": "WhatsApp"
+    },
+    "recent": {
+      "title": "Recent conversations",
+      "contact": "Contact",
+      "channel": "Channel",
+      "agent": "Agent",
+      "status": "Status",
+      "time": "Activity",
+      "empty": "No conversations yet",
+      "viewAll": "View all"
     }
   },
   "agents": {

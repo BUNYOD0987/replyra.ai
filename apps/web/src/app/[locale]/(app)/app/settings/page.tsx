@@ -27,8 +27,8 @@ export default async function SettingsPage({
 
       <div className="space-y-6 max-w-3xl">
         {/* Profile */}
-        <section className="card-pro rounded-2xl p-6">
-          <h3 className="font-[var(--font-display)] text-base font-semibold text-[var(--color-silk)] mb-5">
+        <section className="rounded-2xl border bg-card shadow-xs p-6">
+          <h3 className="text-base font-semibold text-foreground mb-5">
             {t("profile")}
           </h3>
           <div className="grid sm:grid-cols-2 gap-4">
@@ -36,16 +36,16 @@ export default async function SettingsPage({
             <FormField name="email" label={t("email")} type="email" defaultValue={user?.email ?? ""} />
           </div>
           <div className="flex justify-end mt-5">
-            <button type="button" className="rounded-lg bg-[var(--color-gold)] px-5 py-2 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-gold-soft)] transition-colors">
+            <button type="button" className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors">
               Save
             </button>
           </div>
         </section>
 
         {/* Team */}
-        <section className="card-pro rounded-2xl p-6">
+        <section className="rounded-2xl border bg-card shadow-xs p-6">
           <div className="flex items-center justify-between mb-5">
-            <h3 className="font-[var(--font-display)] text-base font-semibold text-[var(--color-silk)]">
+            <h3 className="text-base font-semibold text-foreground">
               {t("team")}
             </h3>
           </div>
@@ -54,9 +54,9 @@ export default async function SettingsPage({
             <input
               type="email"
               placeholder={t("invitePlaceholder")}
-              className="flex-1 rounded-xl bg-white/[0.03] border border-[var(--color-line)] px-4 py-2.5 text-sm text-[var(--color-silk)] placeholder:text-[var(--color-muted)]/60 focus:outline-none focus:border-[var(--color-gold)]/60"
+              className="flex-1 rounded-xl bg-accent/50 border border-border px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/60"
             />
-            <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-white/5 border border-[var(--color-line)] px-4 py-2.5 text-sm text-[var(--color-silk)] hover:bg-white/10 transition-colors">
+            <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-accent/50 border border-border px-4 py-2.5 text-sm text-foreground hover:bg-accent transition-colors">
               <UserPlus className="h-4 w-4" />
               {t("invite")}
             </button>
@@ -64,15 +64,15 @@ export default async function SettingsPage({
 
           <div className="space-y-1">
             {members.map((m) => (
-              <div key={m.email} className="flex items-center gap-3 py-3 border-b border-[var(--color-line)] last:border-0">
-                <span className="h-9 w-9 rounded-full bg-gradient-to-br from-[var(--color-lapis)] to-[var(--color-lapis-deep)] grid place-items-center text-xs font-semibold text-[var(--color-gold-soft)]">
+              <div key={m.email} className="flex items-center gap-3 py-3 border-b border-border last:border-0">
+                <span className="h-9 w-9 rounded-full bg-primary/15 grid place-items-center text-xs font-semibold text-primary">
                   {m.name.charAt(0)}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium text-[var(--color-silk)] truncate">{m.name}</div>
-                  <div className="text-xs text-[var(--color-muted)] truncate">{m.email}</div>
+                  <div className="text-sm font-medium text-foreground truncate">{m.name}</div>
+                  <div className="text-xs text-muted-foreground truncate">{m.email}</div>
                 </div>
-                <span className="text-xs text-[var(--color-muted)] capitalize">{t(`roles.${m.role}`)}</span>
+                <span className="text-xs text-muted-foreground capitalize">{t(`roles.${m.role}`)}</span>
               </div>
             ))}
           </div>

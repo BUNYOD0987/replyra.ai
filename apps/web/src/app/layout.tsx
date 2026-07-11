@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import CursorGlow from "@/components/ui/CursorGlow";
+import ThemeProvider from "@/components/layout/ThemeProvider";
 
 const display = Space_Grotesk({
   subsets: ["latin"],
@@ -48,8 +48,7 @@ export default function RootLayout({
   return (
     <html lang="uz" suppressHydrationWarning>
       <body className={`${display.variable} ${body.variable} ${mono.variable}`}>
-        <CursorGlow />
-        <div className="bg-aurora">{children}</div>
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );
