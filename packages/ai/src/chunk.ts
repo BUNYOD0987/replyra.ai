@@ -6,8 +6,15 @@ export function chunkText(
   text: string,
   opts: { maxChars?: number; overlapChars?: number } = {},
 ): string[] {
-  const maxChars = opts.maxChars ?? 2000;
-  const overlapChars = opts.overlapChars ?? 200;
+  const maxChars = Math.max(1, opts.maxChars ?? 2000);
+  // Clamp overlap strictly below maxChars so the hard-split loop below always
+  // advances (its step is maxChars - overlapChars, which must be >= 1). A
+  // negative slice index would otherwise wrap to the string end and silently
+  // drop the middle of the text.
+  const overlapChars = Math.min(
+    Math.max(0, opts.overlapChars ?? 200),
+    maxChars - 1,
+  );
   const clean = text.replace(/\s+/g, " ").trim();
   if (!clean) return [];
 
