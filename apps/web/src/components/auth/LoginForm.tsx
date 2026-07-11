@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/routing";
+import { safeNextPath } from "@/lib/auth-redirect";
 import { signIn } from "@/lib/auth-client";
 import FormField from "@/components/app/FormField";
 import { Loader2, ArrowRight } from "lucide-react";
@@ -10,6 +12,7 @@ import { Loader2, ArrowRight } from "lucide-react";
 export default function LoginForm() {
   const t = useTranslations("auth");
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,7 +31,9 @@ export default function LoginForm() {
         setLoading(false);
         return;
       }
-      router.push("/app/dashboard");
+      // Return to the page the middleware bounced from; validated against
+      // open redirects (must be a same-origin absolute path).
+      router.push(safeNextPath(searchParams.get("next")));
       router.refresh();
     } catch {
       setError(t("errors.generic"));
