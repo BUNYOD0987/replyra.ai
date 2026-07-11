@@ -443,7 +443,10 @@
       "finish": "Финиш"
     },
     "save": "Сохранить",
-    "note": "Это демо — полный drag-n-drop позже"
+    "note": "Это демо — полный drag-n-drop позже",
+    "emptyTitle": "Сначала создайте агента",
+    "emptyDesc": "Для работы Workflow Builder нужен хотя бы один агент.",
+    "newAgent": "Новый агент"
   },
   "crmB": {
     "title": "CRM",

@@ -443,7 +443,10 @@
       "finish": "Tugatish"
     },
     "save": "Saqlash",
-    "note": "Bu demo — to'liq drag-n-drop keyinroq"
+    "note": "Bu demo — to'liq drag-n-drop keyinroq",
+    "emptyTitle": "Avval agent yarating",
+    "emptyDesc": "Workflow Builder ishlashi uchun kamida bitta agent kerak.",
+    "newAgent": "Yangi agent"
   },
   "crmB": {
     "title": "CRM",
