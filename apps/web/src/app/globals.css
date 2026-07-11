@@ -14,36 +14,6 @@
 */
 
 @theme {
-  /* --- Palette: Inks (deep backgrounds) --- */
-  --color-ink: #07090f;
-  --color-ink-2: #0c1120;
-  --color-ink-3: #131a2e;
-
-  /* --- Palette: Lapis (primary blue) --- */
-  --color-lapis: #2d7dd2;
-  --color-lapis-deep: #1b5ea8;
-  --color-lapis-glow: #4ba3ff;
-
-  /* --- Palette: Gold (accent / CTA) --- */
-  --color-gold: #f2c661;
-  --color-gold-deep: #e8b14c;
-  --color-gold-soft: #fbe4a6;
-
-  /* --- Palette: Foreground --- */
-  --color-silk: #f6f1e3;
-  --color-muted: #8993ab;
-
-  /* --- Semantic: Success / Danger / Info (v2 — replaces hardcoded hex) --- */
-  --color-success: #3ddc84;
-  --color-success-soft: rgba(61, 220, 132, 0.10);
-  --color-danger: #ff6b6b;
-  --color-danger-soft: rgba(255, 107, 107, 0.10);
-  --color-info: #4ba3ff;
-  --color-info-soft: rgba(75, 163, 255, 0.10);
-
-  /* --- Palette: Hairline borders --- */
-  --color-line: rgba(245, 239, 224, 0.08);
-
   /* --- Type --- */
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -56,20 +26,10 @@
   --radius-lg: 24px;
   --radius-xl: 32px;
 
-  /* --- Gradients (v2 — reusable) --- */
-  --gradient-gold: linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-deep) 100%);
-  --gradient-lapis: linear-gradient(135deg, var(--color-lapis-glow) 0%, var(--color-lapis-deep) 100%);
-  --gradient-surface: linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.005) 100%);
-  --gradient-aurora: radial-gradient(1000px 700px at 10% -10%, rgba(45, 125, 210, 0.16), transparent 55%),
-                     radial-gradient(900px 600px at 92% 0%, rgba(242, 198, 97, 0.08), transparent 50%),
-                     radial-gradient(800px 800px at 50% 120%, rgba(27, 94, 168, 0.10), transparent 60%);
-
   /* --- Shadows (v2 — depth system) --- */
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.2);
   --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.25);
-  --shadow-glow-gold: 0 0 0 1px rgba(242, 198, 97, 0.2), 0 8px 40px -12px rgba(242, 198, 97, 0.3);
-  --shadow-glow-lapis: 0 0 0 1px rgba(75, 163, 255, 0.2), 0 8px 40px -12px rgba(75, 163, 255, 0.25);
 
   /* --- Motion (v2 — premium easing) --- */
   --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
@@ -78,6 +38,14 @@
   --duration-normal: 300ms;
   --duration-slow: 500ms;
 }
+
+/*
+  NOTE: DAVRA palette (--color-ink, --color-silk, --color-gold, etc.) is
+  declared inside :root and .dark below — NOT in @theme. This allows
+  next-themes to swap them when toggling .dark class on <html>.
+  If they were in @theme, Tailwind v4 would lock them globally and
+  override the :root/.dark cascade.
+*/
 
 /* ── Semantic tokens — "Linza Clean" (light) ── */
 :root {
@@ -130,9 +98,19 @@
   --color-lapis: #2d7dd2;
   --color-lapis-deep: #1b5ea8;
   --color-lapis-glow: #4ba3ff;
+  --color-success: #16a34a;
+  --color-success-soft: rgba(22, 163, 74, 0.10);
+  --color-danger: #dc2626;
+  --color-danger-soft: rgba(220, 38, 38, 0.10);
+  --color-info: #4ba3ff;
+  --color-info-soft: rgba(75, 163, 255, 0.10);
   --gradient-aurora: radial-gradient(1000px 700px at 10% -10%, rgba(45, 125, 210, 0.06), transparent 55%),
                      radial-gradient(900px 600px at 92% 0%, rgba(201, 150, 46, 0.04), transparent 50%);
   --gradient-surface: linear-gradient(180deg, rgba(0,0,0,0.015) 0%, rgba(0,0,0,0.003) 100%);
+  --gradient-gold: linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-deep) 100%);
+  --gradient-lapis: linear-gradient(135deg, var(--color-lapis-glow) 0%, var(--color-lapis-deep) 100%);
+  --shadow-glow-gold: 0 0 0 1px rgba(201, 150, 46, 0.2), 0 8px 40px -12px rgba(201, 150, 46, 0.3);
+  --shadow-glow-lapis: 0 0 0 1px rgba(75, 163, 255, 0.2), 0 8px 40px -12px rgba(75, 163, 255, 0.25);
 }
 
 /* ── Semantic tokens — "Linza Clean" (dark) ── */
@@ -186,10 +164,20 @@
   --color-lapis: #2d7dd2;
   --color-lapis-deep: #1b5ea8;
   --color-lapis-glow: #4ba3ff;
+  --color-success: #3ddc84;
+  --color-success-soft: rgba(61, 220, 132, 0.10);
+  --color-danger: #ff6b6b;
+  --color-danger-soft: rgba(255, 107, 107, 0.10);
+  --color-info: #4ba3ff;
+  --color-info-soft: rgba(75, 163, 255, 0.10);
   --gradient-aurora: radial-gradient(1000px 700px at 10% -10%, rgba(45, 125, 210, 0.16), transparent 55%),
                      radial-gradient(900px 600px at 92% 0%, rgba(242, 198, 97, 0.08), transparent 50%),
                      radial-gradient(800px 800px at 50% 120%, rgba(27, 94, 168, 0.10), transparent 60%);
   --gradient-surface: linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.005) 100%);
+  --gradient-gold: linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-deep) 100%);
+  --gradient-lapis: linear-gradient(135deg, var(--color-lapis-glow) 0%, var(--color-lapis-deep) 100%);
+  --shadow-glow-gold: 0 0 0 1px rgba(232, 177, 76, 0.2), 0 8px 40px -12px rgba(232, 177, 76, 0.3);
+  --shadow-glow-lapis: 0 0 0 1px rgba(75, 163, 255, 0.2), 0 8px 40px -12px rgba(75, 163, 255, 0.25);
 }
 
 * {
