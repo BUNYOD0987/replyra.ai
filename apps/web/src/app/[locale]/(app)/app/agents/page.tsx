@@ -4,8 +4,8 @@ import { getUser } from "@/lib/auth-server";
 import { serverApi } from "@/lib/api-server";
 import PageHeader from "@/components/app/PageHeader";
 import EmptyState from "@/components/app/EmptyState";
-import { Link } from "@/i18n/routing";
-import { Plus, Bot } from "lucide-react";
+import { Bot } from "lucide-react";
+import NewAgentSheet from "@/components/app/NewAgentSheet";
 import AgentCard from "@/components/app/AgentCard";
 
 export default async function AgentsPage({
@@ -41,30 +41,14 @@ export default async function AgentsPage({
       <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
-        action={
-          <Link
-            href="/app/agents/new"
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
-          >
-            <Plus className="h-4 w-4" />
-            {t("new")}
-          </Link>
-        }
+        action={<NewAgentSheet label={t("new")} />}
       />
 
       {(!agents || agents.length === 0) ? (
         <EmptyState
           icon={<Bot className="h-6 w-6" />}
           title={t("empty")}
-          action={
-            <Link
-              href="/app/agents/new"
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
-            >
-              <Plus className="h-4 w-4" />
-              {t("new")}
-            </Link>
-          }
+          action={<NewAgentSheet label={t("new")} />}
         />
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
