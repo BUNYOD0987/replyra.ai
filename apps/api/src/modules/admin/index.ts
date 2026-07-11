@@ -1,4 +1,4 @@
-import type { Elysia } from "elysia";
+import { Elysia } from "elysia";
 
 /**
  * Bull Board dashboard mounted under `/admin/queues`.
@@ -12,7 +12,7 @@ import type { Elysia } from "elysia";
  * issue on some runtimes), the API still starts and serves a 503 on the admin
  * path instead of crashing the whole server.
  */
-let adminBoard: Elysia["guard"] | null = null;
+let adminBoard: Elysia = new Elysia();
 
 try {
   const { createBullBoard } = await import("@bull-board/api");
@@ -38,13 +38,11 @@ try {
   console.log("✅ Bull Board loaded at /admin/queues");
 } catch (err) {
   console.warn("⚠️  Bull Board disabled:", (err as Error).message);
-  // Fallback: return a plain Elysia plugin that serves 503.
-  const { Elysia } = await import("elysia");
-  adminBoard = new Elysia()
-    .get("/admin/queues", () => ({ error: "Bull Board unavailable" }), {
-      response: { 200: Object as never },
-    })
-    .guard({});
+  // Fallback: serve 503 on /admin/queues so the path doesn't 404.
+  adminBoard = new Elysia().get("/admin/queues", ({ set }) => {
+    set.status = 503;
+    return { error: "Bull Board unavailable" };
+  });
 }
 
 export { adminBoard };
