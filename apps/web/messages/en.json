@@ -435,6 +435,7 @@
       "telegram": { "name": "Telegram", "desc": "Connect via bot token" },
       "whatsapp": { "name": "WhatsApp", "desc": "WhatsApp Business API" },
       "instagram": { "name": "Instagram", "desc": "Direct messages" },
+      "bitrix24": { "name": "Bitrix24 CRM", "desc": "Automatic lead creation" },
       "messenger": { "name": "Messenger", "desc": "Your Facebook page" },
       "widget": { "name": "Website widget", "desc": "With embed code" },
       "api": { "name": "REST API", "desc": "For custom integration" }

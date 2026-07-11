@@ -2,6 +2,10 @@ export const QUEUE = {
   ingestion: "ingestion",
   telegramInbound: "telegram-inbound",
   telegramOutbound: "telegram-outbound",
+  instagramInbound: "instagram-inbound",
+  instagramOutbound: "instagram-outbound",
+  whatsappInbound: "whatsapp-inbound",
+  whatsappOutbound: "whatsapp-outbound",
   maintenance: "maintenance",
 } as const;
 

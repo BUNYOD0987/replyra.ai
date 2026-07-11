@@ -25,7 +25,7 @@ export default function KpiCard({
   const gradId = `spark-${label.replace(/\s+/g, "-")}`;
 
   return (
-    <Card className="gap-0 p-5">
+    <Card variant="glass" className="gap-0 p-5">
       <div className="flex items-center justify-between">
         <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
           {label}
@@ -63,7 +63,7 @@ export default function KpiCard({
         <div
           className={cn(
             "mt-1.5 flex items-center gap-1 text-xs",
-            good ? "text-[#3ddc84]" : "text-[#ff6b6b]",
+            good ? "text-success" : "text-destructive",
           )}
         >
           {up ? "▲" : "▼"} {Math.abs(delta)}%

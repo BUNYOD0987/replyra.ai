@@ -74,7 +74,7 @@ export default function SignupForm() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-[#ff6b6b]/30 bg-[#ff6b6b]/[0.06] px-3 py-2 text-sm text-[#ff6b6b]">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/[0.06] px-3 py-2 text-sm text-destructive">
           {error}
         </div>
       )}
@@ -82,7 +82,7 @@ export default function SignupForm() {
       <button
         type="submit"
         disabled={loading || password.length < 8}
-        className="group flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-gold)] px-4 py-3 text-sm font-semibold text-[var(--color-ink)] transition-all hover:bg-[var(--color-gold-soft)] hover:shadow-[0_0_30px_-8px_rgba(242,198,97,0.6)] disabled:opacity-60 disabled:cursor-not-allowed"
+        className="group flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-gold)] px-4 py-3 text-sm font-semibold text-[var(--color-ink)] transition-all duration-300 hover:bg-[var(--color-gold-soft)] hover:shadow-[0_0_30px_-8px_rgba(242,198,97,0.6)] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
       >
         {loading ? (
           <Loader2 className="h-4 w-4 animate-spin" />

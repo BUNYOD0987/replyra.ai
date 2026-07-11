@@ -2,12 +2,16 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import PageHeader from "@/components/app/PageHeader";
 import DemoBadge from "@/components/app/DemoBadge";
 import TelegramConnect from "@/components/app/TelegramConnect";
-import { Send, MessageCircle, Instagram, Facebook, Globe, Code, Check } from "lucide-react";
+import InstagramConnect from "@/components/app/InstagramConnect";
+import WhatsAppConnect from "@/components/app/WhatsAppConnect";
+import Bitrix24Connect from "@/components/app/Bitrix24Connect";
+import { Send, MessageCircle, Instagram, Facebook, Globe, Code, Link2, Check } from "lucide-react";
 
 const CHANNELS = [
   { key: "telegram", Icon: Send, connected: true },
-  { key: "whatsapp", Icon: MessageCircle, connected: false },
-  { key: "instagram", Icon: Instagram, connected: false },
+  { key: "whatsapp", Icon: MessageCircle, connected: true },
+  { key: "instagram", Icon: Instagram, connected: true },
+  { key: "bitrix24", Icon: Link2, connected: true },
   { key: "messenger", Icon: Facebook, connected: false },
   { key: "widget", Icon: Globe, connected: true },
   { key: "api", Icon: Code, connected: false },
@@ -27,6 +31,9 @@ export default async function IntegrationsPage({
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
       <TelegramConnect />
+      <InstagramConnect />
+      <WhatsAppConnect />
+      <Bitrix24Connect />
 
       <DemoBadge />
 
@@ -38,7 +45,7 @@ export default async function IntegrationsPage({
                 <Icon className="h-5 w-5" strokeWidth={1.5} />
               </div>
               {connected && (
-                <span className="flex items-center gap-1 text-[11px] text-[#3ddc84]">
+                <span className="flex items-center gap-1 text-[11px] text-success">
                   <Check className="h-3 w-3" /> {t("connected")}
                 </span>
               )}

@@ -39,7 +39,7 @@ export default async function Modules() {
         <div className="grid grid-cols-1 md:grid-cols-6 gap-4 auto-rows-[minmax(180px,auto)]">
           {/* FEATURE — Workflow Builder (large, with live preview) */}
           <Reveal className="md:col-span-4 md:row-span-2">
-            <article className="card-pro group relative h-full overflow-hidden rounded-3xl p-8 flex flex-col justify-between">
+            <article className="card-pro group relative h-full overflow-hidden rounded-3xl p-8 flex flex-col justify-between transition-all duration-300">
               <div className="relative z-10 max-w-sm">
                 <div className="h-12 w-12 rounded-xl border border-[var(--color-gold)]/30 bg-[var(--color-gold)]/5 text-[var(--color-gold)] grid place-items-center mb-5">
                   <Workflow className="h-6 w-6" strokeWidth={1.5} />
@@ -173,7 +173,7 @@ function ModuleCard({
   wide?: boolean;
 }) {
   return (
-    <article className="card-pro group relative h-full overflow-hidden rounded-3xl p-7 hover:-translate-y-1 transition-transform duration-400">
+    <article className="card-pro group relative h-full overflow-hidden rounded-3xl p-7 hover:-translate-y-1 transition-all duration-300">
       <div
         className="absolute -top-16 -right-16 h-40 w-40 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
         style={{

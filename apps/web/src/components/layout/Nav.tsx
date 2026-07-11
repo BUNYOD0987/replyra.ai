@@ -33,9 +33,9 @@ export default function Nav() {
   return (
     <header
       className={cn(
-        "fixed top-0 inset-x-0 z-50 transition-all duration-500",
+        "fixed top-0 inset-x-0 z-50 transition-all duration-500 relative",
         scrolled
-          ? "py-3 bg-[var(--color-ink)]/70 backdrop-blur-xl border-b border-[var(--color-line)]"
+          ? "py-3 bg-[var(--color-ink)]/70 backdrop-blur-xl border-b border-[var(--color-line)] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-gradient-to-r after:from-transparent after:via-[var(--color-gold)]/20 after:to-transparent"
           : "py-5"
       )}
     >

@@ -71,12 +71,12 @@ export default function TelegramConnect() {
           value={token}
           onChange={(e) => setToken(e.target.value)}
           placeholder="Bot token (123456:ABC-...)"
-          className="flex-1 rounded-lg bg-white/5 border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-silk)] placeholder:text-[var(--color-muted)]/60 focus:outline-none focus:border-[var(--color-gold)]/60"
+          className="flex-1 h-10 rounded-lg bg-white/[0.02] border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-silk)] placeholder:text-[var(--color-muted)]/60 transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 focus:ring-[3px] focus:ring-primary/20 focus:bg-white/[0.04]"
         />
         <select
           value={agentId}
           onChange={(e) => setAgentId(e.target.value)}
-          className="rounded-lg bg-white/5 border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-silk)]"
+          className="h-10 rounded-lg bg-white/[0.02] border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-silk)] transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 cursor-pointer"
         >
           <option value="">Agent tanlang…</option>
           {agents.map((a) => (
@@ -88,7 +88,7 @@ export default function TelegramConnect() {
         <button
           type="submit"
           disabled={loading || !token.trim() || !agentId}
-          className="rounded-lg bg-[var(--color-gold)] px-4 py-2 text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-gold-soft)] disabled:opacity-40 flex items-center gap-2"
+          className="h-10 rounded-lg bg-[var(--color-gold)] px-4 py-2 text-sm font-medium text-[var(--color-ink)] transition-all duration-300 hover:bg-[var(--color-gold-soft)] hover:shadow-[0_0_30px_-8px_rgba(242,198,97,0.5)] active:scale-[0.97] disabled:opacity-40 flex items-center gap-2"
         >
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           Ulash
@@ -96,7 +96,7 @@ export default function TelegramConnect() {
       </form>
 
       {error && (
-        <p className="text-[11px] text-red-400/80 mb-3">
+        <p className="text-[11px] text-destructive mb-3">
           Token noto'g'ri yoki bot ulanmadi. Qayta urinib ko'ring.
         </p>
       )}
@@ -108,16 +108,16 @@ export default function TelegramConnect() {
         {bots.map((b) => (
           <div
             key={b.id}
-            className="flex items-center justify-between rounded-lg border border-[var(--color-line)] bg-white/[0.03] px-3 py-2"
+            className="flex items-center justify-between rounded-lg border border-[var(--color-line)] bg-white/[0.03] px-3 py-2 transition-all duration-300 hover:border-primary/15 hover:bg-white/[0.05]"
           >
             <div className="text-sm text-[var(--color-silk)]">
               @{b.botUsername ?? "bot"}{" "}
-              <span className="text-[11px] text-[#3ddc84]">· {b.status}</span>
+              <span className="text-[11px] text-success">· {b.status}</span>
             </div>
             <button
               type="button"
               onClick={() => remove(b.id)}
-              className="text-[var(--color-muted)] hover:text-red-400"
+              className="text-[var(--color-muted)] transition-colors duration-300 hover:text-destructive"
               aria-label="O'chirish"
             >
               <Trash2 className="h-4 w-4" />

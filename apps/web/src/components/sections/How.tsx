@@ -36,11 +36,11 @@ export default async function How() {
                   className={cn(
                     "group relative h-full rounded-2xl border border-[var(--color-line)] p-6",
                     "bg-gradient-to-b from-white/[0.03] to-transparent",
-                    "hover:border-[var(--color-gold)]/40 transition-colors duration-300"
+                    "hover:border-primary/30 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
                   )}
                 >
                   <div className="flex items-center justify-between mb-4">
-                    <span className="font-[var(--font-mono)] text-xs text-[var(--color-gold)]/70">
+                    <span className="font-[var(--font-mono)] text-xs text-[var(--color-gold)]/80">
                       {String(step).padStart(2, "0")}
                     </span>
                     <span className="h-8 w-px bg-gradient-to-b from-[var(--color-gold)]/40 to-transparent" />

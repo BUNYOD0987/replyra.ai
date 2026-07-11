@@ -435,6 +435,7 @@
       "telegram": { "name": "Telegram", "desc": "Bot tokeni orqali ulang" },
       "whatsapp": { "name": "WhatsApp", "desc": "WhatsApp Business API" },
       "instagram": { "name": "Instagram", "desc": "Direct xabarlar" },
+      "bitrix24": { "name": "Bitrix24 CRM", "desc": "Avtomatik lider yaratish" },
       "messenger": { "name": "Messenger", "desc": "Facebook sahifangiz" },
       "widget": { "name": "Sayt vidjeti", "desc": "Embed kod bilan" },
       "api": { "name": "REST API", "desc": "Maxsus integratsiya uchun" }

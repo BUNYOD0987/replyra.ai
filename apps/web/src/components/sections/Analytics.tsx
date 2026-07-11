@@ -16,7 +16,7 @@ export default async function Analytics() {
         <div className="grid lg:grid-cols-[0.85fr_1.15fr] gap-12 lg:gap-16 items-center">
           {/* Dashboard mock */}
           <Reveal className="order-2 lg:order-1">
-            <div className="relative rounded-3xl border border-[var(--color-line)] bg-[var(--color-ink-2)]/70 backdrop-blur-xl p-6 overflow-hidden">
+            <div className="relative rounded-3xl border border-[var(--color-line)] bg-[var(--color-ink-2)]/70 backdrop-blur-2xl p-6 overflow-hidden shadow-lg">
               <div className="absolute -inset-2 bg-gradient-to-tr from-[var(--color-lapis-deep)]/20 to-[var(--color-gold)]/10 blur-2xl rounded-[2rem] -z-10" />
 
               {/* Metric cards */}
@@ -33,7 +33,7 @@ export default async function Analytics() {
                   <span className="text-xs text-[var(--color-muted)] uppercase tracking-wider">
                     12 {""}
                   </span>
-                  <span className="text-xs text-[#3ddc84] flex items-center gap-1">
+                  <span className="text-xs text-success flex items-center gap-1">
                     <TrendingUp className="h-3 w-3" /> +18.4%
                   </span>
                 </div>
@@ -83,7 +83,7 @@ function Metric({
   up: boolean;
 }) {
   return (
-    <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-ink)]/60 p-4">
+    <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-ink)]/60 p-4 transition-all duration-300 hover:border-primary/15">
       <div className="text-[11px] text-[var(--color-muted)] uppercase tracking-wider mb-1.5">
         {label}
       </div>
@@ -92,7 +92,7 @@ function Metric({
       </div>
       <div
         className={`mt-1 text-[11px] flex items-center gap-1 ${
-          up ? "text-[#3ddc84]" : "text-[#ff6b6b]"
+          up ? "text-success" : "text-destructive"
         }`}
       >
         {up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}

@@ -60,7 +60,7 @@ export default function Hero() {
             className="text-center lg:text-left"
           >
             <motion.div variants={item}>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--color-gold)]/30 bg-[var(--color-gold)]/5 px-4 py-1.5 text-xs text-[var(--color-gold)]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--color-gold)]/30 bg-[var(--color-gold)]/5 px-4 py-1.5 text-xs text-[var(--color-gold)] shadow-[0_0_20px_-6px_rgba(242,198,97,0.3)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-gold)] animate-pulse" />
                 {t("badge")}
               </span>
@@ -122,7 +122,7 @@ export default function Hero() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="text-center lg:text-left">
+    <div className="card-glass text-center lg:text-left p-3 rounded-xl">
       <div className="font-[var(--font-display)] text-2xl md:text-3xl font-bold text-[var(--color-gold)]">
         {value}
       </div>

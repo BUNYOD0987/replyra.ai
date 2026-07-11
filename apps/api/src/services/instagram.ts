@@ -1,0 +1,193 @@
+import { and, eq } from "drizzle-orm";
+import { db, schema } from "@linza/db";
+import type { InstagramAccount } from "@linza/db/schema";
+import {
+  decryptSecret,
+  encryptSecret,
+  generateWebhookSecret,
+} from "@linza/shared";
+import {
+  META_GRAPH,
+  META_OAUTH_REDIRECT_URL,
+  buildMetaOAuthUrl,
+  exchangeCodeForToken as metaExchange,
+} from "./meta";
+
+export class InstagramError extends Error {
+  constructor(public code: string) {
+    super(code);
+    this.name = "InstagramError";
+  }
+}
+
+/* ── OAuth (delegates to the shared Meta service) ───────────────── */
+
+const IG_SCOPES =
+  "pages_show_list,instagram_basic,instagram_manage_messages,pages_messaging";
+
+/** Build the Facebook OAuth authorize URL for Instagram. `state` embeds the
+ *  workspaceId so the callback can scope the new account. */
+export function buildOAuthUrl(_workspaceId: string, state: string): string {
+  return buildMetaOAuthUrl(IG_SCOPES, META_OAUTH_REDIRECT_URL, state);
+}
+
+export async function exchangeCodeForToken(code: string): Promise<{
+  accessToken: string;
+}> {
+  try {
+    return await metaExchange(code, META_OAUTH_REDIRECT_URL);
+  } catch {
+    throw new InstagramError("token_exchange_failed");
+  }
+}
+
+/** List the Pages the user manages, with their connected IG business account. */
+type PageWithIg = {
+  id: string;
+  name: string;
+  access_token: string;
+  instagram_business_account?: { id: string; username?: string };
+};
+
+export async function listPagesWithInstagram(
+  userAccessToken: string,
+): Promise<Array<{
+  pageId: string;
+  pageName: string;
+  pageAccessToken: string;
+  igUserId: string;
+  igUsername: string | null;
+}>> {
+  const url = `${META_GRAPH}/me/accounts?fields=id,name,access_token,instagram_business_account{id,username}&access_token=${userAccessToken}`;
+  const res = await fetch(url).then((r) => r.json()).catch(() => ({ error: true }));
+  if ("error" in res || !res.data) {
+    throw new InstagramError("pages_fetch_failed");
+  }
+  const pages = res.data as PageWithIg[];
+  // Only Pages that have a linked IG business account can receive/send DMs.
+  return pages
+    .filter((p) => p.instagram_business_account?.id)
+    .map((p) => ({
+      pageId: p.id,
+      pageName: p.name,
+      pageAccessToken: p.access_token,
+      igUserId: p.instagram_business_account!.id,
+      igUsername: p.instagram_business_account!.username ?? null,
+    }));
+}
+
+/* ── Subscription (enable webhook on the Page) ──────────────────── */
+
+/** Subscribe the App to the Page so Meta delivers message webhooks. */
+export async function subscribeAppToPage(
+  pageId: string,
+  pageAccessToken: string,
+): Promise<void> {
+  const res = await fetch(`${META_GRAPH}/${pageId}/subscribed_apps`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      access_token: pageAccessToken,
+      subscribed_fields: "messages,messaging_postbacks",
+    }),
+  })
+    .then((r) => r.json())
+    .catch(() => ({ error: true }));
+  if ("error" in res || res.success === false) {
+    throw new InstagramError("subscribe_failed");
+  }
+}
+
+/* ── CRUD ───────────────────────────────────────────────────────── */
+
+/** Validate the Page token via Graph API, store everything encrypted, and
+ *  subscribe the App to the Page. Returns the created account row. */
+export async function connectAccount(
+  workspaceId: string,
+  agentId: string | null,
+  pageAccessToken: string,
+  pageId: string,
+  igUserId: string,
+  igUsername: string | null,
+): Promise<InstagramAccount> {
+  const me = await fetch(
+    `${META_GRAPH}/${pageId}?fields=id,name&access_token=${pageAccessToken}`,
+  )
+    .then((r) => r.json())
+    .catch(() => ({ error: true }));
+  if ("error" in me || !me.id) throw new InstagramError("invalid_token");
+
+  await subscribeAppToPage(pageId, pageAccessToken);
+
+  const [row] = await db
+    .insert(schema.instagramAccounts)
+    .values({
+      workspaceId,
+      agentId,
+      igUserId,
+      igUsername,
+      pageId,
+      accessTokenEncrypted: encryptSecret(pageAccessToken),
+      verifyToken: generateWebhookSecret(),
+      status: "active",
+    })
+    .returning();
+  return row;
+}
+
+export async function listAccounts(
+  workspaceId: string,
+): Promise<InstagramAccount[]> {
+  return db
+    .select()
+    .from(schema.instagramAccounts)
+    .where(eq(schema.instagramAccounts.workspaceId, workspaceId));
+}
+
+/** Used by the webhook to resolve which workspace+agent an incoming DM belongs
+ *  to. Meta routes by the recipient IG user id. */
+export async function getAccountByIgUserId(
+  igUserId: string,
+): Promise<InstagramAccount | null> {
+  const rows = await db
+    .select()
+    .from(schema.instagramAccounts)
+    .where(
+      and(
+        eq(schema.instagramAccounts.igUserId, igUserId),
+        eq(schema.instagramAccounts.status, "active"),
+      ),
+    )
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function deleteAccount(
+  workspaceId: string,
+  accountId: string,
+): Promise<void> {
+  const [row] = await db
+    .select()
+    .from(schema.instagramAccounts)
+    .where(
+      and(
+        eq(schema.instagramAccounts.id, accountId),
+        eq(schema.instagramAccounts.workspaceId, workspaceId),
+      ),
+    )
+    .limit(1);
+  if (!row) return;
+  // Best-effort unsubscribe; ignore failures (token may already be revoked).
+  const token = decryptSecret(row.accessTokenEncrypted);
+  await fetch(`${META_GRAPH}/${row.pageId}/subscribed_apps?access_token=${token}`, {
+    method: "DELETE",
+  }).catch(() => {});
+  await db
+    .delete(schema.instagramAccounts)
+    .where(
+      and(
+        eq(schema.instagramAccounts.id, accountId),
+        eq(schema.instagramAccounts.workspaceId, workspaceId),
+      ),
+    );
+}

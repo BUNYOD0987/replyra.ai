@@ -23,17 +23,18 @@ const FormField = forwardRef<HTMLInputElement, Props>(
           ref={ref}
           id={inputId}
           className={cn(
-            "w-full rounded-xl bg-white/[0.03] border px-4 py-3 text-sm text-[var(--color-silk)] placeholder:text-[var(--color-muted)]/60",
-            "transition-colors focus:outline-none focus:border-[var(--color-gold)]/60 focus:bg-white/[0.05]",
+            "w-full h-11 rounded-lg bg-white/[0.02] border px-4 py-3 text-sm text-[var(--color-silk)] placeholder:text-[var(--color-muted)]/60",
+            "transition-all duration-300 outline-none hover:border-primary/20",
+            "focus:border-primary/40 focus:ring-[3px] focus:ring-primary/20 focus:bg-white/[0.04]",
             error
-              ? "border-[#ff6b6b]/50"
-              : "border-[var(--color-line)] hover:border-[var(--color-line)]",
+              ? "border-destructive/50"
+              : "border-[var(--color-line)]",
             className
           )}
           {...rest}
         />
         {error && (
-          <p className="text-xs text-[#ff6b6b] mt-1">{error}</p>
+          <p className="text-xs text-destructive mt-1">{error}</p>
         )}
       </div>
     );
