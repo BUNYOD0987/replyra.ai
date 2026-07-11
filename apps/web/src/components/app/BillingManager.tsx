@@ -1,7 +1,9 @@
 "use client";
 
 import { Check, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "@/i18n/routing";
 import { api } from "@/lib/api";
 
 type Plan = {
@@ -22,21 +24,41 @@ type Sub = {
 const fmt = (n: number) => new Intl.NumberFormat("uz-UZ").format(n);
 
 export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" }) {
+  const tc = useTranslations("common");
+  const router = useRouter();
   const [plans, setPlans] = useState<Plan[]>([]);
   const [sub, setSub] = useState<Sub | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState(false);
 
   const load = useCallback(async () => {
-    const [p, s] = await Promise.all([
-      api.billing.plans.get(),
-      api.billing.subscription.get(),
-    ]);
-    if (p.data) setPlans(p.data.plans as Plan[]);
-    if (s.data) setSub(s.data as Sub);
-  }, []);
+    try {
+      const [p, s] = await Promise.all([
+        api.billing.plans.get(),
+        api.billing.subscription.get(),
+      ]);
+      const unauthorized = [p.error, s.error].some(
+        (e) => e && (e.status === 401 || e.status === 403),
+      );
+      if (unauthorized) {
+        router.push("/login");
+        return;
+      }
+      if (p.error || s.error) {
+        setLoadError(true);
+        return;
+      }
+      setLoadError(false);
+      if (p.data) setPlans(p.data.plans as Plan[]);
+      if (s.data) setSub(s.data as Sub);
+    } catch {
+      // Network failure (Eden throws on fetch rejection)
+      setLoadError(true);
+    }
+  }, [router]);
 
   useEffect(() => {
-    load().catch(() => {});
+    void load();
   }, [load]);
 
   async function pay(planId: string, provider: "payme" | "click") {
@@ -56,6 +78,21 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
 
   return (
     <div className="space-y-8">
+      {loadError && (
+        <div
+          role="alert"
+          className="flex items-center justify-between rounded-lg border border-[#ff6b6b]/30 bg-[#ff6b6b]/[0.06] px-3 py-2 text-sm text-[#ff6b6b]"
+        >
+          <span>{tc("loadError")}</span>
+          <button
+            type="button"
+            onClick={() => void load()}
+            className="font-medium underline underline-offset-2 hover:opacity-80"
+          >
+            {tc("retry")}
+          </button>
+        </div>
+      )}
       {/* Current subscription */}
       {sub && (
         <div className="card-pro rounded-2xl p-6">

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth-server";
 import { serverApi } from "@/lib/api-server";
 import PageHeader from "@/components/app/PageHeader";
+import EmptyState from "@/components/app/EmptyState";
 import KpiCard from "@/components/app/KpiCard";
 import TrendChart from "@/components/app/TrendChart";
 import ActivityFeed from "@/components/app/ActivityFeed";
@@ -28,11 +29,30 @@ export default async function DashboardPage({
   const user = await getUser();
   if (!user) redirect(`/${locale}/login`);
   const t = await getTranslations("dashboard");
+  const tc = await getTranslations("common");
   const format = await getFormatter();
 
   const api = await serverApi();
   const { data, error } = await api.metrics.overview.get();
-  if (error) redirect(`/${locale}/login`);
+  if (error) {
+    // Only auth failures go to login; anything else is an API problem.
+    // Number() cast: Eden's per-route error union only statically includes
+    // codes from the auth macro/validation (401 | 422) here, not the 403
+    // NO_WORKSPACE case produced by the API's generic onError handler.
+    const status = Number(error.status);
+    if (status === 401 || status === 403) {
+      redirect(`/${locale}/login`);
+    }
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title={t("welcome", { name: user.name ?? "" })}
+          subtitle={t("subtitle")}
+        />
+        <EmptyState title={tc("loadError")} />
+      </div>
+    );
+  }
 
   const { kpis, trend, activity } = data;
   const spark = trend.map((d) => d.count);
