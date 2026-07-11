@@ -7,6 +7,7 @@ import FormField from "@/components/app/FormField";
 import { Loader2, ArrowRight } from "lucide-react";
 import type { Agent } from "@linza/db/schema";
 import { api } from "@/lib/api";
+import { toDbTemperature, toSliderTemperature } from "@/lib/temperature";
 
 type Props = {
   agent?: Agent; // present when editing
@@ -29,7 +30,7 @@ export default function AgentForm({ agent }: Props) {
       language: fd.get("language") as string,
       tone: fd.get("tone") as string,
       systemPrompt: fd.get("systemPrompt") as string,
-      temperature: Number(fd.get("temperature")) * 100, // 0-1 → 0-100
+      temperature: toDbTemperature(Number(fd.get("temperature"))), // 0-1 → 0-100 int
     };
 
     try {
@@ -49,7 +50,7 @@ export default function AgentForm({ agent }: Props) {
     }
   }
 
-  const temp = agent ? Math.round(agent.temperature / 100) : 0.7;
+  const temp = agent ? toSliderTemperature(agent.temperature) : 0.7;
 
   return (
     <form onSubmit={onSubmit} className="card-pro rounded-2xl p-6 space-y-5">
