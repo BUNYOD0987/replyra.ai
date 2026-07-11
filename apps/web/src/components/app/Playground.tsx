@@ -7,7 +7,7 @@ import { AlertCircle, Loader2, Send, Sparkles, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3011";
 
 export default function Playground({
   agentId,
@@ -22,7 +22,7 @@ export default function Playground({
   const { messages, sendMessage, status, stop, error } = useChat<AgentUIMessage>({
     transport: new DefaultChatTransport({
       api: `${API_URL}/chat`,
-      credentials: "include", // send better-auth session cookie to :3002
+      credentials: "include", // send better-auth session cookie to :3011
       body: { agentId },
     }),
   });
