@@ -53,3 +53,20 @@ test("overlapChars >= maxChars must not drop middle content", () => {
   // Overlap is clamped to maxChars - 1, so no chunk exceeds max + clamped overlap.
   for (const c of chunks) expect(c.length).toBeLessThanOrEqual(2 * 500);
 });
+
+test("chunk shorter than overlapChars is not duplicated wholesale into next chunk", () => {
+  // current = "Qisqa gap. " (11 chars) < overlapChars (80): old code computed
+  // current.slice(Math.max(0, 11 - 80)) = current.slice(0) → prepended the
+  // ENTIRE previous chunk to the next one.
+  const shortSentence = "Qisqa gap. "; // 11 chars incl. trailing space
+  const longSentence = `${"a".repeat(93)}. `; // 95 chars; 11 + 95 > maxChars
+  const chunks = chunkText(shortSentence + longSentence, {
+    maxChars: 100,
+    overlapChars: 80,
+  });
+  expect(chunks.length).toBe(2);
+  expect(chunks[0]).toBe("Qisqa gap.");
+  // The second chunk must NOT contain the whole first chunk.
+  expect(chunks[1]).not.toContain("Qisqa gap.");
+  expect(chunks[1]).toBe(`${"a".repeat(93)}.`);
+});

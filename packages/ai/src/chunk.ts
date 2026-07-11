@@ -43,8 +43,14 @@ export function chunkText(
   for (const s of pieces) {
     if (current.length + s.length > maxChars && current) {
       chunks.push(current.trim());
-      // Start next chunk with an overlap tail of the previous one.
-      current = current.slice(Math.max(0, current.length - overlapChars)) + s;
+      // Start next chunk with an overlap tail of the previous one — but only
+      // when the previous chunk is longer than the overlap; otherwise the
+      // "tail" would be the entire previous chunk, duplicating it wholesale.
+      const tail =
+        current.length > overlapChars
+          ? current.slice(current.length - overlapChars)
+          : "";
+      current = tail + s;
     } else {
       current += s;
     }
