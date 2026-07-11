@@ -443,7 +443,10 @@
       "finish": "Finish"
     },
     "save": "Save",
-    "note": "This is a demo — full drag-n-drop coming later"
+    "note": "This is a demo — full drag-n-drop coming later",
+    "emptyTitle": "Create an agent first",
+    "emptyDesc": "Workflow Builder needs at least one agent.",
+    "newAgent": "New agent"
   },
   "crmB": {
     "title": "CRM",
