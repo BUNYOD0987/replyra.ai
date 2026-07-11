@@ -101,17 +101,29 @@ export async function deleteBot(
     );
     const body = (await res.json().catch(() => null)) as {
       ok?: boolean;
+      error_code?: number;
+      description?: string;
     } | null;
     if (!res.ok || !body?.ok) {
+      // Never log the raw body/error — the bot token is in the request URL and
+      // can surface in error objects. Log only Telegram's own status fields.
       console.error(
         "[telegram] deleteWebhook failed for bot",
         botId,
         res.status,
-        body,
+        body?.error_code ?? null,
+        body?.description ?? null,
       );
     }
   } catch (err) {
-    console.error("[telegram] deleteWebhook failed for bot", botId, err);
+    const message =
+      err instanceof Error ? err.message.split(token).join("[REDACTED]") : "unknown error";
+    console.error(
+      "[telegram] deleteWebhook failed for bot",
+      botId,
+      err instanceof Error ? err.name : "unknown",
+      message,
+    );
   }
   await db
     .delete(schema.telegramBots)
