@@ -129,7 +129,7 @@ export default function AgentForm({ agent }: Props) {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-[#ff6b6b]/30 bg-[#ff6b6b]/[0.06] px-3 py-2 text-sm text-[#ff6b6b]">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/[0.06] px-3 py-2 text-sm text-destructive">
           {error}
         </div>
       )}

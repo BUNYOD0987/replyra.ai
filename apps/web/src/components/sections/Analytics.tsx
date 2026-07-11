@@ -33,7 +33,7 @@ export default async function Analytics() {
                   <span className="text-xs text-[var(--color-muted)] uppercase tracking-wider">
                     12 {""}
                   </span>
-                  <span className="text-xs text-[#3ddc84] flex items-center gap-1">
+                  <span className="text-xs text-success flex items-center gap-1">
                     <TrendingUp className="h-3 w-3" /> +18.4%
                   </span>
                 </div>
@@ -92,7 +92,7 @@ function Metric({
       </div>
       <div
         className={`mt-1 text-[11px] flex items-center gap-1 ${
-          up ? "text-[#3ddc84]" : "text-[#ff6b6b]"
+          up ? "text-success" : "text-destructive"
         }`}
       >
         {up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}

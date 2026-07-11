@@ -45,7 +45,7 @@ export default async function IntegrationsPage({
                 <Icon className="h-5 w-5" strokeWidth={1.5} />
               </div>
               {connected && (
-                <span className="flex items-center gap-1 text-[11px] text-[#3ddc84]">
+                <span className="flex items-center gap-1 text-[11px] text-success">
                   <Check className="h-3 w-3" /> {t("connected")}
                 </span>
               )}

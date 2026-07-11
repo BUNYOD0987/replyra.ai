@@ -37,7 +37,7 @@ export default function StatCard({
         <div
           className={cn(
             "mt-1.5 text-xs flex items-center gap-1",
-            up ? "text-[#3ddc84]" : "text-[#ff6b6b]"
+            up ? "text-success" : "text-destructive"
           )}
         >
           {up ? "▲" : "▼"} {delta}
