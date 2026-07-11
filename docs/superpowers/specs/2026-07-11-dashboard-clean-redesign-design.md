@@ -58,6 +58,14 @@ Tokens propagate automatically. One sweep replaces removed utility classes (`.gl
 - `bun run build` passes; typecheck passes.
 - Grep confirms no references to removed utility classes remain.
 
+## Planning addendum (2026-07-11)
+
+Discovered while writing the implementation plan:
+
+- The marketing landing (`components/sections/*`, `Nav`, `Footer`) and auth pages are the heaviest users of the DAVRA decorative utilities (`.bg-aurora`, `.glass`, `.card-pro`, `.text-gradient*`). They stay visually untouched: raw palette tokens and decorative utilities remain in `globals.css`, and the landing + auth subtrees get a pinned `dark` class. The clean-neutral restyle applies to app scope only (`components/app/*`, `(app)` routes).
+- Consequently Space Grotesk stays loaded for the landing; it is removed from app-scope components only.
+- Trend period selection ships as a separate `GET /metrics/trend?days=7|30|90` endpoint; `overview` returns a fixed 30-day trend plus the new `channels` and `recentConversations` fields.
+
 ## Out of scope
 
 - ⌘K command palette (topbar button is a later iteration).
