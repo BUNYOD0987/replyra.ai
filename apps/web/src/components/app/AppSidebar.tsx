@@ -99,7 +99,7 @@ export default function AppSidebar({
             <SidebarMenuButton size="lg" asChild>
               <Link href="/app/dashboard">
                 <Logo className="size-7 shrink-0" />
-                <span className="font-[var(--font-display)] text-lg font-bold text-sidebar-foreground">
+                <span className="text-lg font-semibold text-sidebar-foreground">
                   Linza
                 </span>
               </Link>
@@ -139,9 +139,9 @@ export default function AppSidebar({
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild className="transition-all duration-300 hover:bg-white/[0.03]">
+            <SidebarMenuButton size="lg" asChild>
               <Link href="/app/settings">
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[var(--color-lapis)] to-[var(--color-lapis-deep)] text-xs font-semibold text-[var(--color-gold-soft)] shadow-[0_0_12px_-2px_rgba(75,163,255,0.4)]">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
                   {userName.charAt(0).toUpperCase()}
                 </span>
                 <div className="grid flex-1 text-left leading-tight">
@@ -165,7 +165,7 @@ export default function AppSidebar({
             {logoutError && (
               <div
                 role="alert"
-                className="mt-1 rounded-lg border border-[#ff6b6b]/30 bg-[#ff6b6b]/[0.06] px-2 py-1.5 text-xs text-[#ff6b6b] group-data-[collapsible=icon]:hidden"
+                className="mt-1 rounded-lg border border-destructive/30 bg-destructive/10 px-2 py-1.5 text-xs text-destructive group-data-[collapsible=icon]:hidden"
               >
                 {logoutError}
               </div>
