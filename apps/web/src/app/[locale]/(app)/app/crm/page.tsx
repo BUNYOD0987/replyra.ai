@@ -60,7 +60,7 @@ export default async function CrmPage({
         title={t("title")}
         subtitle={t("subtitle")}
         action={
-          <button type="button" className="inline-flex items-center gap-2 rounded-full bg-[var(--color-gold)] px-5 py-2.5 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-gold-soft)] transition-colors">
+          <button type="button" className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors">
             <Plus className="h-4 w-4" />
             {t("newLead")}
           </button>
@@ -69,20 +69,20 @@ export default async function CrmPage({
 
       {!connected ? (
         // No B24 connection — prompt to connect.
-        <div className="card-pro rounded-2xl p-8 text-center">
+        <div className="rounded-2xl border bg-card shadow-xs p-8 text-center">
           <div className="h-12 w-12 rounded-xl bg-[#2fc7f7]/15 grid place-items-center text-[#2fc7f7] mx-auto mb-4">
             <Link2 className="h-6 w-6" strokeWidth={1.5} />
           </div>
-          <h3 className="font-semibold text-[var(--color-silk)] mb-2">
+          <h3 className="font-semibold text-foreground mb-2">
             Bitrix24 CRM ulanmagan
           </h3>
-          <p className="text-sm text-[var(--color-muted)] mb-4 max-w-md mx-auto">
+          <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
             Mijozlar avtomatik CRM ga qo'shilishi uchun Bitrix24 webhook URL
             ni ulang. Har bir yangi suhbat lider sifatida yaratiladi.
           </p>
           <Link
             href="/app/integrations"
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--color-gold)] px-4 py-2 text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-gold-soft)]"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
             <Link2 className="h-4 w-4" />
             Bitrix24 ulash
@@ -96,25 +96,25 @@ export default async function CrmPage({
             {STAGES.map((stage) => {
               const leads = leadsByStage[stage] ?? [];
               return (
-                <div key={stage} className="card-pro rounded-2xl p-4">
+                <div key={stage} className="rounded-2xl border bg-card shadow-xs p-4">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-semibold text-[var(--color-silk)]/80">{t(`stages.${stage}`)}</span>
-                    <span className="text-[10px] text-[var(--color-muted)] bg-white/5 rounded-full px-2 py-0.5">
+                    <span className="text-xs font-semibold text-foreground/80">{t(`stages.${stage}`)}</span>
+                    <span className="text-[10px] text-muted-foreground bg-accent rounded-full px-2 py-0.5">
                       {leads.length}
                     </span>
                   </div>
                   <div className="space-y-2">
                     {leads.map((l) => (
-                      <div key={l.id} className="rounded-lg border border-[var(--color-line)] bg-white/[0.02] p-3 hover:border-[var(--color-gold)]/30 transition-colors cursor-pointer">
-                        <div className="text-sm font-medium text-[var(--color-silk)]">
+                      <div key={l.id} className="rounded-lg border border-border bg-accent/50 p-3 hover:border-primary/30 transition-colors cursor-pointer">
+                        <div className="text-sm font-medium text-foreground">
                           {l.name || l.title}
                         </div>
                         <div className="flex items-center justify-between mt-1.5">
-                          <span className="text-[11px] text-[var(--color-muted)]">
+                          <span className="text-[11px] text-muted-foreground">
                             {l.source ?? l.title}
                           </span>
                           {l.phone && (
-                            <span className="text-[11px] text-[var(--color-gold)]">
+                            <span className="text-[11px] text-primary">
                               {l.phone}
                             </span>
                           )}
@@ -122,7 +122,7 @@ export default async function CrmPage({
                       </div>
                     ))}
                     {leads.length === 0 && (
-                      <div className="text-center text-xs text-[var(--color-muted)]/50 py-4">—</div>
+                      <div className="text-center text-xs text-muted-foreground/50 py-4">—</div>
                     )}
                   </div>
                 </div>
