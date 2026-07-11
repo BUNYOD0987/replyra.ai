@@ -537,7 +537,9 @@
       "active": "Active",
       "draft": "Draft",
       "paused": "Paused"
-    }
+    },
+    "delete": "Delete",
+    "confirmDelete": "Delete agent?"
   },
   "promptStudio": {
     "title": "Prompt Studio",
