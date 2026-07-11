@@ -40,7 +40,7 @@ export default function ChannelsCard({
                       {c.count} · {pct}%
                     </span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-muted">
+                  <div className="h-1.5 rounded-full bg-accent">
                     <div
                       className="h-full rounded-full bg-primary"
                       style={{ width: `${pct}%` }}

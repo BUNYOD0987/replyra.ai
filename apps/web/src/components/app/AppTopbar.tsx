@@ -52,7 +52,7 @@ export default function AppTopbar() {
           </DropdownMenuContent>
         </DropdownMenu>
         <ThemeToggle />
-        <LocaleSwitcher />
+        <LocaleSwitcher variant="app" />
       </div>
     </header>
   );
