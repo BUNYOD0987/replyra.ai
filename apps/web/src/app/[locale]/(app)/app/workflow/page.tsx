@@ -5,16 +5,20 @@ import { redirect } from "next/navigation";
 import PageHeader from "@/components/app/PageHeader";
 import FlowEditor from "@/components/app/FlowEditor";
 import EmptyState from "@/components/app/EmptyState";
+import AgentWorkflowSelector from "@/components/app/AgentWorkflowSelector";
 import { Workflow as WorkflowIcon } from "lucide-react";
 import NewAgentSheet from "@/components/app/NewAgentSheet";
 import type { Node, Edge } from "reactflow";
 
 export default async function WorkflowPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ agentId?: string }>;
 }) {
   const { locale } = await params;
+  const { agentId: selectedAgentId } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations("workflowB");
 
@@ -39,8 +43,10 @@ export default async function WorkflowPage({
     );
   }
 
-  // Use first agent's workflow (future: agent selector)
-  const agent = agents[0];
+  // Resolve agent: explicit ?agentId= param → fallback to first agent.
+  const agent =
+    agents.find((a) => a.id === selectedAgentId) ?? agents[0];
+
   const { data: wf } = await api.workflows.get({ query: { agentId: agent.id } });
 
   const initialNodes: Node[] =
@@ -78,6 +84,15 @@ export default async function WorkflowPage({
   return (
     <div>
       <PageHeader title={t("title")} subtitle={`${t("subtitle")} · ${agent.name}`} />
+      {agents.length > 1 && (
+        <div className="mb-4">
+          <AgentWorkflowSelector
+            agents={agents.map((a) => ({ id: a.id, name: a.name }))}
+            currentId={agent.id}
+            label={t("selectAgent")}
+          />
+        </div>
+      )}
       <FlowEditor
         agentId={agent.id}
         initialNodes={initialNodes}
