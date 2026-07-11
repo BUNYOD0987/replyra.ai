@@ -31,9 +31,9 @@ export default async function Advantages() {
         <div className="grid sm:grid-cols-2 gap-px bg-[var(--color-line)] rounded-3xl overflow-hidden border border-[var(--color-line)]">
           {ITEMS.map(({ key, Icon }, i) => (
             <Reveal key={key} delay={i * 0.08}>
-              <div className="group h-full bg-[var(--color-ink)] p-10 hover:bg-[var(--color-ink-2)] transition-colors duration-400">
+              <div className="group h-full bg-[var(--color-ink)] p-10 hover:bg-[var(--color-ink-2)] transition-all duration-300 hover:shadow-md">
                 <div className="flex items-start gap-5">
-                  <div className="shrink-0 h-14 w-14 rounded-2xl border border-[var(--color-gold)]/30 bg-[var(--color-gold)]/5 grid place-items-center text-[var(--color-gold)]">
+                  <div className="shrink-0 h-14 w-14 rounded-2xl border border-[var(--color-gold)]/30 bg-[var(--color-gold)]/5 grid place-items-center text-[var(--color-gold)] transition-transform duration-300 group-hover:scale-110">
                     <Icon className="h-7 w-7" strokeWidth={1.5} />
                   </div>
                   <div>

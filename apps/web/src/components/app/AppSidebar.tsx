@@ -129,9 +129,9 @@ export default function AppSidebar({
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
+            <SidebarMenuButton size="lg" asChild className="transition-all duration-300 hover:bg-white/[0.03]">
               <Link href="/app/settings">
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[var(--color-lapis)] to-[var(--color-lapis-deep)] text-xs font-semibold text-[var(--color-gold-soft)]">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[var(--color-lapis)] to-[var(--color-lapis-deep)] text-xs font-semibold text-[var(--color-gold-soft)] shadow-[0_0_12px_-2px_rgba(75,163,255,0.4)]">
                   {userName.charAt(0).toUpperCase()}
                 </span>
                 <div className="grid flex-1 text-left leading-tight">
