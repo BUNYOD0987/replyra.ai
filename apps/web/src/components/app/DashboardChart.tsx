@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import {
   Area,
@@ -32,18 +32,26 @@ export default function DashboardChart({
   const [range, setRange] = useState<Range>(30);
   const [data, setData] = useState(initialData);
   const [isPending, startTransition] = useTransition();
+  const requestIdRef = useRef(0);
 
   function selectRange(days: Range) {
+    const previousRange = range;
+    const requestId = ++requestIdRef.current;
     setRange(days);
     if (days === 30) {
       setData(initialData);
       return;
     }
     startTransition(async () => {
-      const { data: res } = await api.metrics.trend.get({
+      const { data: res, error } = await api.metrics.trend.get({
         query: { days: String(days) },
       });
-      if (res) setData(res.trend);
+      if (requestIdRef.current !== requestId) return;
+      if (res) {
+        setData(res.trend);
+      } else if (error) {
+        setRange(previousRange);
+      }
     });
   }
 
