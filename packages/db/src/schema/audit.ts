@@ -1,6 +1,6 @@
-import { index, pgTable, text, timestamp } from "drizzle-orm/pg-core"
-import { workspaces } from "./workspaces"
-import { user } from "./auth"
+import { index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { workspaces } from "./workspaces";
+import { user } from "./auth";
 
 /* ── Ops: audit logs ──────────────────────────────── */
 
@@ -16,9 +16,11 @@ export const auditLogs = pgTable(
     actorId: text("actor_id").references(() => user.id, { onDelete: "set null" }),
     action: text("action").notNull(),
     payloadJson: text("payload_json"),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
   },
   (t) => [index("audit_logs_workspace_idx").on(t.workspaceId)],
-)
+);
 
-export type AuditLog = typeof auditLogs.$inferSelect
+export type AuditLog = typeof auditLogs.$inferSelect;
