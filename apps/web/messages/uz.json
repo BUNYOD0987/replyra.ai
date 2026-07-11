@@ -316,7 +316,10 @@
     "newAgent": "Yangi agent",
     "uploadDoc": "Hujjat yuklash",
     "connectChannel": "Kanal ulash",
-    "theme": "Mavzu"
+    "theme": "Mavzu",
+    "light": "Yorug'",
+    "dark": "Qorong'i",
+    "system": "Tizim"
   },
   "dashboard": {
     "title": "Boshqaruv paneli",

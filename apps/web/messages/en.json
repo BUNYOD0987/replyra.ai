@@ -316,7 +316,10 @@
     "newAgent": "New agent",
     "uploadDoc": "Upload document",
     "connectChannel": "Connect channel",
-    "theme": "Theme"
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   },
   "dashboard": {
     "title": "Dashboard",
