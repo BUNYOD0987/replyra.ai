@@ -442,7 +442,8 @@
     "workspace": "Workspace",
     "groupMain": "Main",
     "groupProduct": "Product",
-    "groupAccount": "Account"
+    "groupAccount": "Account",
+    "calls": "Calls"
   },
   "topbar": {
     "search": "Search…",
