@@ -14,6 +14,7 @@ import { knowledgeModule } from "./modules/knowledge";
 import { billingModule } from "./modules/billing";
 import { paymeModule } from "./modules/billing/payme";
 import { clickModule } from "./modules/billing/click";
+import { voiceModule } from "./modules/voice";
 import { adminBoard } from "./modules/admin";
 import { auth } from "./lib/auth";
 
@@ -78,6 +79,7 @@ const app = new Elysia()
   .use(billingModule)
   .use(paymeModule)
   .use(clickModule)
+  .use(voiceModule)
   .use(adminBoard)
   .onError(({ code, error, set }) => {
     console.error(`[api] ${code}:`, error);

@@ -442,7 +442,8 @@
     "workspace": "Рабочее пространство",
     "groupMain": "Основное",
     "groupProduct": "Продукт",
-    "groupAccount": "Аккаунт"
+    "groupAccount": "Аккаунт",
+    "calls": "Звонки"
   },
   "topbar": {
     "search": "Поиск…",

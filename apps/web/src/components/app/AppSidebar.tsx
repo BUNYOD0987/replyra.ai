@@ -28,6 +28,7 @@ import {
   Wallet,
   Settings,
   LogOut,
+  Phone,
 } from "lucide-react";
 
 type NavItem = { href: string; icon: typeof LayoutDashboard; labelKey: string };
@@ -47,6 +48,7 @@ const NAV: NavGroup[] = [
     items: [
       { href: "/app/knowledge", icon: BookOpen, labelKey: "knowledge" },
       { href: "/app/workflow", icon: Workflow, labelKey: "workflow" },
+      { href: "/app/calls", icon: Phone, labelKey: "calls" },
       { href: "/app/crm", icon: Users, labelKey: "crm" },
       { href: "/app/integrations", icon: Plug, labelKey: "integrations" },
       { href: "/app/analytics", icon: BarChart3, labelKey: "analytics" },

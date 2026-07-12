@@ -13,3 +13,4 @@ export * from "./whatsapp";
 export * from "./bitrix24";
 export * from "./billing";
 export * from "./audit";
+export * from "./voice";

@@ -442,7 +442,8 @@
     "workspace": "Ish maydoni",
     "groupMain": "Asosiy",
     "groupProduct": "Mahsulot",
-    "groupAccount": "Hisob"
+    "groupAccount": "Hisob",
+    "calls": "Qo'ng'iroqlar"
   },
   "topbar": {
     "search": "Qidirish…",
