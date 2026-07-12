@@ -709,5 +709,20 @@
     "company": "Kompaniya",
     "legal": "Hujjatlar",
     "rights": "Barcha huquqlar himoyalangan"
+  },
+  "callsB": {
+    "title": "Ovozli qo'ng'iroqlar",
+    "subtitle": "AI agent qo'ng'iroq qiladi va qabul qiladi 24/7",
+    "startCall": "Qo'ng'iroq qilish",
+    "endCall": "Tugatish",
+    "connecting": "Ulanmoqda...",
+    "live": "Efirda",
+    "notConfigured": "Ovozli AI sozlanmagan. Vapi.ai API kalit kerak.",
+    "history": "Qo'ng'iroqlar tarixi",
+    "noCalls": "Hali qo'ng'iroqlar yo'q",
+    "noCallsDesc": "Agent uchun ovozli AI ni yoqing",
+    "duration": "Davomiyligi",
+    "transcript": "Stenogramma",
+    "recording": "Yozuv"
   }
 }
