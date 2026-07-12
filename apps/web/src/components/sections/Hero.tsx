@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/MarketingButton";
 import LiveDemo from "./LiveDemo";
+import VoiceWidget from "@/components/app/VoiceWidget";
 import { ArrowRight, Play } from "lucide-react";
 
 export default function Hero() {
@@ -93,6 +94,11 @@ export default function Hero() {
                 <Play className="h-3.5 w-3.5" />
                 {t("ctaSecondary")}
               </Button>
+            </motion.div>
+
+            {/* Voice AI demo button */}
+            <motion.div variants={item} className="mt-4">
+              <VoiceWidget compact />
             </motion.div>
 
             {/* Stats */}
