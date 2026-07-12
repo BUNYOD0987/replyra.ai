@@ -14,6 +14,7 @@ export default async function CallsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const t = await getTranslations("callsB");
 
   const user = await getUser();
   if (!user) redirect(`/${locale}/login`);
@@ -26,7 +27,7 @@ export default async function CallsPage({
 
   return (
     <div>
-      <PageHeader title="Голосовые звонки" subtitle="AI-агент звонит и принимает звонки 24/7" />
+      <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
       {/* Voice widget */}
       <div className="mb-8 max-w-sm">
@@ -37,19 +38,19 @@ export default async function CallsPage({
       {!voiceStatus?.enabled && (
         <div className="rounded-xl border border-border bg-muted/50 p-4 mb-8">
           <p className="text-sm text-muted-foreground">
-            ⚠️ Голосовой AI не настроен. Нужен Vapi.ai API ключ для активации.
+            ⚠️ {t("notConfigured")}
           </p>
         </div>
       )}
 
       {/* Call history */}
       <h2 className="font-[var(--font-display)] text-lg font-semibold mb-4">
-        История звонков
+        {t("history")}
       </h2>
       <EmptyState
         icon={<Phone className="h-6 w-6" />}
-        title="Пока нет звонков"
-        description="Включите голосовой AI для агента, чтобы начать принимать звонки"
+        title={t("noCalls")}
+        description={t("noCallsDesc")}
       />
     </div>
   );

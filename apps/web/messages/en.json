@@ -709,5 +709,20 @@
     "company": "Company",
     "legal": "Legal",
     "rights": "All rights reserved"
+  },
+  "callsB": {
+    "title": "Voice Calls",
+    "subtitle": "AI agent calls and receives calls 24/7",
+    "startCall": "Start call",
+    "endCall": "End call",
+    "connecting": "Connecting...",
+    "live": "Live",
+    "notConfigured": "Voice AI is not configured. Vapi.ai API key required.",
+    "history": "Call history",
+    "noCalls": "No calls yet",
+    "noCallsDesc": "Enable voice AI for an agent to start receiving calls",
+    "duration": "Duration",
+    "transcript": "Transcript",
+    "recording": "Recording"
   }
 }
