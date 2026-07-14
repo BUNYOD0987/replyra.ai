@@ -241,7 +241,7 @@ export default function FlowEditor({
       {/* Palette */}
       <div className="rounded-2xl border bg-card shadow-xs p-4 overflow-y-auto">
         <p className="text-[10px] font-[var(--font-mono)] uppercase tracking-[0.2em] text-muted-foreground/70 mb-3">
-          Nodes
+          {t("palette")}
         </p>
         <div className="grid grid-cols-2 gap-2">
           {NODE_DEFS.map((n) => (

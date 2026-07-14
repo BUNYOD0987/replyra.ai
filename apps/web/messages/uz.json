@@ -569,6 +569,7 @@
   "workflowB": {
     "title": "Workflow Builder",
     "subtitle": "Sxemani sudrab tashlab quring",
+    "palette": "Bloklar",
     "nodes": {
       "start": "Boshlash",
       "ai": "AI",

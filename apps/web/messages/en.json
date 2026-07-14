@@ -569,6 +569,7 @@
   "workflowB": {
     "title": "Workflow Builder",
     "subtitle": "Build flows by dragging",
+    "palette": "Nodes",
     "nodes": {
       "start": "Start",
       "ai": "AI",

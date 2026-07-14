@@ -20,10 +20,15 @@ export default async function CallsPage({
   if (!user) redirect(`/${locale}/login`);
 
   const api = await serverApi();
-  const { data: agents, error } = await api.agents.get();
+  const { error } = await api.agents.get();
   if (error) redirect(`/${locale}/login`);
 
   const { data: voiceStatus } = await api.voice.status.get();
+  const { data: voiceAgents } = await api.voice.agents.get();
+  // The widget needs the Vapi assistant ID, not the Linza agent ID.
+  const activeVoiceAgent = Array.isArray(voiceAgents)
+    ? voiceAgents.find((va) => va.enabled && va.vapiAssistantId)
+    : undefined;
 
   return (
     <div>
@@ -31,7 +36,13 @@ export default async function CallsPage({
 
       {/* Voice widget */}
       <div className="mb-8 max-w-sm">
-        <VoiceWidget assistantId={voiceStatus?.enabled ? agents?.[0]?.id : undefined} />
+        <VoiceWidget
+          assistantId={
+            voiceStatus?.enabled
+              ? (activeVoiceAgent?.vapiAssistantId ?? undefined)
+              : undefined
+          }
+        />
       </div>
 
       {/* Status banner */}
