@@ -44,6 +44,9 @@ export const knowledgeChunks = pgTable(
     index("kc_embedding_idx").using("hnsw", t.embedding.op("vector_cosine_ops")),
     index("kc_workspace_idx").on(t.workspaceId),
     index("kc_source_idx").on(t.sourceId),
+    // Trigram index for the keyword ILIKE fallback in RAG retrieval
+    // (requires the pg_trgm extension — created in migration 0005).
+    index("kc_content_trgm_idx").using("gin", t.content.op("gin_trgm_ops")),
   ],
 );
 

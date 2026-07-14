@@ -48,12 +48,6 @@ export default function RootLayout({
   return (
     <html lang="uz" suppressHydrationWarning>
       <head>
-        {/*
-          Force light theme before hydration.
-          next-themes stores preference in localStorage('theme').
-          If it's missing or 'system', default to 'light' and strip .dark.
-          This runs synchronously in <head> before paint — no flash.
-        */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
       </head>
       <body className={`${display.variable} ${body.variable} ${mono.variable}`}>

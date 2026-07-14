@@ -8,13 +8,29 @@
  * Env: VAPI_API_KEY — from https://dashboard.vapi.ai/api-keys
  * When the key is not set, all functions return a stub (voice disabled).
  * This allows the codebase to run without Vapi during development.
+ *
+ * Env: VAPI_WEBHOOK_SECRET — shared secret for the /voice/webhook endpoint.
+ * Set the same value as the "server URL secret" in the Vapi dashboard (sent
+ * back as the `x-vapi-secret` header). Fail-closed: while unset, all
+ * webhooks are rejected.
  */
+
+import { timingSafeEqual } from "node:crypto";
 
 const VAPI_BASE = "https://api.vapi.ai";
 const VAPI_KEY = process.env.VAPI_API_KEY;
+const VAPI_WEBHOOK_SECRET = process.env.VAPI_WEBHOOK_SECRET;
 
 export function isVoiceEnabled(): boolean {
   return Boolean(VAPI_KEY);
+}
+
+/** Constant-time check of the `x-vapi-secret` webhook header. */
+export function verifyVapiWebhookSecret(header: string | undefined): boolean {
+  if (!VAPI_WEBHOOK_SECRET || !header) return false;
+  const a = Buffer.from(header);
+  const b = Buffer.from(VAPI_WEBHOOK_SECRET);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 function vapiHeaders(): HeadersInit {
@@ -157,8 +173,12 @@ export async function deleteVapiAssistant(
 ): Promise<void> {
   if (!VAPI_KEY) return;
 
-  await fetch(`${VAPI_BASE}/assistant/${assistantId}`, {
+  const res = await fetch(`${VAPI_BASE}/assistant/${assistantId}`, {
     method: "DELETE",
     headers: vapiHeaders(),
   });
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(`Vapi assistant deletion failed: ${res.status} ${text}`);
+  }
 }
