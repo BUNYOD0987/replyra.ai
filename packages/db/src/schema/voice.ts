@@ -1,4 +1,4 @@
-import { index, pgTable, text, integer, timestamp, boolean } from "drizzle-orm/pg-core";
+import { index, uniqueIndex, pgTable, text, integer, timestamp, boolean } from "drizzle-orm/pg-core";
 import { workspaces } from "./workspaces";
 import { agents } from "./agents";
 
@@ -49,7 +49,8 @@ export const voiceCalls = pgTable(
   (t) => [
     index("voice_calls_workspace_idx").on(t.workspaceId),
     index("voice_calls_agent_idx").on(t.agentId),
-    index("voice_calls_vapi_idx").on(t.vapiCallId),
+    // Unique: Vapi call IDs are globally unique; webhook upserts rely on it.
+    uniqueIndex("voice_calls_vapi_idx").on(t.vapiCallId),
   ],
 );
 

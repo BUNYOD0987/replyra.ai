@@ -1,11 +1,12 @@
 import { Elysia, t } from "elysia";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, ne, desc } from "drizzle-orm";
 import { db, schema } from "@linza/db";
 import { requireUserWorkspace } from "../../services/workspace";
 import {
   isVoiceEnabled,
   createVapiAssistant,
   deleteVapiAssistant,
+  verifyVapiWebhookSecret,
 } from "../../services/voice";
 import { authPlugin } from "../auth/plugin";
 
@@ -144,9 +145,15 @@ export const voiceModule = new Elysia({ prefix: "/voice", tags: ["voice"] })
         )
         .returning();
 
-      // Clean up Vapi assistant
+      // Clean up Vapi assistant. Deletion failure is not fatal — the row is
+      // already disabled — but must be visible for manual cleanup.
       if (row?.vapiAssistantId) {
-        await deleteVapiAssistant(row.vapiAssistantId).catch(() => {});
+        await deleteVapiAssistant(row.vapiAssistantId).catch((err) => {
+          console.error(
+            `[voice] failed to delete Vapi assistant ${row.vapiAssistantId}:`,
+            err,
+          );
+        });
       }
       return row;
     },
@@ -169,15 +176,22 @@ export const voiceModule = new Elysia({ prefix: "/voice", tags: ["voice"] })
     },
     { auth: true },
   )
-  // POST /voice/webhook — Vapi call lifecycle webhook (public, no auth)
-  // Vapi sends: call-initiation, call-start, call-end, transcript-ready
+  // POST /voice/webhook — Vapi call lifecycle webhook.
+  // Public route, authenticated via the shared `x-vapi-secret` header
+  // (VAPI_WEBHOOK_SECRET env; fail-closed while unset). Vapi may send the
+  // payload flat or wrapped in a `message` envelope — both are accepted.
   .post(
     "/webhook",
-    async ({ body, set }) => {
-      // Type: VapiMessage
-      const msg = body as {
+    async ({ body, headers, set }) => {
+      if (!verifyVapiWebhookSecret(headers["x-vapi-secret"])) {
+        set.status = 401;
+        return { error: "unauthorized" };
+      }
+
+      const raw = body as { message?: unknown } & Record<string, unknown>;
+      const msg = (raw.message ?? raw) as {
         type?: string;
-        call?: { id?: string };
+        call?: { id?: string; assistantId?: string };
         assistantId?: string;
         transcript?: string;
         recordingUrl?: string;
@@ -191,15 +205,43 @@ export const voiceModule = new Elysia({ prefix: "/voice", tags: ["voice"] })
         return { error: "invalid_webhook" };
       }
 
-      // Match by vapiCallId — but we don't have workspaceId from Vapi.
-      // In production, we'd encode it in the assistant's metadata or
-      // the call's `customer.number`. For now, just log.
+      // Resolve the workspace through the assistant ID. Events for unknown
+      // assistants are acknowledged but ignored (200 so Vapi stops retrying).
+      const assistantId = msg.assistantId ?? msg.call.assistantId;
+      const [voiceAgent] = assistantId
+        ? await db
+            .select()
+            .from(schema.voiceAgents)
+            .where(eq(schema.voiceAgents.vapiAssistantId, assistantId))
+            .limit(1)
+        : [];
+
+      if (!voiceAgent) {
+        console.warn(
+          `[voice] webhook for unknown assistant: ${assistantId ?? "?"} call=${msg.call.id}`,
+        );
+        return { ok: true, ignored: true };
+      }
+
       console.log(
         `[voice] webhook: ${msg.type} call=${msg.call.id} status=${msg.status ?? "?"}`,
       );
 
+      if (msg.type === "call-started" || msg.type === "call-start") {
+        await db
+          .insert(schema.voiceCalls)
+          .values({
+            workspaceId: voiceAgent.workspaceId,
+            agentId: voiceAgent.agentId,
+            vapiCallId: msg.call.id,
+            status: "in-progress",
+          })
+          .onConflictDoNothing({ target: schema.voiceCalls.vapiCallId });
+      }
+
       if (msg.type === "end-call" || msg.type === "call-ended") {
-        // Update call record if exists
+        // Scoped to the assistant's workspace; `status != 'ended'` makes the
+        // update idempotent — a replayed end event cannot overwrite data.
         await db
           .update(schema.voiceCalls)
           .set({
@@ -212,13 +254,19 @@ export const voiceModule = new Elysia({ prefix: "/voice", tags: ["voice"] })
             summary: msg.summary,
             endedAt: new Date(),
           })
-          .where(eq(schema.voiceCalls.vapiCallId, msg.call.id));
+          .where(
+            and(
+              eq(schema.voiceCalls.vapiCallId, msg.call.id),
+              eq(schema.voiceCalls.workspaceId, voiceAgent.workspaceId),
+              ne(schema.voiceCalls.status, "ended"),
+            ),
+          );
       }
 
       return { ok: true };
     },
     {
-      // Accept any JSON from Vapi
+      // Envelope varies by event type; the handler validates what it needs.
       body: t.Any(),
     },
   );
