@@ -27,9 +27,10 @@ export const auth = betterAuth({
     // Cross-origin: Vercel (linza-app.vercel.app) → Render (better-than-zowy-ai.onrender.com)
     // SameSite=None + Secure is REQUIRED for the browser to send the session cookie
     // on cross-origin fetch requests with credentials: "include".
+    // Locally (http) Secure must be false, otherwise the browser drops the cookie.
     defaultCookieAttributes: {
       sameSite: "none",
-      secure: true,
+      secure: process.env.NODE_ENV === "production",
       httpOnly: true,
     },
     crossSubDomainCookies: {
