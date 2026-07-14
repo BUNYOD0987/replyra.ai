@@ -28,10 +28,12 @@ export default function VoiceWidget({
   const [state, setState] = useState<CallState>("idle");
   const [duration, setDuration] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
   }, []);
 
@@ -45,7 +47,7 @@ export default function VoiceWidget({
     // });
 
     // Stub mode: simulate connection after 2s
-    setTimeout(() => {
+    timeoutRef.current = setTimeout(() => {
       setState("active");
       timerRef.current = setInterval(() => {
         setDuration((d) => d + 1);
@@ -59,7 +61,7 @@ export default function VoiceWidget({
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
-    setTimeout(() => {
+    timeoutRef.current = setTimeout(() => {
       setState("idle");
       setDuration(0);
     }, 1500);

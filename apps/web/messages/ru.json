@@ -569,6 +569,7 @@
   "workflowB": {
     "title": "Workflow Builder",
     "subtitle": "Стройте схему перетаскиванием",
+    "palette": "Блоки",
     "nodes": {
       "start": "Старт",
       "ai": "ИИ",
