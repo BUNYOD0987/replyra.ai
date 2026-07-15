@@ -17,7 +17,7 @@ export default async function Footer() {
             <Link href="/" className="flex items-center gap-2.5">
               <Logo className="h-8 w-8" />
               <span className="font-[var(--font-display)] text-xl font-bold text-[var(--color-silk)]">
-                Linza
+                Replyra.AI
               </span>
             </Link>
             <p className="mt-4 text-sm text-[var(--color-muted)] max-w-xs leading-relaxed">
@@ -72,7 +72,7 @@ export default async function Footer() {
 
         <div className="mt-12 pt-8 border-t border-[var(--color-line)] flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-[var(--color-muted)]">
-            © {year} Linza. {t("rights")}.
+            © {year} Replyra.AI. {t("rights")}.
           </p>
           <p className="text-xs text-[var(--color-muted)] font-[var(--font-mono)]">
             Toshkent · Uzbekistan

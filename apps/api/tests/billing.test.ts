@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { db, schema } from "@linza/db"
+import { db, schema } from "@replyra/db"
 import { eq } from "drizzle-orm"
 import { activateSubscription } from "../src/services/billing"
 import {

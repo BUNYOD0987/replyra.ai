@@ -102,7 +102,7 @@ export default function AppSidebar({
               <Link href="/app/dashboard">
                 <Logo className="size-7 shrink-0" />
                 <span className="text-lg font-semibold text-sidebar-foreground">
-                  Linza
+                  Replyra.AI
                 </span>
               </Link>
             </SidebarMenuButton>

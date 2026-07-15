@@ -15,7 +15,7 @@ afterAll(async () => {
 
 test("register → creates user, returns session cookie", async () => {
   // registration happened in beforeAll; here we just assert the captured cookie
-  expect(sessionCookie).toContain("linza.session_token");
+  expect(sessionCookie).toContain("replyra.session_token");
 });
 
 test("session → /api/auth/get-session returns the user", async () => {
@@ -34,7 +34,7 @@ test("sign-in → with correct password succeeds", async () => {
     body: JSON.stringify({ email, password: "Test1234!" }),
   });
   expect(res.status).toBe(200);
-  expect(res.headers.get("set-cookie")).toContain("linza.session_token");
+  expect(res.headers.get("set-cookie")).toContain("replyra.session_token");
 });
 
 test("sign-in → with wrong password fails (401)", async () => {
@@ -47,7 +47,7 @@ test("sign-in → with wrong password fails (401)", async () => {
 });
 
 test("auto-provision: workspace created on signup", async () => {
-  const { db, schema } = await import("@linza/db");
+  const { db, schema } = await import("@replyra/db");
   const { eq } = await import("drizzle-orm");
   const users = await db.select().from(schema.user).where(eq(schema.user.email, email));
   const ws = await db

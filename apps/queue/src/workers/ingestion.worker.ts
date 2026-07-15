@@ -1,8 +1,8 @@
 import type { Job } from "bullmq";
 import { eq } from "drizzle-orm";
-import { chunkText, embedTexts } from "@linza/ai";
-import { db, schema } from "@linza/db";
-import { ingestionPayload } from "@linza/queues";
+import { chunkText, embedTexts } from "@replyra/ai";
+import { db, schema } from "@replyra/db";
+import { ingestionPayload } from "@replyra/queues";
 import { extractSourceText } from "../services/ingest";
 
 /** Full RAG ingestion: read → parse → chunk → embed → store, with progress. */

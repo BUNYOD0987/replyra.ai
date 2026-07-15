@@ -1,6 +1,6 @@
 import { eq, sql, and, gte } from "drizzle-orm";
-import { db, schema } from "@linza/db";
-import { getPlan, type PlanId } from "@linza/shared";
+import { db, schema } from "@replyra/db";
+import { getPlan, type PlanId } from "@replyra/shared";
 import { getWorkspaceSubscription } from "./billing";
 
 export type QuotaCheck = {

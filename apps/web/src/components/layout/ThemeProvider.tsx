@@ -13,7 +13,7 @@ export default function ThemeProvider({
       defaultTheme="light"
       enableSystem={false}
       disableTransitionOnChange
-      storageKey="linza-theme"
+      storageKey="replyra-theme"
     >
       {children}
     </NextThemesProvider>

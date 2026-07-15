@@ -1,5 +1,5 @@
 import { beforeEach, expect, mock, test } from "bun:test";
-import * as schema from "@linza/db/schema";
+import * as schema from "@replyra/db/schema";
 
 // Mutable state driving the fake drizzle transaction.
 let insertReturns: Array<{ id: string }> = [{ id: "m1" }];
@@ -32,7 +32,7 @@ const tx = {
   }),
 };
 
-mock.module("@linza/db", () => ({
+mock.module("@replyra/db", () => ({
   db: {
     transaction: async <T>(fn: (t: typeof tx) => Promise<T>): Promise<T> => {
       calls.txUsed = true;

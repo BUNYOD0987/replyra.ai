@@ -18,7 +18,7 @@ export default defineConfig({
     "postgres",
     "grammy",
   ],
-  // Inline the workspace @linza/* packages — they export raw TS sources that
+  // Inline the workspace @replyra/* packages — they export raw TS sources that
   // Node can't run from dist, so they must be compiled into the bundle.
-  noExternal: [/^@linza\//],
+  noExternal: [/^@replyra\//],
 });

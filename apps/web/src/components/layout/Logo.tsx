@@ -12,11 +12,11 @@ export default function Logo({ className }: { className?: string }) {
         cx="16"
         cy="16"
         r="11"
-        stroke="url(#linzaGold)"
+        stroke="url(#replyraGold)"
         strokeWidth="2.5"
       />
       {/* Lens glass — lapis */}
-      <circle cx="16" cy="16" r="8" fill="url(#linzaLapis)" fillOpacity="0.85" />
+      <circle cx="16" cy="16" r="8" fill="url(#replyraLapis)" fillOpacity="0.85" />
       {/* Highlight glint */}
       <circle cx="13" cy="13" r="2.5" fill="#fbe4a6" fillOpacity="0.7" />
       {/* Handle */}
@@ -25,16 +25,16 @@ export default function Logo({ className }: { className?: string }) {
         y1="24"
         x2="34"
         y2="34"
-        stroke="url(#linzaGold)"
+        stroke="url(#replyraGold)"
         strokeWidth="3"
         strokeLinecap="round"
       />
       <defs>
-        <linearGradient id="linzaGold" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+        <linearGradient id="replyraGold" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
           <stop stopColor="#F2C661" />
           <stop offset="1" stopColor="#E8B14C" />
         </linearGradient>
-        <linearGradient id="linzaLapis" x1="8" y1="8" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+        <linearGradient id="replyraLapis" x1="8" y1="8" x2="24" y2="24" gradientUnits="userSpaceOnUse">
           <stop stopColor="#2D7DD2" />
           <stop offset="1" stopColor="#1B5EA8" />
         </linearGradient>

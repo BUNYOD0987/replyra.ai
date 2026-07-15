@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { db, schema } from "@linza/db";
+import { db, schema } from "@replyra/db";
 
 if (!process.env.BETTER_AUTH_SECRET) {
   throw new Error("BETTER_AUTH_SECRET is not set");
@@ -23,7 +23,7 @@ export const auth = betterAuth({
     maxPasswordLength: 100,
   },
   advanced: {
-    cookiePrefix: "linza",
+    cookiePrefix: "replyra",
     // Cross-origin: Vercel (linza-app.vercel.app) → Render (better-than-zowy-ai.onrender.com)
     // SameSite=None + Secure is REQUIRED for the browser to send the session cookie
     // on cross-origin fetch requests with credentials: "include".

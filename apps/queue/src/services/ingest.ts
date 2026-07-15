@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { safeFetch } from "@linza/shared";
+import { safeFetch } from "@replyra/shared";
 import { extractText, getDocumentProxy } from "unpdf";
 
 type SourceMeta = {

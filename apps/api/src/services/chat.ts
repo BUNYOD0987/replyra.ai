@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
-import { db, schema } from "@linza/db";
-import type { Conversation } from "@linza/db/schema";
+import { db, schema } from "@replyra/db";
+import type { Conversation } from "@replyra/db/schema";
 
 /**
  * Reuse the most recent conversation for (workspace, agent, channel), or create

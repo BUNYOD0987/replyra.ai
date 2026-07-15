@@ -15,7 +15,7 @@ export default function AuthLayout({
           <Link href="/" className="flex items-center gap-2.5">
             <Logo className="h-8 w-8" />
             <span className="font-[var(--font-display)] text-xl font-bold text-[var(--color-silk)]">
-              Linza
+              Replyra.AI
             </span>
           </Link>
           <LocaleSwitcher />

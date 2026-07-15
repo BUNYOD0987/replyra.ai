@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Linza — Sun'iy intellekt chatbot platformasi",
+    "title": "Replyra.AI — Sun'iy intellekt chatbot platformasi",
     "description": "Korxonangiz uchun AI agentlarni yaratish, boshqarish va Telegram, WhatsApp va saytga ulash. O'zbekiston bozori uchun yaratilgan.",
     "langLabel": "Til"
   },
@@ -17,7 +17,7 @@
     "badge": "O'zbekiston uchun sun'iy intellekt",
     "title": "Sun'iy intellekt agentlaringiz — biznesingiz tili bilan",
     "titleAccent": "tili bilan",
-    "subtitle": "Linza bilan AI chatbotlarni qur­ing, sinang va ishga tushiring — bitta platforma, o'zbek, rus va ingliz tillarida. Hech qanday kod kerak emas.",
+    "subtitle": "Replyra.AI bilan AI chatbotlarni qur­ing, sinang va ishga tushiring — bitta platforma, o'zbek, rus va ingliz tillarida. Hech qanday kod kerak emas.",
     "ctaPrimary": "Bepul boshlash",
     "ctaSecondary": "Demo ko'rish",
     "demo": {
@@ -191,7 +191,7 @@
   },
   "social": {
     "eyebrow": "Ishonch",
-    "title": "BiznesLinza ishonadi",
+    "title": "Biznes Replyra.AI'ga ishonadi",
     "logos": [
       "Uzum",
       "Korzinka",
@@ -214,7 +214,7 @@
     ]
   },
   "advantages": {
-    "eyebrow": "Nima uchun Linza",
+    "eyebrow": "Nima uchun Replyra.AI",
     "title": "Umumiy yechim emas — O'zbekiston yechimi",
     "items": {
       "speed": {
@@ -359,7 +359,7 @@
     "items": {
       "1": {
         "q": "Kod bilishim shartmi?",
-        "a": "Yo'q. Linza vizual tuzuvchi bilan ishlaydi — botlarni sudrab tashlab quring."
+        "a": "Yo'q. Replyra.AI vizual tuzuvchi bilan ishlaydi — botlarni sudrab tashlab quring."
       },
       "2": {
         "q": "O'zbek tili qanday qo'llab-quvvatlanadi?",
@@ -404,7 +404,7 @@
   },
   "auth": {
     "loginTitle": "Xush kelibsiz",
-    "loginSubtitle": "Linzaga kirishingiz bilan davom eting",
+    "loginSubtitle": "Replyra.AI'ga kirishingiz bilan davom eting",
     "signupTitle": "Hisob yarating",
     "signupSubtitle": "Birinchi AI agentingizni 15 daqiqada quring",
     "name": "Ism",

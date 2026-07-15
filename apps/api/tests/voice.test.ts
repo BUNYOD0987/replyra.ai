@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { db, schema } from "@linza/db";
+import { db, schema } from "@replyra/db";
 import {
   afterAll,
   API_URL,

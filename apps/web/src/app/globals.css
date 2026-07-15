@@ -47,7 +47,7 @@
   override the :root/.dark cascade.
 */
 
-/* ── Semantic tokens — "Linza Clean" (light) ── */
+/* ── Semantic tokens — "Replyra Clean" (light) ── */
 :root {
   --background: #fafafa;
   --foreground: #0a0a0a;
@@ -113,7 +113,7 @@
   --shadow-glow-lapis: 0 0 0 1px rgba(75, 163, 255, 0.2), 0 8px 40px -12px rgba(75, 163, 255, 0.25);
 }
 
-/* ── Semantic tokens — "Linza Clean" (dark) ── */
+/* ── Semantic tokens — "Replyra Clean" (dark) ── */
 .dark {
   color-scheme: dark;
   --background: #0a0a0a;

@@ -1,5 +1,5 @@
 {
-  "name": "@linza/db",
+  "name": "@replyra/db",
   "version": "0.0.0",
   "private": true,
   "exports": {

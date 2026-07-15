@@ -44,7 +44,7 @@ export default function Nav() {
         <Link href="/" className="flex items-center gap-2.5 group">
           <Logo className="h-8 w-8" />
           <span className="font-[var(--font-display)] text-xl font-bold tracking-tight text-[var(--color-silk)]">
-            Linza
+            Replyra.AI
           </span>
         </Link>
 

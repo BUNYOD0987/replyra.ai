@@ -1,5 +1,5 @@
 import { Elysia, t } from "elysia";
-import { getQueue, QUEUE, type WhatsappInboundPayload } from "@linza/queues";
+import { getQueue, QUEUE, type WhatsappInboundPayload } from "@replyra/queues";
 import { authPlugin } from "../auth/plugin";
 import { requireUserWorkspace } from "../../services/workspace";
 import { verifyMetaSignature } from "../../services/meta";

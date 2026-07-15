@@ -1,5 +1,5 @@
 {
-  "name": "linza",
+  "name": "replyra",
   "version": "0.1.0",
   "private": true,
   "packageManager": "bun@1.3.14",
@@ -19,9 +19,9 @@
     "format": "biome format --write .",
     "check": "biome check .",
     "check-types": "turbo check-types",
-    "db:generate": "bun --filter @linza/db generate",
-    "db:migrate": "bun --filter @linza/db migrate",
-    "db:studio": "bun --filter @linza/db studio"
+    "db:generate": "bun --filter @replyra/db generate",
+    "db:migrate": "bun --filter @replyra/db migrate",
+    "db:studio": "bun --filter @replyra/db studio"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.0",
