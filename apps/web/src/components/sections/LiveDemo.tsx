@@ -103,7 +103,7 @@ export default function LiveDemo() {
     <div className="relative w-full max-w-md mx-auto">
       {/* Floating insight cards (decorative, depth) */}
       <FloatCard
-        className="-left-10 top-16 hidden md:flex"
+        className="-left-12 top-28 hidden md:flex"
         delay={0.6}
         icon={<FileText className="h-3.5 w-3.5 text-[var(--color-lapis)]" />}
         label="Knowledge Base"
