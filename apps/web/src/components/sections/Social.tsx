@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/ui/Container";
 import Reveal from "@/components/ui/Reveal";
-import { Quote } from "lucide-react";
+import Marquee from "@/components/ui/Marquee";
 
 export default async function Social() {
   const t = await getTranslations("social");
@@ -9,42 +9,46 @@ export default async function Social() {
   const quotes = t.raw("quotes") as { text: string; author: string; role: string }[];
 
   return (
-    <section className="py-20 md:py-24 border-t border-[var(--color-line)]">
+    <section className="py-20 md:py-24 border-t border-border">
       <Container>
         {/* Logo strip */}
         <Reveal>
-          <p className="text-center eyebrow text-[var(--color-muted)] mb-10">
+          <p className="text-center eyebrow text-muted-foreground mb-10">
             {t("eyebrow")} · {t("title")}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-5 mb-16">
-            {logos.map((logo) => (
-              <span
-                key={logo}
-                className="font-[var(--font-display)] text-xl md:text-2xl font-semibold text-[var(--color-silk)]/35 hover:text-[var(--color-silk)]/70 transition-colors duration-300"
-              >
-                {logo}
-              </span>
-            ))}
+          <div className="mb-16">
+            <Marquee duration={24}>
+              {logos.map((logo) => (
+                <span
+                  key={logo}
+                  className="font-[var(--font-display)] text-xl md:text-2xl font-semibold text-muted-foreground/60 whitespace-nowrap"
+                >
+                  {logo}
+                </span>
+              ))}
+            </Marquee>
           </div>
         </Reveal>
 
-        {/* Testimonials */}
+        {/* Testimonials — editorial pull quotes */}
         <div className="grid md:grid-cols-2 gap-5">
           {quotes.map((q, i) => (
             <Reveal key={q.author} delay={i * 0.1}>
-              <figure className="card-pro relative h-full rounded-3xl p-8">
-                <Quote className="absolute top-6 right-6 h-8 w-8 text-[var(--color-gold)]/15" />
-                <blockquote className="font-[var(--font-display)] text-xl md:text-2xl font-medium leading-snug text-[var(--color-silk)] [text-wrap:balance]">
-                  “{q.text}”
+              <figure className="relative h-full rounded-2xl border border-border bg-card p-8 shadow-[var(--shadow-card)]">
+                <span
+                  aria-hidden="true"
+                  className="font-[var(--font-display)] text-6xl leading-none text-primary/25 select-none"
+                >
+                  “
+                </span>
+                <blockquote className="mt-2 font-[var(--font-display)] text-xl md:text-2xl font-medium leading-snug text-foreground [text-wrap:balance]">
+                  {q.text}
                 </blockquote>
-                <figcaption className="mt-6 flex items-center gap-3">
-                  <span className="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-lapis)] to-[var(--color-lapis-deep)] grid place-items-center text-sm font-semibold text-[var(--color-gold-soft)]">
-                    {q.author.charAt(0)}
+                <figcaption className="mt-6 pt-5 border-t border-border flex items-baseline justify-between gap-3">
+                  <span className="text-sm font-medium text-foreground">{q.author}</span>
+                  <span className="text-xs text-muted-foreground font-[var(--font-mono)]">
+                    {q.role}
                   </span>
-                  <div>
-                    <div className="text-sm font-medium text-[var(--color-silk)]">{q.author}</div>
-                    <div className="text-xs text-[var(--color-muted)]">{q.role}</div>
-                  </div>
                 </figcaption>
               </figure>
             </Reveal>

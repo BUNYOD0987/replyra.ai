@@ -9,23 +9,21 @@ export default async function CtaFinal() {
   return (
     <section className="py-24 md:py-32">
       <Container>
-        <div className="relative overflow-hidden rounded-[2.5rem] border border-[var(--color-gold)]/20 bg-gradient-to-br from-[var(--color-ink-2)] via-[var(--color-ink-3)] to-[var(--color-ink-2)] px-8 py-20 md:px-20 md:py-28 text-center shadow-[0_0_40px_-10px_rgba(242,198,97,0.4)]">
-          {/* Decorative glows */}
-          <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[var(--color-lapis)]/20 blur-3xl" />
-          <div className="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-[var(--color-gold)]/15 blur-3xl" />
-
-          {/* Decorative ring */}
-          <div className="absolute inset-0 flex items-center justify-center -z-0 opacity-15">
-            <div className="h-[400px] w-[400px] rounded-full border border-[var(--color-gold)]" />
-            <div className="absolute h-[300px] w-[300px] rounded-full border border-[var(--color-gold)]" />
-            <div className="absolute h-[200px] w-[200px] rounded-full border border-[var(--color-gold)]" />
-          </div>
-
+        {/* Inverted band: ink on light theme, paper on dark */}
+        <div className="relative overflow-hidden rounded-[2rem] bg-foreground text-background px-8 py-20 md:px-20 md:py-28 text-center">
+          <div
+            className="absolute inset-0 opacity-[0.06]"
+            style={{
+              backgroundImage:
+                "radial-gradient(circle, currentColor 1px, transparent 1px)",
+              backgroundSize: "28px 28px",
+            }}
+          />
           <div className="relative">
             <h2 className="font-[var(--font-display)] text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] [text-wrap:balance] mx-auto max-w-3xl">
-              <span className="text-gradient">{t("title")}</span>
+              {t("title")}
             </h2>
-            <p className="mt-6 text-lg text-[var(--color-muted)] max-w-xl mx-auto">
+            <p className="mt-6 text-lg opacity-70 max-w-xl mx-auto">
               {t("subtitle")}
             </p>
             <div className="mt-10">
