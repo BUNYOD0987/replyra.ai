@@ -9,18 +9,18 @@ export default async function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-[var(--color-line)] py-16">
+    <footer className="border-t border-border py-16">
       <Container>
         <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           {/* Brand */}
           <div>
-            <Link href="/" className="flex items-center gap-2.5">
+            <Link href="/" className="flex items-center gap-2.5 text-foreground">
               <Logo className="h-8 w-8" />
-              <span className="font-[var(--font-display)] text-xl font-bold text-[var(--color-silk)]">
+              <span className="font-[var(--font-display)] text-xl font-bold">
                 Replyra.AI
               </span>
             </Link>
-            <p className="mt-4 text-sm text-[var(--color-muted)] max-w-xs leading-relaxed">
+            <p className="mt-4 text-sm text-muted-foreground max-w-xs leading-relaxed">
               {t("tagline")}
             </p>
             <div className="mt-5 flex items-center gap-3">
@@ -35,7 +35,7 @@ export default async function Footer() {
                   aria-label={label}
                   rel="noopener noreferrer"
                   target="_blank"
-                  className="h-9 w-9 rounded-full border border-[var(--color-line)] grid place-items-center text-[var(--color-muted)] hover:text-[var(--color-gold)] hover:border-[var(--color-gold)]/40 transition-all duration-300 hover:shadow-[0_0_20px_-6px_rgba(242,198,97,0.4)] hover:scale-105"
+                  className="h-9 w-9 rounded-full border border-border grid place-items-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors"
                 >
                   <Icon className="h-4 w-4" />
                 </a>
@@ -70,11 +70,11 @@ export default async function Footer() {
           />
         </div>
 
-        <div className="mt-12 pt-8 border-t border-[var(--color-line)] flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-[var(--color-muted)]">
+        <div className="mt-12 pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-xs text-muted-foreground">
             © {year} Replyra.AI. {t("rights")}.
           </p>
-          <p className="text-xs text-[var(--color-muted)] font-[var(--font-mono)]">
+          <p className="text-xs text-muted-foreground font-[var(--font-mono)]">
             Toshkent · Uzbekistan
           </p>
         </div>
@@ -92,7 +92,7 @@ function FooterCol({
 }) {
   return (
     <div>
-      <h4 className="font-[var(--font-display)] text-sm font-semibold text-[var(--color-silk)] mb-4">
+      <h4 className="font-[var(--font-display)] text-sm font-semibold text-foreground mb-4">
         {title}
       </h4>
       <ul className="space-y-3">
@@ -100,7 +100,7 @@ function FooterCol({
           <li key={l.label}>
             <Link
               href={l.href}
-              className="text-sm text-[var(--color-muted)] hover:text-[var(--color-silk)] transition-colors"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               {l.label}
             </Link>
