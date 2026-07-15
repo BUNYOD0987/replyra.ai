@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { db, schema } from "@linza/db";
+import { db, schema } from "@replyra/db";
 
 /** Get the workspace owned by a user. Returns null if none. */
 export async function getUserWorkspace(userId: string) {

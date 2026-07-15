@@ -20,7 +20,7 @@ try {
   const { createBullBoard } = await import("@bull-board/api");
   const { BullMQAdapter } = await import("@bull-board/api/bullMQAdapter");
   const { ElysiaAdapter } = await import("@bull-board/elysia");
-  const { getQueue, QUEUE } = await import("@linza/queues");
+  const { getQueue, QUEUE } = await import("@replyra/queues");
 
   const serverAdapter = new ElysiaAdapter({
     prefix: "/admin/queues",

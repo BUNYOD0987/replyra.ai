@@ -1,5 +1,5 @@
 import { QueueEvents, Worker } from "bullmq";
-import { QUEUE, getQueue, type MaintenancePayload } from "@linza/queues";
+import { QUEUE, getQueue, type MaintenancePayload } from "@replyra/queues";
 import { connection } from "../src/redis";
 import { processMaintenance } from "../src/workers/maintenance.worker";
 

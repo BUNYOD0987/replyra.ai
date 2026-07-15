@@ -107,7 +107,7 @@ Expected: PASS (2 tests).
 
 - [ ] **Step 6: Typecheck (existing cn callers unaffected)**
 
-Run: `bunx turbo check-types --filter=@linza/web`
+Run: `bunx turbo check-types --filter=@replyra/web`
 Expected: 0 errors.
 
 - [ ] **Step 7: Commit**
@@ -272,7 +272,7 @@ Open `src/components/ui/card.tsx`. Confirm it references `bg-card`, `text-card-f
 
 - [ ] **Step 4: Typecheck**
 
-Run: `bunx turbo check-types --filter=@linza/web`
+Run: `bunx turbo check-types --filter=@replyra/web`
 Expected: 0 errors. (Fix any missing peer imports the CLI introduced.)
 
 - [ ] **Step 5: Commit**
@@ -360,7 +360,7 @@ Expected: FAIL — `pctDelta` not exported.
 Create `apps/api/src/services/metrics.ts`:
 ```ts
 import { and, count, countDistinct, eq, gte, lt, sql } from "drizzle-orm";
-import { db, schema } from "@linza/db";
+import { db, schema } from "@replyra/db";
 
 export function pctDelta(current: number, previous: number): number {
   if (previous === 0) return 0;
@@ -501,13 +501,13 @@ export async function getAvgResponseLatencySec(
 
 Run (with a workspace that has messages; replace `<WS_ID>`):
 ```bash
-psql -d linza -c "select count(*) from messages;"
+psql -d replyra -c "select count(*) from messages;"
 ```
 Expected: returns a count without error (confirms table/columns exist for the query). Full correctness is asserted via the endpoint test in Task 8.
 
 - [ ] **Step 3: Typecheck**
 
-Run: `bunx turbo check-types --filter=@linza/api`
+Run: `bunx turbo check-types --filter=@replyra/api`
 Expected: 0 errors.
 
 - [ ] **Step 4: Commit**
@@ -624,7 +624,7 @@ export async function getRecentActivity(
 
 - [ ] **Step 3: Typecheck**
 
-Run: `bunx turbo check-types --filter=@linza/api`
+Run: `bunx turbo check-types --filter=@replyra/api`
 Expected: 0 errors.
 
 - [ ] **Step 4: Commit**
@@ -779,7 +779,7 @@ Expected: PASS (all 5 tests). Restart `bun dev` first so the API picks up the ne
 
 - [ ] **Step 6: Typecheck (Eden App type includes metrics)**
 
-Run: `bunx turbo check-types --filter=@linza/api`
+Run: `bunx turbo check-types --filter=@replyra/api`
 Expected: 0 errors.
 
 - [ ] **Step 7: Commit**
@@ -883,7 +883,7 @@ export default function KpiCard({
 
 - [ ] **Step 2: Typecheck**
 
-Run: `bunx turbo check-types --filter=@linza/web`
+Run: `bunx turbo check-types --filter=@replyra/web`
 Expected: 0 errors.
 
 - [ ] **Step 3: Commit**
@@ -991,7 +991,7 @@ export default function TrendChart({
 
 - [ ] **Step 2: Typecheck**
 
-Run: `bunx turbo check-types --filter=@linza/web`
+Run: `bunx turbo check-types --filter=@replyra/web`
 Expected: 0 errors.
 
 - [ ] **Step 3: Commit**
@@ -1067,7 +1067,7 @@ export default function ActivityFeed({
 
 - [ ] **Step 2: Typecheck**
 
-Run: `bunx turbo check-types --filter=@linza/web`
+Run: `bunx turbo check-types --filter=@replyra/web`
 Expected: 0 errors.
 
 - [ ] **Step 3: Commit**
@@ -1228,7 +1228,7 @@ export default async function DashboardPage({
 
 - [ ] **Step 2: Typecheck**
 
-Run: `bunx turbo check-types --filter=@linza/web`
+Run: `bunx turbo check-types --filter=@replyra/web`
 Expected: 0 errors. (Eden `api.metrics.overview.get()` is typed from Task 8.)
 
 - [ ] **Step 3: Commit**

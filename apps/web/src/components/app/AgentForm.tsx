@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/routing";
 import FormField from "@/components/app/FormField";
 import { Loader2, ArrowRight } from "lucide-react";
-import type { Agent } from "@linza/db/schema";
+import type { Agent } from "@replyra/db/schema";
 import { api } from "@/lib/api";
 import { toDbTemperature, toSliderTemperature } from "@/lib/temperature";
 

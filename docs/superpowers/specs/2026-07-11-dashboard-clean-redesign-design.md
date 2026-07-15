@@ -1,4 +1,4 @@
-# Dashboard Clean Redesign — «Linza Clean»
+# Dashboard Clean Redesign — «Replyra Clean»
 
 **Date:** 2026-07-11
 **Status:** Approved (direction, scope, widgets confirmed by user)

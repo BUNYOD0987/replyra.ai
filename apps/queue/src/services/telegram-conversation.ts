@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
-import { db, schema } from "@linza/db";
-import type { ModelMessage } from "@linza/ai"; // re-exported (queue has no direct `ai` dep)
+import { db, schema } from "@replyra/db";
+import type { ModelMessage } from "@replyra/ai"; // re-exported (queue has no direct `ai` dep)
 
 /** Find or create the (workspace, agent, telegram, chatId) conversation. */
 export async function loadTelegramConversation(

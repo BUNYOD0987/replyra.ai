@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/ui/Container";
+import Marquee from "@/components/ui/Marquee";
 import { ShieldCheck, CreditCard, Languages, Phone } from "lucide-react";
 
 const ICONS = [CreditCard, ShieldCheck, Languages, Phone] as const;
@@ -9,28 +10,26 @@ export default async function Trust() {
   const t = await getTranslations("trust");
 
   return (
-    <section className="py-12 border-y border-[var(--color-line)] bg-white/[0.015]">
-      <Container>
-        <p className="text-center text-xs uppercase tracking-[0.2em] text-[var(--color-muted)] mb-8">
+    <section className="py-10 border-y border-border">
+      <Container className="flex items-center gap-10">
+        <p className="eyebrow hidden md:block shrink-0 text-muted-foreground max-w-[200px] leading-relaxed">
           {t("title")}
         </p>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-          {KEYS.map((key, i) => {
-            const Icon = ICONS[i];
-            return (
-              <div
-                key={key}
-                className="flex flex-col items-center text-center gap-3"
-              >
-                <div className="h-11 w-11 rounded-xl border border-[var(--color-line)] grid place-items-center text-[var(--color-gold)]">
-                  <Icon className="h-5 w-5" strokeWidth={1.5} />
-                </div>
-                <p className="text-sm text-[var(--color-silk)]/80 leading-snug max-w-[180px]">
+        <div className="min-w-0 flex-1">
+          <Marquee duration={26}>
+            {KEYS.map((key, i) => {
+              const Icon = ICONS[i];
+              return (
+                <span
+                  key={key}
+                  className="flex items-center gap-3 whitespace-nowrap text-sm text-muted-foreground"
+                >
+                  <Icon className="h-4 w-4 text-primary" strokeWidth={1.5} />
                   {t(`items.${key}`)}
-                </p>
-              </div>
-            );
-          })}
+                </span>
+              );
+            })}
+          </Marquee>
         </div>
       </Container>
     </section>

@@ -1,6 +1,6 @@
 /**
  * Bitrix24 REST helpers — shared between the API (connection CRUD) and the
- * queue worker (lead sync). Lives in @linza/shared so both apps can import it
+ * queue worker (lead sync). Lives in @replyra/shared so both apps can import it
  * without a cross-app dependency.
  *
  * Auth model: Bitrix24 inbound webhooks embed a secret code in the URL path

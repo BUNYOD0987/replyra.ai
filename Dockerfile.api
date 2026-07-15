@@ -1,8 +1,8 @@
-# ── Dockerfile for @linza/api (Bun + monorepo) ──
+# ── Dockerfile for @replyra/api (Bun + monorepo) ──
 # Deploy on Render / Railway / Fly as a Docker service.
 #
 # The API exports raw TS (no build step) and depends on workspace packages
-# (@linza/db, @linza/ai, @linza/queues, @linza/shared), so we need the full
+# (@replyra/db, @replyra/ai, @replyra/queues, @replyra/shared), so we need the full
 # monorepo at runtime with bun resolving workspaces.
 
 FROM oven/bun:1.3 AS base

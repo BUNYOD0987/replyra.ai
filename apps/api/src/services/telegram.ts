@@ -1,11 +1,11 @@
 import { and, eq } from "drizzle-orm";
-import { db, schema } from "@linza/db";
-import type { TelegramBot } from "@linza/db/schema";
+import { db, schema } from "@replyra/db";
+import type { TelegramBot } from "@replyra/db/schema";
 import {
   decryptSecret,
   encryptSecret,
   generateWebhookSecret,
-} from "@linza/shared";
+} from "@replyra/shared";
 
 const API_PUBLIC_URL = process.env.API_PUBLIC_URL ?? "http://localhost:3011";
 

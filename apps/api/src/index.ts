@@ -42,7 +42,7 @@ const app = new Elysia()
   .use(
     openapi({
       documentation: {
-        info: { title: "Linza API", version: "0.1.0" },
+        info: { title: "Replyra API", version: "0.1.0" },
       },
     }),
   )
@@ -94,6 +94,6 @@ const app = new Elysia()
 
 export type App = typeof app;
 
-console.log(`🚀 Linza API on http://localhost:${app.server?.port}`);
+console.log(`🚀 Replyra API on http://localhost:${app.server?.port}`);
 console.log(`   OpenAPI: http://localhost:${app.server?.port}/openapi`);
 console.log(`   CORS:    ${WEB_URL}`);

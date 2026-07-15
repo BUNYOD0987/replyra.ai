@@ -1,6 +1,6 @@
 "use client";
 
-import type { AgentUIMessage } from "@linza/ai";
+import type { AgentUIMessage } from "@replyra/ai";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { AlertCircle, Loader2, Send, Sparkles, Square } from "lucide-react";

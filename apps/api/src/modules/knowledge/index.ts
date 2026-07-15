@@ -1,4 +1,4 @@
-import { assertPublicUrl } from "@linza/shared";
+import { assertPublicUrl } from "@replyra/shared";
 import { Elysia, t } from "elysia";
 import {
   createFileSource,

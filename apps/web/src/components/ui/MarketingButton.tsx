@@ -10,11 +10,11 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-[var(--color-gold)] text-[var(--color-ink)] hover:bg-[var(--color-gold-soft)] hover:shadow-[0_0_40px_-8px_rgba(242,198,97,0.6)] px-6 py-3 text-sm",
+    "bg-primary text-primary-foreground hover:brightness-105 shadow-[var(--shadow-card)] px-6 py-3 text-sm",
   outline:
-    "border border-[var(--color-line)] text-[var(--color-silk)] hover:border-[var(--color-gold)] hover:bg-white/5 px-6 py-3 text-sm",
+    "border border-border text-foreground hover:border-primary/50 hover:bg-secondary px-6 py-3 text-sm",
   ghost:
-    "text-[var(--color-silk)]/80 hover:text-[var(--color-silk)] px-3 py-2 text-sm",
+    "text-muted-foreground hover:text-foreground px-3 py-2 text-sm",
 };
 
 export default function Button({

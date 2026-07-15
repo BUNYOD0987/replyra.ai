@@ -1,4 +1,4 @@
-# Render Blueprint — deploys @linza/api as a Docker web service.
+# Render Blueprint — deploys @replyra/api as a Docker web service.
 # https://render.com/docs/blueprint-spec
 services:
   - type: web

@@ -1,4 +1,4 @@
-# Linza Clean Dashboard Redesign Implementation Plan
+# Replyra Clean Dashboard Redesign Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -47,7 +47,7 @@ In `apps/web/src/app/globals.css`:
 3. Replace the first `:root { ... }` block (lines with `color-scheme: dark` and sidebar tokens) AND the second `:root { ... }` block (shadcn semantic tokens, currently at the bottom) with this single pair:
 
 ```css
-/* ── Semantic tokens — "Linza Clean" (light) ── */
+/* ── Semantic tokens — "Replyra Clean" (light) ── */
 :root {
   --background: #fafafa;
   --foreground: #0a0a0a;
@@ -86,7 +86,7 @@ In `apps/web/src/app/globals.css`:
   --sidebar-ring: #c9962e;
 }
 
-/* ── Semantic tokens — "Linza Clean" (dark) ── */
+/* ── Semantic tokens — "Replyra Clean" (dark) ── */
 .dark {
   color-scheme: dark;
   --background: #0a0a0a;
@@ -194,7 +194,7 @@ Expected: build succeeds (pages may look light now — fine, ThemeProvider comes
 
 ```bash
 git add apps/web/src/app/globals.css
-git commit -m "feat(web): Linza Clean neutral light/dark tokens, keep landing palette"
+git commit -m "feat(web): Replyra Clean neutral light/dark tokens, keep landing palette"
 ```
 
 ---

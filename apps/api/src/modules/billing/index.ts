@@ -1,4 +1,4 @@
-import { PAID_PLANS, PLANS, type PlanId, VOICE_PLANS, getPlan } from "@linza/shared"
+import { PAID_PLANS, PLANS, type PlanId, VOICE_PLANS, getPlan } from "@replyra/shared"
 import { Elysia, t } from "elysia"
 import { createCheckoutSession } from "../../services/billing"
 import { requireUserWorkspace } from "../../services/workspace"

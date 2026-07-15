@@ -34,17 +34,17 @@ export default function Nav() {
   return (
     <header
       className={cn(
-        "fixed top-0 inset-x-0 z-50 transition-all duration-500 relative",
+        "fixed top-0 inset-x-0 z-50 transition-all duration-500",
         scrolled
-          ? "py-3 bg-[var(--color-ink)]/70 backdrop-blur-xl border-b border-[var(--color-line)] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-gradient-to-r after:from-transparent after:via-[var(--color-gold)]/20 after:to-transparent"
+          ? "py-3 bg-background/80 backdrop-blur-xl border-b border-border"
           : "py-5"
       )}
     >
       <Container className="flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5 group">
+        <Link href="/" className="flex items-center gap-2.5 group text-foreground">
           <Logo className="h-8 w-8" />
-          <span className="font-[var(--font-display)] text-xl font-bold tracking-tight text-[var(--color-silk)]">
-            Linza
+          <span className="font-[var(--font-display)] text-xl font-bold tracking-tight">
+            Replyra.AI
           </span>
         </Link>
 
@@ -53,7 +53,7 @@ export default function Nav() {
             <Link
               key={item.key}
               href={item.href}
-              className="px-4 py-2 text-sm text-[var(--color-silk)]/70 hover:text-[var(--color-silk)] transition-colors"
+              className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               {t(item.key)}
             </Link>
@@ -73,7 +73,7 @@ export default function Nav() {
 
         <button
           type="button"
-          className="lg:hidden p-2 text-[var(--color-silk)]"
+          className="lg:hidden p-2 text-foreground"
           onClick={() => setMobileOpen((o) => !o)}
           aria-label="Menu"
         >
@@ -83,14 +83,14 @@ export default function Nav() {
 
       {/* Mobile */}
       {mobileOpen && (
-        <div className="lg:hidden absolute top-full inset-x-0 bg-[var(--color-ink-2)]/98 backdrop-blur-xl border-b border-[var(--color-line)] py-6">
+        <div className="lg:hidden absolute top-full inset-x-0 bg-background/95 backdrop-blur-xl border-b border-border py-6">
           <Container className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.key}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="py-3 text-base text-[var(--color-silk)]/80 border-b border-[var(--color-line)]"
+                className="py-3 text-base text-foreground/80 border-b border-border"
               >
                 {t(item.key)}
               </Link>

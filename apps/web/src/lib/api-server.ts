@@ -1,6 +1,6 @@
 import { treaty } from "@elysiajs/eden";
 import { headers } from "next/headers";
-import type { App } from "@linza/api";
+import type { App } from "@replyra/api";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3011";
 

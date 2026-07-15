@@ -17,7 +17,7 @@ jobs:
       # secrets are injected at deploy time, not in CI builds.
       DATABASE_URL: postgresql://dummy:dummy@localhost:5432/dummy
       DIRECT_URL: postgresql://dummy:dummy@localhost:5432/dummy
-      SESSION_COOKIE_NAME: linza_session
+      SESSION_COOKIE_NAME: replyra_session
       SESSION_MAX_AGE_DAYS: "30"
 
     steps:
