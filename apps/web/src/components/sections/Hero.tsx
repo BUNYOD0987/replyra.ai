@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/MarketingButton";
+import Counter from "@/components/ui/Counter";
 import LiveDemo from "./LiveDemo";
 import VoiceWidget from "@/components/app/VoiceWidget";
 import { ArrowRight, Play } from "lucide-react";
@@ -41,7 +42,7 @@ export default function Hero() {
     <section className="relative pt-36 pb-20 md:pt-44 md:pb-28 overflow-hidden">
       {/* Decorative grid lines */}
       <div
-        className="absolute inset-0 -z-10 opacity-[0.15]"
+        className="absolute inset-0 -z-10 opacity-50"
         style={{
           backgroundImage:
             "linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px)",
@@ -58,33 +59,33 @@ export default function Hero() {
             variants={container}
             initial="hidden"
             animate="show"
-            className="text-center lg:text-left"
+            className="text-left"
           >
             <motion.div variants={item}>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--color-gold)]/30 bg-[var(--color-gold)]/5 px-4 py-1.5 text-xs text-[var(--color-gold)] shadow-[0_0_20px_-6px_rgba(242,198,97,0.3)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-gold)] animate-pulse" />
+              <span className="eyebrow inline-flex items-center gap-2.5 rounded-full border border-border px-4 py-2 text-muted-foreground">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                 {t("badge")}
               </span>
             </motion.div>
 
             <motion.h1
               variants={item}
-              className="mt-6 font-[var(--font-display)] text-5xl md:text-7xl font-bold tracking-tight leading-[1.05] [text-wrap:balance]"
+              className="mt-7 font-[var(--font-display)] font-bold tracking-tight leading-[1.02] [text-wrap:balance] text-[clamp(2.75rem,6vw,5.25rem)]"
             >
-              <span className="text-[var(--color-silk)]">{titleBase}</span>{" "}
-              <span className="text-gradient">{accent}</span>
+              <span className="text-foreground">{titleBase}</span>{" "}
+              <span className="text-primary">{accent}</span>
             </motion.h1>
 
             <motion.p
               variants={item}
-              className="mt-6 text-lg md:text-xl text-[var(--color-muted)] max-w-xl leading-relaxed mx-auto lg:mx-0"
+              className="mt-6 text-lg md:text-xl text-muted-foreground max-w-xl leading-relaxed"
             >
               {t("subtitle")}
             </motion.p>
 
             <motion.div
               variants={item}
-              className="mt-9 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start"
+              className="mt-9 flex flex-col sm:flex-row gap-3"
             >
               <Button variant="primary" href="/signup">
                 {t("ctaPrimary")}
@@ -104,7 +105,7 @@ export default function Hero() {
             {/* Stats */}
             <motion.div
               variants={item}
-              className="mt-12 grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0"
+              className="mt-12 grid grid-cols-3 gap-6 max-w-lg"
             >
               <Stat label={t("stats.uptime")} value={t("stats.uptimeVal")} />
               <Stat label={t("stats.response")} value={t("stats.responseVal")} />
@@ -128,11 +129,11 @@ export default function Hero() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="card-glass text-center lg:text-left p-3 rounded-xl">
-      <div className="font-[var(--font-display)] text-2xl md:text-3xl font-bold text-[var(--color-gold)]">
-        {value}
+    <div className="border-l border-border pl-4">
+      <div className="font-[var(--font-display)] text-2xl md:text-3xl font-bold text-foreground">
+        <Counter value={value} />
       </div>
-      <div className="mt-1 text-[11px] uppercase tracking-wider text-[var(--color-muted)]">
+      <div className="mt-1 text-[11px] uppercase tracking-wider font-[var(--font-mono)] text-muted-foreground">
         {label}
       </div>
     </div>
