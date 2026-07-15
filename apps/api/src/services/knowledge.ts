@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { and, asc, desc, eq } from "drizzle-orm";
-import { db, schema } from "@linza/db";
-import { getQueue, type IngestionPayload, QUEUE } from "@linza/queues";
+import { db, schema } from "@replyra/db";
+import { getQueue, type IngestionPayload, QUEUE } from "@replyra/queues";
 
 const DATA_DIR =
   process.env.KNOWLEDGE_DIR ?? join(process.cwd(), ".data", "knowledge");

@@ -1,13 +1,13 @@
 import type { Job } from "bullmq";
 import { and, eq } from "drizzle-orm";
-import { db, schema } from "@linza/db";
-import { generateAgentReply } from "@linza/ai";
+import { db, schema } from "@replyra/db";
+import { generateAgentReply } from "@replyra/ai";
 import {
   getQueue,
   QUEUE,
   instagramInboundPayload,
   type InstagramOutboundPayload,
-} from "@linza/queues";
+} from "@replyra/queues";
 import {
   loadHistory,
   loadInstagramConversation,

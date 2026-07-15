@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Linza — AI chatbot platform",
+    "title": "Replyra.AI — AI chatbot platform",
     "description": "Build, test, and launch AI agents for your business. Connect to Telegram, WhatsApp, and your website. Built for the Uzbekistan market.",
     "langLabel": "Language"
   },
@@ -17,7 +17,7 @@
     "badge": "Artificial intelligence for Uzbekistan",
     "title": "AI agents — in the language of your business",
     "titleAccent": "language",
-    "subtitle": "With Linza, build, test, and launch chatbots in a single platform — in Uzbek, Russian, and English. No code required.",
+    "subtitle": "With Replyra.AI, build, test, and launch chatbots in a single platform — in Uzbek, Russian, and English. No code required.",
     "ctaPrimary": "Start free",
     "ctaSecondary": "Watch demo",
     "demo": {
@@ -191,7 +191,7 @@
   },
   "social": {
     "eyebrow": "Trust",
-    "title": "Business trusts Linza",
+    "title": "Business trusts Replyra.AI",
     "logos": [
       "Uzum",
       "Korzinka",
@@ -214,7 +214,7 @@
     ]
   },
   "advantages": {
-    "eyebrow": "Why Linza",
+    "eyebrow": "Why Replyra.AI",
     "title": "Not a generic solution — the Uzbekistan solution",
     "items": {
       "speed": {
@@ -359,7 +359,7 @@
     "items": {
       "1": {
         "q": "Do I need to know code?",
-        "a": "No. Linza works with a visual builder — build bots by dragging."
+        "a": "No. Replyra.AI works with a visual builder — build bots by dragging."
       },
       "2": {
         "q": "How is Uzbek supported?",
@@ -404,7 +404,7 @@
   },
   "auth": {
     "loginTitle": "Welcome back",
-    "loginSubtitle": "Sign in to continue to Linza",
+    "loginSubtitle": "Sign in to continue to Replyra.AI",
     "signupTitle": "Create your account",
     "signupSubtitle": "Build your first AI agent in 15 minutes",
     "name": "Name",

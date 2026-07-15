@@ -1,5 +1,5 @@
-import { db, schema } from "@linza/db"
-import { BILLING_PERIOD_DAYS, type PlanId, getPlan, planPriceTiyin } from "@linza/shared"
+import { db, schema } from "@replyra/db"
+import { BILLING_PERIOD_DAYS, type PlanId, getPlan, planPriceTiyin } from "@replyra/shared"
 import { and, desc, eq, gt, sql } from "drizzle-orm"
 
 /**

@@ -1,5 +1,5 @@
 import type { Job } from "bullmq";
-import { maintenancePayload, type MaintenancePayload } from "@linza/queues";
+import { maintenancePayload, type MaintenancePayload } from "@replyra/queues";
 
 /** Ping/health processor. Echoes the task name — used by the e2e test. */
 export async function processMaintenance(

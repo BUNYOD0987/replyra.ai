@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/ui/Container";
 import Reveal from "@/components/ui/Reveal";
+import SectionHeader from "@/components/ui/SectionHeader";
 import {
   Send,
   MessageCircle,
@@ -26,39 +27,29 @@ export default async function Integrations() {
   const list = t.raw("list") as string[];
 
   return (
-    <section id="integrations" className="py-24 md:py-32 border-t border-[var(--color-line)]">
+    <section id="integrations" className="py-24 md:py-32 border-t border-border">
       <Container>
-        <div className="text-center mb-16">
-          <div className="eyebrow mb-5 text-[var(--color-gold)] flex justify-center">
-            <span className="inline-flex items-center gap-2">
-              <span className="h-px w-6 bg-[var(--color-gold)]/60" />
-              {t("eyebrow")}
-            </span>
-          </div>
-          <h2 className="font-[var(--font-display)] text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] [text-wrap:balance] mx-auto max-w-3xl">
-            {t("title")}
-          </h2>
-          <p className="mt-5 text-lg text-[var(--color-muted)] max-w-2xl mx-auto">
-            {t("subtitle")}
-          </p>
-        </div>
+        <SectionHeader
+          number="05"
+          eyebrow={t("eyebrow")}
+          title={t("title")}
+          subtitle={t("subtitle")}
+        />
 
-        {/* Orbit-style arrangement */}
         <Reveal>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4">
+          <div className="flex flex-wrap gap-3">
             {list.map((name) => {
               const Icon = ICON_MAP[name] ?? Code;
               return (
                 <div
                   key={name}
-                  className="group flex flex-col items-center gap-3 rounded-2xl border border-[var(--color-line)] p-5 bg-white/[0.02] hover:border-[var(--color-gold)]/40 hover:bg-white/[0.04] hover:-translate-y-1 transition-all duration-400"
+                  className="group flex items-center gap-3 rounded-full border border-border bg-card px-5 py-3 shadow-[var(--shadow-card)] hover:border-primary/40 transition-colors"
                 >
-                  <div className="h-12 w-12 rounded-full border border-[var(--color-line)] grid place-items-center text-[var(--color-silk)]/70 group-hover:text-[var(--color-gold)] group-hover:border-[var(--color-gold)]/40 transition-colors">
-                    <Icon className="h-5 w-5" strokeWidth={1.5} />
-                  </div>
-                  <span className="text-xs text-center text-[var(--color-silk)]/70 leading-tight">
-                    {name}
-                  </span>
+                  <Icon
+                    className="h-4.5 w-4.5 text-muted-foreground group-hover:text-primary transition-colors"
+                    strokeWidth={1.5}
+                  />
+                  <span className="text-sm text-foreground">{name}</span>
                 </div>
               );
             })}

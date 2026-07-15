@@ -25,7 +25,7 @@ export default async function CallsPage({
 
   const { data: voiceStatus } = await api.voice.status.get();
   const { data: voiceAgents } = await api.voice.agents.get();
-  // The widget needs the Vapi assistant ID, not the Linza agent ID.
+  // The widget needs the Vapi assistant ID, not the Replyra agent ID.
   const activeVoiceAgent = Array.isArray(voiceAgents)
     ? voiceAgents.find((va) => va.enabled && va.vapiAssistantId)
     : undefined;

@@ -1,4 +1,4 @@
-import { getQueue, QUEUE, type MaintenancePayload } from "@linza/queues";
+import { getQueue, QUEUE, type MaintenancePayload } from "@replyra/queues";
 
 /** Enqueue a health/ping job. Returns the job id. */
 export async function enqueueMaintenance(task: string): Promise<string> {

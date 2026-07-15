@@ -1,5 +1,5 @@
 {
-  "name": "@linza/ai",
+  "name": "@replyra/ai",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -10,7 +10,7 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@linza/db": "workspace:*",
+    "@replyra/db": "workspace:*",
     "ai": "catalog:",
     "drizzle-orm": "catalog:",
     "zod": "catalog:"

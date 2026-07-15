@@ -1,6 +1,6 @@
 import { eq, and } from "drizzle-orm";
-import { db, schema } from "@linza/db";
-import type { Workflow } from "@linza/db/schema";
+import { db, schema } from "@replyra/db";
+import type { Workflow } from "@replyra/db/schema";
 
 export async function getWorkflow(
   workspaceId: string,

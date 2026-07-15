@@ -1,4 +1,4 @@
-import { retrieveChunks } from "@linza/ai";
+import { retrieveChunks } from "@replyra/ai";
 import {
   afterAll,
   API_URL,
@@ -19,7 +19,7 @@ let wsA: string;
 let wsB: string;
 
 const SECRET_FACT =
-  "Linza kompaniyasining maxfiy kodi BANANA-42 hisoblanadi.";
+  "Replyra.AI kompaniyasining maxfiy kodi BANANA-42 hisoblanadi.";
 
 async function makeWorkspace(cookie: string): Promise<string> {
   // Creating an agent provisions/returns the workspace id.

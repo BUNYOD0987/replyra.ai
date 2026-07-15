@@ -57,7 +57,7 @@ export const voiceCalls = pgTable(
 export type VoiceCall = typeof voiceCalls.$inferSelect;
 
 /**
- * Voice agent config — maps a Linza agent to a Vapi Assistant.
+ * Voice agent config — maps a Replyra agent to a Vapi Assistant.
  * Created when a user enables voice for an agent. Stores the Vapi assistant
  * ID and STT/TTS model choices.
  */

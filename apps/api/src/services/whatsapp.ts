@@ -1,11 +1,11 @@
 import { and, eq } from "drizzle-orm";
-import { db, schema } from "@linza/db";
-import type { WhatsappAccount } from "@linza/db/schema";
+import { db, schema } from "@replyra/db";
+import type { WhatsappAccount } from "@replyra/db/schema";
 import {
   decryptSecret,
   encryptSecret,
   generateWebhookSecret,
-} from "@linza/shared";
+} from "@replyra/shared";
 import {
   META_GRAPH,
   META_OAUTH_REDIRECT_URL,

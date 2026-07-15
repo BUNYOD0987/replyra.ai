@@ -1,5 +1,5 @@
 import { Worker } from "bullmq";
-import { QUEUE } from "@linza/queues";
+import { QUEUE } from "@replyra/queues";
 import { connection } from "./redis";
 import { processIngestion } from "./workers/ingestion.worker";
 import { processMaintenance } from "./workers/maintenance.worker";
@@ -71,5 +71,5 @@ process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
 
 console.log(
-  `🛠  Linza queue worker up — queues: ${workers.map((w) => w.name).join(", ")}`,
+  `🛠  Replyra queue worker up — queues: ${workers.map((w) => w.name).join(", ")}`,
 );

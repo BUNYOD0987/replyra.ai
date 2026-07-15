@@ -1,6 +1,6 @@
 import { Elysia, t } from "elysia";
 import { eq, and, ne, desc } from "drizzle-orm";
-import { db, schema } from "@linza/db";
+import { db, schema } from "@replyra/db";
 import { requireUserWorkspace } from "../../services/workspace";
 import {
   isVoiceEnabled,

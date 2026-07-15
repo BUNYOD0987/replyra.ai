@@ -3,25 +3,25 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "linza",
+      "name": "replyra",
       "devDependencies": {
         "@biomejs/biome": "^1.9.0",
         "turbo": "^2.10.0",
       },
     },
     "apps/api": {
-      "name": "@linza/api",
+      "name": "@replyra/api",
       "version": "0.0.0",
       "dependencies": {
         "@bull-board/api": "^8.1.0",
         "@bull-board/elysia": "^8.1.0",
+        "@replyra/ai": "workspace:*",
+        "@replyra/db": "workspace:*",
+        "@replyra/queues": "workspace:*",
+        "@replyra/shared": "workspace:*",
         "@elysiajs/cors": "^1.1.1",
         "@elysiajs/eden": "^1.1.0",
         "@elysiajs/openapi": "^1.1.0",
-        "@linza/ai": "workspace:*",
-        "@linza/db": "workspace:*",
-        "@linza/queues": "workspace:*",
-        "@linza/shared": "workspace:*",
         "ai": "catalog:",
         "better-auth": "^1.6.0",
         "drizzle-orm": "catalog:",
@@ -35,13 +35,13 @@
       },
     },
     "apps/queue": {
-      "name": "@linza/queue",
+      "name": "@replyra/queue",
       "version": "0.0.0",
       "dependencies": {
-        "@linza/ai": "workspace:*",
-        "@linza/db": "workspace:*",
-        "@linza/queues": "workspace:*",
-        "@linza/shared": "workspace:*",
+        "@replyra/ai": "workspace:*",
+        "@replyra/db": "workspace:*",
+        "@replyra/queues": "workspace:*",
+        "@replyra/shared": "workspace:*",
         "ai": "catalog:",
         "bullmq": "^5.79.2",
         "drizzle-orm": "catalog:",
@@ -59,16 +59,16 @@
       },
     },
     "apps/web": {
-      "name": "@linza/web",
+      "name": "@replyra/web",
       "version": "0.1.0",
       "dependencies": {
         "@ai-sdk/openai": "^4.0.5",
         "@ai-sdk/react": "^4.0.16",
         "@base-ui-components/react": "^1.0.0-rc.0",
+        "@replyra/ai": "workspace:*",
+        "@replyra/api": "workspace:*",
+        "@replyra/db": "workspace:*",
         "@elysiajs/eden": "^1.1.0",
-        "@linza/ai": "workspace:*",
-        "@linza/api": "workspace:*",
-        "@linza/db": "workspace:*",
         "@next/swc-win32-x64-msvc": "16.2.10",
         "ai": "catalog:",
         "bcryptjs": "^3.0.3",
@@ -104,10 +104,10 @@
       },
     },
     "packages/ai": {
-      "name": "@linza/ai",
+      "name": "@replyra/ai",
       "version": "0.0.0",
       "dependencies": {
-        "@linza/db": "workspace:*",
+        "@replyra/db": "workspace:*",
         "ai": "catalog:",
         "drizzle-orm": "catalog:",
         "zod": "catalog:",
@@ -118,11 +118,11 @@
       },
     },
     "packages/config": {
-      "name": "@linza/config",
+      "name": "@replyra/config",
       "version": "0.0.0",
     },
     "packages/db": {
-      "name": "@linza/db",
+      "name": "@replyra/db",
       "version": "0.0.0",
       "dependencies": {
         "drizzle-orm": "catalog:",
@@ -135,7 +135,7 @@
       },
     },
     "packages/queues": {
-      "name": "@linza/queues",
+      "name": "@replyra/queues",
       "version": "0.0.0",
       "dependencies": {
         "bullmq": "^5.79.2",
@@ -148,7 +148,7 @@
       },
     },
     "packages/shared": {
-      "name": "@linza/shared",
+      "name": "@replyra/shared",
       "version": "0.0.0",
       "dependencies": {
         "undici": "^6.21.0",
@@ -229,6 +229,22 @@
     "@bull-board/elysia": ["@bull-board/elysia@8.1.0", "", { "dependencies": { "@bull-board/api": "8.1.0", "@bull-board/ui": "8.1.0", "ejs": "^6.0.1", "mime": "^4.1.0" }, "peerDependencies": { "elysia": "^1.1.0" } }, "sha512-69DGdmQhT48Z8Xx6vYpgBLRJakRWv5I2FHw04lDNsviLKgF9DIk2sXKD3JoHtEqJIakMUfpGJjuNHR7uQUdUHA=="],
 
     "@bull-board/ui": ["@bull-board/ui@8.1.0", "", { "dependencies": { "@bull-board/api": "8.1.0" } }, "sha512-BX7ATnvyAaFbcKwHcpsdMLpr1bawU9FZK9G5oeW4ebHSVXbAtNrmhQFWOrhMyN8Xfhx2Y88R/iC7rKR2LBekpg=="],
+
+    "@replyra/ai": ["@replyra/ai@workspace:packages/ai"],
+
+    "@replyra/api": ["@replyra/api@workspace:apps/api"],
+
+    "@replyra/config": ["@replyra/config@workspace:packages/config"],
+
+    "@replyra/db": ["@replyra/db@workspace:packages/db"],
+
+    "@replyra/queue": ["@replyra/queue@workspace:apps/queue"],
+
+    "@replyra/queues": ["@replyra/queues@workspace:packages/queues"],
+
+    "@replyra/shared": ["@replyra/shared@workspace:packages/shared"],
+
+    "@replyra/web": ["@replyra/web@workspace:apps/web"],
 
     "@drizzle-team/brocli": ["@drizzle-team/brocli@0.10.2", "", {}, "sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w=="],
 
@@ -375,22 +391,6 @@
     "@jridgewell/sourcemap-codec": ["@jridgewell/sourcemap-codec@1.5.5", "", {}, "sha512-cYQ9310grqxueWbl+WuIUIaiUaDcj7WOq5fVhEljNVgRfOUhY9fy2zTvfoqWsnebh8Sl70VScFbICvJnLKB0Og=="],
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
-
-    "@linza/ai": ["@linza/ai@workspace:packages/ai"],
-
-    "@linza/api": ["@linza/api@workspace:apps/api"],
-
-    "@linza/config": ["@linza/config@workspace:packages/config"],
-
-    "@linza/db": ["@linza/db@workspace:packages/db"],
-
-    "@linza/queue": ["@linza/queue@workspace:apps/queue"],
-
-    "@linza/queues": ["@linza/queues@workspace:packages/queues"],
-
-    "@linza/shared": ["@linza/shared@workspace:packages/shared"],
-
-    "@linza/web": ["@linza/web@workspace:apps/web"],
 
     "@msgpackr-extract/msgpackr-extract-darwin-arm64": ["@msgpackr-extract/msgpackr-extract-darwin-arm64@3.0.4", "", { "os": "darwin", "cpu": "arm64" }, "sha512-LCkGo6JDfaBhgST7UpPWgNgLINpcpabaHfyz5OBx75nUYxBsaEPxjnyNjWpeb/xBup/682QnBfRBy2/LvPutZQ=="],
 

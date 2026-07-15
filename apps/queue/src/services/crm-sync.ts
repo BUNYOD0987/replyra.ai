@@ -1,16 +1,16 @@
 import { eq } from "drizzle-orm";
-import { db, schema } from "@linza/db";
-import type { Conversation } from "@linza/db/schema";
+import { db, schema } from "@replyra/db";
+import type { Conversation } from "@replyra/db/schema";
 import {
   createLead,
   decryptSecret,
-} from "@linza/shared";
+} from "@replyra/shared";
 
 /**
  * Create a Bitrix24 lead for a conversation if it hasn't been synced yet.
  * Worker-side mirror of apps/api/src/services/crm-sync.ts — the queue app
  * can't import from apps/api, so this duplicates the (small) DB lookup + the
- * createLead call (which itself lives in @linza/shared, shared by both).
+ * createLead call (which itself lives in @replyra/shared, shared by both).
  *
  * Idempotent: guarded by `conversation.crmLeadId`. Best-effort: failures are
  * logged but never break the message pipeline.

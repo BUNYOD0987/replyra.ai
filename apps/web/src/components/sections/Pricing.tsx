@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Container from "@/components/ui/Container";
 import Reveal from "@/components/ui/Reveal";
+import SectionHeader from "@/components/ui/SectionHeader";
 import Button from "@/components/ui/MarketingButton";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -22,22 +23,15 @@ export default async function Pricing() {
   const t = await getTranslations("pricing");
 
   return (
-    <section id="pricing" className="py-24 md:py-32 border-t border-[var(--color-line)]">
+    <section id="pricing" className="py-24 md:py-32 border-t border-border">
       <Container>
-        <div className="text-center mb-16">
-          <div className="eyebrow mb-5 text-[var(--color-gold)] flex justify-center">
-            <span className="inline-flex items-center gap-2">
-              <span className="h-px w-6 bg-[var(--color-gold)]/60" />
-              {t("eyebrow")}
-            </span>
-          </div>
-          <h2 className="font-[var(--font-display)] text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] [text-wrap:balance] mx-auto max-w-3xl">
-            {t("title")}
-          </h2>
-          <p className="mt-5 text-lg text-[var(--color-muted)] max-w-2xl mx-auto">
-            {t("subtitle")}
-          </p>
-        </div>
+        <SectionHeader
+          number="09"
+          eyebrow={t("eyebrow")}
+          title={t("title")}
+          subtitle={t("subtitle")}
+          align="center"
+        />
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
           {PLANS.map(({ key, popular }, i) => {
@@ -46,31 +40,29 @@ export default async function Pricing() {
               <Reveal key={key} delay={i * 0.1} className="h-full">
                 <div
                   className={cn(
-                    "relative h-full flex flex-col rounded-3xl p-8 transition-all duration-400",
-                    popular
-                      ? "border border-[var(--color-gold)]/50 bg-gradient-to-b from-[var(--color-gold)]/[0.06] to-transparent glow transition-all duration-300 hover:-translate-y-1"
-                      : "border border-[var(--color-line)] bg-white/[0.02] hover:border-[var(--color-line)] hover:bg-white/[0.03] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                    "relative h-full flex flex-col rounded-2xl p-8 bg-card border shadow-[var(--shadow-card)] transition-transform duration-300 hover:-translate-y-1",
+                    popular ? "border-primary" : "border-border"
                   )}
                 >
                   {popular && (
-                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[var(--color-gold)] px-4 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-ink)]">
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-4 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary-foreground">
                       {t("popular")}
                     </span>
                   )}
 
-                  <h3 className="font-[var(--font-display)] text-xl font-semibold text-[var(--color-silk)]">
+                  <h3 className="font-[var(--font-display)] text-xl font-semibold text-foreground">
                     {t(`plans.${key}.name`)}
                   </h3>
-                  <p className="mt-1 text-sm text-[var(--color-muted)]">
+                  <p className="mt-1 text-sm text-muted-foreground">
                     {t(`plans.${key}.desc`)}
                   </p>
 
                   <div className="mt-6 mb-6">
-                    <span className="font-[var(--font-display)] text-4xl font-bold text-[var(--color-silk)]">
+                    <span className="font-[var(--font-display)] text-4xl font-bold text-foreground">
                       {t(`plans.${key}.price`)}
                     </span>
                     {key !== "ent" && (
-                      <span className="ml-2 text-sm text-[var(--color-muted)]">
+                      <span className="ml-2 text-sm text-muted-foreground">
                         / {t("month")}
                       </span>
                     )}
@@ -87,17 +79,10 @@ export default async function Pricing() {
                   <ul className="mt-7 space-y-3 flex-1">
                     {features.map((f, idx) => (
                       <li key={`feat-${idx}-${f}`} className="flex items-start gap-2.5 text-sm">
-                        <span
-                          className={cn(
-                            "mt-0.5 shrink-0 h-4 w-4 rounded-full grid place-items-center",
-                            popular
-                              ? "bg-[var(--color-gold)]/20 text-[var(--color-gold)]"
-                              : "bg-[var(--color-lapis)]/20 text-[var(--color-lapis-glow)]"
-                          )}
-                        >
+                        <span className="mt-0.5 shrink-0 h-4 w-4 rounded-full grid place-items-center bg-primary/10 text-primary">
                           <Check className="h-2.5 w-2.5" strokeWidth={3} />
                         </span>
-                        <span className="text-[var(--color-silk)]/85">{f}</span>
+                        <span className="text-foreground/85">{f}</span>
                       </li>
                     ))}
                   </ul>
@@ -110,11 +95,11 @@ export default async function Pricing() {
         {/* Voice AI section */}
         <div className="mt-24 md:mt-32">
           <div className="text-center mb-16">
-            <div className="eyebrow mb-5 text-[var(--color-lapis-glow)] flex justify-center">
+            <div className="eyebrow mb-5 text-muted-foreground flex justify-center">
               <span className="inline-flex items-center gap-2">
-                <span className="h-px w-6 bg-[var(--color-lapis-glow)]/60" />
+                <span className="h-px w-6 bg-[var(--color-lapis)]/60" />
                 {t("voice.eyebrow")}
-                <span className="ml-2 rounded-full bg-[var(--color-lapis)]/15 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-lapis-glow)]">
+                <span className="ml-2 rounded-full bg-[var(--color-lapis)]/10 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-lapis)]">
                   {t("voice.comingSoon")}
                 </span>
               </span>
@@ -122,7 +107,7 @@ export default async function Pricing() {
             <h2 className="font-[var(--font-display)] text-4xl md:text-5xl font-bold tracking-tight leading-[1.05] [text-wrap:balance] mx-auto max-w-3xl">
               {t("voice.title")}
             </h2>
-            <p className="mt-5 text-lg text-[var(--color-muted)] max-w-2xl mx-auto">
+            <p className="mt-5 text-lg text-muted-foreground max-w-2xl mx-auto">
               {t("voice.subtitle")}
             </p>
           </div>
@@ -134,10 +119,8 @@ export default async function Pricing() {
                 <Reveal key={key} delay={i * 0.1} className="h-full">
                   <div
                     className={cn(
-                      "relative h-full flex flex-col rounded-3xl p-8 transition-all duration-400",
-                      popular
-                        ? "border border-[var(--color-lapis)]/60 bg-gradient-to-b from-[var(--color-lapis)]/[0.08] to-transparent glow transition-all duration-300 hover:-translate-y-1"
-                        : "border border-[var(--color-line)] bg-white/[0.02] hover:border-[var(--color-line)] hover:bg-white/[0.03] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                      "relative h-full flex flex-col rounded-2xl p-8 bg-card border shadow-[var(--shadow-card)] transition-transform duration-300 hover:-translate-y-1",
+                      popular ? "border-[var(--color-lapis)]" : "border-border"
                     )}
                   >
                     {popular && (
@@ -146,25 +129,25 @@ export default async function Pricing() {
                       </span>
                     )}
 
-                    <h3 className="font-[var(--font-display)] text-xl font-semibold text-[var(--color-silk)]">
+                    <h3 className="font-[var(--font-display)] text-xl font-semibold text-foreground">
                       {t(`voice.plans.${key}.name`)}
                     </h3>
-                    <p className="mt-1 text-sm text-[var(--color-muted)]">
+                    <p className="mt-1 text-sm text-muted-foreground">
                       {t(`voice.plans.${key}.desc`)}
                     </p>
 
                     <div className="mt-6 mb-2">
-                      <span className="font-[var(--font-display)] text-4xl font-bold text-[var(--color-silk)]">
+                      <span className="font-[var(--font-display)] text-4xl font-bold text-foreground">
                         {t(`voice.plans.${key}.price`)}
                       </span>
                       {key !== "custom" && (
-                        <span className="ml-2 text-sm text-[var(--color-muted)]">
+                        <span className="ml-2 text-sm text-muted-foreground">
                           / {t("voice.unit")}
                         </span>
                       )}
                     </div>
                     {key !== "custom" && (
-                      <p className="text-xs text-[var(--color-muted)] mb-6">
+                      <p className="text-xs text-muted-foreground mb-6">
                         {t("voice.minMinutes")}
                       </p>
                     )}
@@ -179,10 +162,10 @@ export default async function Pricing() {
                     <ul className="mt-7 space-y-3 flex-1">
                       {features.map((f, idx) => (
                         <li key={`vfeat-${idx}-${f}`} className="flex items-start gap-2.5 text-sm">
-                          <span className="mt-0.5 shrink-0 h-4 w-4 rounded-full grid place-items-center bg-[var(--color-lapis)]/20 text-[var(--color-lapis-glow)]">
+                          <span className="mt-0.5 shrink-0 h-4 w-4 rounded-full grid place-items-center bg-[var(--color-lapis)]/10 text-[var(--color-lapis)]">
                             <Check className="h-2.5 w-2.5" strokeWidth={3} />
                           </span>
-                          <span className="text-[var(--color-silk)]/85">{f}</span>
+                          <span className="text-foreground/85">{f}</span>
                         </li>
                       ))}
                     </ul>

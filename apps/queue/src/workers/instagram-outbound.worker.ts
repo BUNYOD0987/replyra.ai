@@ -1,8 +1,8 @@
 import { type Job, Worker } from "bullmq";
 import { eq } from "drizzle-orm";
-import { db, schema } from "@linza/db";
-import { instagramOutboundPayload } from "@linza/queues";
-import { decryptSecret } from "@linza/shared";
+import { db, schema } from "@replyra/db";
+import { instagramOutboundPayload } from "@replyra/queues";
+import { decryptSecret } from "@replyra/shared";
 
 const GRAPH = "https://graph.facebook.com/v21.0";
 

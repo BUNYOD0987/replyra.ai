@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
-import { db, schema } from "@linza/db";
-import type { ModelMessage } from "@linza/ai";
+import { db, schema } from "@replyra/db";
+import type { ModelMessage } from "@replyra/ai";
 
 /** Find or create the (workspace, agent, instagram, senderId) conversation. */
 export async function loadInstagramConversation(

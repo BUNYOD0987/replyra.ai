@@ -1,4 +1,4 @@
-import { db, schema } from "@linza/db"
+import { db, schema } from "@replyra/db"
 import { and, eq } from "drizzle-orm"
 import {
   consumeCheckoutSession,
