@@ -100,7 +100,7 @@ export default function VoiceWidget({
 
   // Full widget panel
   return (
-    <div className="card-glass rounded-2xl p-6 flex flex-col items-center gap-4">
+    <div className="rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] p-6 flex flex-col items-center gap-4">
       {/* Status indicator */}
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         {state === "idle" && <span>Voice AI готов</span>}

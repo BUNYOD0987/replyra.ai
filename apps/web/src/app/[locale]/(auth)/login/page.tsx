@@ -15,7 +15,7 @@ export default async function LoginPage({
 
   return (
     <div>
-      <h1 className="font-[var(--font-display)] text-3xl font-bold tracking-tight text-[var(--color-silk)]">
+      <h1 className="font-[var(--font-display)] text-3xl font-bold tracking-tight text-foreground">
         {t("loginTitle")}
       </h1>
       <p className="mt-2 text-sm text-[var(--color-muted)]">
@@ -32,7 +32,7 @@ export default async function LoginPage({
         {t("noAccount")}{" "}
         <Link
           href="/signup"
-          className="text-[var(--color-gold)] hover:underline font-medium"
+          className="text-primary hover:underline font-medium"
         >
           {t("signupLink")}
         </Link>
