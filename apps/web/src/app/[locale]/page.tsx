@@ -19,7 +19,6 @@ import Social from "@/components/sections/Social";
 import Faq from "@/components/sections/Faq";
 import CtaFinal from "@/components/sections/CtaFinal";
 import Footer from "@/components/layout/Footer";
-import CursorGlow from "@/components/ui/CursorGlow";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -39,8 +38,7 @@ export default async function HomePage({ params }: Props) {
   setRequestLocale(locale);
 
   return (
-    <div className="dark bg-aurora bg-background text-foreground">
-      <CursorGlow />
+    <div className="bg-background text-foreground">
       <Nav />
       <main>
         <Hero />
