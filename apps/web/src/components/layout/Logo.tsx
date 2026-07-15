@@ -7,38 +7,27 @@ export default function Logo({ className }: { className?: string }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      {/* Lens ring */}
-      <circle
-        cx="16"
-        cy="16"
-        r="11"
-        stroke="url(#replyraGold)"
-        strokeWidth="2.5"
+      {/* Speech bubble */}
+      <path
+        d="M8 6.5h24a3.5 3.5 0 0 1 3.5 3.5v16a3.5 3.5 0 0 1-3.5 3.5H15l-6.8 5.8c-1 .86-2.7.15-2.7-1.2V10A3.5 3.5 0 0 1 8 6.5Z"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinejoin="round"
       />
-      {/* Lens glass — lapis */}
-      <circle cx="16" cy="16" r="8" fill="url(#replyraLapis)" fillOpacity="0.85" />
-      {/* Highlight glint */}
-      <circle cx="13" cy="13" r="2.5" fill="#fbe4a6" fillOpacity="0.7" />
-      {/* Handle */}
-      <line
-        x1="24"
-        y1="24"
-        x2="34"
-        y2="34"
-        stroke="url(#replyraGold)"
-        strokeWidth="3"
+      {/* Reply arrow */}
+      <path
+        d="M27 13.5v2.3a4 4 0 0 1-4 4h-8.5"
+        stroke="var(--color-gold)"
+        strokeWidth="2.6"
         strokeLinecap="round"
       />
-      <defs>
-        <linearGradient id="replyraGold" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#F2C661" />
-          <stop offset="1" stopColor="#E8B14C" />
-        </linearGradient>
-        <linearGradient id="replyraLapis" x1="8" y1="8" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#2D7DD2" />
-          <stop offset="1" stopColor="#1B5EA8" />
-        </linearGradient>
-      </defs>
+      <path
+        d="m18 16-3.8 3.8L18 23.6"
+        stroke="var(--color-gold)"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
