@@ -2,8 +2,8 @@ import {
   getQueue,
   QUEUE,
   type TelegramInboundPayload,
-} from "@linza/queues";
-import { decryptSecret } from "@linza/shared";
+} from "@replyra/queues";
+import { decryptSecret } from "@replyra/shared";
 import { Bot, webhookCallback } from "grammy";
 import type { UserFromGetMe } from "grammy/types";
 import { Elysia, t } from "elysia";

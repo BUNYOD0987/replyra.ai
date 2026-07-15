@@ -1,5 +1,5 @@
 import { expect, test, beforeAll, afterAll } from "bun:test";
-import { db, schema } from "@linza/db";
+import { db, schema } from "@replyra/db";
 import { eq } from "drizzle-orm";
 
 const API_URL = process.env.API_URL ?? "http://localhost:3011";
@@ -22,8 +22,8 @@ async function register(email: string, password = "Test1234!") {
 
 /** Extract the session cookie value from a set-cookie header. */
 function cookieValue(setCookie: string): string {
-  // better-auth cookie name uses a dot: "linza.session_token"
-  const match = setCookie.match(/(linza\.session_token=[^;]+)/);
+  // better-auth cookie name uses a dot: "replyra.session_token"
+  const match = setCookie.match(/(replyra\.session_token=[^;]+)/);
   return match ? match[1] : "";
 }
 

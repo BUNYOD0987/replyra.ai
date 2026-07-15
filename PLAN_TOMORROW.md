@@ -1,4 +1,4 @@
-# План на завтра — Linza «лучше zowy.ai»
+# План на завтра — Replyra.AI «лучше zowy.ai»
 
 > Дата: 2026-07-10. Контекст сессии: локальная БД работает (243мс дашборд),
 > Instagram + WhatsApp код готов, ждут App Review Meta.
@@ -83,7 +83,7 @@ curl http://localhost:3002/health
 ## Доступы и креды
 - **Сайт:** http://localhost:3000/uz/login
 - **Email:** `123@123.uz`  **Пароль:** `12345678`
-- **Локальная БД:** `postgresql://postgres:postgres@localhost:5432/linza`
+- **Локальная БД:** `postgresql://postgres:postgres@localhost:5432/replyra`
 - **Redis:** Memurai, localhost:6379
 - **Supabase бэкап:** `.env.supabase.bak` (для прода)
 

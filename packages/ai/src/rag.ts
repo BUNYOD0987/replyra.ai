@@ -1,5 +1,5 @@
 import { and, cosineDistance, desc, eq, gt, or, sql, ilike } from "drizzle-orm";
-import { db, schema } from "@linza/db";
+import { db, schema } from "@replyra/db";
 import { embedQuery } from "./embed";
 import { escapeLikePattern, extractKeywords } from "./like";
 

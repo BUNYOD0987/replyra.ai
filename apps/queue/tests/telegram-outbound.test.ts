@@ -1,13 +1,13 @@
 import { beforeEach, expect, mock, test } from "bun:test";
 import type { Job, Worker } from "bullmq";
-import * as schema from "@linza/db/schema";
+import * as schema from "@replyra/db/schema";
 
 let sendStateRows: unknown[] = [];
 let botRows: unknown[] = [{ id: "b1", botTokenEncrypted: "enc" }];
 const sent: Array<{ chatId: string; text: string }> = [];
 const sendInserts: Record<string, unknown>[] = [];
 
-mock.module("@linza/db", () => ({
+mock.module("@replyra/db", () => ({
   db: {
     // Dispatch on the table object so call order doesn't matter.
     select: (_sel?: unknown) => ({
@@ -43,7 +43,7 @@ mock.module("grammy", () => ({
   GrammyError: class extends Error {},
 }));
 
-mock.module("@linza/shared", () => ({
+mock.module("@replyra/shared", () => ({
   decryptSecret: (s: string) => `dec:${s}`,
 }));
 

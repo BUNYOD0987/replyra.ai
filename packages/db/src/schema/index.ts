@@ -1,5 +1,5 @@
 // Barrel: re-export all tables and types as a namespace.
-// Importing code does `import * as schema from "@linza/db/schema"` and accesses
+// Importing code does `import * as schema from "@replyra/db/schema"` and accesses
 // `schema.users`, `schema.agents`, or types like `schema.User`.
 export * from "./auth";
 export * from "./workspaces";

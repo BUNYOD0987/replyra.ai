@@ -1,5 +1,5 @@
-import { db, schema } from "@linza/db"
-import { type PlanId, getPlan, planPriceTiyin } from "@linza/shared"
+import { db, schema } from "@replyra/db"
+import { type PlanId, getPlan, planPriceTiyin } from "@replyra/shared"
 import { eq } from "drizzle-orm"
 import { Elysia } from "elysia"
 import {

@@ -42,7 +42,7 @@ function vapiHeaders(): HeadersInit {
 }
 
 /**
- * Create a Vapi Assistant from a Linza agent config.
+ * Create a Vapi Assistant from a Replyra agent config.
  * The assistant is the "brain" — model, system prompt, voice config.
  */
 export async function createVapiAssistant(args: {

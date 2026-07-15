@@ -1,4 +1,4 @@
-# STATUS — Linza (better-than-zowy-ai)
+# STATUS — Replyra.AI (better-than-zowy-ai)
 
 > Точка входа для продолжения работы. Обновлено: 2026-07-10.
 > Мастер-план: `PLAN_V2.md`. Детальные планы фаз + журналы решений: `docs/plans/2026-07-0X-phase-N.md` (§8 в каждом — что и почему отклонили).
@@ -50,8 +50,8 @@ cp .env.example apps/web/.env
 # apps/web/.env достаточно NEXT_PUBLIC_API_URL + DATABASE_URL.
 
 # 2) БД: создать + включить pgvector + мигрировать
-createdb linza
-psql -d linza -c "CREATE EXTENSION IF NOT EXISTS vector;"   # ДО миграции (0000 использует vector type)
+createdb replyra
+psql -d replyra -c "CREATE EXTENSION IF NOT EXISTS vector;"   # ДО миграции (0000 использует vector type)
 bun db:migrate
 
 # 3) запуск
@@ -87,7 +87,7 @@ cd apps/api && API_URL=http://localhost:3011 bun test    # 21/21
 ## Архитектурные заметки для контекста
 
 - Воркер `apps/queue` — на **Node** (D3: BullMQ sandboxed processors на Bun сломаны). `tsx` в dev, `tsup` в prod. `.env` грузится через `node --env-file-if-exists`.
-- `@linza/*` пакеты экспортят **TS-исходники** (`exports: "./src/index.ts"`); tsup воркера инлайнит их (`noExternal`), third-party — external.
+- `@replyra/*` пакеты экспортят **TS-исходники** (`exports: "./src/index.ts"`); tsup воркера инлайнит их (`noExternal`), third-party — external.
 - Eden-клиент (web) шлёт куку через `credentials: "include"` (кросс-порт 3000→3011).
 - RAG включается динамически: `ragEnabled = hasKnowledge(workspaceId)` (есть `status='ready'` источник).
 - Изоляция workspace в retrieval — критично, покрыто тестом (`apps/api/tests/knowledge.test.ts`).

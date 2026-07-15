@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { type PlanId, getPlan, planPriceTiyin } from "@linza/shared"
+import { type PlanId, getPlan, planPriceTiyin } from "@replyra/shared"
 import { Elysia, t } from "elysia"
 import {
   activateSubscription,

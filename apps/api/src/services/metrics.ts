@@ -1,5 +1,5 @@
 import { and, count, countDistinct, desc, eq, gte, lt, sql } from "drizzle-orm";
-import { db, schema } from "@linza/db";
+import { db, schema } from "@replyra/db";
 
 export function pctDelta(current: number, previous: number): number {
   if (previous === 0) return 0;

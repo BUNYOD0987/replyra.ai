@@ -1,4 +1,4 @@
-# Linza — Статус проекта и план продолжения
+# Replyra.AI — Статус проекта и план продолжения
 
 > **Последнее обновление:** 2026-07-04
 > **Источник плана:** `PLAN_V2.md` (Dave93)
@@ -26,18 +26,18 @@
 ## 🏗️ Текущая архитектура
 
 ```
-linza/                                  # монорепо (Turborepo + Bun 1.3.14)
+replyra/                                  # монорепо (Turborepo + Bun 1.3.14)
 ├── apps/
-│   ├── web/     @linza/web   → Next.js 15 (:3000), Eden Treaty клиент
-│   └── api/     @linza/api   → Elysia на Bun (:3002), better-auth, модули
+│   ├── web/     @replyra/web   → Next.js 15 (:3000), Eden Treaty клиент
+│   └── api/     @replyra/api   → Elysia на Bun (:3002), better-auth, модули
 ├── packages/
-│   ├── db/      @linza/db    → Drizzle (18 таблиц), postgres-js
-│   └── config/  @linza/config → tsconfig.base.json
+│   ├── db/      @replyra/db    → Drizzle (18 таблиц), postgres-js
+│   └── config/  @replyra/config → tsconfig.base.json
 ├── turbo.json, biome.json, package.json (workspaces + catalog)
 └── PLAN_V2.md, docs/plans/            # планы и журнал отклонений §8
 ```
 
-**Поток данных:** Браузер → Next.js → Eden Treaty → Elysia API (:3002) → @linza/db → Supabase
+**Поток данных:** Браузер → Next.js → Eden Treaty → Elysia API (:3002) → @replyra/db → Supabase
 
 ---
 

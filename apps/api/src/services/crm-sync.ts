@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
-import { db, schema } from "@linza/db";
-import type { Conversation } from "@linza/db/schema";
-import { createLead } from "@linza/shared";
+import { db, schema } from "@replyra/db";
+import type { Conversation } from "@replyra/db/schema";
+import { createLead } from "@replyra/shared";
 import { getWebhookUrl } from "./bitrix24";
 
 /**
@@ -10,7 +10,7 @@ import { getWebhookUrl } from "./bitrix24";
  *
  * Called from the web chat module (apps/api) after the first user message.
  * The queue workers call a parallel implementation (they can't import from
- * apps/api), but both use the same createLead from @linza/shared.
+ * apps/api), but both use the same createLead from @replyra/shared.
  *
  * Best-effort: failures are logged but never break the chat flow. A missing
  * B24 connection (no webhook) is a no-op.

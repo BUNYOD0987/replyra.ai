@@ -1,6 +1,6 @@
 import { createAgentUIStreamResponse, validateUIMessages } from "ai";
-import { buildAgent } from "@linza/ai";
-import type { Agent } from "@linza/db/schema";
+import { buildAgent } from "@replyra/ai";
+import type { Agent } from "@replyra/db/schema";
 import { Elysia, t } from "elysia";
 import { getAgent } from "../../services/agents";
 import {

@@ -104,7 +104,7 @@ shadcn (Base UI variant) components into `src/components/ui/`:
 > set + Recharts. Expect more hand-assembly than a Radix install (accepted trade-off).
 
 ### A.5 Foundation acceptance
-- `bunx turbo check-types` passes for `@linza/web`.
+- `bunx turbo check-types` passes for `@replyra/web`.
 - Existing pages still render (naive→cn swap and new tokens do not break current styling).
 - A throwaway `<Card>`/`<Button>` render on the dashboard route shows brand colors (gold primary,
   ink background), confirming the token bridge.

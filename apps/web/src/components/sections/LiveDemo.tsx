@@ -146,7 +146,7 @@ export default function LiveDemo() {
               <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-success ring-2 ring-[var(--color-ink-2)]" />
             </div>
             <div>
-              <div className="text-sm font-medium text-[var(--color-silk)]">Linza Agent</div>
+              <div className="text-sm font-medium text-[var(--color-silk)]">Replyra agent</div>
               <div className="text-[11px] text-success">{t("label")}</div>
             </div>
           </div>

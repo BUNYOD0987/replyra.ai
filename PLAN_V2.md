@@ -1,8 +1,8 @@
-# PLAN V2 — Linza Platform: Turborepo + Elysia + BullMQ + AI SDK v7
+# PLAN V2 — Replyra.AI Platform: Turborepo + Elysia + BullMQ + AI SDK v7
 
 > **For agentic workers (Opus 4.8):** REQUIRED SUB-SKILL: перед исполнением каждой фазы разверни её в детальный план через `superpowers:writing-plans`, затем исполняй через `superpowers:subagent-driven-development` (рекомендуется) или `superpowers:executing-plans`. Одна фаза = одна сессия. Шаги используют checkbox (`- [ ]`) синтаксис.
 
-**Goal:** Перестроить Linza (AI-агенты для бизнеса в Узбекистане: чат-агенты, Telegram, RAG, биллинг Click/Payme) на профессиональную архитектуру: Turborepo-монорепо с Next.js 16 фронтендом, Elysia API на Bun, выделенным BullMQ-worker'ом и AI SDK v7.
+**Goal:** Перестроить Replyra.AI (AI-агенты для бизнеса в Узбекистане: чат-агенты, Telegram, RAG, биллинг Click/Payme) на профессиональную архитектуру: Turborepo-монорепо с Next.js 16 фронтендом, Elysia API на Bun, выделенным BullMQ-worker'ом и AI SDK v7.
 
 **Architecture:** Три приложения в Turborepo: `apps/web` (Next.js 16 — лендинг + кабинет, переносится из текущего кода), `apps/api` (Elysia 1.4 на Bun — весь бизнес-API, auth, webhooks, AI-стриминг), `apps/queue` (BullMQ-worker на Node 22 LTS — фоновые задачи: RAG-ингестия, Telegram-рассылка, тяжёлый парсинг). Общий код в `packages/*` (db, ai, queues, shared, config). Типобезопасность web↔api через Eden Treaty.
 
@@ -56,7 +56,7 @@
 ## 2. Структура монорепо (целевая)
 
 ```
-linza/
+replyra/
 ├── apps/
 │   ├── web/                        # Next.js 16 (лендинг + кабинет)
 │   │   ├── src/app/[locale]/(marketing)/   # лендинг (перенос из текущего src)
@@ -237,7 +237,7 @@ export const knowledgeChunks = pgTable("knowledge_chunks", {
 **Цель:** живой API: auth (регистрация/логин/сессия), CRUD агентов и workflows, OpenAPI-документация, типобезопасный Eden-клиент.
 
 **Задачи:**
-- [ ] 2.1 Каркас: `apps/api` (Bun runtime), deps: `elysia@^1.4.29`, `@elysiajs/cors`, `@elysiajs/openapi`, `better-auth@^1.6`, `@linza/db`. package.json: `"exports": { ".": "./src/index.ts" }` (для Eden). tsconfig: НЕ composite, НЕ declaration (D7).
+- [ ] 2.1 Каркас: `apps/api` (Bun runtime), deps: `elysia@^1.4.29`, `@elysiajs/cors`, `@elysiajs/openapi`, `better-auth@^1.6`, `@replyra/db`. package.json: `"exports": { ".": "./src/index.ts" }` (для Eden). tsconfig: НЕ composite, НЕ declaration (D7).
 - [ ] 2.2 better-auth: инстанс с drizzle-адаптером (email+password, cookie-сессии), CLI-генерация auth-таблиц в `packages/db`; скрипт миграции существующих пользователей (password_hash bcrypt совместим — better-auth поддерживает кастомный hash-verifier, иначе force reset).
 - [ ] 2.3 Auth-модуль (официальный паттерн better-auth+Elysia):
 ```ts
@@ -308,7 +308,7 @@ export const searchKnowledge = (workspaceId: string) => tool({
 // apps/api/src/modules/chat/index.ts
 import { Elysia } from "elysia";
 import { createAgentUIStreamResponse, validateUIMessages } from "ai";
-import { buildAgent } from "@linza/ai";
+import { buildAgent } from "@replyra/ai";
 
 export const chatModule = new Elysia({ prefix: "/chat" })
   .post("/", async ({ request, user }) => {
@@ -352,7 +352,7 @@ export const telegramOutboundPayload = z.object({
   text: z.string(),
 });
 ```
-- [ ] 4.2 `apps/queue`: Node 22 (`"engines": { "node": ">=22" }`), deps: `bullmq@^5.79`, `ioredis`, `@linza/db`, `@linza/ai`, `@linza/queues`; dev — `tsx watch src/index.ts`; build — `tsup` (ESM, external native deps).
+- [ ] 4.2 `apps/queue`: Node 22 (`"engines": { "node": ">=22" }`), deps: `bullmq@^5.79`, `ioredis`, `@replyra/db`, `@replyra/ai`, `@replyra/queues`; dev — `tsx watch src/index.ts`; build — `tsup` (ESM, external native deps).
 - [ ] 4.3 Соединения по правилам BullMQ: продюсеры (api) — дефолтный `maxRetriesPerRequest`; workers — `maxRetriesPerRequest: null`:
 ```ts
 // apps/queue/src/redis.ts
@@ -365,7 +365,7 @@ export const connection = new IORedis(process.env.REDIS_URL!, {
 ```ts
 // apps/queue/src/index.ts
 import { Worker } from "bullmq";
-import { QUEUE } from "@linza/queues";
+import { QUEUE } from "@replyra/queues";
 import { connection } from "./redis";
 import { processIngestion } from "./workers/ingestion.worker";
 

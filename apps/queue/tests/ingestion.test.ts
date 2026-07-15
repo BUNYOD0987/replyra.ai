@@ -1,11 +1,11 @@
 import { expect, mock, test } from "bun:test";
 import type { Job } from "bullmq";
-import * as schema from "@linza/db/schema";
+import * as schema from "@replyra/db/schema";
 
 const statusUpdates: Record<string, unknown>[] = [];
 const chunkInserts: unknown[] = [];
 
-mock.module("@linza/db", () => ({
+mock.module("@replyra/db", () => ({
   db: {
     select: (_sel?: unknown) => ({
       from: (_t: unknown) => ({
@@ -33,7 +33,7 @@ mock.module("@linza/db", () => ({
   schema,
 }));
 
-mock.module("@linza/ai", () => ({
+mock.module("@replyra/ai", () => ({
   chunkText: (_t: string) => ["chunk-a", "chunk-b"],
   embedTexts: async (_values: string[]) => [[0.1, 0.2]], // 1 embedding for 2 chunks
 }));

@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 import { spyOn } from "bun:test";
-import { db, schema } from "@linza/db";
-import { getQueue, QUEUE } from "@linza/queues";
-import { encryptSecret } from "@linza/shared";
+import { db, schema } from "@replyra/db";
+import { getQueue, QUEUE } from "@replyra/queues";
+import { encryptSecret } from "@replyra/shared";
 import { deleteBot } from "../src/services/telegram";
 import {
   afterAll,

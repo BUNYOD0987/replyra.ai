@@ -1,7 +1,7 @@
 import { expect, mock, test } from "bun:test";
 import type { Job } from "bullmq";
-import * as schema from "@linza/db/schema";
-import * as queuesActual from "@linza/queues";
+import * as schema from "@replyra/db/schema";
+import * as queuesActual from "@replyra/queues";
 
 // Sequential results: 1st select = agents lookup, 2nd = ready knowledge source.
 const selectResults: unknown[][] = [
@@ -12,7 +12,7 @@ let selectCall = 0;
 const usageInserts: Record<string, unknown>[] = [];
 const usageConflicts: unknown[] = [];
 
-mock.module("@linza/db", () => ({
+mock.module("@replyra/db", () => ({
   db: {
     select: (_sel?: unknown) => ({
       from: (_t: unknown) => ({
@@ -43,7 +43,7 @@ mock.module("../src/services/telegram-conversation", () => ({
   },
 }));
 
-mock.module("@linza/ai", () => ({
+mock.module("@replyra/ai", () => ({
   generateAgentReply: async () => ({
     text: "javob",
     usage: { inputTokens: 100, outputTokens: 50 },
@@ -51,7 +51,7 @@ mock.module("@linza/ai", () => ({
 }));
 
 const addCalls: Array<{ name: string; data: unknown; opts: unknown }> = [];
-mock.module("@linza/queues", () => ({
+mock.module("@replyra/queues", () => ({
   ...queuesActual,
   getQueue: () => ({
     add: async (name: string, data: unknown, opts?: unknown) => {

@@ -17,9 +17,9 @@ export type SessionUser = {
  */
 export async function getUser(): Promise<SessionUser | null> {
   const store = await cookies();
-  // better-auth cookie name uses a dot: "linza.session_token" (cookiePrefix: "linza").
+  // better-auth cookie name uses a dot: "replyra.session_token" (cookiePrefix: "replyra").
   const cookie =
-    store.get("linza.session_token") ?? store.get("better-auth.session_token");
+    store.get("replyra.session_token") ?? store.get("better-auth.session_token");
   if (!cookie) return null;
 
   try {

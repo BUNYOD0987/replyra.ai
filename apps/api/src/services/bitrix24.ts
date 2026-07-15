@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
-import { db, schema } from "@linza/db";
-import type { Bitrix24Connection } from "@linza/db/schema";
+import { db, schema } from "@replyra/db";
+import type { Bitrix24Connection } from "@replyra/db/schema";
 import {
   decryptSecret,
   encryptSecret,
@@ -9,7 +9,7 @@ import {
   listLeads as b24ListLeads,
   type B24Lead,
   type B24LeadFields,
-} from "@linza/shared";
+} from "@replyra/shared";
 
 export class Bitrix24Error extends Error {
   constructor(public code: string) {
@@ -109,7 +109,7 @@ export async function deleteConnection(
     );
 }
 
-/* ── Lead operations (delegate REST to @linza/shared) ──────────── */
+/* ── Lead operations (delegate REST to @replyra/shared) ──────────── */
 
 export async function createLead(
   webhookUrl: string,

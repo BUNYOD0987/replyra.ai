@@ -1,5 +1,5 @@
 import { Elysia, t } from "elysia";
-import { getQueue, QUEUE, type InstagramInboundPayload } from "@linza/queues";
+import { getQueue, QUEUE, type InstagramInboundPayload } from "@replyra/queues";
 import { authPlugin } from "../auth/plugin";
 import { requireUserWorkspace } from "../../services/workspace";
 import {
