@@ -2,7 +2,7 @@ import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
 const VARIANTS = {
-  white: "bg-white text-[var(--lp-ink)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.28)]",
+  white: "bg-white text-[#181512] hover:shadow-[0_10px_30px_rgba(0,0,0,0.28)]",
   ink: "bg-[var(--lp-ink)] text-[var(--lp-paper)] hover:shadow-[0_14px_40px_-10px_rgba(24,21,18,0.5)]",
   glass:
     "bg-white/12 text-white border border-white/22 backdrop-blur-md hover:bg-white/22",
@@ -10,7 +10,7 @@ const VARIANTS = {
 } as const;
 
 const ICON_BG = {
-  white: "bg-black/7 text-[var(--lp-ink)]",
+  white: "bg-black/7 text-[#181512]",
   ink: "bg-white/14 text-[var(--lp-paper)]",
   glass: "bg-white/14 text-white",
   ghost: "",
