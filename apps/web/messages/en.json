@@ -467,6 +467,56 @@
     "legal": "Legal",
     "rights": "All rights reserved"
   },
+  "footerNav": {
+    "industries": "Industries",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "about": "About",
+    "contacts": "Contacts",
+    "blog": "Blog",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service"
+  },
+  "about": {
+    "title": "Service in the customer's language — the norm, not a luxury",
+    "p1": "Replyra was born from a simple observation: businesses in Uzbekistan talk to customers in three languages, while support tools handle, at best, one. We build AI agents for which Uzbek, Russian and English are first-class — not a \"supported locale.\"",
+    "p2": "Our goal is for every shop, clinic and delivery service to answer customers instantly, politely, and in their own language — without hiring a night shift, and without a single line of code.",
+    "f1v": "3 languages",
+    "f1k": "Uzbek, Russian and English out of the box",
+    "f2v": "24/7",
+    "f2k": "the agent answers on weekends and holidays too",
+    "f3v": "15 minutes",
+    "f3k": "from sign-up to a working agent",
+    "valuesTitle": "What we believe",
+    "v1t": "Language first",
+    "v1d": "Natural Uzbek, not a translation from English. The agent speaks the way your customers do.",
+    "v2t": "Simplicity without code",
+    "v2d": "Setting up an agent should be easier than hiring a person. A builder instead of a programmer.",
+    "v3t": "Data at home",
+    "v3d": "Data stored in Uzbekistan under Law No. 547 — for those to whom this matters by law and by conscience.",
+    "ctaTitle": "See how it works for your business",
+    "ctaButton": "Start for free"
+  },
+  "contacts": {
+    "title": "Write to us",
+    "sub": "We reply fast — our own agent helps us do it.",
+    "emailLabel": "Email",
+    "emailDesc": "For product, partnership and press inquiries",
+    "tgLabel": "Telegram",
+    "tgDesc": "The fastest way to get an answer",
+    "note": "Legal details will appear here once company registration is complete."
+  },
+  "blogUi": {
+    "title": "Blog",
+    "sub": "On AI agents, customer support and business in Uzbekistan.",
+    "back": "← All articles"
+  },
+  "legal": {
+    "privacyTitle": "Privacy Policy",
+    "termsTitle": "Terms of Service",
+    "updated": "Updated",
+    "draft": "Draft. Requires legal review before publication."
+  },
   "callsB": {
     "title": "Voice Calls",
     "subtitle": "AI agent calls and receives calls 24/7",
