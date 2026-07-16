@@ -110,9 +110,10 @@ JSON-LD не попадает.
 - `src/app/[locale]/opengraph-image.tsx`: 1200×630, стиль лендинга —
   фон `#FDFCFA`, текст `#181512`, оранжевая точка бренда `#FF9E5E`,
   «Replyra.AI» + tagline локали (из messages `meta.ogTagline`, новый
-  ключ ×3 локали). Шрифт Manrope Bold: TTF кладётся в
-  `src/app/[locale]/_og/Manrope-Bold.ttf` и читается в edge-runtime
-  через `fetch(new URL(...))`. Наследуется всеми под-роутами локали.
+  ключ ×3 локали). Шрифт Manrope ExtraBold: TTF кладётся в
+  `src/lib/og/Manrope-ExtraBold.ttf` (общий для обоих image-роутов) и
+  читается через `fetch(new URL(...))`. Наследуется всеми под-роутами
+  локали.
 - `src/app/[locale]/blog/[slug]/opengraph-image.tsx`: тот же шаблон +
   заголовок статьи (clamp до 3 строк) + «Блог · дата».
 - `generateMetadata` ничего про images не указывает — file-convention
