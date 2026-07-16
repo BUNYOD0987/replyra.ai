@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
+import { buildPageMetadata } from "@/lib/seo";
 
 import LandingNav from "@/components/landing/LandingNav";
 import Hero from "@/components/landing/Hero";
@@ -20,10 +21,12 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
-  return {
-    title: t("title"),
+  return buildPageMetadata({
+    locale,
+    path: "",
+    title: { absolute: t("title") },
     description: t("description"),
-  };
+  });
 }
 
 export default async function HomePage({ params }: Props) {

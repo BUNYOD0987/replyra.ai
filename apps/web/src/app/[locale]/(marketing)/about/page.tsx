@@ -4,11 +4,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { use } from "react";
 import FadeIn from "@/components/landing/FadeIn";
 import LandingButton from "@/components/landing/LandingButton";
+import { buildPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "about" });
-  return { title: t("title") };
+  return buildPageMetadata({ locale, path: "/about", title: t("title"), description: t("metaDescription") });
 }
 
 export default function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
