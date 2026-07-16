@@ -292,3 +292,9 @@ body {
 .prose-landing li { margin-bottom: 0.4em; }
 .prose-landing a { color: var(--lp-ink); font-weight: 700; text-decoration: none; border-bottom: 1.5px solid var(--lp-accent); }
 .prose-landing strong { font-weight: 800; }
+
+.legal-draft {
+  margin-bottom: 2rem; border: 1px solid rgba(196,69,58,.35); border-radius: 14px;
+  background: rgba(196,69,58,.07); padding: 12px 18px;
+  font-weight: 700; font-size: .92rem; color: #A93226;
+}
