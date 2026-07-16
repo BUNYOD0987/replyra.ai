@@ -46,7 +46,7 @@ export default function Hero() {
             </Rise>
             <Rise delay={0.45} className="mt-8 flex flex-wrap gap-3.5">
               <LandingButton href="/signup" variant="white" withArrow>{t("ctaPrimary")}</LandingButton>
-              <LandingButton href="/#product" variant="glass">{t("ctaSecondary")}</LandingButton>
+              <LandingButton href="/#industries" variant="glass">{t("ctaSecondary")}</LandingButton>
             </Rise>
           </div>
 

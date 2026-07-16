@@ -3,8 +3,8 @@ import { Link } from "@/i18n/routing";
 import LocaleSwitcher from "@/components/layout/LocaleSwitcher";
 import LandingButton from "./LandingButton";
 
+// TODO: вернуть пункт product вместе с монтированием ProductShots (id="product")
 const ITEMS = [
-  { key: "product", href: "/#product" },
   { key: "industries", href: "/#industries" },
   { key: "pricing", href: "/#pricing" },
   { key: "faq", href: "/#faq" },
@@ -34,6 +34,7 @@ export default function LandingNav() {
             </Link>
           ))}
         </nav>
+        <Link href="/login" className="hidden md:block text-[0.9rem] font-semibold text-white/90 no-underline transition-colors duration-300 ease-[var(--lp-ease)] hover:text-white">{t("login")}</Link>
         <div className="hidden md:block"><LocaleSwitcher /></div>
         <LandingButton href="/signup" variant="white" withArrow>
           {t("cta")}
