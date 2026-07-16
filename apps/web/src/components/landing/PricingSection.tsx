@@ -24,7 +24,7 @@ export default function PricingSection() {
                     "flex h-full flex-col rounded-[22px] border p-7 transition-all duration-500 ease-[var(--lp-ease)] hover:-translate-y-1.5 " +
                     (popular
                       ? "border-[var(--lp-ink)] bg-[var(--lp-ink)] text-[var(--lp-paper)] shadow-[0_30px_60px_-30px_rgba(24,21,18,0.5)]"
-                      : "border-[var(--lp-line)] bg-white hover:shadow-[0_24px_50px_-30px_rgba(40,28,16,0.3)]")
+                      : "border-[var(--lp-line)] bg-[var(--lp-card)] hover:shadow-[0_24px_50px_-30px_rgba(40,28,16,0.3)]")
                   }
                 >
                   <div className="flex items-center justify-between">
@@ -37,14 +37,14 @@ export default function PricingSection() {
                   </div>
                   <div className="mt-4 text-[1.9rem] font-extrabold tracking-[-0.03em] xl:text-[1.4rem]">
                     {t(`plans.${p}.price`)}
-                    <span className={"ml-1 text-[0.85rem] font-semibold " + (popular ? "text-white/55" : "text-[var(--lp-muted)]")}>/{t("month")}</span>
+                    <span className={"ml-1 text-[0.85rem] font-semibold " + (popular ? "text-[var(--lp-paper)]/55" : "text-[var(--lp-muted)]")}>/{t("month")}</span>
                   </div>
-                  <p className={"mt-1.5 text-[0.92rem] " + (popular ? "text-white/70" : "text-[var(--lp-muted)]")}>{t(`plans.${p}.desc`)}</p>
+                  <p className={"mt-1.5 text-[0.92rem] " + (popular ? "text-[var(--lp-paper)]/70" : "text-[var(--lp-muted)]")}>{t(`plans.${p}.desc`)}</p>
                   <ul className="mt-5 flex flex-col gap-2.5 text-[0.92rem]">
                     {Array.from({ length: FEATURE_COUNT[p] }, (_, fi) => (
                       <li key={fi} className="flex items-start gap-2.5">
                         <svg viewBox="0 0 24 24" fill="none" className="mt-0.5 h-4 w-4 shrink-0">
-                          <path d="M5 12.5l4.2 4L19 7.5" stroke={popular ? "#FF9E5E" : "#181512"} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                          <path d="M5 12.5l4.2 4L19 7.5" stroke={popular ? "#FF9E5E" : "var(--lp-ink)"} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                         {t(`plans.${p}.features.${fi}`)}
                       </li>
