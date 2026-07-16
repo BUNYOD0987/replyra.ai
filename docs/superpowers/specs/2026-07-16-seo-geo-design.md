@@ -47,7 +47,7 @@ engine optimization): сайт должен корректно читаться 
 buildPageMetadata({ locale, path, title, description }): Metadata
 ```
 
-- `metadataBase = new URL("https://linza.uz")`.
+- `metadataBase = new URL("https://replyra.ai")`.
 - `alternates.canonical = /{locale}{path}`.
 - `alternates.languages = { uz: /uz{path}, ru: /ru{path}, en: /en{path},
   "x-default": /uz{path} }`.

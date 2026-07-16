@@ -17,12 +17,12 @@ const BODY = `# Replyra.AI
 
 ## Pages
 
-- Home: https://linza.uz/uz | https://linza.uz/ru | https://linza.uz/en
-- About: https://linza.uz/uz/about | https://linza.uz/ru/about | https://linza.uz/en/about
-- Contacts: https://linza.uz/uz/contacts | https://linza.uz/ru/contacts | https://linza.uz/en/contacts
-- Blog: https://linza.uz/uz/blog | https://linza.uz/ru/blog | https://linza.uz/en/blog
-- Privacy: https://linza.uz/uz/privacy | https://linza.uz/ru/privacy | https://linza.uz/en/privacy
-- Terms: https://linza.uz/uz/terms | https://linza.uz/ru/terms | https://linza.uz/en/terms
+- Home: https://replyra.ai/uz | https://replyra.ai/ru | https://replyra.ai/en
+- About: https://replyra.ai/uz/about | https://replyra.ai/ru/about | https://replyra.ai/en/about
+- Contacts: https://replyra.ai/uz/contacts | https://replyra.ai/ru/contacts | https://replyra.ai/en/contacts
+- Blog: https://replyra.ai/uz/blog | https://replyra.ai/ru/blog | https://replyra.ai/en/blog
+- Privacy: https://replyra.ai/uz/privacy | https://replyra.ai/ru/privacy | https://replyra.ai/en/privacy
+- Terms: https://replyra.ai/uz/terms | https://replyra.ai/ru/terms | https://replyra.ai/en/terms
 
 ## Contact
 

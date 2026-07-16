@@ -48,7 +48,7 @@ export default async function OgImage({
         >
           {t("ogTagline")}
         </div>
-        <div style={{ fontSize: 28, color: "#6E675E" }}>linza.uz</div>
+        <div style={{ fontSize: 28, color: "#6E675E" }}>replyra.ai</div>
       </div>
     ),
     {

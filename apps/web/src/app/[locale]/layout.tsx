@@ -53,7 +53,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
   return {
-    metadataBase: new URL("https://linza.uz"),
+    metadataBase: new URL("https://replyra.ai"),
     title: { default: t("title"), template: "%s · Replyra.AI" },
     description: t("description"),
   };
