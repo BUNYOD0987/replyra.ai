@@ -17,12 +17,15 @@ export function buildPageMetadata({
   title,
   description,
   ogType = "website",
+  ogImage,
 }: {
   locale: string;
   path: string;
   title: string | { absolute: string };
   description: string;
   ogType?: "website" | "article";
+  /** Абсолютный URL OG-картинки; по умолчанию — локальный /{locale}/opengraph-image */
+  ogImage?: string;
 }): Metadata {
   const languages: Record<string, string> = Object.fromEntries(
     routing.locales.map((l) => [l, `${SITE_URL}/${l}${path}`]),
@@ -47,6 +50,13 @@ export function buildPageMetadata({
       alternateLocale: routing.locales
         .filter((l) => l !== locale)
         .map((l) => OG_LOCALES[l]),
+      images: [
+        {
+          url: ogImage ?? `${SITE_URL}/${locale}/opengraph-image`,
+          width: 1200,
+          height: 630,
+        },
+      ],
     },
     twitter: { card: "summary_large_image" },
     robots: { index: true, follow: true },
