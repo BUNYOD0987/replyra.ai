@@ -466,7 +466,11 @@
     "product": "Product",
     "company": "Company",
     "legal": "Legal",
-    "rights": "All rights reserved"
+    "rights": "All rights reserved",
+    "themeLabel": "Theme",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark"
   },
   "footerNav": {
     "industries": "Industries",

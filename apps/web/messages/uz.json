@@ -466,7 +466,11 @@
     "product": "Mahsulot",
     "company": "Kompaniya",
     "legal": "Hujjatlar",
-    "rights": "Barcha huquqlar himoyalangan"
+    "rights": "Barcha huquqlar himoyalangan",
+    "themeLabel": "Mavzu",
+    "themeSystem": "Tizim",
+    "themeLight": "Yorug'",
+    "themeDark": "Qorong'i"
   },
   "footerNav": {
     "industries": "Sohalar",

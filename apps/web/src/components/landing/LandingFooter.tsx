@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
+import ThemeSwitch from "./ThemeSwitch";
 
 const COLS = [
   { title: "product", items: [
@@ -42,8 +43,9 @@ export default function LandingFooter() {
             </div>
           ))}
         </div>
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--lp-line)] pt-6 text-[0.85rem] text-[var(--lp-muted)]">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--lp-line)] pt-6 text-[0.85rem] text-[var(--lp-muted)]">
           <span>© 2026 Replyra.AI</span>
+          <ThemeSwitch />
           <span>{t("tagline")}</span>
         </div>
       </div>
