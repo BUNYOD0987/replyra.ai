@@ -21,9 +21,15 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env
+# env — all real secrets live here, never commit
 .env
 .env*.local
+# Backup copies of .env (created during migrations/switches). These contain
+# live secrets — they leaked once via .env.supabase.bak, never again.
+.env.*.bak
+*.env.bak
+apps/*/.env
+apps/*/.env.*.bak
 
 # vercel
 .vercel
