@@ -5,6 +5,9 @@ import { notFound } from "next/navigation";
 
 import LandingNav from "@/components/landing/LandingNav";
 import Hero from "@/components/landing/Hero";
+import TrustStrip from "@/components/landing/TrustStrip";
+import Industries from "@/components/landing/Industries";
+import HowSteps from "@/components/landing/HowSteps";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -19,7 +22,9 @@ export default async function PreviewPage({ params }: Props) {
       {/* TEMP preview route — delete in Task 8 */}
       <LandingNav />
       <Hero />
-      <div className="min-h-[115vh]" style={{ background: "var(--lp-paper)" }} />
+      <TrustStrip />
+      <Industries />
+      <HowSteps />
     </div>
   );
 }
