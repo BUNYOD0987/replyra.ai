@@ -4,6 +4,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import { Link } from "@/i18n/routing";
 import { routing } from "@/i18n/routing";
 import { getPost, getPosts } from "@/lib/blog";
+import { buildPageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) =>
@@ -12,9 +13,16 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
-  const { slug } = await params;
+  const { locale, slug } = await params;
   const post = getPost(slug);
-  return post ? { title: post.meta.title, description: post.meta.excerpt } : {};
+  if (!post) return {};
+  return buildPageMetadata({
+    locale,
+    path: `/blog/${slug}`,
+    title: post.meta.title,
+    description: post.meta.excerpt,
+    ogType: "article",
+  });
 }
 
 export default async function BlogPost({ params }: { params: Promise<{ locale: string; slug: string }> }) {

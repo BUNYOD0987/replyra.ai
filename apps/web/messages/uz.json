@@ -2,6 +2,7 @@
   "meta": {
     "title": "Replyra.AI — Sun'iy intellekt chatbot platformasi",
     "description": "Korxonangiz uchun AI agentlarni yaratish, boshqarish va Telegram, WhatsApp va saytga ulash. O'zbekiston bozori uchun yaratilgan.",
+    "ogTagline": "Biznes uchun AI agentlar. O'zbek, rus va ingliz tillarida.",
     "langLabel": "Til"
   },
   "pricing": {
@@ -478,6 +479,7 @@
     "terms": "Foydalanish shartlari"
   },
   "about": {
+    "metaDescription": "Nega biz o'zbek tili birinchi darajali bo'lgan AI agentlarni yaratamiz: Replyra missiyasi, qadriyatlari va raqamlari.",
     "title": "Mijoz tilida xizmat — hashamat emas, me'yor",
     "p1": "Replyra oddiy bir kuzatuvdan tug'ildi: O'zbekistondagi biznes mijozlar bilan uch tilda gaplashadi, qo'llab-quvvatlash vositalari esa — yaxshi holatda bitta tilda. Biz o'zbek, rus va ingliz tillari «qo'llab-quvvatlanadigan lokal» emas, birinchi darajali bo'lgan sun'iy intellekt agentlarini yaratamiz.",
     "p2": "Bizning maqsadimiz — har bir do'kon, klinika va yetkazib berish xizmati mijozlarga zudlik bilan, xushmuomalalik bilan va ona tilida javob berishi. Tungi smena yollamasdan va bitta ham kod qatorisiz.",
@@ -498,6 +500,7 @@
     "ctaButton": "Bepul boshlash"
   },
   "contacts": {
+    "metaDescription": "Replyra jamoasining email va Telegram manzillari. Tez javob beramiz — bizga o'z agentimiz yordam beradi.",
     "title": "Bizga yozing",
     "sub": "Tez javob beramiz: bizga o'z agentimiz yordam beradi.",
     "emailLabel": "Email",
@@ -507,13 +510,16 @@
     "note": "Yuridik rekvizitlar kompaniya ro'yxatdan o'tishi yakunlangach shu yerda paydo bo'ladi."
   },
   "blogUi": {
+    "metaDescription": "O'zbekistonda AI agentlar, qo'llab-quvvatlashni avtomatlashtirish va savdo haqida maqolalar.",
     "title": "Blog",
     "sub": "AI agentlar, mijozlarni qo'llab-quvvatlash va O'zbekistondagi biznes haqida.",
     "back": "← Barcha maqolalar"
   },
   "legal": {
     "privacyTitle": "Maxfiylik siyosati",
+    "privacyDescription": "Replyra qanday ma'lumotlarni yig'adi, nima uchun, qayerda saqlanadi va ularni qanday o'chirish mumkin.",
     "termsTitle": "Foydalanish shartlari",
+    "termsDescription": "Obuna shartlari, Click va Payme orqali to'lov, ruxsat etilgan foydalanish va javobgarlik.",
     "updated": "Yangilangan",
     "draft": "Qoralama. Chop etishdan oldin yurist tekshiruvi talab qilinadi."
   },

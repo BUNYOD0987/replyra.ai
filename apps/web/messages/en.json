@@ -2,6 +2,7 @@
   "meta": {
     "title": "Replyra.AI — AI chatbot platform",
     "description": "Build, test, and launch AI agents for your business. Connect to Telegram, WhatsApp, and your website. Built for the Uzbekistan market.",
+    "ogTagline": "AI agents for business. In Uzbek, Russian and English.",
     "langLabel": "Language"
   },
   "pricing": {
@@ -478,6 +479,7 @@
     "terms": "Terms of Service"
   },
   "about": {
+    "metaDescription": "Why we build AI agents that treat Uzbek as a first-class language: Replyra's mission, values and numbers.",
     "title": "Service in the customer's language — the norm, not a luxury",
     "p1": "Replyra was born from a simple observation: businesses in Uzbekistan talk to customers in three languages, while support tools handle, at best, one. We build AI agents for which Uzbek, Russian and English are first-class — not a \"supported locale.\"",
     "p2": "Our goal is for every shop, clinic and delivery service to answer customers instantly, politely, and in their own language — without hiring a night shift, and without a single line of code.",
@@ -498,6 +500,7 @@
     "ctaButton": "Start for free"
   },
   "contacts": {
+    "metaDescription": "Email and Telegram for the Replyra team. We reply fast — our own agent helps us do it.",
     "title": "Write to us",
     "sub": "We reply fast — our own agent helps us do it.",
     "emailLabel": "Email",
@@ -507,13 +510,16 @@
     "note": "Legal details will appear here once company registration is complete."
   },
   "blogUi": {
+    "metaDescription": "Articles on AI agents, support automation and sales in Uzbekistan.",
     "title": "Blog",
     "sub": "On AI agents, customer support and business in Uzbekistan.",
     "back": "← All articles"
   },
   "legal": {
     "privacyTitle": "Privacy Policy",
+    "privacyDescription": "What data Replyra collects, why, where it is stored and how to delete it.",
     "termsTitle": "Terms of Service",
+    "termsDescription": "Subscription terms, Click and Payme payments, acceptable use and liability.",
     "updated": "Updated",
     "draft": "Draft. Requires legal review before publication."
   },

@@ -4,6 +4,16 @@ import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import LoginForm from "@/components/auth/LoginForm";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "auth" });
+  return { title: t("loginTitle"), robots: { index: false, follow: true } };
+}
+
 export default async function LoginPage({
   params,
 }: {
