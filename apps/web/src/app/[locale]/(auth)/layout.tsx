@@ -1,58 +1,42 @@
+import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
-import Logo from "@/components/layout/Logo";
 import LocaleSwitcher from "@/components/layout/LocaleSwitcher";
+import AuthCard from "@/components/auth/AuthCard";
 
 export default function AuthLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const t = useTranslations("auth");
   return (
-    <div className="bg-background text-foreground min-h-screen grid lg:grid-cols-2">
-      {/* Left — form */}
-      <div className="flex flex-col px-6 py-8 sm:px-12 lg:px-20">
-        <div className="flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 text-foreground">
-            <Logo className="h-8 w-8" />
-            <span className="font-[var(--font-display)] text-xl font-bold">
-              Replyra.AI
-            </span>
-          </Link>
-          <LocaleSwitcher />
-        </div>
+    <div className="landing relative isolate flex min-h-[100dvh] flex-col overflow-hidden">
+      <Image
+        src="/landing/hero.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="-z-20 object-cover object-[center_30%]"
+      />
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_90%_90%_at_50%_45%,rgba(20,14,8,0.55),rgba(20,14,8,0.78))]" />
 
-        <div className="flex flex-1 items-center justify-center py-12">
-          <div className="w-full max-w-sm">{children}</div>
-        </div>
+      <div className="flex items-center justify-between px-6 py-7 md:px-11">
+        <Link href="/" className="flex items-center gap-2 text-[1.1rem] font-extrabold tracking-tight text-white no-underline">
+          <span className="h-2 w-2 rounded-full bg-[var(--lp-accent)]" />
+          Replyra
+        </Link>
+        <LocaleSwitcher />
       </div>
 
-      {/* Right — brand panel */}
-      <div className="hidden lg:flex relative overflow-hidden border-l border-border bg-secondary/60">
-        <div
-          className="absolute inset-0 opacity-60"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle, var(--color-line) 1px, transparent 1px)",
-            backgroundSize: "32px 32px",
-          }}
-        />
-        <div className="relative flex flex-col justify-center px-20 py-20">
-          <h2 className="font-[var(--font-display)] text-4xl font-bold tracking-tight leading-tight text-foreground max-w-md">
-            O'zbekiston uchun <span className="text-primary">sun'iy intellekt</span> platformasi
-          </h2>
-          <p className="mt-6 text-lg text-muted-foreground max-w-md leading-relaxed">
-            AI agentlarni quring, sinang va Telegram, WhatsApp va saytga ulang — bitta joyda.
-          </p>
-          <div className="mt-10 flex items-center gap-6 text-sm text-muted-foreground">
-            <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-success" /> Click · Payme
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary" /> ZRU-547
-            </span>
-          </div>
-        </div>
+      <div className="flex flex-1 items-center justify-center px-5 pb-16 pt-4">
+        <AuthCard>{children}</AuthCard>
       </div>
+
+      <p className="pb-7 text-center text-[0.85rem] text-white/75 [text-shadow:0_1px_10px_rgba(0,0,0,0.4)]">
+        {t("footNote")}
+      </p>
     </div>
   );
 }

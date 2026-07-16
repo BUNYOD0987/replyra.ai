@@ -2,243 +2,13 @@
   "meta": {
     "title": "Replyra.AI — AI chatbot platform",
     "description": "Build, test, and launch AI agents for your business. Connect to Telegram, WhatsApp, and your website. Built for the Uzbekistan market.",
+    "ogTagline": "AI agents for business. In Uzbek, Russian and English.",
     "langLabel": "Language"
-  },
-  "nav": {
-    "features": "Features",
-    "how": "How it works",
-    "modules": "Modules",
-    "integrations": "Integrations",
-    "pricing": "Pricing",
-    "login": "Log in",
-    "cta": "Try free"
-  },
-  "hero": {
-    "badge": "Artificial intelligence for Uzbekistan",
-    "title": "AI agents — in the language of your business",
-    "titleAccent": "language",
-    "subtitle": "With Replyra.AI, build, test, and launch chatbots in a single platform — in Uzbek, Russian, and English. No code required.",
-    "ctaPrimary": "Start free",
-    "ctaSecondary": "Watch demo",
-    "demo": {
-      "label": "Live demo",
-      "placeholder": "Type a message…",
-      "typing": "typing",
-      "user1": "Do I have an order from yesterday?",
-      "bot1": "Yes — order #4821 was placed yesterday at 19:40. Delivery is today by 14:00. Anything else I can help with?",
-      "user2": "Thanks. Send the courier's number.",
-      "bot2": "Done. Driver Jamshid, +998 90 123 45 67. He'll call you 30 minutes before arrival."
-    },
-    "stats": {
-      "uptime": "Uptime",
-      "uptimeVal": "99.9%",
-      "response": "Avg. response",
-      "responseVal": "< 1 sec",
-      "lang": "Languages",
-      "langVal": "3"
-    }
-  },
-  "trust": {
-    "title": "Built to work in Uzbekistan",
-    "items": {
-      "payment": "Click · Payme · Uzcard · Humo payments",
-      "law": "ZRU-547: data localization",
-      "voice": "Uzbek language — first-class",
-      "phone": "Works with +998 numbers"
-    }
-  },
-  "how": {
-    "eyebrow": "Process",
-    "title": "From sign-up — to launch",
-    "subtitle": "Nine steps. Launch your first bot in 15 minutes.",
-    "steps": {
-      "1": {
-        "title": "Sign up",
-        "desc": "Create an account with phone or email."
-      },
-      "2": {
-        "title": "Workspace",
-        "desc": "Set up a space for your team and project."
-      },
-      "3": {
-        "title": "Create agent",
-        "desc": "Name your new AI agent and pick a language."
-      },
-      "4": {
-        "title": "Set prompt",
-        "desc": "Describe the agent's character in Prompt Studio."
-      },
-      "5": {
-        "title": "Knowledge base",
-        "desc": "Upload a PDF, DOCX, or a website URL."
-      },
-      "6": {
-        "title": "Workflow",
-        "desc": "Build a flow: condition, action, delay."
-      },
-      "7": {
-        "title": "Telegram / Web",
-        "desc": "Connect a channel or embed a site widget."
-      },
-      "8": {
-        "title": "Test",
-        "desc": "Try it out in the live Playground."
-      },
-      "9": {
-        "title": "Launch",
-        "desc": "One button — and conversations with customers begin."
-      }
-    }
-  },
-  "modules": {
-    "eyebrow": "Platform",
-    "title": "One platform — a full toolkit",
-    "subtitle": "Every module solves a real business problem.",
-    "items": {
-      "agents": {
-        "title": "AI agents",
-        "desc": "Unlimited agents: sales, support, booking. Each with its own tone and language."
-      },
-      "prompt": {
-        "title": "Prompt Studio",
-        "desc": "Fine-tune the agent's character, rules, and variables."
-      },
-      "knowledge": {
-        "title": "Knowledge Base (RAG)",
-        "desc": "PDF, DOCX, TXT, URL, and FAQ. Documents become a vector store automatically."
-      },
-      "workflow": {
-        "title": "Workflow Builder",
-        "desc": "Visual flow: Start, AI, Condition, Action, Delay, API, Finish."
-      },
-      "crm": {
-        "title": "CRM",
-        "desc": "Lead, Deal, Pipeline, Tasks, Tags, and full conversation history in one place."
-      },
-      "integrations": {
-        "title": "Integrations",
-        "desc": "Telegram, WhatsApp, Instagram, Messenger, site widget, REST API."
-      },
-      "analytics": {
-        "title": "Analytics",
-        "desc": "Chats, leads, conversion, AI cost, and operator efficiency."
-      },
-      "billing": {
-        "title": "Billing",
-        "desc": "With Uzbek payment systems. Manage minutes and quotas."
-      }
-    }
-  },
-  "workflow": {
-    "eyebrow": "Visual builder",
-    "title": "Build complex scenarios by dragging",
-    "subtitle": "Connect nodes, add conditions — without code.",
-    "nodes": {
-      "start": "Start",
-      "ai": "AI reply",
-      "message": "Message",
-      "condition": "Condition",
-      "action": "Action",
-      "delay": "Delay",
-      "api": "API",
-      "webhook": "Webhook",
-      "handoff": "To operator",
-      "finish": "Finish"
-    }
-  },
-  "integrations": {
-    "eyebrow": "Channels",
-    "title": "Where your customers are — there's the bot",
-    "subtitle": "One bot — all channels. One voice, one memory.",
-    "list": [
-      "Telegram",
-      "WhatsApp",
-      "Instagram",
-      "Facebook Messenger",
-      "Website widget",
-      "REST API",
-      "Webhook"
-    ]
-  },
-  "showcase": {
-    "eyebrow": "Prompt Studio",
-    "title": "Your agent's character — without code",
-    "subtitle": "Fine-tune language, tone, and rules. The agent always replies in your brand's voice.",
-    "codeTitle": "toko-market.agent",
-    "fields": {
-      "role": {
-        "label": "Role",
-        "value": "Sales assistant"
-      },
-      "lang": {
-        "label": "Language",
-        "value": "Uzbek (Latin)"
-      },
-      "tone": {
-        "label": "Tone",
-        "value": "Friendly, precise"
-      }
-    },
-    "rules": [
-      "Always show product price in UZS",
-      "State delivery time precisely",
-      "If unsure — say \"I don't know\", don't invent"
-    ],
-    "kb": {
-      "label": "Knowledge base",
-      "value": "12 documents indexed"
-    }
-  },
-  "social": {
-    "eyebrow": "Trust",
-    "title": "Business trusts Replyra.AI",
-    "logos": [
-      "Uzum",
-      "Korzinka",
-      "Beeline",
-      "Anor",
-      "Click",
-      "Payme"
-    ],
-    "quotes": [
-      {
-        "text": "40% more leads in the first week. Operators freed up.",
-        "author": "Dilnoza K.",
-        "role": "Head of Sales, e-commerce"
-      },
-      {
-        "text": "Our Telegram bot now works at night too. Customers are happy.",
-        "author": "Jasur M.",
-        "role": "Founder, delivery"
-      }
-    ]
-  },
-  "advantages": {
-    "eyebrow": "Why Replyra.AI",
-    "title": "Not a generic solution — the Uzbekistan solution",
-    "items": {
-      "speed": {
-        "title": "Speed",
-        "desc": "Answers in under a second. Customers don't wait."
-      },
-      "payment": {
-        "title": "Local payments",
-        "desc": "Click, Payme, Uzcard, Humo — subscription without cash."
-      },
-      "law": {
-        "title": "ZRU-547",
-        "desc": "Compliant with citizen data localization requirements."
-      },
-      "language": {
-        "title": "Uzbek language",
-        "desc": "First-class in Latin script, not auto-translation."
-      }
-    }
   },
   "pricing": {
     "eyebrow": "Pricing",
-    "title": "Plans that grow with you",
-    "subtitle": "Start free. Expand as you grow.",
+    "title": "Plans from zero to Enterprise",
+    "subtitle": "Start free. Pay when you need more.",
     "month": "mo",
     "cta": "Choose",
     "popular": "Popular",
@@ -296,8 +66,8 @@
     },
     "voice": {
       "eyebrow": "Voice AI",
-      "title": "Voice AI agents — a new revenue stream",
-      "subtitle": "Automate calls 24/7. Cut call center costs by up to 70%.",
+      "title": "A voice agent that answers your calls",
+      "subtitle": "Takes and makes calls 24/7 — no night shifts, no hold queue.",
       "unit": "UZS/min",
       "minMinutes": "Minimum 100 minutes",
       "popular": "Most popular",
@@ -342,17 +112,6 @@
       }
     }
   },
-  "analytics": {
-    "eyebrow": "Metrics",
-    "title": "Every conversation — in numbers",
-    "subtitle": "See what's working in real time.",
-    "metrics": {
-      "chats": "Total chats",
-      "leads": "New leads",
-      "conv": "Conversion",
-      "cost": "AI cost"
-    }
-  },
   "faq": {
     "eyebrow": "Questions",
     "title": "Frequently asked questions",
@@ -382,11 +141,6 @@
         "a": "One agent, 500 messages a month, and one channel — free, with no time limit."
       }
     }
-  },
-  "cta": {
-    "title": "Build your first AI agent today",
-    "subtitle": "In 15 minutes. No credit card. In Uzbek.",
-    "button": "Start free"
   },
   "common": {
     "save": "Save",
@@ -426,7 +180,10 @@
       "generic": "Something went wrong. Try again."
     },
     "passwordHint": "At least 8 characters",
-    "agree": "By continuing, you agree to the terms of use"
+    "agree": "By continuing, you agree to the terms of use",
+    "glassChip": "Agent online · 24/7",
+    "glassChipSignup": "Agent ready to work",
+    "footNote": "Replyra answers your customers while you sign in"
   },
   "sidebar": {
     "dashboard": "Dashboard",
@@ -709,7 +466,66 @@
     "product": "Product",
     "company": "Company",
     "legal": "Legal",
-    "rights": "All rights reserved"
+    "rights": "All rights reserved",
+    "themeLabel": "Theme",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark"
+  },
+  "footerNav": {
+    "industries": "Industries",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "about": "About",
+    "contacts": "Contacts",
+    "blog": "Blog",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service"
+  },
+  "about": {
+    "metaDescription": "Why we build AI agents that treat Uzbek as a first-class language: Replyra's mission, values and numbers.",
+    "title": "Service in the customer's language — the norm, not a luxury",
+    "p1": "Replyra was born from a simple observation: businesses in Uzbekistan talk to customers in three languages, while support tools handle, at best, one. We build AI agents for which Uzbek, Russian and English are first-class — not a \"supported locale.\"",
+    "p2": "Our goal is for every shop, clinic and delivery service to answer customers instantly, politely, and in their own language — without hiring a night shift, and without a single line of code.",
+    "f1v": "3 languages",
+    "f1k": "Uzbek, Russian and English out of the box",
+    "f2v": "24/7",
+    "f2k": "the agent answers on weekends and holidays too",
+    "f3v": "15 minutes",
+    "f3k": "from sign-up to a working agent",
+    "valuesTitle": "What we believe",
+    "v1t": "Language first",
+    "v1d": "Natural Uzbek, not a translation from English. The agent speaks the way your customers do.",
+    "v2t": "Simplicity without code",
+    "v2d": "Setting up an agent should be easier than hiring a person. A builder instead of a programmer.",
+    "v3t": "Data at home",
+    "v3d": "Data stored in Uzbekistan under Law No. 547 — for those to whom this matters by law and by conscience.",
+    "ctaTitle": "See how it works for your business",
+    "ctaButton": "Start for free"
+  },
+  "contacts": {
+    "metaDescription": "Email and Telegram for the Replyra team. We reply fast — our own agent helps us do it.",
+    "title": "Write to us",
+    "sub": "We reply fast — our own agent helps us do it.",
+    "emailLabel": "Email",
+    "emailDesc": "For product, partnership and press inquiries",
+    "tgLabel": "Telegram",
+    "tgDesc": "The fastest way to get an answer",
+    "note": "Legal details will appear here once company registration is complete."
+  },
+  "blogUi": {
+    "metaDescription": "Articles on AI agents, support automation and sales in Uzbekistan.",
+    "title": "Blog",
+    "sub": "On AI agents, customer support and business in Uzbekistan.",
+    "back": "← All articles"
+  },
+  "legal": {
+    "privacyTitle": "Privacy Policy",
+    "privacyDescription": "What data Replyra collects, why, where it is stored and how to delete it.",
+    "termsTitle": "Terms of Service",
+    "termsDescription": "Subscription terms, Click and Payme payments, acceptable use and liability.",
+    "updated": "Updated",
+    "draft": "Draft. Requires legal review before publication."
   },
   "callsB": {
     "title": "Voice Calls",
@@ -725,5 +541,83 @@
     "duration": "Duration",
     "transcript": "Transcript",
     "recording": "Recording"
+  },
+  "landing": {
+    "nav": {
+      "product": "Product",
+      "industries": "Industries",
+      "pricing": "Pricing",
+      "faq": "FAQ",
+      "login": "Log in",
+      "cta": "Get started"
+    },
+    "hero": {
+      "title1": "Better service.",
+      "title2": "In their language.",
+      "sub": "Replyra answers your customers on Telegram, Instagram and your website. In Uzbek, Russian and English. Instantly, 24/7.",
+      "ctaPrimary": "Start for free",
+      "ctaSecondary": "Watch demo",
+      "chatUserMeta": "Customer · 21:47",
+      "chatUser": "Ertaga soat nechada ochilasizlar? Buyurtmani olib ketmoqchiman",
+      "agentName": "Replyra Agent",
+      "chatAgent": "Ertaga 9:00 dan ishlaymiz! Buyurtmangiz №4821 tayyor. Qulay vaqtni tanlang:",
+      "slot1": "9:00",
+      "slot2": "11:30",
+      "slot3": "14:00",
+      "imageAlt": "Shop assistant taking a payment at the till"
+    },
+    "trust": {
+      "label": "Trusted by teams at"
+    },
+    "industries": {
+      "title": "One agent. Thousands of conversations in your industry",
+      "sub": "Replyra handles the routine in retail, delivery and services, leaving people the work that matters.",
+      "agentLabel": "Agent replies",
+      "retail": {
+        "title": "Stores and e-commerce",
+        "desc": "Order status, stock, returns. No message backlog.",
+        "chip": "Ha, XL o‘lchami bor. Yetkazib berish ertaga."
+      },
+      "delivery": {
+        "title": "Food and courier services",
+        "desc": "Order intake and courier tracking right in the chat.",
+        "chip": "Courier arrives in 12 minutes. Tracking link →"
+      },
+      "services": {
+        "title": "Clinics, salons, education",
+        "desc": "Booking, rescheduling, reminders. The calendar fills itself.",
+        "chip": "Ertaga 11:30 bo‘sh. Yozib qo‘yaymi?"
+      }
+    },
+    "how": {
+      "title": "Three steps to a working agent",
+      "sub": "From sign-up to the first customer reply, faster than cooking plov.",
+      "s1t": "Upload your knowledge",
+      "s1d": "Price list, FAQ, catalog as a file or link. The agent learns it in minutes.",
+      "s2t": "Shape its character",
+      "s2d": "Tone, languages, operator escalation rules. Not a single line of code.",
+      "s3t": "Connect channels",
+      "s3d": "Telegram, Instagram, website. The agent replies everywhere at once, 24/7."
+    },
+    "product": {
+      "title": "Inside: studio, knowledge, channels",
+      "sub": "Everything you need to launch and control the agent, in one interface.",
+      "studio": "Prompt Studio: the agent's character and rules",
+      "knowledge": "Knowledge base: documents and catalogs",
+      "channels": "Channels: Telegram, Instagram, widget"
+    },
+    "metrics": {
+      "m1v": "24/7",
+      "m1k": "the agent stays online at night, on weekends and holidays",
+      "m2v": "Seconds",
+      "m2k": "to a first reply, any time of day",
+      "m3v": "3 languages",
+      "m3k": "Uzbek, Russian and English out of the box"
+    },
+    "finalCta": {
+      "title": "Your customers are already texting. Let Replyra answer",
+      "sub": "Launch in 15 minutes. No card needed, cancel anytime.",
+      "button": "Start for free"
+    }
   }
 }

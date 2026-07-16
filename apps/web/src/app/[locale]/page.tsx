@@ -3,32 +3,31 @@ import { getTranslations } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
+import { buildPageMetadata, orgJsonLd, webSiteJsonLd, softwareAppJsonLd, faqJsonLd } from "@/lib/seo";
+import JsonLd from "@/components/seo/JsonLd";
 
-import Nav from "@/components/layout/Nav";
-import Hero from "@/components/sections/Hero";
-import Trust from "@/components/sections/Trust";
-import How from "@/components/sections/How";
-import Modules from "@/components/sections/Modules";
-import Workflow from "@/components/sections/Workflow";
-import Integrations from "@/components/sections/Integrations";
-import Showcase from "@/components/sections/Showcase";
-import Advantages from "@/components/sections/Advantages";
-import Pricing from "@/components/sections/Pricing";
-import Analytics from "@/components/sections/Analytics";
-import Social from "@/components/sections/Social";
-import Faq from "@/components/sections/Faq";
-import CtaFinal from "@/components/sections/CtaFinal";
-import Footer from "@/components/layout/Footer";
+import LandingNav from "@/components/landing/LandingNav";
+import Hero from "@/components/landing/Hero";
+import TrustStrip from "@/components/landing/TrustStrip";
+import Industries from "@/components/landing/Industries";
+import HowSteps from "@/components/landing/HowSteps";
+import MetricsBand from "@/components/landing/MetricsBand";
+import PricingSection from "@/components/landing/PricingSection";
+import FaqSection from "@/components/landing/FaqSection";
+import FinalCta from "@/components/landing/FinalCta";
+import LandingFooter from "@/components/landing/LandingFooter";
 
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
-  return {
-    title: t("title"),
+  return buildPageMetadata({
+    locale,
+    path: "",
+    title: { absolute: t("title") },
     description: t("description"),
-  };
+  });
 }
 
 export default async function HomePage({ params }: Props) {
@@ -37,25 +36,36 @@ export default async function HomePage({ params }: Props) {
 
   setRequestLocale(locale);
 
+  const tMeta = await getTranslations({ locale, namespace: "meta" });
+  const tFaq = await getTranslations({ locale, namespace: "faq" });
+  const faqItems = Array.from({ length: 6 }, (_, i) => ({
+    q: tFaq(`items.${i + 1}.q`),
+    a: tFaq(`items.${i + 1}.a`),
+  }));
+
   return (
-    <div className="bg-background text-foreground">
-      <Nav />
+    <div className="landing">
+      <JsonLd
+        data={[
+          orgJsonLd(),
+          webSiteJsonLd(locale),
+          softwareAppJsonLd(tMeta("description")),
+          faqJsonLd(faqItems),
+        ]}
+      />
+      <LandingNav />
       <main>
         <Hero />
-        <Trust />
-        <How />
-        <Modules />
-        <Workflow />
-        <Integrations />
-        <Showcase />
-        <Advantages />
-        <Analytics />
-        <Social />
-        <Pricing />
-        <Faq />
-        <CtaFinal />
+        <TrustStrip />
+        <Industries />
+        <HowSteps />
+        {/* TODO: ProductShots после съёмки скриншотов */}
+        <MetricsBand />
+        <PricingSection />
+        <FaqSection />
+        <FinalCta />
       </main>
-      <Footer />
+      <LandingFooter />
     </div>
   );
 }

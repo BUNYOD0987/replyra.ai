@@ -53,7 +53,7 @@ export default function LocaleSwitcher({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        aria-label={t("langLabel")}
+        aria-label={`${t("langLabel")}: ${locale.toUpperCase()}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         disabled={isPending}
@@ -61,7 +61,7 @@ export default function LocaleSwitcher({
           "flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs transition-colors",
           variant === "app"
             ? "border-border text-muted-foreground hover:text-foreground"
-            : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
+            : "border-white/30 text-white/90 hover:border-white/60 hover:text-white"
         )}
       >
         <Globe className="h-3.5 w-3.5" />
@@ -88,13 +88,9 @@ export default function LocaleSwitcher({
               onClick={() => onSelect(l)}
               className={cn(
                 "flex w-full items-center justify-between px-4 py-2.5 text-sm transition-colors",
-                variant === "app"
-                  ? l === locale
-                    ? "text-primary"
-                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                  : l === locale
-                    ? "text-primary"
-                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                l === locale
+                  ? "text-primary"
+                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
               )}
             >
               {LABELS[l]}
