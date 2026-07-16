@@ -1,100 +1,104 @@
-import { and, eq } from "drizzle-orm";
-import { db, schema } from "@replyra/db";
-import type { WhatsappAccount } from "@replyra/db/schema";
-import {
-  decryptSecret,
-  encryptSecret,
-  generateWebhookSecret,
-} from "@replyra/shared";
+import { db, schema } from "@replyra/db"
+import type { WhatsappAccount } from "@replyra/db/schema"
+import { decryptSecret, encryptSecret, generateWebhookSecret } from "@replyra/shared"
+import { and, eq } from "drizzle-orm"
 import {
   META_GRAPH,
   META_OAUTH_REDIRECT_URL,
   buildMetaOAuthUrl,
+  exchangeForLongLivedToken,
   exchangeCodeForToken as metaExchange,
-} from "./meta";
+} from "./meta"
 
 export class WhatsappError extends Error {
   constructor(public code: string) {
-    super(code);
-    this.name = "WhatsappError";
+    super(code)
+    this.name = "WhatsappError"
   }
 }
 
 /* ── OAuth (delegates to the shared Meta service) ───────────────── */
 
-const WA_SCOPES = "whatsapp_business_messaging,whatsapp_business_management";
+const WA_SCOPES = "whatsapp_business_messaging,whatsapp_business_management"
 
 /** WhatsApp OAuth URL. Note: WA uses its own callback path. */
 export function buildOAuthUrl(state: string): string {
   // WhatsApp reuses the same FB app but a distinct callback route.
   const redirect =
     process.env.WHATSAPP_OAUTH_REDIRECT_URL ??
-    "http://localhost:3002/whatsapp/oauth/callback";
-  return buildMetaOAuthUrl(WA_SCOPES, redirect, state);
+    `${process.env.API_URL ?? "http://localhost:3002"}/whatsapp/oauth/callback`
+  return buildMetaOAuthUrl(WA_SCOPES, redirect, state)
 }
 
+/** Exchange the OAuth code for a LONG-lived user token (~60 days).
+ *  Wraps the two-step exchange: code → short-lived → long-lived. */
 export async function exchangeCodeForToken(code: string): Promise<{
-  accessToken: string;
+  accessToken: string
 }> {
   const redirect =
     process.env.WHATSAPP_OAUTH_REDIRECT_URL ??
-    "http://localhost:3002/whatsapp/oauth/callback";
+    `${process.env.API_URL ?? "http://localhost:3002"}/whatsapp/oauth/callback`
   try {
-    return await metaExchange(code, redirect);
+    const { accessToken: shortLived } = await metaExchange(code, redirect)
+    // Upgrade to long-lived so the stored token doesn't expire in ~1h.
+    const longLived = await exchangeForLongLivedToken(shortLived)
+    return { accessToken: longLived }
   } catch {
-    throw new WhatsappError("token_exchange_failed");
+    throw new WhatsappError("token_exchange_failed")
   }
 }
 
 /** Fetch the WhatsApp Business phone numbers the token can access. */
 type WabaPhone = {
-  id: string; // phone_number_id
-  display_phone_number: string;
-  verified_name?: string;
-};
+  id: string // phone_number_id
+  display_phone_number: string
+  verified_name?: string
+}
 
-export async function listPhoneNumbers(
-  userAccessToken: string,
-): Promise<
+export async function listPhoneNumbers(userAccessToken: string): Promise<
   Array<{
-    phoneNumberId: string;
-    displayNumber: string;
-    verifiedName: string | null;
-    wabaId: string | null;
+    phoneNumberId: string
+    displayNumber: string
+    verifiedName: string | null
+    wabaId: string | null
   }>
 > {
   // First resolve the WABA id from the user's businesses.
-  const wabaUrl = `${META_GRAPH}/debug_token?input_token=${userAccessToken}&access_token=${userAccessToken}`;
-  const debug = await fetch(wabaUrl).then((r) => r.json()).catch(() => ({ error: true }));
+  const wabaUrl = `${META_GRAPH}/debug_token?input_token=${userAccessToken}&access_token=${userAccessToken}`
+  const debug = await fetch(wabaUrl)
+    .then((r) => r.json())
+    .catch(() => ({ error: true }))
 
   // Walk granular_scopes to find the WABA id (whatsapp_business_management).
-  let wabaId: string | null = null;
+  let wabaId: string | null = null
   const scopes = (debug?.data?.granular_scopes ?? []) as Array<{
-    scope: string;
-    target_ids?: string[];
-  }>;
+    scope: string
+    target_ids?: string[]
+  }>
   for (const s of scopes) {
     if (s.scope === "whatsapp_business_management" && s.target_ids?.length) {
-      wabaId = s.target_ids[0];
-      break;
+      wabaId = s.target_ids[0]
+      break
     }
   }
   if (!wabaId) {
-    throw new WhatsappError("no_waba_found");
+    throw new WhatsappError("no_waba_found")
   }
 
-  const phonesUrl = `${META_GRAPH}/${wabaId}/phone_numbers?access_token=${userAccessToken}`;
-  const res = await fetch(phonesUrl).then((r) => r.json()).catch(() => ({ error: true }));
+  const phonesUrl = `${META_GRAPH}/${wabaId}/phone_numbers?access_token=${userAccessToken}`
+  const res = await fetch(phonesUrl)
+    .then((r) => r.json())
+    .catch(() => ({ error: true }))
   if ("error" in res || !res.data) {
-    throw new WhatsappError("phones_fetch_failed");
+    throw new WhatsappError("phones_fetch_failed")
   }
-  const phones = res.data as WabaPhone[];
+  const phones = res.data as WabaPhone[]
   return phones.map((p) => ({
     phoneNumberId: p.id,
     displayNumber: p.display_phone_number,
     verifiedName: p.verified_name ?? null,
     wabaId,
-  }));
+  }))
 }
 
 /* ── Send API ───────────────────────────────────────────────────── */
@@ -120,10 +124,10 @@ export async function sendWhatsAppMessage(
       type: "text",
       text: { body: text, preview_url: false },
     }),
-  });
+  })
   if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new Error(`whatsapp send failed (${res.status}): ${body}`);
+    const body = await res.text().catch(() => "")
+    throw new Error(`whatsapp send failed (${res.status}): ${body}`)
   }
 }
 
@@ -149,17 +153,15 @@ export async function connectAccount(
       verifyToken: generateWebhookSecret(),
       status: "active",
     })
-    .returning();
-  return row;
+    .returning()
+  return row
 }
 
-export async function listAccounts(
-  workspaceId: string,
-): Promise<WhatsappAccount[]> {
+export async function listAccounts(workspaceId: string): Promise<WhatsappAccount[]> {
   return db
     .select()
     .from(schema.whatsappAccounts)
-    .where(eq(schema.whatsappAccounts.workspaceId, workspaceId));
+    .where(eq(schema.whatsappAccounts.workspaceId, workspaceId))
 }
 
 /** Resolve which workspace+agent an incoming message belongs to. Meta routes
@@ -176,14 +178,11 @@ export async function getAccountByPhoneNumberId(
         eq(schema.whatsappAccounts.status, "active"),
       ),
     )
-    .limit(1);
-  return rows[0] ?? null;
+    .limit(1)
+  return rows[0] ?? null
 }
 
-export async function deleteAccount(
-  workspaceId: string,
-  accountId: string,
-): Promise<void> {
+export async function deleteAccount(workspaceId: string, accountId: string): Promise<void> {
   await db
     .delete(schema.whatsappAccounts)
     .where(
@@ -191,9 +190,9 @@ export async function deleteAccount(
         eq(schema.whatsappAccounts.id, accountId),
         eq(schema.whatsappAccounts.workspaceId, workspaceId),
       ),
-    );
+    )
 }
 
 // META_OAUTH_REDIRECT_URL is re-exported for the IG service; keep the import
 // used here so the bundler doesn't drop it in case the IG import path changes.
-void META_OAUTH_REDIRECT_URL;
+void META_OAUTH_REDIRECT_URL

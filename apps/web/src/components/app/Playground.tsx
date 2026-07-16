@@ -1,48 +1,48 @@
-"use client";
+"use client"
 
-import type { AgentUIMessage } from "@replyra/ai";
-import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport } from "ai";
-import { AlertCircle, Loader2, Send, Sparkles, Square } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils"
+import { useChat } from "@ai-sdk/react"
+import type { AgentUIMessage } from "@replyra/ai"
+import { DefaultChatTransport } from "ai"
+import { AlertCircle, Loader2, Send, Sparkles, Square } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3011";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
 
 export default function Playground({
   agentId,
   agentName,
 }: {
-  agentId: string;
-  agentName: string;
+  agentId: string
+  agentName: string
 }) {
-  const [input, setInput] = useState("");
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const [input, setInput] = useState("")
+  const scrollRef = useRef<HTMLDivElement>(null)
 
   const { messages, sendMessage, status, stop, error } = useChat<AgentUIMessage>({
     transport: new DefaultChatTransport({
       api: `${API_URL}/chat`,
-      credentials: "include", // send better-auth session cookie to :3011
+      credentials: "include", // send better-auth session cookie to :3002
       body: { agentId },
     }),
-  });
+  })
 
-  const busy = status === "submitted" || status === "streaming";
+  const busy = status === "submitted" || status === "streaming"
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: scrollRef is a stable ref, not a dependency
   useEffect(() => {
     scrollRef.current?.scrollTo({
       top: scrollRef.current.scrollHeight,
       behavior: "smooth",
-    });
-  }, [messages, status]);
+    })
+  }, [messages, status])
 
   function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const text = input.trim();
-    if (!text || busy) return;
-    sendMessage({ text });
-    setInput("");
+    e.preventDefault()
+    const text = input.trim()
+    if (!text || busy) return
+    sendMessage({ text })
+    setInput("")
   }
 
   return (
@@ -70,7 +70,7 @@ export default function Playground({
           const text = m.parts
             .filter((p) => p.type === "text")
             .map((p) => (p.type === "text" ? p.text : ""))
-            .join("");
+            .join("")
           return (
             <div
               key={m.id}
@@ -87,7 +87,7 @@ export default function Playground({
                 {text}
               </div>
             </div>
-          );
+          )
         })}
         {status === "submitted" && (
           <div className="flex justify-start">
@@ -135,5 +135,5 @@ export default function Playground({
         )}
       </form>
     </div>
-  );
+  )
 }

@@ -1,18 +1,14 @@
-import { and, eq } from "drizzle-orm";
-import { db, schema } from "@replyra/db";
-import type { TelegramBot } from "@replyra/db/schema";
-import {
-  decryptSecret,
-  encryptSecret,
-  generateWebhookSecret,
-} from "@replyra/shared";
+import { db, schema } from "@replyra/db"
+import type { TelegramBot } from "@replyra/db/schema"
+import { decryptSecret, encryptSecret, generateWebhookSecret } from "@replyra/shared"
+import { and, eq } from "drizzle-orm"
 
-const API_PUBLIC_URL = process.env.API_PUBLIC_URL ?? "http://localhost:3011";
+const API_PUBLIC_URL = process.env.API_PUBLIC_URL ?? "http://localhost:3002"
 
 export class TelegramError extends Error {
   constructor(public code: string) {
-    super(code);
-    this.name = "TelegramError";
+    super(code)
+    this.name = "TelegramError"
   }
 }
 
@@ -27,11 +23,11 @@ export async function connectBot(
 ): Promise<TelegramBot> {
   const me = await fetch(`https://api.telegram.org/bot${token}/getMe`)
     .then((r) => r.json())
-    .catch(() => ({ ok: false }));
-  if (!me.ok) throw new TelegramError("invalid_token");
-  const username: string = me.result.username;
+    .catch(() => ({ ok: false }))
+  if (!me.ok) throw new TelegramError("invalid_token")
+  const username: string = me.result.username
 
-  const webhookSecret = generateWebhookSecret();
+  const webhookSecret = generateWebhookSecret()
   const [row] = await db
     .insert(schema.telegramBots)
     .values({
@@ -42,9 +38,9 @@ export async function connectBot(
       webhookSecret,
       status: "active",
     })
-    .returning();
+    .returning()
 
-  const url = `${API_PUBLIC_URL}/telegram/webhook/${row.id}`;
+  const url = `${API_PUBLIC_URL}/telegram/webhook/${row.id}`
   const set = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -55,17 +51,17 @@ export async function connectBot(
     }),
   })
     .then((r) => r.json())
-    .catch(() => ({ ok: false }));
-  if (!set.ok) throw new TelegramError("setwebhook_failed");
+    .catch(() => ({ ok: false }))
+  if (!set.ok) throw new TelegramError("setwebhook_failed")
 
-  return row;
+  return row
 }
 
 export async function listBots(workspaceId: string): Promise<TelegramBot[]> {
   return db
     .select()
     .from(schema.telegramBots)
-    .where(eq(schema.telegramBots.workspaceId, workspaceId));
+    .where(eq(schema.telegramBots.workspaceId, workspaceId))
 }
 
 export async function getBotRecord(botId: string): Promise<TelegramBot | null> {
@@ -73,37 +69,27 @@ export async function getBotRecord(botId: string): Promise<TelegramBot | null> {
     .select()
     .from(schema.telegramBots)
     .where(eq(schema.telegramBots.id, botId))
-    .limit(1);
-  return rows[0] ?? null;
+    .limit(1)
+  return rows[0] ?? null
 }
 
-export async function deleteBot(
-  workspaceId: string,
-  botId: string,
-): Promise<void> {
+export async function deleteBot(workspaceId: string, botId: string): Promise<void> {
   const [row] = await db
     .select()
     .from(schema.telegramBots)
-    .where(
-      and(
-        eq(schema.telegramBots.id, botId),
-        eq(schema.telegramBots.workspaceId, workspaceId),
-      ),
-    )
-    .limit(1);
-  if (!row) return;
-  const token = decryptSecret(row.botTokenEncrypted);
+    .where(and(eq(schema.telegramBots.id, botId), eq(schema.telegramBots.workspaceId, workspaceId)))
+    .limit(1)
+  if (!row) return
+  const token = decryptSecret(row.botTokenEncrypted)
   // Best-effort: webhook removal must not block bot deletion, but a silent
   // failure leaves Telegram POSTing to a dangling webhook URL — record it.
   try {
-    const res = await fetch(
-      `https://api.telegram.org/bot${token}/deleteWebhook`,
-    );
+    const res = await fetch(`https://api.telegram.org/bot${token}/deleteWebhook`)
     const body = (await res.json().catch(() => null)) as {
-      ok?: boolean;
-      error_code?: number;
-      description?: string;
-    } | null;
+      ok?: boolean
+      error_code?: number
+      description?: string
+    } | null
     if (!res.ok || !body?.ok) {
       // Never log the raw body/error — the bot token is in the request URL and
       // can surface in error objects. Log only Telegram's own status fields.
@@ -113,24 +99,19 @@ export async function deleteBot(
         res.status,
         body?.error_code ?? null,
         body?.description ?? null,
-      );
+      )
     }
   } catch (err) {
     const message =
-      err instanceof Error ? err.message.split(token).join("[REDACTED]") : "unknown error";
+      err instanceof Error ? err.message.split(token).join("[REDACTED]") : "unknown error"
     console.error(
       "[telegram] deleteWebhook failed for bot",
       botId,
       err instanceof Error ? err.name : "unknown",
       message,
-    );
+    )
   }
   await db
     .delete(schema.telegramBots)
-    .where(
-      and(
-        eq(schema.telegramBots.id, botId),
-        eq(schema.telegramBots.workspaceId, workspaceId),
-      ),
-    );
+    .where(and(eq(schema.telegramBots.id, botId), eq(schema.telegramBots.workspaceId, workspaceId)))
 }

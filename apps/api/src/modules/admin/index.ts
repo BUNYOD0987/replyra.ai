@@ -1,4 +1,4 @@
-import { Elysia } from "elysia";
+import { Elysia } from "elysia"
 
 /**
  * Bull Board dashboard mounted under `/admin/queues`.
@@ -12,20 +12,22 @@ import { Elysia } from "elysia";
  * issue on some runtimes), the API still starts and serves a 503 on the admin
  * path instead of crashing the whole server.
  */
-// biome-ignore lint: Elysia plugin types are incompatible across versions; cast to any.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-let adminBoard: any = new Elysia();
+// Bull Board's registerPlugin() returns an Elysia plugin whose generic
+// params (path prefix, decorators) vary across @bull-board/elysia versions and
+// don't line up with the base Elysia type. `any` is intentional here.
+// biome-ignore lint/suspicious/noExplicitAny: cross-version plugin type mismatch
+let adminBoard: any = new Elysia()
 
 try {
-  const { createBullBoard } = await import("@bull-board/api");
-  const { BullMQAdapter } = await import("@bull-board/api/bullMQAdapter");
-  const { ElysiaAdapter } = await import("@bull-board/elysia");
-  const { getQueue, QUEUE } = await import("@replyra/queues");
+  const { createBullBoard } = await import("@bull-board/api")
+  const { BullMQAdapter } = await import("@bull-board/api/bullMQAdapter")
+  const { ElysiaAdapter } = await import("@bull-board/elysia")
+  const { getQueue, QUEUE } = await import("@replyra/queues")
 
   const serverAdapter = new ElysiaAdapter({
     prefix: "/admin/queues",
     basePath: "/admin/queues",
-  });
+  })
 
   createBullBoard({
     queues: [
@@ -33,18 +35,18 @@ try {
       new BullMQAdapter(getQueue(QUEUE.ingestion)),
     ],
     serverAdapter,
-  });
+  })
 
   // registerPlugin() is async in @bull-board/elysia@8.
-  adminBoard = await serverAdapter.registerPlugin();
-  console.log("✅ Bull Board loaded at /admin/queues");
+  adminBoard = await serverAdapter.registerPlugin()
+  console.log("✅ Bull Board loaded at /admin/queues")
 } catch (err) {
-  console.warn("⚠️  Bull Board disabled:", (err as Error).message);
+  console.warn("⚠️  Bull Board disabled:", (err as Error).message)
   // Fallback: serve 503 on /admin/queues so the path doesn't 404.
   adminBoard = new Elysia().get("/admin/queues", ({ set }) => {
-    set.status = 503;
-    return { error: "Bull Board unavailable" };
-  });
+    set.status = 503
+    return { error: "Bull Board unavailable" }
+  })
 }
 
-export { adminBoard };
+export { adminBoard }

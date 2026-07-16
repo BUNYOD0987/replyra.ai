@@ -1,8 +1,8 @@
-"use client";
+"use client"
 
-import { useState, useRef, useEffect } from "react";
-import { Phone, PhoneOff, Loader2, Mic, Volume2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils"
+import { Loader2, Mic, Phone, PhoneOff, Volume2 } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 
 /**
  * Voice call widget — embeddable on landing page and in-app.
@@ -16,29 +16,29 @@ import { cn } from "@/lib/utils";
  * - compact: if true, renders as a small floating button
  */
 
-type CallState = "idle" | "connecting" | "active" | "ended";
+type CallState = "idle" | "connecting" | "active" | "ended"
 
 export default function VoiceWidget({
   assistantId,
   compact = false,
 }: {
-  assistantId?: string;
-  compact?: boolean;
+  assistantId?: string
+  compact?: boolean
 }) {
-  const [state, setState] = useState<CallState>("idle");
-  const [duration, setDuration] = useState(0);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [state, setState] = useState<CallState>("idle")
+  const [duration, setDuration] = useState(0)
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
-  }, []);
+      if (timerRef.current) clearInterval(timerRef.current)
+      if (timeoutRef.current) clearTimeout(timeoutRef.current)
+    }
+  }, [])
 
   function startCall() {
-    setState("connecting");
+    setState("connecting")
 
     // In real mode: load Vapi SDK and start call
     // import("@vapi-ai/web").then(({ Vapi }) => {
@@ -48,30 +48,30 @@ export default function VoiceWidget({
 
     // Stub mode: simulate connection after 2s
     timeoutRef.current = setTimeout(() => {
-      setState("active");
+      setState("active")
       timerRef.current = setInterval(() => {
-        setDuration((d) => d + 1);
-      }, 1000);
-    }, 2000);
+        setDuration((d) => d + 1)
+      }, 1000)
+    }, 2000)
   }
 
   function endCall() {
-    setState("ended");
+    setState("ended")
     if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
+      clearInterval(timerRef.current)
+      timerRef.current = null
     }
     timeoutRef.current = setTimeout(() => {
-      setState("idle");
-      setDuration(0);
-    }, 1500);
+      setState("idle")
+      setDuration(0)
+    }, 1500)
   }
 
   const fmtTime = (s: number) => {
-    const m = Math.floor(s / 60);
-    const sec = s % 60;
-    return `${m}:${sec.toString().padStart(2, "0")}`;
-  };
+    const m = Math.floor(s / 60)
+    const sec = s % 60
+    return `${m}:${sec.toString().padStart(2, "0")}`
+  }
 
   // Compact floating button
   if (compact) {
@@ -95,7 +95,7 @@ export default function VoiceWidget({
           <Phone className="size-6" />
         )}
       </button>
-    );
+    )
   }
 
   // Full widget panel
@@ -111,9 +111,7 @@ export default function VoiceWidget({
           </>
         )}
         {state === "active" && (
-          <span className="text-success font-medium">
-            ● В эфире · {fmtTime(duration)}
-          </span>
+          <span className="text-success font-medium">● В эфире · {fmtTime(duration)}</span>
         )}
         {state === "ended" && <span>Звонок завершён</span>}
       </div>
@@ -147,7 +145,7 @@ export default function VoiceWidget({
             <div className="flex gap-0.5">
               {[3, 8, 5, 10, 6].map((h, i) => (
                 <span
-                  key={i}
+                  key={h}
                   className="w-1 bg-primary rounded-full animate-pulse"
                   style={{
                     height: `${h * 2}px`,
@@ -165,5 +163,5 @@ export default function VoiceWidget({
         Нажмите кнопку чтобы начать голосовой звонок с AI-агентом
       </p>
     </div>
-  );
+  )
 }
