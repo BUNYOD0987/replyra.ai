@@ -1,8 +1,14 @@
 import { useTranslations } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { use } from "react";
 import FadeIn from "@/components/landing/FadeIn";
 import { CONTACTS } from "@/lib/contacts";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "contacts" });
+  return { title: t("title"), description: t("sub") };
+}
 
 export default function ContactsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = use(params);

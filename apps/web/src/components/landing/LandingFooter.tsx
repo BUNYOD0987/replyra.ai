@@ -33,7 +33,7 @@ export default function LandingFooter() {
               <ul className="mt-4 flex flex-col gap-2.5">
                 {col.items.map((i) => (
                   <li key={i.key}>
-                    <Link href={i.href} className="font-semibold text-[var(--lp-ink)] no-underline transition-opacity duration-300 hover:opacity-60">
+                    <Link href={i.href} className="font-semibold text-[var(--lp-ink)] no-underline transition-opacity duration-300 ease-[var(--lp-ease)] hover:opacity-60">
                       {nav(i.key)}
                     </Link>
                   </li>
