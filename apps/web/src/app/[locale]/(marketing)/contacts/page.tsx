@@ -3,7 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { use } from "react";
 import FadeIn from "@/components/landing/FadeIn";
 import { CONTACTS } from "@/lib/contacts";
-import { buildPageMetadata } from "@/lib/seo";
+import { buildPageMetadata, orgJsonLd, contactPageJsonLd } from "@/lib/seo";
+import JsonLd from "@/components/seo/JsonLd";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -21,6 +22,7 @@ export default function ContactsPage({ params }: { params: Promise<{ locale: str
   ];
   return (
     <div>
+      <JsonLd data={[orgJsonLd(), contactPageJsonLd(locale, t("title"))]} />
       <FadeIn className="max-w-[720px]">
         <h1 className="text-[clamp(2.4rem,4.2vw,3.6rem)] font-extrabold leading-[1.06] tracking-[-0.03em]">{t("title")}</h1>
         <p className="mt-5 text-[1.12rem] text-[var(--lp-muted)]">{t("sub")}</p>
