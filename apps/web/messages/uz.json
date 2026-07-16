@@ -4,237 +4,6 @@
     "description": "Korxonangiz uchun AI agentlarni yaratish, boshqarish va Telegram, WhatsApp va saytga ulash. O'zbekiston bozori uchun yaratilgan.",
     "langLabel": "Til"
   },
-  "nav": {
-    "features": "Imkoniyatlar",
-    "how": "Qanday ishlaydi",
-    "modules": "Modullar",
-    "integrations": "Integratsiyalar",
-    "pricing": "Narxlar",
-    "login": "Kirish",
-    "cta": "Bepul sinash"
-  },
-  "hero": {
-    "badge": "O'zbekiston uchun sun'iy intellekt",
-    "title": "Sun'iy intellekt agentlaringiz — biznesingiz tili bilan",
-    "titleAccent": "tili bilan",
-    "subtitle": "Replyra.AI bilan AI chatbotlarni qur­ing, sinang va ishga tushiring — bitta platforma, o'zbek, rus va ingliz tillarida. Hech qanday kod kerak emas.",
-    "ctaPrimary": "Bepul boshlash",
-    "ctaSecondary": "Demo ko'rish",
-    "demo": {
-      "label": "Jonli demo",
-      "placeholder": "Xabar yozing…",
-      "typing": "yozmoqda",
-      "user1": "Kecha qoldirilgan buyurtmam bor­mi?",
-      "bot1": "Ha, #4821-sonli buyurtmangiz kechagi 19:40 da qabul qilingan. Bugun soat 14:00 ga yetkazib beriladi. Yana yordam kerakmi?",
-      "user2": "Rahmat. Yetkazib beruvchining raqamini yuboring.",
-      "bot2": "Aniq. Haydovchi Jamshid, raqami +998 90 123 45 67. U sizga 30 daqiqa oldin qo'ng'iroq qiladi."
-    },
-    "stats": {
-      "uptime": "Ishlash vaqti",
-      "uptimeVal": "99.9%",
-      "response": "O'rtacha javob",
-      "responseVal": "< 1 sek",
-      "lang": "Qo'llab-quvvatlash",
-      "langVal": "3 til"
-    }
-  },
-  "trust": {
-    "title": "O'zbekistonda ishlashga yaratilgan",
-    "items": {
-      "payment": "Click · Payme · Uzcard · Humo to'lovlari",
-      "law": "ZRU-547: ma'lumotlar lokalizatsiyasi",
-      "voice": "O'zbek tili — birinchi darajali",
-      "phone": "+998 raqamlari bilan ishlaydi"
-    }
-  },
-  "how": {
-    "eyebrow": "Jarayon",
-    "title": "Ro'yxatdan o'tishdan — ishga tushirishgacha",
-    "subtitle": "To'qqiz qadam. Birinchi botingizni 15 daqiqada ishga tushiring.",
-    "steps": {
-      "1": {
-        "title": "Ro'yxatdan o'tish",
-        "desc": "Telefon yoki email bilan hisob yarating."
-      },
-      "2": {
-        "title": "Workspace",
-        "desc": "Jamoa va loyihangiz uchun bo'shliq yarating."
-      },
-      "3": {
-        "title": "Agent yaratish",
-        "desc": "Yangi AI agentga nom bering va tilini tanlang."
-      },
-      "4": {
-        "title": "Prompt sozlash",
-        "desc": "Prompt Studiyada agent xarakterini yozing."
-      },
-      "5": {
-        "title": "Knowledge Base",
-        "desc": "PDF, DOCX yoki sayt manzilini yuklang."
-      },
-      "6": {
-        "title": "Workflow",
-        "desc": "Sxema tuzing: shart, harakat, kechiktirish."
-      },
-      "7": {
-        "title": "Telegram / Web",
-        "desc": "Kanalga ulang yoki saytga vidjet qo'ying."
-      },
-      "8": {
-        "title": "Sinash",
-        "desc": "Playground'da real holatda tekshiring."
-      },
-      "9": {
-        "title": "Ishga tushirish",
-        "desc": "Bir tugma — mijozlar bilan suhbat boshlanadi."
-      }
-    }
-  },
-  "modules": {
-    "eyebrow": "Platforma",
-    "title": "Bitta platforma — to'liq qurollar to'plami",
-    "subtitle": "Har bir modul haqiqiy biznes muammosini hal qiladi.",
-    "items": {
-      "agents": {
-        "title": "AI Agentlar",
-        "desc": "Cheksiz agentlar: sotuv, qo'llab-quvvatlash, bron qilish. Har biri o'z tili va tonusida."
-      },
-      "prompt": {
-        "title": "Prompt Studio",
-        "desc": "Agentning xarakteri, qoidalar va o'zgaruvchilarini aniqlik bilan sozlang."
-      },
-      "knowledge": {
-        "title": "Knowledge Base (RAG)",
-        "desc": "PDF, DOCX, TXT, URL va FAQ. Hujjatlar avtomatik vector bazaga aylanadi."
-      },
-      "workflow": {
-        "title": "Workflow Builder",
-        "desc": "Vizual sxema: Start, AI, Shart, Harakat, Kechiktirish, API, Tugatish."
-      },
-      "crm": {
-        "title": "CRM",
-        "desc": "Lead, Deal, Pipeline, Vazifalar, Teglar va to'liq suhbat tarixi bir joyda."
-      },
-      "integrations": {
-        "title": "Integratsiyalar",
-        "desc": "Telegram, WhatsApp, Instagram, Messenger, sayt vidjeti, REST API."
-      },
-      "analytics": {
-        "title": "Tahlil",
-        "desc": "Chatlar, leadlar, konversiya, AI xarajati va operator samaradorligi."
-      },
-      "billing": {
-        "title": "To'lovlar",
-        "desc": "O'zbek to'lov tizimlari bilan. Daqiqalar va kvotalarni boshqaring."
-      }
-    }
-  },
-  "workflow": {
-    "eyebrow": "Vizual tuzuvchi",
-    "title": "Murakkab stsenariylarni sudrab tashlab quring",
-    "subtitle": "Tugunlarni bog'lang, shartlarni qo'shing — kod yozmasdan.",
-    "nodes": {
-      "start": "Boshlash",
-      "ai": "AI javobi",
-      "message": "Xabar",
-      "condition": "Shart",
-      "action": "Harakat",
-      "delay": "Kechiktirish",
-      "api": "API",
-      "webhook": "Webhook",
-      "handoff": "Operatorga",
-      "finish": "Tugatish"
-    }
-  },
-  "integrations": {
-    "eyebrow": "Kanallar",
-    "title": "Mijozlar qayerda bo'lsa — shu yerda",
-    "subtitle": "Bir bot — barcha kanallar. Yagona ovoz, yagona xotira.",
-    "list": [
-      "Telegram",
-      "WhatsApp",
-      "Instagram",
-      "Facebook Messenger",
-      "Sayt vidjeti",
-      "REST API",
-      "Webhook"
-    ]
-  },
-  "showcase": {
-    "eyebrow": "Prompt Studio",
-    "title": "Agentingiz xarakterini — kod yozmasdan",
-    "subtitle": "Til, tonus va qoidalarni aniqlik bilan sozlang. Agent har doim brendingiz ovozida javob beradi.",
-    "codeTitle": "toko-market.agent",
-    "fields": {
-      "role": {
-        "label": "Rol",
-        "value": "Sotuv bo'yicha yordamchi"
-      },
-      "lang": {
-        "label": "Til",
-        "value": "O'zbek (lotin)"
-      },
-      "tone": {
-        "label": "Ton",
-        "value": "Do'stona, aniq"
-      }
-    },
-    "rules": [
-      "Har doim mahsulot narxini so'mda ko'rsat",
-      "Yetkazib berish vaqtini aniq ayt",
-      "Bilmasa — \"Bilmayman\" de, o'ylab topma"
-    ],
-    "kb": {
-      "label": "Knowledge base",
-      "value": "12 ta hujjat indekslangan"
-    }
-  },
-  "social": {
-    "eyebrow": "Ishonch",
-    "title": "Biznes Replyra.AI'ga ishonadi",
-    "logos": [
-      "Uzum",
-      "Korzinka",
-      "Beeline",
-      "Anor",
-      "Click",
-      "Payme"
-    ],
-    "quotes": [
-      {
-        "text": "Birinchi haftada 40% ko'p lead. Operatorlar yukdan ozod bo'ldi.",
-        "author": "Dilnoza K.",
-        "role": "Sotuv direktori, e-commerce"
-      },
-      {
-        "text": "Telegram botimiz endi tunda ham ishlaydi. Mijozlar mamnun.",
-        "author": "Jasur M.",
-        "role": "Asoschi, yetkazib berish"
-      }
-    ]
-  },
-  "advantages": {
-    "eyebrow": "Nima uchun Replyra.AI",
-    "title": "Umumiy yechim emas — O'zbekiston yechimi",
-    "items": {
-      "speed": {
-        "title": "Tezlik",
-        "desc": "Bir soniyadan kam javob. Mijoz kutmaydi."
-      },
-      "payment": {
-        "title": "Mahalliy to'lovlar",
-        "desc": "Click, Payme, Uzcard, Humo — naqd pulsiz obuna."
-      },
-      "law": {
-        "title": "ZRU-547",
-        "desc": "Fuqarolar ma'lumotlarini lokalizatsiya qilish talablariga mos."
-      },
-      "language": {
-        "title": "O'zbek tili",
-        "desc": "Lotin yozuvida birinchi darajali, avtomatik tarjima emas."
-      }
-    }
-  },
   "pricing": {
     "eyebrow": "Narxlar",
     "title": "O'sib boruvchi tariflar",
@@ -342,17 +111,6 @@
       }
     }
   },
-  "analytics": {
-    "eyebrow": "Ko'rsatkichlar",
-    "title": "Har bir suhbat — raqamlarda",
-    "subtitle": "Real vaqtda nima ishlayotganini ko'ring.",
-    "metrics": {
-      "chats": "Jami chatlar",
-      "leads": "Yangi leadlar",
-      "conv": "Konversiya",
-      "cost": "AI xarajati"
-    }
-  },
   "faq": {
     "eyebrow": "Savollar",
     "title": "Tez-tez beriladigan savollar",
@@ -382,11 +140,6 @@
         "a": "Bitta agent, oyiga 500 xabar va bitta kanal — bepul, vaqt cheklovisiz."
       }
     }
-  },
-  "cta": {
-    "title": "Bugun birinchi AI agentingizni quring",
-    "subtitle": "15 daqiqada. Kredit kartasiz. O'zbek tilida.",
-    "button": "Bepul boshlash"
   },
   "common": {
     "save": "Saqlash",
@@ -727,7 +480,14 @@
     "recording": "Yozuv"
   },
   "landing": {
-    "nav": { "product": "Mahsulot", "industries": "Sohalar", "pricing": "Narxlar", "faq": "FAQ", "login": "Kirish", "cta": "Boshlash" },
+    "nav": {
+      "product": "Mahsulot",
+      "industries": "Sohalar",
+      "pricing": "Narxlar",
+      "faq": "FAQ",
+      "login": "Kirish",
+      "cta": "Boshlash"
+    },
     "hero": {
       "title1": "Eng yaxshi xizmat.",
       "title2": "Mijoz tilida.",
@@ -738,24 +498,43 @@
       "chatUser": "Ertaga soat nechada ochilasizlar? Buyurtmani olib ketmoqchiman",
       "agentName": "Replyra Agent",
       "chatAgent": "Ertaga 9:00 dan ochigmiz! Buyurtmangiz №4821 tayyor. Qulay vaqtni tanlang:",
-      "slot1": "9:00", "slot2": "11:30", "slot3": "14:00",
+      "slot1": "9:00",
+      "slot2": "11:30",
+      "slot3": "14:00",
       "imageAlt": "Sotuvchi kassada to‘lov qabul qilmoqda"
     },
-    "trust": { "label": "Biz bilan ishlaydigan jamoalar" },
+    "trust": {
+      "label": "Biz bilan ishlaydigan jamoalar"
+    },
     "industries": {
       "title": "Bitta agent. Sohangizdagi minglab suhbatlar",
       "sub": "Replyra ritel, yetkazib berish va xizmatlarda odatiy ishlarni o‘z zimmasiga oladi.",
       "agentLabel": "Agent javob beradi",
-      "retail": { "title": "Do‘konlar va e-commerce", "desc": "Buyurtma holati, mavjudlik, qaytarish. Xabarlar navbatisiz.", "chip": "Ha, XL o‘lchami bor. Yetkazib berish ertaga." },
-      "delivery": { "title": "Ovqat va kuryer xizmatlari", "desc": "Buyurtma qabul qilish va kuryerni kuzatish chatning o‘zida.", "chip": "Kuryer 12 daqiqada yetib boradi. Kuzatish havolasi →" },
-      "services": { "title": "Klinikalar, salonlar, ta’lim", "desc": "Yozilish, ko‘chirish, eslatmalar. Kalendar o‘zi to‘ladi.", "chip": "Ertaga 11:30 bo‘sh. Yozib qo‘yaymi?" }
+      "retail": {
+        "title": "Do‘konlar va e-commerce",
+        "desc": "Buyurtma holati, mavjudlik, qaytarish. Xabarlar navbatisiz.",
+        "chip": "Ha, XL o‘lchami bor. Yetkazib berish ertaga."
+      },
+      "delivery": {
+        "title": "Ovqat va kuryer xizmatlari",
+        "desc": "Buyurtma qabul qilish va kuryerni kuzatish chatning o‘zida.",
+        "chip": "Kuryer 12 daqiqada yetib boradi. Kuzatish havolasi →"
+      },
+      "services": {
+        "title": "Klinikalar, salonlar, ta’lim",
+        "desc": "Yozilish, ko‘chirish, eslatmalar. Kalendar o‘zi to‘ladi.",
+        "chip": "Ertaga 11:30 bo‘sh. Yozib qo‘yaymi?"
+      }
     },
     "how": {
       "title": "Ishlaydigan agentgacha uch qadam",
       "sub": "Ro‘yxatdan o‘tishdan mijozga birinchi javobgacha palov pishirishdan tezroq.",
-      "s1t": "Bilimlarni yuklang", "s1d": "Narxlar, FAQ, katalog fayl yoki havola orqali. Agent bir necha daqiqada o‘rganadi.",
-      "s2t": "Xarakterni sozlang", "s2d": "Ohang, tillar, operatorga o‘tkazish qoidalari. Bir qator kodsiz.",
-      "s3t": "Kanallarni ulang", "s3d": "Telegram, Instagram, sayt. Agent hamma joyda birdan javob beradi, 24/7."
+      "s1t": "Bilimlarni yuklang",
+      "s1d": "Narxlar, FAQ, katalog fayl yoki havola orqali. Agent bir necha daqiqada o‘rganadi.",
+      "s2t": "Xarakterni sozlang",
+      "s2d": "Ohang, tillar, operatorga o‘tkazish qoidalari. Bir qator kodsiz.",
+      "s3t": "Kanallarni ulang",
+      "s3d": "Telegram, Instagram, sayt. Agent hamma joyda birdan javob beradi, 24/7."
     },
     "product": {
       "title": "Ichkarida: studiya, bilimlar, kanallar",
@@ -765,9 +544,12 @@
       "channels": "Kanallar: Telegram, Instagram, vidjet"
     },
     "metrics": {
-      "m1v": "99,2%", "m1k": "savollarni agent operatorsiz yopadi",
-      "m2v": "<1 s", "m2k": "mijozga birinchi javobning o‘rtacha vaqti",
-      "m3v": "3 til", "m3k": "o‘zbek, rus va ingliz tillari qutidan tashqari"
+      "m1v": "99,2%",
+      "m1k": "savollarni agent operatorsiz yopadi",
+      "m2v": "<1 s",
+      "m2k": "mijozga birinchi javobning o‘rtacha vaqti",
+      "m3v": "3 til",
+      "m3k": "o‘zbek, rus va ingliz tillari qutidan tashqari"
     },
     "finalCta": {
       "title": "Mijozlaringiz allaqachon yozmoqda. Replyra javob bersin",
