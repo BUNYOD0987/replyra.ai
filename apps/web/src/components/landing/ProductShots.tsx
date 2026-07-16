@@ -20,7 +20,7 @@ export default function ProductShots() {
         <div className="grid gap-5 md:grid-cols-2">
           {SHOTS.map((s, i) => (
             <FadeIn key={s.key} delay={i * 0.08} className={s.big ? "md:col-span-2" : ""}>
-              <figure className="overflow-hidden rounded-[22px] border border-[var(--lp-line)] bg-white p-1.5 shadow-[0_20px_50px_-30px_rgba(40,28,16,0.3)]">
+              <figure className="overflow-hidden rounded-[22px] border border-[var(--lp-line)] bg-[var(--lp-card)] p-1.5 shadow-[0_20px_50px_-30px_rgba(40,28,16,0.3)]">
                 <div className={"relative w-full overflow-hidden rounded-2xl " + (s.big ? "aspect-[2/1]" : "aspect-[8/5]")}>
                   <Image src={s.img} alt={t(s.key)} fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover object-top" />
                 </div>

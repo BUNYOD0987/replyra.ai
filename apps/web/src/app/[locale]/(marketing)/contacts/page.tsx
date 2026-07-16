@@ -30,7 +30,7 @@ export default function ContactsPage({ params }: { params: Promise<{ locale: str
       <div className="mt-14 grid gap-5 md:grid-cols-2">
         {channels.map((c, i) => (
           <FadeIn key={c.label} delay={i * 0.08}>
-            <a href={c.href} className="block rounded-[22px] border border-[var(--lp-line)] bg-white p-8 no-underline transition-all duration-500 ease-[var(--lp-ease)] hover:-translate-y-1.5 hover:shadow-[0_24px_50px_-30px_rgba(40,28,16,0.3)]">
+            <a href={c.href} className="block rounded-[22px] border border-[var(--lp-line)] bg-[var(--lp-card)] p-8 no-underline transition-all duration-500 ease-[var(--lp-ease)] hover:-translate-y-1.5 hover:shadow-[0_24px_50px_-30px_rgba(40,28,16,0.3)]">
               <div className="text-[0.78rem] font-extrabold uppercase tracking-[0.12em] text-[var(--lp-muted)]">{c.label}</div>
               <div className="mt-3 text-[1.5rem] font-extrabold tracking-[-0.02em] text-[var(--lp-ink)]">{c.value}</div>
               <p className="mt-2 text-[0.95rem] text-[var(--lp-muted)]">{c.desc}</p>
