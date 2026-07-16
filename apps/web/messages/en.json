@@ -725,5 +725,54 @@
     "duration": "Duration",
     "transcript": "Transcript",
     "recording": "Recording"
+  },
+  "landing": {
+    "nav": { "product": "Product", "industries": "Industries", "pricing": "Pricing", "faq": "FAQ", "login": "Log in", "cta": "Get started" },
+    "hero": {
+      "title1": "Better service.",
+      "title2": "In your customer's language.",
+      "sub": "Replyra answers your customers on Telegram, Instagram and your website. In Uzbek, Russian and English. Instantly, 24/7.",
+      "ctaPrimary": "Start for free",
+      "ctaSecondary": "Watch demo",
+      "chatUserMeta": "Customer · 21:47",
+      "chatUser": "Ertaga soat nechada ochilasizlar? Buyurtmani olib ketmoqchiman",
+      "agentName": "Replyra Agent",
+      "chatAgent": "Ertaga 9:00 dan ochigmiz! Buyurtmangiz №4821 tayyor. Qulay vaqtni tanlang:",
+      "slot1": "9:00", "slot2": "11:30", "slot3": "14:00",
+      "imageAlt": "Shop assistant taking a payment at the till"
+    },
+    "trust": { "label": "Trusted by teams at" },
+    "industries": {
+      "title": "One agent. Thousands of conversations in your industry",
+      "sub": "Replyra handles the routine in retail, delivery and services, leaving people the work that matters.",
+      "agentLabel": "Agent replies",
+      "retail": { "title": "Stores and e-commerce", "desc": "Order status, stock, returns. No message backlog.", "chip": "Ha, XL o‘lchami bor. Yetkazib berish ertaga." },
+      "delivery": { "title": "Food and courier services", "desc": "Order intake and courier tracking right in the chat.", "chip": "Courier arrives in 12 minutes. Tracking link →" },
+      "services": { "title": "Clinics, salons, education", "desc": "Booking, rescheduling, reminders. The calendar fills itself.", "chip": "Ertaga 11:30 bo‘sh. Yozib qo‘yaymi?" }
+    },
+    "how": {
+      "title": "Three steps to a working agent",
+      "sub": "From sign-up to the first customer reply, faster than cooking plov.",
+      "s1t": "Upload your knowledge", "s1d": "Price list, FAQ, catalog as a file or link. The agent learns it in minutes.",
+      "s2t": "Shape its character", "s2d": "Tone, languages, operator escalation rules. Not a single line of code.",
+      "s3t": "Connect channels", "s3d": "Telegram, Instagram, website. The agent replies everywhere at once, 24/7."
+    },
+    "product": {
+      "title": "Inside: studio, knowledge, channels",
+      "sub": "Everything you need to launch and control the agent, in one interface.",
+      "studio": "Prompt Studio: the agent's character and rules",
+      "knowledge": "Knowledge base: documents and catalogs",
+      "channels": "Channels: Telegram, Instagram, widget"
+    },
+    "metrics": {
+      "m1v": "99.2%", "m1k": "of questions closed by the agent without an operator",
+      "m2v": "<1 sec", "m2k": "average time to first reply",
+      "m3v": "3 languages", "m3k": "Uzbek, Russian and English out of the box"
+    },
+    "finalCta": {
+      "title": "Your customers are already texting. Let Replyra answer",
+      "sub": "Launch in 15 minutes. No card needed, cancel anytime.",
+      "button": "Start for free"
+    }
   }
 }
