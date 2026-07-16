@@ -282,3 +282,13 @@ body {
   color: var(--lp-ink);
 }
 .landing ::selection { background: var(--lp-ink); color: var(--lp-paper); }
+
+/* Типографика статей блога и легал-страниц */
+.prose-landing { font-size: 1.02rem; line-height: 1.75; color: var(--lp-ink); }
+.prose-landing h2 { margin: 2.2em 0 0.7em; font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
+.prose-landing h3 { margin: 1.8em 0 0.6em; font-size: 1.15rem; font-weight: 800; }
+.prose-landing p { margin: 0 0 1.1em; }
+.prose-landing ul, .prose-landing ol { margin: 0 0 1.1em; padding-left: 1.4em; }
+.prose-landing li { margin-bottom: 0.4em; }
+.prose-landing a { color: var(--lp-ink); font-weight: 700; text-decoration: none; border-bottom: 1.5px solid var(--lp-accent); }
+.prose-landing strong { font-weight: 800; }
