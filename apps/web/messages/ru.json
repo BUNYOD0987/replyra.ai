@@ -466,7 +466,11 @@
     "product": "Продукт",
     "company": "Компания",
     "legal": "Документы",
-    "rights": "Все права защищены"
+    "rights": "Все права защищены",
+    "themeLabel": "Тема",
+    "themeSystem": "Системная",
+    "themeLight": "Светлая",
+    "themeDark": "Тёмная"
   },
   "footerNav": {
     "industries": "Отрасли",
