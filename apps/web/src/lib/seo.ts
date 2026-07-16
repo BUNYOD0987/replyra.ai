@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { routing } from "@/i18n/routing";
 import { CONTACTS } from "@/lib/contacts";
 
-export const SITE_URL = "https://linza.uz";
+export const SITE_URL = "https://replyra.ai";
 export const SITE_NAME = "Replyra.AI";
 
 const OG_LOCALES: Record<string, string> = {

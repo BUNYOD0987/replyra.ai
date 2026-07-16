@@ -28,6 +28,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: APP_PATHS,
       })),
     ],
-    sitemap: "https://linza.uz/sitemap.xml",
+    sitemap: "https://replyra.ai/sitemap.xml",
   };
 }

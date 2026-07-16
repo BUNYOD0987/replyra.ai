@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { getPosts } from "@/lib/blog";
 
-const BASE = "https://linza.uz";
+const BASE = "https://replyra.ai";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
