@@ -1,46 +1,42 @@
-import type { Job } from "bullmq";
-import { and, eq } from "drizzle-orm";
-import { db, schema } from "@replyra/db";
-import { generateAgentReply } from "@replyra/ai";
+import { generateAgentReply } from "@replyra/ai"
+import { db, schema } from "@replyra/db"
 import {
-  getQueue,
-  QUEUE,
-  instagramInboundPayload,
   type InstagramOutboundPayload,
-} from "@replyra/queues";
+  QUEUE,
+  getQueue,
+  instagramInboundPayload,
+} from "@replyra/queues"
+import type { Job } from "bullmq"
+import { and, eq } from "drizzle-orm"
+import { syncLeadIfNew } from "../services/crm-sync"
 import {
   loadHistory,
   loadInstagramConversation,
   saveInstagramMessage,
-} from "../services/instagram-conversation";
-import { syncLeadIfNew } from "../services/crm-sync";
+} from "../services/instagram-conversation"
+import { isWithinQuota } from "../services/quota"
 
 /** Inbound Instagram DM → agent reply → persist → enqueue outbound.
  *  Mirrors telegram-inbound.worker.ts; only the channel + id fields differ. */
 export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
-  const d = instagramInboundPayload.parse(job.data);
+  const d = instagramInboundPayload.parse(job.data)
 
   const [agent] = await db
     .select()
     .from(schema.agents)
-    .where(
-      and(
-        eq(schema.agents.id, d.agentId),
-        eq(schema.agents.workspaceId, d.workspaceId),
-      ),
-    )
-    .limit(1);
-  if (!agent) return { ok: true }; // agent removed — drop the message
+    .where(and(eq(schema.agents.id, d.agentId), eq(schema.agents.workspaceId, d.workspaceId)))
+    .limit(1)
+  if (!agent) return { ok: true } // agent removed — drop the message
 
-  const conv = await loadInstagramConversation(
-    d.workspaceId,
-    d.agentId,
-    d.senderId,
-    d.senderName,
-  );
-  await saveInstagramMessage(conv.id, "user", d.text);
+  const conv = await loadInstagramConversation(d.workspaceId, d.agentId, d.senderId, d.senderName)
+  await saveInstagramMessage(conv.id, "user", d.text)
   // Best-effort CRM sync (idempotent — fires only on first message).
-  await syncLeadIfNew(conv, d.text);
+  await syncLeadIfNew(conv, d.text)
+
+  // Quota gate: stop before the costly AI call if the workspace is over its
+  // monthly allowance. The user message is already persisted — only the
+  // auto-reply is skipped.
+  if (!(await isWithinQuota(d.workspaceId))) return { ok: true }
 
   // Enable the knowledge tool only if the workspace has a ready source.
   const [kb] = await db
@@ -52,9 +48,9 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
         eq(schema.knowledgeSources.status, "ready"),
       ),
     )
-    .limit(1);
+    .limit(1)
 
-  const history = await loadHistory(conv.id);
+  const history = await loadHistory(conv.id)
   const reply = await generateAgentReply(
     {
       model: agent.model ?? undefined,
@@ -67,24 +63,27 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
       ragEnabled: Boolean(kb),
     },
     history,
-  );
+  )
 
   await saveInstagramMessage(conv.id, "assistant", reply.text, {
     tokensIn: reply.usage.inputTokens,
     tokensOut: reply.usage.outputTokens,
-  });
+  })
   await db.insert(schema.usageEvents).values({
     workspaceId: d.workspaceId,
     kind: "message",
-    qty: reply.usage.inputTokens + reply.usage.outputTokens,
-  });
+    // Quota meters by AI reply (1 per message), matching the plan copy
+    // ("xabar/oy"). Token totals are kept in messages.tokensIn/tokensOut
+    // for cost analytics and are NOT counted against the quota.
+    qty: 1,
+  })
 
   const out: InstagramOutboundPayload = {
     accountId: d.accountId,
     recipientId: d.senderId,
     conversationId: conv.id,
     text: reply.text,
-  };
-  await getQueue(QUEUE.instagramOutbound).add("outbound", out);
-  return { ok: true };
+  }
+  await getQueue(QUEUE.instagramOutbound).add("outbound", out)
+  return { ok: true }
 }

@@ -1,88 +1,91 @@
-import { and, eq } from "drizzle-orm";
-import { db, schema } from "@replyra/db";
-import type { InstagramAccount } from "@replyra/db/schema";
-import {
-  decryptSecret,
-  encryptSecret,
-  generateWebhookSecret,
-} from "@replyra/shared";
+import { db, schema } from "@replyra/db"
+import type { InstagramAccount } from "@replyra/db/schema"
+import { decryptSecret, encryptSecret, generateWebhookSecret } from "@replyra/shared"
+import { and, eq } from "drizzle-orm"
 import {
   META_GRAPH,
   META_OAUTH_REDIRECT_URL,
   buildMetaOAuthUrl,
+  exchangeForLongLivedToken,
   exchangeCodeForToken as metaExchange,
-} from "./meta";
+} from "./meta"
 
 export class InstagramError extends Error {
   constructor(public code: string) {
-    super(code);
-    this.name = "InstagramError";
+    super(code)
+    this.name = "InstagramError"
   }
 }
 
 /* ── OAuth (delegates to the shared Meta service) ───────────────── */
 
-const IG_SCOPES =
-  "pages_show_list,instagram_basic,instagram_manage_messages,pages_messaging";
+const IG_SCOPES = "pages_show_list,instagram_basic,instagram_manage_messages,pages_messaging"
 
 /** Build the Facebook OAuth authorize URL for Instagram. `state` embeds the
  *  workspaceId so the callback can scope the new account. */
 export function buildOAuthUrl(_workspaceId: string, state: string): string {
-  return buildMetaOAuthUrl(IG_SCOPES, META_OAUTH_REDIRECT_URL, state);
+  return buildMetaOAuthUrl(IG_SCOPES, META_OAUTH_REDIRECT_URL, state)
 }
 
+/** Exchange the OAuth code for a LONG-lived user token (~60 days).
+ *  Wraps the two-step exchange: code → short-lived → long-lived. */
 export async function exchangeCodeForToken(code: string): Promise<{
-  accessToken: string;
+  accessToken: string
 }> {
   try {
-    return await metaExchange(code, META_OAUTH_REDIRECT_URL);
+    const { accessToken: shortLived } = await metaExchange(code, META_OAUTH_REDIRECT_URL)
+    // Upgrade to long-lived so the stored Page token doesn't expire in ~1h.
+    const longLived = await exchangeForLongLivedToken(shortLived)
+    return { accessToken: longLived }
   } catch {
-    throw new InstagramError("token_exchange_failed");
+    throw new InstagramError("token_exchange_failed")
   }
 }
 
 /** List the Pages the user manages, with their connected IG business account. */
 type PageWithIg = {
-  id: string;
-  name: string;
-  access_token: string;
-  instagram_business_account?: { id: string; username?: string };
-};
+  id: string
+  name: string
+  access_token: string
+  instagram_business_account?: { id: string; username?: string }
+}
 
-export async function listPagesWithInstagram(
-  userAccessToken: string,
-): Promise<Array<{
-  pageId: string;
-  pageName: string;
-  pageAccessToken: string;
-  igUserId: string;
-  igUsername: string | null;
-}>> {
-  const url = `${META_GRAPH}/me/accounts?fields=id,name,access_token,instagram_business_account{id,username}&access_token=${userAccessToken}`;
-  const res = await fetch(url).then((r) => r.json()).catch(() => ({ error: true }));
+export async function listPagesWithInstagram(userAccessToken: string): Promise<
+  Array<{
+    pageId: string
+    pageName: string
+    pageAccessToken: string
+    igUserId: string
+    igUsername: string | null
+  }>
+> {
+  const url = `${META_GRAPH}/me/accounts?fields=id,name,access_token,instagram_business_account{id,username}&access_token=${userAccessToken}`
+  const res = await fetch(url)
+    .then((r) => r.json())
+    .catch(() => ({ error: true }))
   if ("error" in res || !res.data) {
-    throw new InstagramError("pages_fetch_failed");
+    throw new InstagramError("pages_fetch_failed")
   }
-  const pages = res.data as PageWithIg[];
+  const pages = res.data as PageWithIg[]
   // Only Pages that have a linked IG business account can receive/send DMs.
   return pages
-    .filter((p) => p.instagram_business_account?.id)
+    .filter(
+      (p): p is PageWithIg & { instagram_business_account: { id: string; username?: string } } =>
+        Boolean(p.instagram_business_account?.id),
+    )
     .map((p) => ({
       pageId: p.id,
       pageName: p.name,
       pageAccessToken: p.access_token,
-      igUserId: p.instagram_business_account!.id,
-      igUsername: p.instagram_business_account!.username ?? null,
-    }));
+      igUserId: p.instagram_business_account.id,
+      igUsername: p.instagram_business_account.username ?? null,
+    }))
 }
 
 /* ── Subscription (enable webhook on the Page) ──────────────────── */
 
 /** Subscribe the App to the Page so Meta delivers message webhooks. */
-export async function subscribeAppToPage(
-  pageId: string,
-  pageAccessToken: string,
-): Promise<void> {
+export async function subscribeAppToPage(pageId: string, pageAccessToken: string): Promise<void> {
   const res = await fetch(`${META_GRAPH}/${pageId}/subscribed_apps`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -92,9 +95,9 @@ export async function subscribeAppToPage(
     }),
   })
     .then((r) => r.json())
-    .catch(() => ({ error: true }));
+    .catch(() => ({ error: true }))
   if ("error" in res || res.success === false) {
-    throw new InstagramError("subscribe_failed");
+    throw new InstagramError("subscribe_failed")
   }
 }
 
@@ -110,14 +113,12 @@ export async function connectAccount(
   igUserId: string,
   igUsername: string | null,
 ): Promise<InstagramAccount> {
-  const me = await fetch(
-    `${META_GRAPH}/${pageId}?fields=id,name&access_token=${pageAccessToken}`,
-  )
+  const me = await fetch(`${META_GRAPH}/${pageId}?fields=id,name&access_token=${pageAccessToken}`)
     .then((r) => r.json())
-    .catch(() => ({ error: true }));
-  if ("error" in me || !me.id) throw new InstagramError("invalid_token");
+    .catch(() => ({ error: true }))
+  if ("error" in me || !me.id) throw new InstagramError("invalid_token")
 
-  await subscribeAppToPage(pageId, pageAccessToken);
+  await subscribeAppToPage(pageId, pageAccessToken)
 
   const [row] = await db
     .insert(schema.instagramAccounts)
@@ -131,24 +132,20 @@ export async function connectAccount(
       verifyToken: generateWebhookSecret(),
       status: "active",
     })
-    .returning();
-  return row;
+    .returning()
+  return row
 }
 
-export async function listAccounts(
-  workspaceId: string,
-): Promise<InstagramAccount[]> {
+export async function listAccounts(workspaceId: string): Promise<InstagramAccount[]> {
   return db
     .select()
     .from(schema.instagramAccounts)
-    .where(eq(schema.instagramAccounts.workspaceId, workspaceId));
+    .where(eq(schema.instagramAccounts.workspaceId, workspaceId))
 }
 
 /** Used by the webhook to resolve which workspace+agent an incoming DM belongs
  *  to. Meta routes by the recipient IG user id. */
-export async function getAccountByIgUserId(
-  igUserId: string,
-): Promise<InstagramAccount | null> {
+export async function getAccountByIgUserId(igUserId: string): Promise<InstagramAccount | null> {
   const rows = await db
     .select()
     .from(schema.instagramAccounts)
@@ -158,14 +155,11 @@ export async function getAccountByIgUserId(
         eq(schema.instagramAccounts.status, "active"),
       ),
     )
-    .limit(1);
-  return rows[0] ?? null;
+    .limit(1)
+  return rows[0] ?? null
 }
 
-export async function deleteAccount(
-  workspaceId: string,
-  accountId: string,
-): Promise<void> {
+export async function deleteAccount(workspaceId: string, accountId: string): Promise<void> {
   const [row] = await db
     .select()
     .from(schema.instagramAccounts)
@@ -175,13 +169,13 @@ export async function deleteAccount(
         eq(schema.instagramAccounts.workspaceId, workspaceId),
       ),
     )
-    .limit(1);
-  if (!row) return;
+    .limit(1)
+  if (!row) return
   // Best-effort unsubscribe; ignore failures (token may already be revoked).
-  const token = decryptSecret(row.accessTokenEncrypted);
+  const token = decryptSecret(row.accessTokenEncrypted)
   await fetch(`${META_GRAPH}/${row.pageId}/subscribed_apps?access_token=${token}`, {
     method: "DELETE",
-  }).catch(() => {});
+  }).catch(() => {})
   await db
     .delete(schema.instagramAccounts)
     .where(
@@ -189,5 +183,5 @@ export async function deleteAccount(
         eq(schema.instagramAccounts.id, accountId),
         eq(schema.instagramAccounts.workspaceId, workspaceId),
       ),
-    );
+    )
 }

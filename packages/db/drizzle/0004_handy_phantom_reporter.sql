@@ -1,40 +1,18 @@
-CREATE TABLE "instagram_accounts" (
+CREATE TABLE "checkout_sessions" (
 	"id" text PRIMARY KEY NOT NULL,
 	"workspace_id" text NOT NULL,
-	"agent_id" text,
-	"ig_user_id" text NOT NULL,
-	"ig_username" text,
-	"page_id" text NOT NULL,
-	"access_token_encrypted" text NOT NULL,
-	"verify_token" text NOT NULL,
-	"status" text DEFAULT 'active' NOT NULL,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+	"plan_id" text NOT NULL,
+	"provider" text NOT NULL,
+	"amount" integer NOT NULL,
+	"status" text DEFAULT 'pending' NOT NULL,
+	"expires_at" timestamp with time zone NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "whatsapp_accounts" (
-	"id" text PRIMARY KEY NOT NULL,
-	"workspace_id" text NOT NULL,
-	"agent_id" text,
-	"waba_phone_number_id" text NOT NULL,
-	"display_phone_number" text,
-	"waba_id" text,
-	"access_token_encrypted" text NOT NULL,
-	"verify_token" text NOT NULL,
-	"status" text DEFAULT 'active' NOT NULL,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
-);
---> statement-breakpoint
-CREATE TABLE "bitrix24_connections" (
-	"id" text PRIMARY KEY NOT NULL,
-	"workspace_id" text NOT NULL,
-	"agent_id" text,
-	"portal_url" text NOT NULL,
-	"webhook_url_encrypted" text NOT NULL,
-	"status" text DEFAULT 'active' NOT NULL,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+CREATE TABLE "telegram_outbound_sends" (
+	"job_id" text PRIMARY KEY NOT NULL,
+	"conversation_id" text,
+	"sent_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "voice_agents" (
@@ -67,27 +45,14 @@ CREATE TABLE "voice_calls" (
 	"ended_at" timestamp with time zone
 );
 --> statement-breakpoint
-ALTER TABLE "messages" DROP CONSTRAINT "messages_dedupe_key_unique";--> statement-breakpoint
-DROP INDEX "conversations_workspace_idx";--> statement-breakpoint
-DROP INDEX "conversations_agent_channel_chat_idx";--> statement-breakpoint
-DROP INDEX "messages_conversation_created_idx";--> statement-breakpoint
-ALTER TABLE "conversations" ADD COLUMN "crm_lead_id" text;--> statement-breakpoint
-ALTER TABLE "instagram_accounts" ADD CONSTRAINT "instagram_accounts_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "instagram_accounts" ADD CONSTRAINT "instagram_accounts_agent_id_agents_id_fk" FOREIGN KEY ("agent_id") REFERENCES "public"."agents"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "whatsapp_accounts" ADD CONSTRAINT "whatsapp_accounts_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "whatsapp_accounts" ADD CONSTRAINT "whatsapp_accounts_agent_id_agents_id_fk" FOREIGN KEY ("agent_id") REFERENCES "public"."agents"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "bitrix24_connections" ADD CONSTRAINT "bitrix24_connections_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "bitrix24_connections" ADD CONSTRAINT "bitrix24_connections_agent_id_agents_id_fk" FOREIGN KEY ("agent_id") REFERENCES "public"."agents"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "voice_agents" ADD CONSTRAINT "voice_agents_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "checkout_sessions" ADD CONSTRAINT "checkout_sessions_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "voice_agents" ADD CONSTRAINT "voice_agents_workspace_id_workspaces_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "voice_agents" ADD CONSTRAINT "voice_agents_agent_id_agents_id_fk" FOREIGN KEY ("agent_id") REFERENCES "public"."agents"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "voice_calls" ADD CONSTRAINT "voice_calls_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "voice_calls" ADD CONSTRAINT "voice_calls_agent_id_agents_id_fk" FOREIGN KEY ("agent_id") REFERENCES "public"."agents"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-CREATE UNIQUE INDEX "instagram_accounts_ws_ig_unique" ON "instagram_accounts" USING btree ("workspace_id","ig_user_id");--> statement-breakpoint
-CREATE UNIQUE INDEX "whatsapp_accounts_ws_phone_unique" ON "whatsapp_accounts" USING btree ("workspace_id","waba_phone_number_id");--> statement-breakpoint
-CREATE UNIQUE INDEX "bitrix24_connections_ws_unique" ON "bitrix24_connections" USING btree ("workspace_id");--> statement-breakpoint
+CREATE INDEX "checkout_sessions_lookup_idx" ON "checkout_sessions" USING btree ("workspace_id","plan_id","provider","status");--> statement-breakpoint
 CREATE INDEX "voice_agents_workspace_idx" ON "voice_agents" USING btree ("workspace_id");--> statement-breakpoint
 CREATE INDEX "voice_agents_agent_idx" ON "voice_agents" USING btree ("agent_id");--> statement-breakpoint
 CREATE INDEX "voice_calls_workspace_idx" ON "voice_calls" USING btree ("workspace_id");--> statement-breakpoint
 CREATE INDEX "voice_calls_agent_idx" ON "voice_calls" USING btree ("agent_id");--> statement-breakpoint
-CREATE INDEX "voice_calls_vapi_idx" ON "voice_calls" USING btree ("vapi_call_id");--> statement-breakpoint
-ALTER TABLE "messages" DROP COLUMN "dedupe_key";
+CREATE INDEX "voice_calls_vapi_idx" ON "voice_calls" USING btree ("vapi_call_id");

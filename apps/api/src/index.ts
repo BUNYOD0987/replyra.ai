@@ -1,33 +1,33 @@
-import { Elysia } from "elysia";
-import { cors } from "@elysiajs/cors";
-import { openapi } from "@elysiajs/openapi";
-import { authPlugin } from "./modules/auth/plugin";
-import { agentsModule } from "./modules/agents";
-import { metricsModule } from "./modules/metrics";
-import { workflowsModule } from "./modules/workflows";
-import { chatModule } from "./modules/chat";
-import { telegramModule } from "./modules/telegram";
-import { instagramModule } from "./modules/instagram";
-import { whatsappModule } from "./modules/whatsapp";
-import { bitrix24Module } from "./modules/bitrix24";
-import { knowledgeModule } from "./modules/knowledge";
-import { billingModule } from "./modules/billing";
-import { paymeModule } from "./modules/billing/payme";
-import { clickModule } from "./modules/billing/click";
-import { voiceModule } from "./modules/voice";
-import { adminBoard } from "./modules/admin";
-import { auth } from "./lib/auth";
+import { cors } from "@elysiajs/cors"
+import { openapi } from "@elysiajs/openapi"
+import { Elysia } from "elysia"
+import { auth } from "./lib/auth"
+import { adminBoard } from "./modules/admin"
+import { agentsModule } from "./modules/agents"
+import { authPlugin } from "./modules/auth/plugin"
+import { billingModule } from "./modules/billing"
+import { clickModule } from "./modules/billing/click"
+import { paymeModule } from "./modules/billing/payme"
+import { bitrix24Module } from "./modules/bitrix24"
+import { chatModule } from "./modules/chat"
+import { instagramModule } from "./modules/instagram"
+import { knowledgeModule } from "./modules/knowledge"
+import { metricsModule } from "./modules/metrics"
+import { telegramModule } from "./modules/telegram"
+import { voiceModule } from "./modules/voice"
+import { whatsappModule } from "./modules/whatsapp"
+import { workflowsModule } from "./modules/workflows"
 
-const WEB_URL = process.env.WEB_URL ?? "http://localhost:3000";
-const PORT = Number(process.env.PORT ?? 3011);
+const WEB_URL = process.env.WEB_URL ?? "http://localhost:3000"
+const PORT = Number(process.env.PORT ?? 3002)
 
 function isAdminEmail(email: string | undefined): boolean {
-  if (!email) return false;
+  if (!email) return false
   const admins = (process.env.ADMIN_EMAILS ?? "")
     .split(",")
     .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-  return admins.includes(email.toLowerCase());
+    .filter(Boolean)
+  return admins.includes(email.toLowerCase())
 }
 
 const app = new Elysia()
@@ -53,17 +53,17 @@ const app = new Elysia()
   // ADMIN_EMAILS. onRequest runs before routing, so it covers Bull Board's own
   // scoped routes reliably.
   .onRequest(async ({ request, set }) => {
-    const { pathname } = new URL(request.url);
-    if (!pathname.startsWith("/admin/queues")) return;
-    if (request.method === "OPTIONS") return; // let CORS handle preflight
-    const session = await auth.api.getSession({ headers: request.headers });
+    const { pathname } = new URL(request.url)
+    if (!pathname.startsWith("/admin/queues")) return
+    if (request.method === "OPTIONS") return // let CORS handle preflight
+    const session = await auth.api.getSession({ headers: request.headers })
     if (!session) {
-      set.status = 401;
-      return { error: "unauthorized" };
+      set.status = 401
+      return { error: "unauthorized" }
     }
     if (!isAdminEmail(session.user.email)) {
-      set.status = 403;
-      return { error: "forbidden" };
+      set.status = 403
+      return { error: "forbidden" }
     }
   })
   .use(authPlugin)
@@ -82,18 +82,18 @@ const app = new Elysia()
   .use(voiceModule)
   .use(adminBoard)
   .onError(({ code, error, set }) => {
-    console.error(`[api] ${code}:`, error);
+    console.error(`[api] ${code}:`, error)
     if (error instanceof Error && error.message === "NO_WORKSPACE") {
-      set.status = 403;
-      return { error: "no_workspace" };
+      set.status = 403
+      return { error: "no_workspace" }
     }
-    set.status = 500;
-    return { error: "internal" };
+    set.status = 500
+    return { error: "internal" }
   })
-  .listen(PORT);
+  .listen(PORT)
 
-export type App = typeof app;
+export type App = typeof app
 
-console.log(`🚀 Replyra API on http://localhost:${app.server?.port}`);
-console.log(`   OpenAPI: http://localhost:${app.server?.port}/openapi`);
-console.log(`   CORS:    ${WEB_URL}`);
+console.log(`🚀 Replyra API on http://localhost:${app.server?.port}`)
+console.log(`   OpenAPI: http://localhost:${app.server?.port}/openapi`)
+console.log(`   CORS:    ${WEB_URL}`)

@@ -1,9 +1,9 @@
-import { betterAuth } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { db, schema } from "@replyra/db";
+import { db, schema } from "@replyra/db"
+import { betterAuth } from "better-auth"
+import { drizzleAdapter } from "better-auth/adapters/drizzle"
 
 if (!process.env.BETTER_AUTH_SECRET) {
-  throw new Error("BETTER_AUTH_SECRET is not set");
+  throw new Error("BETTER_AUTH_SECRET is not set")
 }
 
 export const auth = betterAuth({
@@ -11,7 +11,7 @@ export const auth = betterAuth({
     provider: "pg",
   }),
   secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.API_URL ?? "http://localhost:3011",
+  baseURL: process.env.API_URL ?? "http://localhost:3002",
   trustedOrigins: [
     process.env.WEB_URL ?? "http://localhost:3000",
     "http://localhost:3000",
@@ -63,16 +63,16 @@ export const auth = betterAuth({
               ownerId: user.id,
               plan: "free",
             })
-            .returning();
+            .returning()
           await db.insert(schema.workspaceMembers).values({
             workspaceId: workspace.id,
             userId: user.id,
             role: "owner",
-          });
+          })
         },
       },
     },
   },
-});
+})
 
-export type Auth = typeof auth;
+export type Auth = typeof auth

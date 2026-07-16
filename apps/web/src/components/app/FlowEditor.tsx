@@ -1,6 +1,6 @@
-"use client";
+"use client"
 
-import { useCallback, useRef, useState, useEffect, type KeyboardEvent } from "react";
+import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react"
 import ReactFlow, {
   Background,
   Controls,
@@ -15,28 +15,22 @@ import ReactFlow, {
   type Connection,
   type NodeTypes,
   type NodeProps,
-} from "reactflow";
-import "reactflow/dist/style.css";
-import { api } from "@/lib/api";
-import { useTranslations } from "next-intl";
-import { Save, Check, Loader2, Trash2 } from "lucide-react";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetFooter,
-} from "@/components/ui/sheet";
+} from "reactflow"
+import "reactflow/dist/style.css"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
+} from "@/components/ui/select"
+import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { Textarea } from "@/components/ui/textarea"
+import { api } from "@/lib/api"
+import { Check, Loader2, Save, Trash2 } from "lucide-react"
+import { useTranslations } from "next-intl"
 
 /* ── Node definitions (palette) ── */
 
@@ -51,28 +45,35 @@ const NODE_DEFS = [
   { type: "webhook", labelKey: "webhook", color: "muted", icon: "⇄" },
   { type: "handoff", labelKey: "handoff", color: "gold", icon: "☻" },
   { type: "finish", labelKey: "finish", color: "gold", icon: "✓" },
-] as const;
+] as const
 
 const colorMap: Record<string, { border: string; bg: string; text: string }> = {
   gold: { border: "#f2c661", bg: "rgba(242,198,97,0.08)", text: "#f2c661" },
   lapis: { border: "#2d7dd2", bg: "rgba(45,125,210,0.08)", text: "#4ba3ff" },
   muted: { border: "rgba(245,239,224,0.12)", bg: "rgba(255,255,255,0.02)", text: "#8993ab" },
-};
+}
 
 /* ── Node data model ── */
 
 type NodeData = {
-  label: string;
-  nodeType: string;
-  config?: Record<string, string>;
-};
+  label: string
+  nodeType: string
+  config?: Record<string, string>
+}
 
 /* ── Which config fields each node type shows in the edit panel ── */
 
-const CONFIG_FIELDS: Record<string, { key: string; type: "textarea" | "input" | "select" | "number"; options?: string[] }[]> = {
+const CONFIG_FIELDS: Record<
+  string,
+  { key: string; type: "textarea" | "input" | "select" | "number"; options?: string[] }[]
+> = {
   ai: [
     { key: "prompt", type: "textarea" },
-    { key: "model", type: "select", options: ["gemini-2.5-flash", "gemini-2.5-pro", "gpt-4o-mini"] },
+    {
+      key: "model",
+      type: "select",
+      options: ["gemini-2.5-flash", "gemini-2.5-pro", "gpt-4o-mini"],
+    },
   ],
   message: [{ key: "text", type: "textarea" }],
   condition: [{ key: "expression", type: "input" }],
@@ -87,14 +88,14 @@ const CONFIG_FIELDS: Record<string, { key: string; type: "textarea" | "input" | 
   ],
   webhook: [{ key: "url", type: "input" }],
   handoff: [{ key: "department", type: "input" }],
-};
+}
 
 /* ── Custom node renderer ── */
 
 function CustomNode({ data, selected }: NodeProps) {
-  const d = data as NodeData;
-  const def = NODE_DEFS.find((n) => n.type === d.nodeType);
-  const c = def ? colorMap[def.color] : colorMap.muted;
+  const d = data as NodeData
+  const def = NODE_DEFS.find((n) => n.type === d.nodeType)
+  const c = def ? colorMap[def.color] : colorMap.muted
   return (
     <div
       style={{
@@ -108,10 +109,10 @@ function CustomNode({ data, selected }: NodeProps) {
       <span className="text-sm">{def?.icon}</span>
       {d.label}
     </div>
-  );
+  )
 }
 
-const nodeTypes: NodeTypes = { custom: CustomNode };
+const nodeTypes: NodeTypes = { custom: CustomNode }
 
 /* ── Main component ── */
 
@@ -120,51 +121,51 @@ export default function FlowEditor({
   initialNodes,
   initialEdges,
 }: {
-  agentId: string;
-  initialNodes: Node[];
-  initialEdges: Edge[];
+  agentId: string
+  initialNodes: Node[]
+  initialEdges: Edge[]
 }) {
-  const t = useTranslations("workflowB");
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const t = useTranslations("workflowB")
+  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
+  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle")
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Node edit panel state
-  const [editNodeId, setEditNodeId] = useState<string | null>(null);
-  const editNode = nodes.find((n) => n.id === editNodeId) ?? null;
+  const [editNodeId, setEditNodeId] = useState<string | null>(null)
+  const editNode = nodes.find((n) => n.id === editNodeId) ?? null
 
   // ReactFlow hooks for node deletion
-  const { getNode, getEdges, deleteElements } = useReactFlow();
+  const { getNode, getEdges, deleteElements } = useReactFlow()
 
   const onConnect = useCallback(
     (params: Connection) => setEdges((eds) => addEdge({ ...params, animated: true }, eds)),
-    [setEdges]
-  );
+    [setEdges],
+  )
 
   // Autosave (debounced) on change
   const triggerSave = useCallback(() => {
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    setSaveState("saving");
+    if (saveTimer.current) clearTimeout(saveTimer.current)
+    setSaveState("saving")
     saveTimer.current = setTimeout(async () => {
       try {
         await api.workflows.post({
           agentId,
           nodesJson: JSON.stringify(nodes),
           edgesJson: JSON.stringify(edges),
-        });
-        setSaveState("saved");
-        setTimeout(() => setSaveState("idle"), 1500);
+        })
+        setSaveState("saved")
+        setTimeout(() => setSaveState("idle"), 1500)
       } catch {
-        setSaveState("idle");
+        setSaveState("idle")
       }
-    }, 1000);
-  }, [agentId, nodes, edges]);
+    }, 1000)
+  }, [agentId, nodes, edges])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: triggerSave depends on nodes/edges via useCallback; including it would double-fire
   useEffect(() => {
-    triggerSave();
-  }, [nodes, edges]);
+    triggerSave()
+  }, [nodes, edges])
 
   function addNode(type: string, labelKey: string) {
     const newNode: Node = {
@@ -172,12 +173,12 @@ export default function FlowEditor({
       type: "custom",
       position: { x: Math.random() * 250 + 50, y: Math.random() * 250 + 50 },
       data: { label: t(`nodes.${labelKey}`), nodeType: type },
-    };
-    setNodes((nds) => [...nds, newNode]);
+    }
+    setNodes((nds) => [...nds, newNode])
   }
 
   function manualSave() {
-    setSaveState("saving");
+    setSaveState("saving")
     api.workflows
       .post({
         agentId,
@@ -185,21 +186,21 @@ export default function FlowEditor({
         edgesJson: JSON.stringify(edges),
       })
       .then(() => {
-        setSaveState("saved");
-        setTimeout(() => setSaveState("idle"), 1500);
-      });
+        setSaveState("saved")
+        setTimeout(() => setSaveState("idle"), 1500)
+      })
   }
 
   // Delete selected node + connected edges
   function deleteSelectedNode() {
-    if (!editNodeId) return;
-    const node = getNode(editNodeId);
-    if (!node) return;
-    const connectedEdges = getConnectedEdges([node], edges);
-    const edgeIds = new Set(connectedEdges.map((e) => e.id));
-    setEdges((eds) => eds.filter((e) => !edgeIds.has(e.id)));
-    setNodes((nds) => nds.filter((n) => n.id !== editNodeId));
-    setEditNodeId(null);
+    if (!editNodeId) return
+    const node = getNode(editNodeId)
+    if (!node) return
+    const connectedEdges = getConnectedEdges([node], edges)
+    const edgeIds = new Set(connectedEdges.map((e) => e.id))
+    setEdges((eds) => eds.filter((e) => !edgeIds.has(e.id)))
+    setNodes((nds) => nds.filter((n) => n.id !== editNodeId))
+    setEditNodeId(null)
   }
 
   // Update node config from edit panel
@@ -218,21 +219,25 @@ export default function FlowEditor({
                 },
               },
             }
-          : n
-      )
-    );
+          : n,
+      ),
+    )
   }
 
   // Keyboard delete
   function onKeyDown(e: KeyboardEvent) {
     if ((e.key === "Delete" || e.key === "Backspace") && editNodeId) {
       // Don't intercept if focus is in an input/textarea
-      const target = e.target as HTMLElement;
-      if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT") {
-        return;
+      const target = e.target as HTMLElement
+      if (
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT"
+      ) {
+        return
       }
-      e.preventDefault();
-      deleteSelectedNode();
+      e.preventDefault()
+      deleteSelectedNode()
     }
   }
 
@@ -245,7 +250,8 @@ export default function FlowEditor({
         </p>
         <div className="grid grid-cols-2 gap-2">
           {NODE_DEFS.map((n) => (
-            <button type="button"
+            <button
+              type="button"
               key={n.type}
               onClick={() => addNode(n.type, n.labelKey)}
               style={{ borderColor: colorMap[n.color].border, color: colorMap[n.color].text }}
@@ -259,7 +265,10 @@ export default function FlowEditor({
       </div>
 
       {/* Canvas */}
-      <div className="rounded-2xl border bg-card shadow-xs overflow-hidden relative" onKeyDown={onKeyDown}>
+      <div
+        className="rounded-2xl border bg-card shadow-xs overflow-hidden relative"
+        onKeyDown={onKeyDown}
+      >
         <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
           {saveState === "saving" && (
             <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground bg-background/80 px-2.5 py-1 rounded-full">
@@ -271,7 +280,8 @@ export default function FlowEditor({
               <Check className="h-3 w-3" /> {t("saved")}
             </span>
           )}
-          <button type="button"
+          <button
+            type="button"
             onClick={manualSave}
             className="flex items-center gap-1.5 text-xs bg-primary text-primary-foreground px-3 py-1 rounded-full font-medium hover:bg-primary/90 transition-all duration-300"
           >
@@ -293,8 +303,8 @@ export default function FlowEditor({
           <Controls className="!bg-card !border-border" />
           <MiniMap
             nodeColor={(n) => {
-              const def = NODE_DEFS.find((d) => d.type === (n.data as NodeData)?.nodeType);
-              return def ? colorMap[def.color].border : "#8993ab";
+              const def = NODE_DEFS.find((d) => d.type === (n.data as NodeData)?.nodeType)
+              return def ? colorMap[def.color].border : "#8993ab"
             }}
             maskColor="rgba(0,0,0,0.4)"
             className="!bg-card !border-border !rounded-lg"
@@ -303,7 +313,12 @@ export default function FlowEditor({
       </div>
 
       {/* Node Edit Panel — right Sheet */}
-      <Sheet open={!!editNode} onOpenChange={(open) => { if (!open) setEditNodeId(null); }}>
+      <Sheet
+        open={!!editNode}
+        onOpenChange={(open) => {
+          if (!open) setEditNodeId(null)
+        }}
+      >
         <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
           {editNode && (
             <>
@@ -317,9 +332,9 @@ export default function FlowEditor({
               <div className="px-4 py-4 space-y-4">
                 {/* Label — shown for ALL node types */}
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  <span className="block text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     {t("label")}
-                  </label>
+                  </span>
                   <Input
                     value={(editNode.data as NodeData).label}
                     onChange={(e) => updateNodeConfig(editNode.id, { label: e.target.value })}
@@ -328,18 +343,20 @@ export default function FlowEditor({
 
                 {/* Type-specific config fields */}
                 {CONFIG_FIELDS[(editNode.data as NodeData).nodeType]?.map((field) => {
-                  const nodeData = editNode.data as NodeData;
-                  const val = nodeData.config?.[field.key] ?? "";
+                  const nodeData = editNode.data as NodeData
+                  const val = nodeData.config?.[field.key] ?? ""
                   return (
                     <div key={field.key} className="space-y-1.5">
-                      <label className="block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                      <span className="block text-xs font-medium uppercase tracking-wider text-muted-foreground">
                         {t(`fields.${field.key}` as never)}
-                      </label>
+                      </span>
                       {field.type === "textarea" && (
                         <Textarea
                           value={val}
                           onChange={(e) =>
-                            updateNodeConfig(editNode.id, { config: { [field.key]: e.target.value } })
+                            updateNodeConfig(editNode.id, {
+                              config: { [field.key]: e.target.value },
+                            })
                           }
                           rows={4}
                         />
@@ -348,7 +365,9 @@ export default function FlowEditor({
                         <Input
                           value={val}
                           onChange={(e) =>
-                            updateNodeConfig(editNode.id, { config: { [field.key]: e.target.value } })
+                            updateNodeConfig(editNode.id, {
+                              config: { [field.key]: e.target.value },
+                            })
                           }
                         />
                       )}
@@ -357,7 +376,9 @@ export default function FlowEditor({
                           type="number"
                           value={val}
                           onChange={(e) =>
-                            updateNodeConfig(editNode.id, { config: { [field.key]: e.target.value } })
+                            updateNodeConfig(editNode.id, {
+                              config: { [field.key]: e.target.value },
+                            })
                           }
                         />
                       )}
@@ -381,16 +402,12 @@ export default function FlowEditor({
                         </Select>
                       )}
                     </div>
-                  );
+                  )
                 })}
               </div>
 
               <SheetFooter className="flex-row gap-2">
-                <Button
-                  variant="destructive"
-                  onClick={deleteSelectedNode}
-                  className="gap-1.5"
-                >
+                <Button variant="destructive" onClick={deleteSelectedNode} className="gap-1.5">
                   <Trash2 className="h-4 w-4" />
                   {t("delete")}
                 </Button>
@@ -403,5 +420,5 @@ export default function FlowEditor({
         </SheetContent>
       </Sheet>
     </div>
-  );
+  )
 }

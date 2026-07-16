@@ -1,45 +1,45 @@
-import type { Job } from "bullmq";
-import { and, eq } from "drizzle-orm";
-import { db, schema } from "@replyra/db";
-import { generateAgentReply } from "@replyra/ai";
+import { generateAgentReply } from "@replyra/ai"
+import { db, schema } from "@replyra/db"
 import {
-  getQueue,
   QUEUE,
-  telegramInboundPayload,
   type TelegramOutboundPayload,
-} from "@replyra/queues";
+  getQueue,
+  telegramInboundPayload,
+} from "@replyra/queues"
+import type { Job } from "bullmq"
+import { and, eq } from "drizzle-orm"
+import { syncLeadIfNew } from "../services/crm-sync"
+import { isWithinQuota } from "../services/quota"
 import {
   loadHistory,
   loadTelegramConversation,
   saveTelegramMessage,
-} from "../services/telegram-conversation";
-import { syncLeadIfNew } from "../services/crm-sync";
+} from "../services/telegram-conversation"
 
 /** Inbound Telegram message → agent reply → persist → enqueue outbound. */
 export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
-  const d = telegramInboundPayload.parse(job.data);
+  const d = telegramInboundPayload.parse(job.data)
+  // Job-scoped dedupe keys make every write idempotent under BullMQ retries.
+  const jobKey = `tg-in:${job.id}`
 
   const [agent] = await db
     .select()
     .from(schema.agents)
-    .where(
-      and(
-        eq(schema.agents.id, d.agentId),
-        eq(schema.agents.workspaceId, d.workspaceId),
-      ),
-    )
-    .limit(1);
-  if (!agent) return { ok: true }; // agent removed — drop the message
+    .where(and(eq(schema.agents.id, d.agentId), eq(schema.agents.workspaceId, d.workspaceId)))
+    .limit(1)
+  if (!agent) return { ok: true } // agent removed — drop the message
 
-  const conv = await loadTelegramConversation(
-    d.workspaceId,
-    d.agentId,
-    d.chatId,
-    d.contactName,
-  );
-  await saveTelegramMessage(conv.id, "user", d.text);
+  const conv = await loadTelegramConversation(d.workspaceId, d.agentId, d.chatId, d.contactName)
+  await saveTelegramMessage(conv.id, "user", d.text, {
+    dedupeKey: `${jobKey}:user`,
+  })
   // Best-effort CRM sync (idempotent — fires only on first message).
-  await syncLeadIfNew(conv, d.text);
+  await syncLeadIfNew(conv, d.text)
+
+  // Quota gate: stop before the costly AI call if the workspace is over its
+  // monthly allowance. The user message is already persisted, so the lead and
+  // history are not lost — only the auto-reply is skipped.
+  if (!(await isWithinQuota(d.workspaceId))) return { ok: true }
 
   // Enable the knowledge tool only if the workspace has a ready source.
   const [kb] = await db
@@ -51,9 +51,9 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
         eq(schema.knowledgeSources.status, "ready"),
       ),
     )
-    .limit(1);
+    .limit(1)
 
-  const history = await loadHistory(conv.id);
+  const history = await loadHistory(conv.id)
   const reply = await generateAgentReply(
     {
       model: agent.model ?? undefined,
@@ -66,24 +66,35 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
       ragEnabled: Boolean(kb),
     },
     history,
-  );
+  )
 
   await saveTelegramMessage(conv.id, "assistant", reply.text, {
     tokensIn: reply.usage.inputTokens,
     tokensOut: reply.usage.outputTokens,
-  });
-  await db.insert(schema.usageEvents).values({
-    workspaceId: d.workspaceId,
-    kind: "message",
-    qty: reply.usage.inputTokens + reply.usage.outputTokens,
-  });
+    dedupeKey: `${jobKey}:assistant`,
+  })
+  await db
+    .insert(schema.usageEvents)
+    .values({
+      workspaceId: d.workspaceId,
+      kind: "message",
+      // Quota meters by AI reply (1 per message), matching the plan copy
+      // ("xabar/oy"). Token totals are kept in messages.tokensIn/tokensOut
+      // for cost analytics and are NOT counted against the quota.
+      qty: 1,
+      dedupeKey: jobKey,
+    })
+    .onConflictDoNothing({ target: schema.usageEvents.dedupeKey })
 
   const out: TelegramOutboundPayload = {
     botId: d.botId,
     chatId: d.chatId,
     conversationId: conv.id,
     text: reply.text,
-  };
-  await getQueue(QUEUE.telegramOutbound).add("outbound", out);
-  return { ok: true };
+  }
+  // Deterministic jobId so a retried inbound job can't enqueue duplicate sends.
+  await getQueue(QUEUE.telegramOutbound).add("outbound", out, {
+    jobId: `in-${job.id}`,
+  })
+  return { ok: true }
 }

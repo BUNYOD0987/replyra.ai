@@ -1,8 +1,7 @@
-import { Elysia, t } from "elysia";
-import { getQueue, QUEUE, type InstagramInboundPayload } from "@replyra/queues";
-import { authPlugin } from "../auth/plugin";
-import { requireUserWorkspace } from "../../services/workspace";
+import { type InstagramInboundPayload, QUEUE, getQueue } from "@replyra/queues"
+import { Elysia, t } from "elysia"
 import {
+  InstagramError,
   buildOAuthUrl,
   connectAccount,
   deleteAccount,
@@ -10,9 +9,10 @@ import {
   getAccountByIgUserId,
   listAccounts,
   listPagesWithInstagram,
-  InstagramError,
-} from "../../services/instagram";
-import { verifyMetaSignature } from "../../services/meta";
+} from "../../services/instagram"
+import { verifyMetaSignature } from "../../services/meta"
+import { requireUserWorkspace } from "../../services/workspace"
+import { authPlugin } from "../auth/plugin"
 
 /**
  * Instagram channel — Meta Graph API (v21.0).
@@ -29,16 +29,19 @@ export const instagramModule = new Elysia({
   /* ── Public webhook (NO auth) — must be registered BEFORE authPlugin,
        whose .mount(better-auth) installs a sub-handler. ──────────── */
 
-  // GET: Meta's subscription verification handshake.
+  // GET: Meta's subscription verification handshake. Meta sends the app-level
+  // verify token configured in the FB dashboard — we must compare it, not just
+  // check it's truthy, or any caller could complete the subscription.
   .get(
     "/webhook",
     ({ query, set }) => {
-      const q = query as Record<string, string>;
-      if (q["hub.mode"] === "subscribe" && q["hub.verify_token"]) {
-        return q["hub.challenge"];
+      const q = query as Record<string, string>
+      const expected = process.env.META_VERIFY_TOKEN
+      if (q["hub.mode"] === "subscribe" && expected && q["hub.verify_token"] === expected) {
+        return q["hub.challenge"]
       }
-      set.status = 403;
-      return { error: "verification_failed" };
+      set.status = 403
+      return { error: "verification_failed" }
     },
     {
       query: t.Any(),
@@ -46,31 +49,33 @@ export const instagramModule = new Elysia({
     },
   )
 
-  // POST: incoming events from Meta. Signature checked before any parsing.
+  // POST: incoming events from Meta. Signature checked against the RAW request
+  // body (exact bytes Meta signed) — NOT a re-serialized JSON string, which
+  // can differ in key order/whitespace and fail HMAC verification.
   .post(
     "/webhook",
-    async ({ request, set, body }) => {
-      const sig = request.headers.get("x-hub-signature-256") ?? "";
-      const rawBody = JSON.stringify(body);
+    async ({ request, set }) => {
+      const sig = request.headers.get("x-hub-signature-256") ?? ""
+      const rawBody = await request.text()
       if (!verifyMetaSignature(rawBody, sig)) {
-        set.status = 401;
-        return { error: "bad_signature" };
+        set.status = 401
+        return { error: "bad_signature" }
       }
 
-      const payload = body as {
-        entry?: Array<{ messaging?: Array<MetaMessagingEvent> }>;
-      };
-      const entries = payload.entry ?? [];
+      const payload = JSON.parse(rawBody) as {
+        entry?: Array<{ messaging?: Array<MetaMessagingEvent> }>
+      }
+      const entries = payload.entry ?? []
       for (const entry of entries) {
-        const messages = entry.messaging ?? [];
+        const messages = entry.messaging ?? []
         for (const ev of messages) {
-          const text = ev.message?.text;
-          const recipientId = ev.recipient?.id;
-          const senderId = ev.sender?.id;
-          if (!text || !recipientId || !senderId) continue;
+          const text = ev.message?.text
+          const recipientId = ev.recipient?.id
+          const senderId = ev.sender?.id
+          if (!text || !recipientId || !senderId) continue
 
-          const account = await getAccountByIgUserId(recipientId);
-          if (!account || !account.agentId) continue;
+          const account = await getAccountByIgUserId(recipientId)
+          if (!account || !account.agentId) continue
 
           const inbound: InstagramInboundPayload = {
             accountId: account.id,
@@ -79,11 +84,11 @@ export const instagramModule = new Elysia({
             senderId,
             text,
             senderName: undefined,
-          };
-          await getQueue(QUEUE.instagramInbound).add("inbound", inbound);
+          }
+          await getQueue(QUEUE.instagramInbound).add("inbound", inbound)
         }
       }
-      return { received: true };
+      return { received: true }
     },
     {
       detail: { summary: "Instagram inbound webhook (Meta Graph API)" },
@@ -97,8 +102,8 @@ export const instagramModule = new Elysia({
   .get(
     "/accounts",
     async ({ user }) => {
-      const ws = await requireUserWorkspace(user.id);
-      return listAccounts(ws.id);
+      const ws = await requireUserWorkspace(user.id)
+      return listAccounts(ws.id)
     },
     { auth: true },
   )
@@ -107,11 +112,13 @@ export const instagramModule = new Elysia({
   .post(
     "/accounts",
     async ({ user, body }) => {
-      const ws = await requireUserWorkspace(user.id);
-      // state embeds workspaceId so the callback can scope the account.
-      const state = `${ws.id}:${crypto.randomUUID()}`;
-      const url = buildOAuthUrl(ws.id, state);
-      return { url };
+      const ws = await requireUserWorkspace(user.id)
+      // state embeds workspaceId AND agentId so the callback can bind the
+      // account to the selected agent. Format: "<wsId>:<agentId>:<nonce>".
+      const agentId = body.agentId ?? ""
+      const state = `${ws.id}:${agentId}:${crypto.randomUUID()}`
+      const url = buildOAuthUrl(ws.id, state)
+      return { url }
     },
     { auth: true, body: t.Object({ agentId: t.Optional(t.String()) }) },
   )
@@ -122,38 +129,38 @@ export const instagramModule = new Elysia({
   .get(
     "/oauth/callback",
     async ({ query, set }) => {
-      const code = query.code;
-      const state = query.state ?? "";
-      const workspaceId = state.split(":")[0];
+      const code = query.code
+      const state = query.state ?? ""
+      const [workspaceId, agentId] = state.split(":")
       if (!code || !workspaceId) {
-        set.status = 400;
-        return { error: "missing_code_or_state" };
+        set.status = 400
+        return { error: "missing_code_or_state" }
       }
       try {
-        const { accessToken } = await exchangeCodeForToken(code);
-        const pages = await listPagesWithInstagram(accessToken);
+        const { accessToken } = await exchangeCodeForToken(code)
+        const pages = await listPagesWithInstagram(accessToken)
         if (pages.length === 0) {
-          set.status = 400;
-          return { error: "no_instagram_business_account" };
+          set.status = 400
+          return { error: "no_instagram_business_account" }
         }
-        const p = pages[0];
+        const p = pages[0]
         await connectAccount(
           workspaceId,
-          null,
+          agentId || null,
           p.pageAccessToken,
           p.pageId,
           p.igUserId,
           p.igUsername,
-        );
+        )
         // Redirect back to the web integrations page on success.
-        const webUrl = process.env.WEB_URL ?? "http://localhost:3000";
-        set.redirect = `${webUrl}/uz/app/integrations?ig=connected`;
-        return;
+        const webUrl = process.env.WEB_URL ?? "http://localhost:3000"
+        set.redirect = `${webUrl}/uz/app/integrations?ig=connected`
+        return
       } catch (e) {
-        set.status = 400;
+        set.status = 400
         return {
           error: e instanceof InstagramError ? e.code : "oauth_failed",
-        };
+        }
       }
     },
     {
@@ -169,17 +176,17 @@ export const instagramModule = new Elysia({
   .delete(
     "/accounts/:id",
     async ({ user, params, set }) => {
-      const ws = await requireUserWorkspace(user.id);
-      await deleteAccount(ws.id, params.id);
-      set.status = 204;
+      const ws = await requireUserWorkspace(user.id)
+      await deleteAccount(ws.id, params.id)
+      set.status = 204
     },
     { auth: true, params: t.Object({ id: t.String() }) },
-  );
+  )
 
 /* ── Types ──────────────────────────────────────────────────────── */
 
 type MetaMessagingEvent = {
-  sender?: { id: string };
-  recipient?: { id: string };
-  message?: { text?: string };
-};
+  sender?: { id: string }
+  recipient?: { id: string }
+  message?: { text?: string }
+}
