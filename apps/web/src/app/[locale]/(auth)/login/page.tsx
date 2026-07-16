@@ -25,8 +25,8 @@ export default async function LoginPage({
 
   return (
     <div>
-      <span className="inline-flex items-center gap-2 rounded-full bg-[rgba(62,124,79,0.1)] px-3.5 py-1.5 text-[0.78rem] font-extrabold text-[#3E7C4F]">
-        <span className="h-[7px] w-[7px] rounded-full bg-[#3E7C4F]" />
+      <span className="inline-flex items-center gap-2 rounded-full bg-[var(--lp-success-bg)] px-3.5 py-1.5 text-[0.78rem] font-extrabold text-[var(--lp-success)]">
+        <span className="h-[7px] w-[7px] rounded-full bg-[var(--lp-success)]" />
         {t("glassChip")}
       </span>
       <h1 className="mt-3.5 text-[1.9rem] font-extrabold tracking-[-0.03em]">{t("loginTitle")}</h1>

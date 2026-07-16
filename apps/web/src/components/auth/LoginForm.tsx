@@ -51,7 +51,7 @@ export default function LoginForm() {
         onChange={(e) => setEmail(e.target.value)}
         required
         autoComplete="email"
-        className="h-auto rounded-[13px] border-[var(--lp-line)] bg-white px-[17px] py-3.5 text-[0.96rem] hover:border-[var(--lp-line)] focus:border-[var(--lp-ink)] focus:ring-[3px] focus:ring-[rgba(24,21,18,0.08)] focus:bg-white"
+        className="h-auto rounded-[13px] border-[var(--lp-line)] bg-[var(--lp-card)] px-[17px] py-3.5 text-[0.96rem] hover:border-[var(--lp-line)] focus:border-[var(--lp-ink)] focus:ring-[3px] focus:ring-[var(--lp-focus)] focus:bg-[var(--lp-card)]"
       />
       <FormField
         name="password"
@@ -62,11 +62,11 @@ export default function LoginForm() {
         onChange={(e) => setPassword(e.target.value)}
         required
         autoComplete="current-password"
-        className="h-auto rounded-[13px] border-[var(--lp-line)] bg-white px-[17px] py-3.5 text-[0.96rem] hover:border-[var(--lp-line)] focus:border-[var(--lp-ink)] focus:ring-[3px] focus:ring-[rgba(24,21,18,0.08)] focus:bg-white"
+        className="h-auto rounded-[13px] border-[var(--lp-line)] bg-[var(--lp-card)] px-[17px] py-3.5 text-[0.96rem] hover:border-[var(--lp-line)] focus:border-[var(--lp-ink)] focus:ring-[3px] focus:ring-[var(--lp-focus)] focus:bg-[var(--lp-card)]"
       />
 
       {error && (
-        <div className="rounded-xl border border-[#C4453A]/30 bg-[#C4453A]/[0.07] px-3.5 py-2.5 text-sm font-semibold text-[#A93226]">
+        <div className="rounded-xl border border-[var(--lp-error-border)] bg-[var(--lp-error-bg)] px-3.5 py-2.5 text-sm font-semibold text-[var(--lp-error)]">
           {error}
         </div>
       )}
