@@ -179,7 +179,10 @@
       "generic": "Something went wrong. Try again."
     },
     "passwordHint": "At least 8 characters",
-    "agree": "By continuing, you agree to the terms of use"
+    "agree": "By continuing, you agree to the terms of use",
+    "glassChip": "Agent online · 24/7",
+    "glassChipSignup": "Agent ready to work",
+    "footNote": "Replyra answers your customers while you sign in"
   },
   "sidebar": {
     "dashboard": "Dashboard",
