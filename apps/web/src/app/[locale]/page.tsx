@@ -3,7 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
-import { buildPageMetadata } from "@/lib/seo";
+import { buildPageMetadata, orgJsonLd, webSiteJsonLd, softwareAppJsonLd, faqJsonLd } from "@/lib/seo";
+import JsonLd from "@/components/seo/JsonLd";
 
 import LandingNav from "@/components/landing/LandingNav";
 import Hero from "@/components/landing/Hero";
@@ -35,8 +36,23 @@ export default async function HomePage({ params }: Props) {
 
   setRequestLocale(locale);
 
+  const tMeta = await getTranslations({ locale, namespace: "meta" });
+  const tFaq = await getTranslations({ locale, namespace: "faq" });
+  const faqItems = Array.from({ length: 6 }, (_, i) => ({
+    q: tFaq(`items.${i + 1}.q`),
+    a: tFaq(`items.${i + 1}.a`),
+  }));
+
   return (
     <div className="landing">
+      <JsonLd
+        data={[
+          orgJsonLd(),
+          webSiteJsonLd(locale),
+          softwareAppJsonLd(tMeta("description")),
+          faqJsonLd(faqItems),
+        ]}
+      />
       <LandingNav />
       <main>
         <Hero />
