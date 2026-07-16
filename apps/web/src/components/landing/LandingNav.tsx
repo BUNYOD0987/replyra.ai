@@ -17,7 +17,7 @@ export default function LandingNav() {
       <div
         className="pointer-events-auto flex items-center gap-6 rounded-full border border-white/16 py-2.5 pl-6 pr-3"
         style={{
-          background: "rgba(24,19,14,0.42)",
+          background: "rgba(24,19,14,0.62)",
           backdropFilter: "blur(20px) saturate(150%)",
           boxShadow:
             "inset 0 1px 0 rgba(255,255,255,0.12), 0 12px 40px -12px rgba(0,0,0,0.35)",
@@ -29,7 +29,7 @@ export default function LandingNav() {
         </Link>
         <nav className="hidden items-center gap-5 text-[0.9rem] font-semibold md:flex">
           {ITEMS.map((i) => (
-            <Link key={i.key} href={i.href} className="text-white/80 no-underline transition-colors duration-300 hover:text-white">
+            <Link key={i.key} href={i.href} className="text-white/90 no-underline transition-colors duration-300 ease-[var(--lp-ease)] hover:text-white">
               {t(i.key)}
             </Link>
           ))}

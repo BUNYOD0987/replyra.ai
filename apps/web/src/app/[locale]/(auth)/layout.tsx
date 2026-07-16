@@ -18,7 +18,7 @@ export default function AuthLayout({
               Replyra.AI
             </span>
           </Link>
-          <LocaleSwitcher />
+          <LocaleSwitcher variant="app" />
         </div>
 
         <div className="flex flex-1 items-center justify-center py-12">
