@@ -15,25 +15,20 @@ export default async function LoginPage({
 
   return (
     <div>
-      <h1 className="font-[var(--font-display)] text-3xl font-bold tracking-tight text-foreground">
-        {t("loginTitle")}
-      </h1>
-      <p className="mt-2 text-sm text-[var(--color-muted)]">
-        {t("loginSubtitle")}
-      </p>
-
-      <div className="mt-8">
+      <span className="inline-flex items-center gap-2 rounded-full bg-[rgba(62,124,79,0.1)] px-3.5 py-1.5 text-[0.78rem] font-extrabold text-[#3E7C4F]">
+        <span className="h-[7px] w-[7px] rounded-full bg-[#3E7C4F]" />
+        {t("glassChip")}
+      </span>
+      <h1 className="mt-3.5 text-[1.9rem] font-extrabold tracking-[-0.03em]">{t("loginTitle")}</h1>
+      <p className="mt-1.5 text-[0.95rem] text-[var(--lp-muted)]">{t("loginSubtitle")}</p>
+      <div className="mt-6">
         <Suspense fallback={null}>
           <LoginForm />
         </Suspense>
       </div>
-
-      <p className="mt-8 text-sm text-[var(--color-muted)] text-center">
+      <p className="mt-5 text-center text-[0.9rem] text-[var(--lp-muted)]">
         {t("noAccount")}{" "}
-        <Link
-          href="/signup"
-          className="text-primary hover:underline font-medium"
-        >
+        <Link href="/signup" className="border-b-[1.5px] border-[var(--lp-accent)] font-bold text-[var(--lp-ink)] no-underline">
           {t("signupLink")}
         </Link>
       </p>
