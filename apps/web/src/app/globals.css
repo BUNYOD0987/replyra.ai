@@ -277,11 +277,57 @@ body {
   --lp-accent: #FF9E5E;
   --lp-ease: cubic-bezier(0.32, 0.72, 0, 1);
   --ring: var(--lp-ink);
+  --lp-card: #FFFFFF;
+  --lp-mark: #7A7166;
+  --lp-faint: #D9CFC2;
+  --lp-band-bg: var(--lp-ink);
+  --lp-band-fg: var(--lp-paper);
+  --lp-band-line: rgba(253, 252, 250, 0.12);
+  --lp-success: #3E7C4F;
+  --lp-success-bg: rgba(62, 124, 79, 0.1);
+  --lp-error: #A93226;
+  --lp-error-border: rgba(196, 69, 58, 0.3);
+  --lp-error-bg: rgba(196, 69, 58, 0.07);
+  --lp-focus: rgba(24, 21, 18, 0.08);
   font-family: var(--font-landing), ui-sans-serif, system-ui, sans-serif;
   background: var(--lp-paper);
   color: var(--lp-ink);
 }
 .landing ::selection { background: var(--lp-ink); color: var(--lp-paper); }
+
+/* ── Тёмная тема «True Ink» ── */
+.dark .landing {
+  --lp-paper: #0C0B09;
+  --lp-ink: #EDEAE3;
+  --lp-muted: #948C80;
+  --lp-line: #242019;
+  --lp-glass: rgba(16, 13, 10, 0.66);
+  --lp-card: #161310;
+  --lp-mark: #7E766B;
+  --lp-faint: #3A342C;
+  --lp-band-bg: #161310;
+  --lp-band-fg: #EDEAE3;
+  --lp-band-line: rgba(237, 234, 227, 0.1);
+  --lp-success: #7ED09B;
+  --lp-success-bg: rgba(126, 208, 155, 0.12);
+  --lp-error: #E0716A;
+  --lp-error-border: rgba(224, 113, 106, 0.35);
+  --lp-error-bg: rgba(224, 113, 106, 0.1);
+  --lp-focus: rgba(237, 234, 227, 0.12);
+}
+.dark .landing .metrics-band {
+  border-top: 1px solid var(--lp-line);
+  border-bottom: 1px solid var(--lp-line);
+}
+/* Усиленный скрим hero в тёмной теме (утверждено мокапом B) */
+.dark .landing .hero-scrim {
+  background: linear-gradient(
+    to top,
+    rgba(10, 7, 4, 0.92) 0%,
+    rgba(10, 7, 4, 0.34) 48%,
+    rgba(10, 7, 4, 0.46) 100%
+  );
+}
 
 /* Типографика статей блога и легал-страниц */
 .prose-landing { font-size: 1.02rem; line-height: 1.75; color: var(--lp-ink); }
@@ -294,7 +340,7 @@ body {
 .prose-landing strong { font-weight: 800; }
 
 .legal-draft {
-  margin-bottom: 2rem; border: 1px solid rgba(196,69,58,.35); border-radius: 14px;
-  background: rgba(196,69,58,.07); padding: 12px 18px;
-  font-weight: 700; font-size: .92rem; color: #A93226;
+  margin-bottom: 2rem; border: 1px solid var(--lp-error-border); border-radius: 14px;
+  background: var(--lp-error-bg); padding: 12px 18px;
+  font-weight: 700; font-size: .92rem; color: var(--lp-error);
 }

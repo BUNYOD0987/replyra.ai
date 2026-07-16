@@ -19,7 +19,7 @@ export default function HowSteps() {
           {steps.map((s, i) => (
             <FadeIn key={s.n} delay={i * 0.1}>
               <div className={"md:px-9 " + (i === 0 ? "md:pl-0" : "md:border-l md:border-[var(--lp-line)]")}>
-                <div className="text-[2.6rem] font-extrabold tracking-[-0.04em] text-[#D9CFC2]">{s.n}</div>
+                <div className="text-[2.6rem] font-extrabold tracking-[-0.04em] text-[var(--lp-faint)]">{s.n}</div>
                 <h3 className="mt-4 text-[1.2rem] font-extrabold">{s.t}</h3>
                 <p className="mt-2.5 text-[0.97rem] text-[var(--lp-muted)]">{s.d}</p>
               </div>

@@ -29,7 +29,7 @@ export default function Hero() {
       <div className="absolute inset-0 -z-20">
         <Image src="/landing/hero.jpg" alt={t("imageAlt")} fill priority sizes="100vw" className="object-cover object-[center_30%]" />
       </div>
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(20,14,8,0.8)_0%,rgba(20,14,8,0.22)_48%,rgba(20,14,8,0.38)_100%)]" />
+      <div className="hero-scrim absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(20,14,8,0.8)_0%,rgba(20,14,8,0.22)_48%,rgba(20,14,8,0.38)_100%)]" />
 
       <div className="mx-auto w-full max-w-[1240px] px-5 pb-[84px] pt-[140px] md:px-10">
         <div className="grid items-end gap-14 lg:grid-cols-[1.15fr_0.85fr]">
@@ -53,7 +53,7 @@ export default function Hero() {
           <div className="flex flex-col items-start gap-3.5 lg:items-end">
             <Rise delay={0.7}>
               <div className="rounded-3xl border border-white/14 bg-white/8 p-1.5 backdrop-blur-sm">
-                <div className="w-[290px] rounded-[18px] bg-white/90 p-5 text-[var(--lp-ink)] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_30px_80px_-20px_rgba(0,0,0,0.45)]">
+                <div className="w-[290px] rounded-[18px] bg-white/90 p-5 text-[#181512] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_30px_80px_-20px_rgba(0,0,0,0.45)]">
                   <small className="mb-1.5 block text-[0.72rem] font-bold opacity-60">{t("chatUserMeta")}</small>
                   <p className="text-[0.95rem] leading-normal">{t("chatUser")}</p>
                 </div>
@@ -72,8 +72,8 @@ export default function Hero() {
                       <span
                         key={s}
                         className={
-                          "flex-1 cursor-pointer rounded-[10px] border border-white/28 py-2 text-center text-[0.85rem] font-bold transition-all duration-500 ease-[var(--lp-ease)] hover:bg-white hover:text-[var(--lp-ink)]" +
-                          (i === 1 ? " bg-white text-[var(--lp-ink)]" : "")
+                          "flex-1 cursor-pointer rounded-[10px] border border-white/28 py-2 text-center text-[0.85rem] font-bold transition-all duration-500 ease-[var(--lp-ease)] hover:bg-white hover:text-[#181512]" +
+                          (i === 1 ? " bg-white text-[#181512]" : "")
                         }
                       >
                         {t(s)}

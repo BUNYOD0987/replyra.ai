@@ -16,7 +16,7 @@ export default function TrustStrip() {
         <small className="text-[0.8rem] font-bold uppercase tracking-[0.14em] text-[var(--lp-muted)]">{t("label")}</small>
         <div className="flex flex-wrap items-center gap-9">
           {MARKS.map((m) => (
-            <span key={m.name} className="inline-flex items-center gap-2 text-[#7A7166]">
+            <span key={m.name} className="inline-flex items-center gap-2 text-[var(--lp-mark)]">
               <svg viewBox="0 0 24 24" fill="none" className="h-[22px] w-[22px]">
                 {m.box ? (
                   <rect x="2" y="2" width="20" height="20" rx="6" stroke="currentColor" strokeWidth="1.5" />
