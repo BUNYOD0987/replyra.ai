@@ -6,8 +6,8 @@
   },
   "pricing": {
     "eyebrow": "Pricing",
-    "title": "Plans that grow with you",
-    "subtitle": "Start free. Expand as you grow.",
+    "title": "Plans from zero to Enterprise",
+    "subtitle": "Start free. Pay when you need more.",
     "month": "mo",
     "cta": "Choose",
     "popular": "Popular",
@@ -65,8 +65,8 @@
     },
     "voice": {
       "eyebrow": "Voice AI",
-      "title": "Voice AI agents — a new revenue stream",
-      "subtitle": "Automate calls 24/7. Cut call center costs by up to 70%.",
+      "title": "A voice agent that answers your calls",
+      "subtitle": "Takes and makes calls 24/7 — no night shifts, no hold queue.",
       "unit": "UZS/min",
       "minMinutes": "Minimum 100 minutes",
       "popular": "Most popular",
@@ -550,7 +550,7 @@
       "chatUserMeta": "Customer · 21:47",
       "chatUser": "Ertaga soat nechada ochilasizlar? Buyurtmani olib ketmoqchiman",
       "agentName": "Replyra Agent",
-      "chatAgent": "Ertaga 9:00 dan ochigmiz! Buyurtmangiz №4821 tayyor. Qulay vaqtni tanlang:",
+      "chatAgent": "Ertaga 9:00 dan ishlaymiz! Buyurtmangiz №4821 tayyor. Qulay vaqtni tanlang:",
       "slot1": "9:00",
       "slot2": "11:30",
       "slot3": "14:00",
@@ -597,10 +597,10 @@
       "channels": "Channels: Telegram, Instagram, widget"
     },
     "metrics": {
-      "m1v": "99.2%",
-      "m1k": "of questions closed by the agent without an operator",
-      "m2v": "<1 sec",
-      "m2k": "average time to first reply",
+      "m1v": "24/7",
+      "m1k": "the agent stays online at night, on weekends and holidays",
+      "m2v": "Seconds",
+      "m2k": "to a first reply, any time of day",
       "m3v": "3 languages",
       "m3k": "Uzbek, Russian and English out of the box"
     },

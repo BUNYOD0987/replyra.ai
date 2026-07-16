@@ -6,8 +6,8 @@
   },
   "pricing": {
     "eyebrow": "Narxlar",
-    "title": "O'sib boruvchi tariflar",
-    "subtitle": "Bepul boshlang. Ishlayotganda kengaytiring.",
+    "title": "Noldan Enterprise'gacha tariflar",
+    "subtitle": "Bepul boshlang. Ko'proq kerak bo'lganda to'laysiz.",
     "month": "oy",
     "cta": "Tanlash",
     "popular": "Mashhur",
@@ -65,8 +65,8 @@
     },
     "voice": {
       "eyebrow": "Voice AI",
-      "title": "Ovozli AI agentlar — yangi daromad oqimi",
-      "subtitle": "24/7 qo'ng'iroqlarni avtomatlashtiring. Call-center xarajatlarini 70% gacha kamayting.",
+      "title": "Qo'ng'iroqlarga o'zi javob beradigan ovozli agent",
+      "subtitle": "24/7 javob beradi va qo'ng'iroq qiladi — tungi smenasiz, navbatsiz.",
       "unit": "so'm/min",
       "minMinutes": "Minimum 100 daqiqa",
       "popular": "Eng mashhur",
@@ -91,7 +91,7 @@
           "features": [
             "500 daqiqa/oy",
             "12 ta ovoz",
-            "CRM vaWorkflow integratsiyasi",
+            "CRM va Workflow integratsiyasi",
             "Bitrix24 / 1C ulagich",
             "Maxsus raqam (SIP)"
           ]
@@ -121,7 +121,7 @@
       },
       "2": {
         "q": "O'zbek tili qanday qo'llab-quvvatlanadi?",
-        "a": "Birinchi darajali sifatda. Interfeys, namunalar va AI javoblari lotin yozuvida tabiiy o'zbek tilida."
+        "a": "To'laqonli til sifatida. Interfeys, namunalar va AI javoblari — lotin yozuvidagi tabiiy o'zbek tilida."
       },
       "3": {
         "q": "Mening ma'lumotlarim qayerda saqlanadi?",
@@ -482,7 +482,7 @@
     "p1": "Replyra oddiy bir kuzatuvdan tug'ildi: O'zbekistondagi biznes mijozlar bilan uch tilda gaplashadi, qo'llab-quvvatlash vositalari esa — yaxshi holatda bitta tilda. Biz o'zbek, rus va ingliz tillari «qo'llab-quvvatlanadigan lokal» emas, birinchi darajali bo'lgan sun'iy intellekt agentlarini yaratamiz.",
     "p2": "Bizning maqsadimiz — har bir do'kon, klinika va yetkazib berish xizmati mijozlarga zudlik bilan, xushmuomalalik bilan va ona tilida javob berishi. Tungi smena yollamasdan va bitta ham kod qatorisiz.",
     "f1v": "3 til",
-    "f1k": "o'zbek, rus va ingliz tillari qutidan chiqishi bilan",
+    "f1k": "o'zbek, rus va ingliz tillari boshidanoq",
     "f2v": "24/7",
     "f2k": "agent dam olish kunlari va bayramlarsiz javob beradi",
     "f3v": "15 daqiqa",
@@ -550,7 +550,7 @@
       "chatUserMeta": "Mijoz · 21:47",
       "chatUser": "Ertaga soat nechada ochilasizlar? Buyurtmani olib ketmoqchiman",
       "agentName": "Replyra Agent",
-      "chatAgent": "Ertaga 9:00 dan ochigmiz! Buyurtmangiz №4821 tayyor. Qulay vaqtni tanlang:",
+      "chatAgent": "Ertaga 9:00 dan ishlaymiz! Buyurtmangiz №4821 tayyor. Qulay vaqtni tanlang:",
       "slot1": "9:00",
       "slot2": "11:30",
       "slot3": "14:00",
@@ -561,7 +561,7 @@
     },
     "industries": {
       "title": "Bitta agent. Sohangizdagi minglab suhbatlar",
-      "sub": "Replyra ritel, yetkazib berish va xizmatlarda odatiy ishlarni o‘z zimmasiga oladi.",
+      "sub": "Replyra ritel, yetkazib berish va xizmatlarda odatiy ishlarni o‘z zimmasiga oladi, asosiysini esa odamlarga qoldiradi.",
       "agentLabel": "Agent javob beradi",
       "retail": {
         "title": "Do‘konlar va e-commerce",
@@ -597,12 +597,12 @@
       "channels": "Kanallar: Telegram, Instagram, vidjet"
     },
     "metrics": {
-      "m1v": "99,2%",
-      "m1k": "savollarni agent operatorsiz yopadi",
-      "m2v": "<1 s",
-      "m2k": "mijozga birinchi javobning o‘rtacha vaqti",
+      "m1v": "24/7",
+      "m1k": "agent tunda, dam olish va bayram kunlarida ham aloqada",
+      "m2v": "Soniyalar",
+      "m2k": "istalgan vaqtda mijozga birinchi javobgacha",
       "m3v": "3 til",
-      "m3k": "o‘zbek, rus va ingliz tillari qutidan tashqari"
+      "m3k": "o‘zbek, rus va ingliz tillari boshidanoq"
     },
     "finalCta": {
       "title": "Mijozlaringiz allaqachon yozmoqda. Replyra javob bersin",
