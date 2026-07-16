@@ -725,5 +725,54 @@
     "duration": "Davomiyligi",
     "transcript": "Stenogramma",
     "recording": "Yozuv"
+  },
+  "landing": {
+    "nav": { "product": "Mahsulot", "industries": "Sohalar", "pricing": "Narxlar", "faq": "FAQ", "login": "Kirish", "cta": "Boshlash" },
+    "hero": {
+      "title1": "Eng yaxshi xizmat.",
+      "title2": "Mijoz tilida.",
+      "sub": "Replyra mijozlaringizga Telegram, Instagram va saytda javob beradi. O‘zbek, rus va ingliz tillarida. Bir zumda, 24/7.",
+      "ctaPrimary": "Bepul boshlash",
+      "ctaSecondary": "Demoni ko‘rish",
+      "chatUserMeta": "Mijoz · 21:47",
+      "chatUser": "Ertaga soat nechada ochilasizlar? Buyurtmani olib ketmoqchiman",
+      "agentName": "Replyra Agent",
+      "chatAgent": "Ertaga 9:00 dan ochigmiz! Buyurtmangiz №4821 tayyor. Qulay vaqtni tanlang:",
+      "slot1": "9:00", "slot2": "11:30", "slot3": "14:00",
+      "imageAlt": "Sotuvchi kassada to‘lov qabul qilmoqda"
+    },
+    "trust": { "label": "Biz bilan ishlaydigan jamoalar" },
+    "industries": {
+      "title": "Bitta agent. Sohangizdagi minglab suhbatlar",
+      "sub": "Replyra ritel, yetkazib berish va xizmatlarda odatiy ishlarni o‘z zimmasiga oladi.",
+      "agentLabel": "Agent javob beradi",
+      "retail": { "title": "Do‘konlar va e-commerce", "desc": "Buyurtma holati, mavjudlik, qaytarish. Xabarlar navbatisiz.", "chip": "Ha, XL o‘lchami bor. Yetkazib berish ertaga." },
+      "delivery": { "title": "Ovqat va kuryer xizmatlari", "desc": "Buyurtma qabul qilish va kuryerni kuzatish chatning o‘zida.", "chip": "Kuryer 12 daqiqada yetib boradi. Kuzatish havolasi →" },
+      "services": { "title": "Klinikalar, salonlar, ta’lim", "desc": "Yozilish, ko‘chirish, eslatmalar. Kalendar o‘zi to‘ladi.", "chip": "Ertaga 11:30 bo‘sh. Yozib qo‘yaymi?" }
+    },
+    "how": {
+      "title": "Ishlaydigan agentgacha uch qadam",
+      "sub": "Ro‘yxatdan o‘tishdan mijozga birinchi javobgacha palov pishirishdan tezroq.",
+      "s1t": "Bilimlarni yuklang", "s1d": "Narxlar, FAQ, katalog fayl yoki havola orqali. Agent bir necha daqiqada o‘rganadi.",
+      "s2t": "Xarakterni sozlang", "s2d": "Ohang, tillar, operatorga o‘tkazish qoidalari. Bir qator kodsiz.",
+      "s3t": "Kanallarni ulang", "s3d": "Telegram, Instagram, sayt. Agent hamma joyda birdan javob beradi, 24/7."
+    },
+    "product": {
+      "title": "Ichkarida: studiya, bilimlar, kanallar",
+      "sub": "Agentni ishga tushirish va nazorat qilish uchun hamma narsa bitta interfeysda.",
+      "studio": "Prompt Studio: agent xarakteri va qoidalari",
+      "knowledge": "Bilimlar bazasi: hujjatlar va kataloglar",
+      "channels": "Kanallar: Telegram, Instagram, vidjet"
+    },
+    "metrics": {
+      "m1v": "99,2%", "m1k": "savollarni agent operatorsiz yopadi",
+      "m2v": "<1 s", "m2k": "mijozga birinchi javobning o‘rtacha vaqti",
+      "m3v": "3 til", "m3k": "o‘zbek, rus va ingliz tillari qutidan tashqari"
+    },
+    "finalCta": {
+      "title": "Mijozlaringiz allaqachon yozmoqda. Replyra javob bersin",
+      "sub": "15 daqiqada ishga tushirish. Karta kerak emas, istalgan payt bekor qilish.",
+      "button": "Bepul boshlash"
+    }
   }
 }
