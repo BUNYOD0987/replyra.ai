@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { routing } from "@/i18n/routing";
+import { CONTACTS } from "@/lib/contacts";
 
 export const SITE_URL = "https://linza.uz";
 export const SITE_NAME = "Replyra.AI";
@@ -49,5 +50,124 @@ export function buildPageMetadata({
     },
     twitter: { card: "summary_large_image" },
     robots: { index: true, follow: true },
+  };
+}
+
+// Цены синхронизированы с messages pricing.plans.*.price — менять в обоих местах.
+const PLAN_OFFERS = [
+  { name: "Start", price: "0" },
+  { name: "Pro", price: "790000" },
+  { name: "Business", price: "2490000" },
+] as const;
+
+export function orgJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: `${SITE_URL}/icon.svg`,
+    email: CONTACTS.email,
+    sameAs: [`https://t.me/${CONTACTS.telegram}`],
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: CONTACTS.email,
+    },
+  };
+}
+
+export function webSiteJsonLd(locale: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: SITE_URL,
+    inLanguage: locale,
+    publisher: { "@id": `${SITE_URL}/#organization` },
+  };
+}
+
+export function softwareAppJsonLd(description: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: SITE_NAME,
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    url: SITE_URL,
+    description,
+    inLanguage: ["uz", "ru", "en"],
+    publisher: { "@id": `${SITE_URL}/#organization` },
+    offers: PLAN_OFFERS.map((o) => ({
+      "@type": "Offer",
+      name: o.name,
+      price: o.price,
+      priceCurrency: "UZS",
+    })),
+  };
+}
+
+export function faqJsonLd(items: { q: string; a: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((i) => ({
+      "@type": "Question",
+      name: i.q,
+      acceptedAnswer: { "@type": "Answer", text: i.a },
+    })),
+  };
+}
+
+export function blogPostingJsonLd({
+  locale,
+  slug,
+  title,
+  excerpt,
+  date,
+  inLanguage,
+}: {
+  locale: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  date: string;
+  inLanguage: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: title,
+    description: excerpt,
+    datePublished: date,
+    inLanguage,
+    mainEntityOfPage: `${SITE_URL}/${locale}/blog/${slug}`,
+    author: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` },
+  };
+}
+
+export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      item: it.url,
+    })),
+  };
+}
+
+export function contactPageJsonLd(locale: string, title: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    name: title,
+    url: `${SITE_URL}/${locale}/contacts`,
+    mainEntity: { "@id": `${SITE_URL}/#organization` },
   };
 }
