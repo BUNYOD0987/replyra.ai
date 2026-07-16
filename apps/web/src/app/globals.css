@@ -289,6 +289,9 @@ body {
   --lp-error-border: rgba(196, 69, 58, 0.3);
   --lp-error-bg: rgba(196, 69, 58, 0.07);
   --lp-focus: rgba(24, 21, 18, 0.08);
+  --lp-pop-bg: #181512;
+  --lp-pop-fg: #FDFCFA;
+  --lp-pop-border: #181512;
   font-family: var(--font-landing), ui-sans-serif, system-ui, sans-serif;
   background: var(--lp-paper);
   color: var(--lp-ink);
@@ -314,6 +317,11 @@ body {
   --lp-error-border: rgba(224, 113, 106, 0.35);
   --lp-error-bg: rgba(224, 113, 106, 0.1);
   --lp-focus: rgba(237, 234, 227, 0.12);
+  /* Popular-карточка: в dark не инвертируется в крем (слепит на OLED),
+     а приподнимается тёплым тоном с accent-бордером */
+  --lp-pop-bg: #211B14;
+  --lp-pop-fg: #EDEAE3;
+  --lp-pop-border: rgba(255, 158, 94, 0.4);
 }
 .dark .landing .metrics-band {
   border-top: 1px solid var(--lp-line);
