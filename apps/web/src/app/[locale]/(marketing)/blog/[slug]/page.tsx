@@ -23,6 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: post.meta.title,
     description: post.meta.excerpt,
     ogType: "article",
+    ogImage: `https://linza.uz/${locale}/blog/${slug}/opengraph-image`,
   });
 }
 
