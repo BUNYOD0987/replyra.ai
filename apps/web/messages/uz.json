@@ -467,6 +467,56 @@
     "legal": "Hujjatlar",
     "rights": "Barcha huquqlar himoyalangan"
   },
+  "footerNav": {
+    "industries": "Sohalar",
+    "pricing": "Narxlar",
+    "faq": "FAQ",
+    "about": "Biz haqimizda",
+    "contacts": "Aloqa",
+    "blog": "Blog",
+    "privacy": "Maxfiylik siyosati",
+    "terms": "Foydalanish shartlari"
+  },
+  "about": {
+    "title": "Mijoz tilida xizmat — hashamat emas, me'yor",
+    "p1": "Replyra oddiy bir kuzatuvdan tug'ildi: O'zbekistondagi biznes mijozlar bilan uch tilda gaplashadi, qo'llab-quvvatlash vositalari esa — yaxshi holatda bitta tilda. Biz o'zbek, rus va ingliz tillari «qo'llab-quvvatlanadigan lokal» emas, birinchi darajali bo'lgan sun'iy intellekt agentlarini yaratamiz.",
+    "p2": "Bizning maqsadimiz — har bir do'kon, klinika va yetkazib berish xizmati mijozlarga zudlik bilan, xushmuomalalik bilan va ona tilida javob berishi. Tungi smena yollamasdan va bitta ham kod qatorisiz.",
+    "f1v": "3 til",
+    "f1k": "o'zbek, rus va ingliz tillari qutidan chiqishi bilan",
+    "f2v": "24/7",
+    "f2k": "agent dam olish kunlari va bayramlarsiz javob beradi",
+    "f3v": "15 daqiqa",
+    "f3k": "ro'yxatdan o'tishdan ishlaydigan agentgacha",
+    "valuesTitle": "Biz nimaga ishonamiz",
+    "v1t": "Avval til",
+    "v1d": "Tabiiy o'zbek tili — ingliz tilidan tarjima emas. Agent mijozlaringiz gapiradigandek gapiradi.",
+    "v2t": "Kodsiz soddalik",
+    "v2d": "Agentni sozlash xodim yollashdan osonroq bo'lishi kerak. Dasturchi o'rniga konstruktor.",
+    "v3t": "Ma'lumotlar uyda",
+    "v3d": "Ma'lumotlarni O'zbekistonda O'zR 547-sonli Qonuniga muvofiq saqlash — bu qonun va vijdon bo'yicha muhim bo'lganlar uchun.",
+    "ctaTitle": "Bu sizda qanday ishlashini ko'ring",
+    "ctaButton": "Bepul boshlash"
+  },
+  "contacts": {
+    "title": "Bizga yozing",
+    "sub": "Tez javob beramiz: bizga o'z agentimiz yordam beradi.",
+    "emailLabel": "Email",
+    "emailDesc": "Mahsulot, hamkorlik va matbuot masalalari bo'yicha",
+    "tgLabel": "Telegram",
+    "tgDesc": "Javob olishning eng tezkor usuli",
+    "note": "Yuridik rekvizitlar kompaniya ro'yxatdan o'tishi yakunlangach shu yerda paydo bo'ladi."
+  },
+  "blogUi": {
+    "title": "Blog",
+    "sub": "AI agentlar, mijozlarni qo'llab-quvvatlash va O'zbekistondagi biznes haqida.",
+    "back": "← Barcha maqolalar"
+  },
+  "legal": {
+    "privacyTitle": "Maxfiylik siyosati",
+    "termsTitle": "Foydalanish shartlari",
+    "updated": "Yangilangan",
+    "draft": "Qoralama. Chop etishdan oldin yurist tekshiruvi talab qilinadi."
+  },
   "callsB": {
     "title": "Ovozli qo'ng'iroqlar",
     "subtitle": "AI agent qo'ng'iroq qiladi va qabul qiladi 24/7",
