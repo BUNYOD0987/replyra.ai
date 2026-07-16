@@ -218,29 +218,6 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
 
-/* Marquee — infinite horizontal loop, pauses on hover */
-.marquee {
-  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
-}
-.marquee-track {
-  animation: marquee-scroll linear infinite;
-}
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
-}
-@keyframes marquee-scroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(calc(-50% - 24px)); }
-}
-
-/* Mono eyebrow label */
-.eyebrow {
-  font-family: var(--font-mono);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  font-size: 0.72rem;
-}
-
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

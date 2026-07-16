@@ -88,13 +88,9 @@ export default function LocaleSwitcher({
               onClick={() => onSelect(l)}
               className={cn(
                 "flex w-full items-center justify-between px-4 py-2.5 text-sm transition-colors",
-                variant === "app"
-                  ? l === locale
-                    ? "text-primary"
-                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                  : l === locale
-                    ? "text-primary"
-                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                l === locale
+                  ? "text-primary"
+                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
               )}
             >
               {LABELS[l]}
