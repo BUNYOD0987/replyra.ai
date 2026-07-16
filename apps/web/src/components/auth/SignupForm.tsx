@@ -48,7 +48,7 @@ export default function SignupForm() {
         onChange={(e) => setName(e.target.value)}
         required
         autoComplete="name"
-        className="h-auto rounded-[13px] border-[var(--lp-line)] bg-white px-[17px] py-3.5 text-[0.96rem] hover:border-[var(--lp-line)] focus:border-[var(--lp-ink)] focus:ring-[3px] focus:ring-[rgba(24,21,18,0.08)] focus:bg-white"
+        className="h-auto rounded-[13px] border-[var(--lp-line)] bg-[var(--lp-card)] px-[17px] py-3.5 text-[0.96rem] hover:border-[var(--lp-line)] focus:border-[var(--lp-ink)] focus:ring-[3px] focus:ring-[var(--lp-focus)] focus:bg-[var(--lp-card)]"
       />
       <FormField
         name="email"
@@ -59,7 +59,7 @@ export default function SignupForm() {
         onChange={(e) => setEmail(e.target.value)}
         required
         autoComplete="email"
-        className="h-auto rounded-[13px] border-[var(--lp-line)] bg-white px-[17px] py-3.5 text-[0.96rem] hover:border-[var(--lp-line)] focus:border-[var(--lp-ink)] focus:ring-[3px] focus:ring-[rgba(24,21,18,0.08)] focus:bg-white"
+        className="h-auto rounded-[13px] border-[var(--lp-line)] bg-[var(--lp-card)] px-[17px] py-3.5 text-[0.96rem] hover:border-[var(--lp-line)] focus:border-[var(--lp-ink)] focus:ring-[3px] focus:ring-[var(--lp-focus)] focus:bg-[var(--lp-card)]"
       />
       <div>
         <FormField
@@ -72,12 +72,12 @@ export default function SignupForm() {
           required
           autoComplete="new-password"
           error={password.length > 0 && password.length < 8 ? t("passwordHint") : undefined}
-          className="h-auto rounded-[13px] border-[var(--lp-line)] bg-white px-[17px] py-3.5 text-[0.96rem] hover:border-[var(--lp-line)] focus:border-[var(--lp-ink)] focus:ring-[3px] focus:ring-[rgba(24,21,18,0.08)] focus:bg-white"
+          className="h-auto rounded-[13px] border-[var(--lp-line)] bg-[var(--lp-card)] px-[17px] py-3.5 text-[0.96rem] hover:border-[var(--lp-line)] focus:border-[var(--lp-ink)] focus:ring-[3px] focus:ring-[var(--lp-focus)] focus:bg-[var(--lp-card)]"
         />
       </div>
 
       {error && (
-        <div className="rounded-xl border border-[#C4453A]/30 bg-[#C4453A]/[0.07] px-3.5 py-2.5 text-sm font-semibold text-[#A93226]">
+        <div className="rounded-xl border border-[var(--lp-error-border)] bg-[var(--lp-error-bg)] px-3.5 py-2.5 text-sm font-semibold text-[var(--lp-error)]">
           {error}
         </div>
       )}
@@ -99,7 +99,7 @@ export default function SignupForm() {
           </>
         )}
       </button>
-      <p className="text-xs text-muted-foreground text-center">{t("agree")}</p>
+      <p className="text-xs text-[var(--lp-muted)] text-center">{t("agree")}</p>
     </form>
   );
 }
