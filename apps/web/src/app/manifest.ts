@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Build, test, and launch AI agents for your business. Built for Uzbekistan.",
     start_url: "/uz",
     display: "standalone",
-    background_color: "#07090f",
-    theme_color: "#07090f",
-    icons: [],
+    background_color: "#FDFCFA",
+    theme_color: "#FDFCFA",
+    icons: [{ src: "/icon.svg", type: "image/svg+xml", sizes: "any" }],
   };
 }
