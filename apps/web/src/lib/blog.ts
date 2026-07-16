@@ -9,6 +9,7 @@ export type PostMeta = {
   title: string;
   date: string;
   excerpt: string;
+  lang?: string;
 };
 
 export function getPosts(): PostMeta[] {
@@ -28,7 +29,13 @@ export function getPost(slug: string): { meta: PostMeta; content: string } | nul
   if (!/^[a-z0-9-]+$/.test(slug) || !fs.existsSync(file)) return null;
   const { data, content } = matter(fs.readFileSync(file, "utf8"));
   return {
-    meta: { slug, title: data.title as string, date: data.date as string, excerpt: data.excerpt as string },
+    meta: {
+      slug,
+      title: data.title as string,
+      date: data.date as string,
+      excerpt: data.excerpt as string,
+      lang: data.lang as string | undefined,
+    },
     content,
   };
 }
