@@ -4,6 +4,7 @@ import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
 
 import LandingNav from "@/components/landing/LandingNav";
+import Hero from "@/components/landing/Hero";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -17,14 +18,7 @@ export default async function PreviewPage({ params }: Props) {
     <div className="landing">
       {/* TEMP preview route — delete in Task 8 */}
       <LandingNav />
-      <div
-        className="min-h-[120vh]"
-        style={{
-          backgroundImage: "url(/landing/hero.jpg)",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      />
+      <Hero />
       <div className="min-h-[115vh]" style={{ background: "var(--lp-paper)" }} />
     </div>
   );
