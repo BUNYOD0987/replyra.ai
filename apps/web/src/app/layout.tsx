@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
+import { Space_Grotesk, Inter, JetBrains_Mono, Manrope } from "next/font/google";
 import "./globals.css";
 import ThemeProvider from "@/components/layout/ThemeProvider";
 
@@ -18,6 +18,12 @@ const body = Inter({
 const mono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
+  display: "swap",
+});
+
+const landing = Manrope({
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-landing",
   display: "swap",
 });
 
@@ -50,7 +56,9 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
       </head>
-      <body className={`${display.variable} ${body.variable} ${mono.variable}`}>
+      <body
+        className={`${display.variable} ${body.variable} ${mono.variable} ${landing.variable}`}
+      >
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
