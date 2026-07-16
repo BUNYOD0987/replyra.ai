@@ -276,6 +276,7 @@ body {
   --lp-glass: rgba(40, 31, 22, 0.52);
   --lp-accent: #FF9E5E;
   --lp-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --ring: var(--lp-ink);
   font-family: var(--font-landing), ui-sans-serif, system-ui, sans-serif;
   background: var(--lp-paper);
   color: var(--lp-ink);
