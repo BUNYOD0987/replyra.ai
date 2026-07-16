@@ -8,6 +8,11 @@ import Hero from "@/components/landing/Hero";
 import TrustStrip from "@/components/landing/TrustStrip";
 import Industries from "@/components/landing/Industries";
 import HowSteps from "@/components/landing/HowSteps";
+import MetricsBand from "@/components/landing/MetricsBand";
+import PricingSection from "@/components/landing/PricingSection";
+import FaqSection from "@/components/landing/FaqSection";
+import FinalCta from "@/components/landing/FinalCta";
+import LandingFooter from "@/components/landing/LandingFooter";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -25,6 +30,11 @@ export default async function PreviewPage({ params }: Props) {
       <TrustStrip />
       <Industries />
       <HowSteps />
+      <MetricsBand />
+      <PricingSection />
+      <FaqSection />
+      <FinalCta />
+      <LandingFooter />
     </div>
   );
 }
