@@ -5,6 +5,7 @@ import ReactFlow, {
   Background,
   Controls,
   MiniMap,
+  ReactFlowProvider,
   addEdge,
   useNodesState,
   useEdgesState,
@@ -116,7 +117,24 @@ const nodeTypes: NodeTypes = { custom: CustomNode }
 
 /* ── Main component ── */
 
-export default function FlowEditor({
+export default function FlowEditor(props: {
+  agentId: string
+  initialNodes: Node[]
+  initialEdges: Edge[]
+}) {
+  // ReactFlow hooks (useReactFlow, useNodesState, etc.) require a ReactFlow
+  // store context. <ReactFlow> alone does NOT provide it to siblings — only
+  // to its children — so any hook called in this component crashes with
+  // "Seems like you have not used zustand provider as an ancestor". Wrapping
+  // the inner component in <ReactFlowProvider> fixes it.
+  return (
+    <ReactFlowProvider>
+      <FlowEditorInner {...props} />
+    </ReactFlowProvider>
+  )
+}
+
+function FlowEditorInner({
   agentId,
   initialNodes,
   initialEdges,
