@@ -1,14 +1,14 @@
-"use client";
+"use client"
 
-import { Loader2, Link2, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api } from "@/lib/api"
+import { Link2, Loader2, Trash2 } from "lucide-react"
+import { useEffect, useState } from "react"
 
 type Connection = {
-  id: string;
-  portalUrl: string;
-  status: string;
-};
+  id: string
+  portalUrl: string
+  status: string
+}
 
 /**
  * Bitrix24 connection card. Unlike the messaging channels (OAuth), Bitrix24
@@ -17,44 +17,44 @@ type Connection = {
  * encrypted. No OAuth, no App Review.
  */
 export default function Bitrix24Connect() {
-  const [webhookUrl, setWebhookUrl] = useState("");
-  const [connection, setConnection] = useState<Connection | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [webhookUrl, setWebhookUrl] = useState("")
+  const [connection, setConnection] = useState<Connection | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
 
   async function refresh() {
-    const { data } = await api.bitrix24.connection.get();
-    setConnection(data ?? null);
+    const { data } = await api.bitrix24.connection.get()
+    setConnection(data ?? null)
   }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: load once on mount
   useEffect(() => {
-    refresh().catch(() => {});
-  }, []);
+    refresh().catch(() => {})
+  }, [])
 
   async function connect(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-    if (!webhookUrl.trim()) return;
-    setLoading(true);
+    e.preventDefault()
+    setError("")
+    if (!webhookUrl.trim()) return
+    setLoading(true)
     try {
       const { error: reqError } = await api.bitrix24.connection.post({
         webhookUrl: webhookUrl.trim(),
-      });
+      })
       if (reqError) {
-        setError("invalid_webhook");
-        return;
+        setError("invalid_webhook")
+        return
       }
-      setWebhookUrl("");
-      await refresh();
+      setWebhookUrl("")
+      await refresh()
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
   }
 
   async function remove(id: string) {
-    await api.bitrix24.connection({ id }).delete();
-    setConnection(null);
+    await api.bitrix24.connection({ id }).delete()
+    setConnection(null)
   }
 
   return (
@@ -64,12 +64,9 @@ export default function Bitrix24Connect() {
           <Link2 className="h-5 w-5" strokeWidth={1.5} />
         </div>
         <div>
-          <h3 className="font-semibold text-foreground">
-            Bitrix24 CRM
-          </h3>
+          <h3 className="font-semibold text-foreground">Bitrix24 CRM</h3>
           <p className="text-xs text-muted-foreground">
-            Har bir yangi mijoz avtomatik Bitrix24 CRM ga lider sifatida
-            qo'shiladi.
+            Har bir yangi mijoz avtomatik Bitrix24 CRM ga lider sifatida qo'shiladi.
           </p>
         </div>
       </div>
@@ -114,5 +111,5 @@ export default function Bitrix24Connect() {
         </p>
       )}
     </div>
-  );
+  )
 }

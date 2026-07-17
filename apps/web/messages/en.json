@@ -17,12 +17,7 @@
         "name": "Start",
         "price": "0 UZS",
         "desc": "Try your first bot",
-        "features": [
-          "1 agent",
-          "500 messages/mo",
-          "1 channel",
-          "Basic analytics"
-        ]
+        "features": ["1 agent", "500 messages/mo", "1 channel", "Basic analytics"]
       },
       "pro": {
         "name": "Pro",

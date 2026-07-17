@@ -1,18 +1,18 @@
-import { z } from "zod";
+import { z } from "zod"
 
 export const ingestionPayload = z.object({
   sourceId: z.string(),
   workspaceId: z.string(),
-});
-export type IngestionPayload = z.infer<typeof ingestionPayload>;
+})
+export type IngestionPayload = z.infer<typeof ingestionPayload>
 
 export const telegramOutboundPayload = z.object({
   botId: z.string(),
   chatId: z.string(),
   conversationId: z.string(),
   text: z.string(),
-});
-export type TelegramOutboundPayload = z.infer<typeof telegramOutboundPayload>;
+})
+export type TelegramOutboundPayload = z.infer<typeof telegramOutboundPayload>
 
 export const telegramInboundPayload = z.object({
   botId: z.string(),
@@ -21,8 +21,8 @@ export const telegramInboundPayload = z.object({
   chatId: z.string(),
   text: z.string(),
   contactName: z.string().optional(),
-});
-export type TelegramInboundPayload = z.infer<typeof telegramInboundPayload>;
+})
+export type TelegramInboundPayload = z.infer<typeof telegramInboundPayload>
 
 // ── Instagram (Meta Graph API) ───────────────────────────────────
 // Inbound: a customer DM. `senderId` is the IG-scoped id the Send API expects
@@ -34,16 +34,16 @@ export const instagramInboundPayload = z.object({
   senderId: z.string(),
   text: z.string(),
   senderName: z.string().optional(),
-});
-export type InstagramInboundPayload = z.infer<typeof instagramInboundPayload>;
+})
+export type InstagramInboundPayload = z.infer<typeof instagramInboundPayload>
 
 export const instagramOutboundPayload = z.object({
   accountId: z.string(),
   recipientId: z.string(),
   conversationId: z.string(),
   text: z.string(),
-});
-export type InstagramOutboundPayload = z.infer<typeof instagramOutboundPayload>;
+})
+export type InstagramOutboundPayload = z.infer<typeof instagramOutboundPayload>
 
 // ── WhatsApp (Meta Cloud API) ────────────────────────────────────
 // Inbound: a customer message. `fromPhone` is the E.164 the Send API expects
@@ -55,20 +55,20 @@ export const whatsappInboundPayload = z.object({
   fromPhone: z.string(),
   text: z.string(),
   contactName: z.string().optional(),
-});
-export type WhatsappInboundPayload = z.infer<typeof whatsappInboundPayload>;
+})
+export type WhatsappInboundPayload = z.infer<typeof whatsappInboundPayload>
 
 export const whatsappOutboundPayload = z.object({
   accountId: z.string(),
   toPhone: z.string(),
   conversationId: z.string(),
   text: z.string(),
-});
-export type WhatsappOutboundPayload = z.infer<typeof whatsappOutboundPayload>;
+})
+export type WhatsappOutboundPayload = z.infer<typeof whatsappOutboundPayload>
 
 // Ping-задача для e2e / health — Фаза 4.
 export const maintenancePayload = z.object({
   task: z.string(),
   at: z.number(),
-});
-export type MaintenancePayload = z.infer<typeof maintenancePayload>;
+})
+export type MaintenancePayload = z.infer<typeof maintenancePayload>

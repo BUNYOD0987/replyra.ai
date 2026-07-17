@@ -6,55 +6,49 @@ export function chunkText(
   text: string,
   opts: { maxChars?: number; overlapChars?: number } = {},
 ): string[] {
-  const maxChars = Math.max(1, opts.maxChars ?? 2000);
+  const maxChars = Math.max(1, opts.maxChars ?? 2000)
   // Clamp overlap strictly below maxChars so the hard-split loop below always
   // advances (its step is maxChars - overlapChars, which must be >= 1). A
   // negative slice index would otherwise wrap to the string end and silently
   // drop the middle of the text.
-  const overlapChars = Math.min(
-    Math.max(0, opts.overlapChars ?? 200),
-    maxChars - 1,
-  );
-  const clean = text.replace(/\s+/g, " ").trim();
-  if (!clean) return [];
+  const overlapChars = Math.min(Math.max(0, opts.overlapChars ?? 200), maxChars - 1)
+  const clean = text.replace(/\s+/g, " ").trim()
+  if (!clean) return []
 
   // Split into sentences (keep the delimiter).
-  const sentences = clean.match(/[^.!?？。！]+[.!?？。！]*\s*/g) ?? [clean];
+  const sentences = clean.match(/[^.!?？。！]+[.!?？。！]*\s*/g) ?? [clean]
 
   // Hard-split any single "sentence" longer than maxChars — PDF extraction
   // often yields long delimiter-free runs; one oversized value would blow the
   // embedding model's input limit.
-  const pieces: string[] = [];
+  const pieces: string[] = []
   for (const s of sentences) {
     if (s.length <= maxChars) {
-      pieces.push(s);
+      pieces.push(s)
     } else {
-      let rest = s;
+      let rest = s
       while (rest.length > maxChars) {
-        pieces.push(rest.slice(0, maxChars));
-        rest = rest.slice(maxChars - overlapChars);
+        pieces.push(rest.slice(0, maxChars))
+        rest = rest.slice(maxChars - overlapChars)
       }
-      if (rest) pieces.push(rest);
+      if (rest) pieces.push(rest)
     }
   }
 
-  const chunks: string[] = [];
-  let current = "";
+  const chunks: string[] = []
+  let current = ""
   for (const s of pieces) {
     if (current.length + s.length > maxChars && current) {
-      chunks.push(current.trim());
+      chunks.push(current.trim())
       // Start next chunk with an overlap tail of the previous one — but only
       // when the previous chunk is longer than the overlap; otherwise the
       // "tail" would be the entire previous chunk, duplicating it wholesale.
-      const tail =
-        current.length > overlapChars
-          ? current.slice(current.length - overlapChars)
-          : "";
-      current = tail + s;
+      const tail = current.length > overlapChars ? current.slice(current.length - overlapChars) : ""
+      current = tail + s
     } else {
-      current += s;
+      current += s
     }
   }
-  if (current.trim()) chunks.push(current.trim());
-  return chunks;
+  if (current.trim()) chunks.push(current.trim())
+  return chunks
 }

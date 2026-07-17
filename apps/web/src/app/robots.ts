@@ -1,7 +1,7 @@
-import type { MetadataRoute } from "next";
-import { routing } from "@/i18n/routing";
+import { routing } from "@/i18n/routing"
+import type { MetadataRoute } from "next"
 
-const APP_PATHS = routing.locales.map((l) => `/${l}/app/`);
+const APP_PATHS = routing.locales.map((l) => `/${l}/app/`)
 
 // AI-краулеры разрешены сознательно: цель — цитируемость в AI-ответах (GEO).
 const AI_CRAWLERS = [
@@ -16,7 +16,7 @@ const AI_CRAWLERS = [
   "CCBot",
   "meta-externalagent",
   "Bytespider",
-];
+]
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -29,5 +29,5 @@ export default function robots(): MetadataRoute.Robots {
       })),
     ],
     sitemap: "https://replyra.ai/sitemap.xml",
-  };
+  }
 }

@@ -1,72 +1,66 @@
-import { getTranslations, setRequestLocale, getFormatter } from "next-intl/server";
-import { redirect } from "next/navigation";
-import { getUser } from "@/lib/auth-server";
-import { serverApi } from "@/lib/api-server";
-import PageHeader from "@/components/app/PageHeader";
-import EmptyState from "@/components/app/EmptyState";
-import KpiCard from "@/components/app/KpiCard";
-import DashboardChart from "@/components/app/DashboardChart";
-import ChannelsCard from "@/components/app/ChannelsCard";
-import ActivityFeed from "@/components/app/ActivityFeed";
-import RecentConversations from "@/components/app/RecentConversations";
+import ActivityFeed from "@/components/app/ActivityFeed"
+import ChannelsCard from "@/components/app/ChannelsCard"
+import DashboardChart from "@/components/app/DashboardChart"
+import EmptyState from "@/components/app/EmptyState"
+import KpiCard from "@/components/app/KpiCard"
+import PageHeader from "@/components/app/PageHeader"
+import RecentConversations from "@/components/app/RecentConversations"
+import { serverApi } from "@/lib/api-server"
+import { getUser } from "@/lib/auth-server"
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server"
+import { redirect } from "next/navigation"
 
 export default async function DashboardPage({
   params,
 }: {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: string }>
 }) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const user = await getUser();
-  if (!user) redirect(`/${locale}/login`);
-  const t = await getTranslations("dashboard");
-  const tc = await getTranslations("common");
-  const format = await getFormatter();
+  const { locale } = await params
+  setRequestLocale(locale)
+  const user = await getUser()
+  if (!user) redirect(`/${locale}/login`)
+  const t = await getTranslations("dashboard")
+  const tc = await getTranslations("common")
+  const format = await getFormatter()
 
-  const api = await serverApi();
-  const { data, error } = await api.metrics.overview.get();
+  const api = await serverApi()
+  const { data, error } = await api.metrics.overview.get()
   if (error) {
     // Only auth failures go to login; anything else is an API problem.
     // Number() cast: Eden's per-route error union only statically includes
     // codes from the auth macro/validation (401 | 422) here, not the 403
     // NO_WORKSPACE case produced by the API's generic onError handler.
-    const status = Number(error.status);
+    const status = Number(error.status)
     if (status === 401 || status === 403) {
-      redirect(`/${locale}/login`);
+      redirect(`/${locale}/login`)
     }
     return (
       <div className="space-y-6">
-        <PageHeader
-          title={t("welcome", { name: user.name ?? "" })}
-          subtitle={t("subtitle")}
-        />
+        <PageHeader title={t("welcome", { name: user.name ?? "" })} subtitle={t("subtitle")} />
         <EmptyState title={tc("loadError")} />
       </div>
-    );
+    )
   }
 
-  const { kpis, trend, channels, activity, recentConversations } = data;
-  const fmtLatency = kpis.avgLatencySec == null ? "—" : `${kpis.avgLatencySec}s`;
+  const { kpis, trend, channels, activity, recentConversations } = data
+  const fmtLatency = kpis.avgLatencySec == null ? "—" : `${kpis.avgLatencySec}s`
   const chatsInsight =
     kpis.deltas.chats > 0
       ? t("insights.up")
       : kpis.deltas.chats < 0
         ? t("insights.down")
-        : t("insights.flat");
+        : t("insights.flat")
 
   const channelLabels: Record<string, string> = {
     web: t("channels.web"),
     telegram: t("channels.telegram"),
     instagram: t("channels.instagram"),
     whatsapp: t("channels.whatsapp"),
-  };
+  }
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t("welcome", { name: user.name ?? "" })}
-        subtitle={t("subtitle")}
-      />
+      <PageHeader title={t("welcome", { name: user.name ?? "" })} subtitle={t("subtitle")} />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
@@ -137,5 +131,5 @@ export default async function DashboardPage({
         formatTime={(iso) => format.relativeTime(new Date(iso))}
       />
     </div>
-  );
+  )
 }

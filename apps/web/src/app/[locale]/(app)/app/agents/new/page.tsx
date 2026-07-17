@@ -1,17 +1,17 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import PageHeader from "@/components/app/PageHeader";
-import AgentForm from "@/components/app/AgentForm";
-import { Link } from "@/i18n/routing";
-import { ArrowLeft } from "lucide-react";
+import AgentForm from "@/components/app/AgentForm"
+import PageHeader from "@/components/app/PageHeader"
+import { Link } from "@/i18n/routing"
+import { ArrowLeft } from "lucide-react"
+import { getTranslations, setRequestLocale } from "next-intl/server"
 
 export default async function NewAgentPage({
   params,
 }: {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: string }>
 }) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const t = await getTranslations("agents");
+  const { locale } = await params
+  setRequestLocale(locale)
+  const t = await getTranslations("agents")
 
   return (
     <div className="max-w-2xl">
@@ -26,5 +26,5 @@ export default async function NewAgentPage({
       <PageHeader title={t("newTitle")} />
       <AgentForm />
     </div>
-  );
+  )
 }

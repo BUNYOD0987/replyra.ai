@@ -1,9 +1,9 @@
-import { and, count, countDistinct, desc, eq, gte, lt, sql } from "drizzle-orm";
-import { db, schema } from "@replyra/db";
+import { db, schema } from "@replyra/db"
+import { and, count, countDistinct, desc, eq, gte, lt, sql } from "drizzle-orm"
 
 export function pctDelta(current: number, previous: number): number {
-  if (previous === 0) return 0;
-  return Math.round(((current - previous) / previous) * 100);
+  if (previous === 0) return 0
+  return Math.round(((current - previous) / previous) * 100)
 }
 
 /**
@@ -17,11 +17,11 @@ export async function getKpiCounts(
   deltaCurSinceDays = 14,
   deltaPrevSinceDays = 28,
 ): Promise<{
-  chats: number;
-  contacts: number;
-  activeAgents: number;
-  chatsCur: number;
-  chatsPrev: number;
+  chats: number
+  contacts: number
+  activeAgents: number
+  chatsCur: number
+  chatsPrev: number
 }> {
   const rows = await db.execute(sql`
     select
@@ -37,21 +37,23 @@ export async function getKpiCounts(
          where workspace_id = ${workspaceId}
            and started_at >= now() - (${deltaPrevSinceDays} || ' days')::interval
            and started_at <  now() - (${deltaCurSinceDays} || ' days')::interval)::int as chats_prev
-  `);
-  const r = (rows as unknown as Array<{
-    chats: number;
-    active_agents: number;
-    contacts: number;
-    chats_cur: number;
-    chats_prev: number;
-  }>)[0];
+  `)
+  const r = (
+    rows as unknown as Array<{
+      chats: number
+      active_agents: number
+      contacts: number
+      chats_cur: number
+      chats_prev: number
+    }>
+  )[0]
   return {
     chats: r?.chats ?? 0,
     contacts: r?.contacts ?? 0,
     activeAgents: r?.active_agents ?? 0,
     chatsCur: r?.chats_cur ?? 0,
     chatsPrev: r?.chats_prev ?? 0,
-  };
+  }
 }
 
 /** Count conversations started in the window [sinceDays..untilDays) ago. */
@@ -66,25 +68,19 @@ async function getConversationPeriodCount(
     .where(
       and(
         eq(schema.conversations.workspaceId, workspaceId),
-        gte(
-          schema.conversations.startedAt,
-          sql`now() - (${sinceDays} || ' days')::interval`,
-        ),
-        lt(
-          schema.conversations.startedAt,
-          sql`now() - (${untilDays} || ' days')::interval`,
-        ),
+        gte(schema.conversations.startedAt, sql`now() - (${sinceDays} || ' days')::interval`),
+        lt(schema.conversations.startedAt, sql`now() - (${untilDays} || ' days')::interval`),
       ),
-    );
-  return row?.n ?? 0;
+    )
+  return row?.n ?? 0
 }
 
 export async function getChatDelta(workspaceId: string): Promise<number> {
   const [cur, prev] = await Promise.all([
     getConversationPeriodCount(workspaceId, 14, 0),
     getConversationPeriodCount(workspaceId, 28, 14),
-  ]);
-  return pctDelta(cur, prev);
+  ])
+  return pctDelta(cur, prev)
 }
 
 /**
@@ -113,10 +109,10 @@ export async function getAvgResponseLatencySec(
         and m.created_at > now() - (${days} || ' days')::interval
     ) t
     where t.role = 'user' and t.next_role = 'assistant'
-  `);
-  const first = (rows as unknown as Array<{ avg_sec: number | null }>)[0];
-  const v = first?.avg_sec;
-  return v == null ? null : Math.round(v * 10) / 10;
+  `)
+  const first = (rows as unknown as Array<{ avg_sec: number | null }>)[0]
+  const v = first?.avg_sec
+  return v == null ? null : Math.round(v * 10) / 10
 }
 
 /** Zero-filled daily conversation counts over the last `days`, oldest→newest. */
@@ -137,21 +133,18 @@ export async function getConversationTrend(
      and c.started_at::date = d.day
     group by d.day
     order by d.day
-  `);
-  return rows as unknown as { day: string; count: number }[];
+  `)
+  return rows as unknown as { day: string; count: number }[]
 }
 
 export type ActivityItem = {
-  type: "agentCreated" | "conversationStarted" | "docUploaded";
-  label: string;
-  at: string;
-  channel?: string;
-};
+  type: "agentCreated" | "conversationStarted" | "docUploaded"
+  label: string
+  at: string
+  channel?: string
+}
 
-export async function getRecentActivity(
-  workspaceId: string,
-  limit = 8,
-): Promise<ActivityItem[]> {
+export async function getRecentActivity(workspaceId: string, limit = 8): Promise<ActivityItem[]> {
   const [agents, convos, sources] = await Promise.all([
     db
       .select({ name: schema.agents.name, at: schema.agents.createdAt })
@@ -178,7 +171,7 @@ export async function getRecentActivity(
       .where(eq(schema.knowledgeSources.workspaceId, workspaceId))
       .orderBy(desc(schema.knowledgeSources.createdAt))
       .limit(limit),
-  ]);
+  ])
 
   const items: ActivityItem[] = [
     ...agents.map((a) => ({
@@ -197,9 +190,9 @@ export async function getRecentActivity(
       label: s.name,
       at: s.at.toISOString(),
     })),
-  ];
+  ]
 
-  return items.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, limit);
+  return items.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, limit)
 }
 
 /** Conversation counts per channel over the last `days`, highest first. */
@@ -214,18 +207,18 @@ export async function getChannelBreakdown(
       and started_at >= now() - (${days} || ' days')::interval
     group by channel
     order by count desc
-  `);
-  return rows as unknown as { channel: string; count: number }[];
+  `)
+  return rows as unknown as { channel: string; count: number }[]
 }
 
 export type RecentConversation = {
-  id: string;
-  contactName: string | null;
-  channel: string;
-  agentName: string;
-  status: string;
-  lastMessageAt: string;
-};
+  id: string
+  contactName: string | null
+  channel: string
+  agentName: string
+  status: string
+  lastMessageAt: string
+}
 
 /** Latest conversations with their agent name, newest activity first. */
 export async function getRecentConversations(
@@ -242,15 +235,12 @@ export async function getRecentConversations(
       lastMessageAt: schema.conversations.lastMessageAt,
     })
     .from(schema.conversations)
-    .innerJoin(
-      schema.agents,
-      eq(schema.agents.id, schema.conversations.agentId),
-    )
+    .innerJoin(schema.agents, eq(schema.agents.id, schema.conversations.agentId))
     .where(eq(schema.conversations.workspaceId, workspaceId))
     .orderBy(desc(schema.conversations.lastMessageAt))
-    .limit(limit);
+    .limit(limit)
   return rows.map((r) => ({
     ...r,
     lastMessageAt: r.lastMessageAt.toISOString(),
-  }));
+  }))
 }

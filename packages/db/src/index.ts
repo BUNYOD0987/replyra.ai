@@ -1,1 +1,1 @@
-export { db, schema } from "./client";
+export { db, schema } from "./client"

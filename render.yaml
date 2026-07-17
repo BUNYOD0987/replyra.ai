@@ -2,7 +2,7 @@
 # https://render.com/docs/blueprint-spec
 services:
   - type: web
-    name: linza-api
+    name: replyra-api
     runtime: docker
     dockerfilePath: ./Dockerfile.api
     plan: free
@@ -20,13 +20,13 @@ services:
       - key: ENCRYPTION_KEY
         sync: false
       - key: WEB_URL
-        value: https://linza-app.vercel.app
+        value: https://replyra-app.vercel.app
       - key: API_URL
         sync: false  # set to the Render URL after first deploy
       - key: API_PUBLIC_URL
         sync: false
       - key: ADMIN_EMAILS
-        value: bunyod@linza.uz
+        value: bunyod@replyra.ai
       - key: NODE_ENV
         value: production
       - key: PORT

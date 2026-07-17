@@ -1,11 +1,5 @@
-import { Link } from "@/i18n/routing";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Table,
   TableBody,
@@ -13,16 +7,17 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/components/ui/table"
+import { Link } from "@/i18n/routing"
 
 type Item = {
-  id: string;
-  contactName: string | null;
-  channel: string;
-  agentName: string;
-  status: string;
-  lastMessageAt: string;
-};
+  id: string
+  contactName: string | null
+  channel: string
+  agentName: string
+  status: string
+  lastMessageAt: string
+}
 
 export default function RecentConversations({
   title,
@@ -32,12 +27,12 @@ export default function RecentConversations({
   items,
   formatTime,
 }: {
-  title: string;
-  viewAllLabel: string;
-  emptyLabel: string;
-  columns: { contact: string; channel: string; agent: string; status: string; time: string };
-  items: Item[];
-  formatTime: (iso: string) => string;
+  title: string
+  viewAllLabel: string
+  emptyLabel: string
+  columns: { contact: string; channel: string; agent: string; status: string; time: string }
+  items: Item[]
+  formatTime: (iso: string) => string
 }) {
   return (
     <Card>
@@ -52,9 +47,7 @@ export default function RecentConversations({
       </CardHeader>
       <CardContent>
         {items.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">
-            {emptyLabel}
-          </p>
+          <p className="py-6 text-center text-sm text-muted-foreground">{emptyLabel}</p>
         ) : (
           <Table>
             <TableHeader>
@@ -69,9 +62,7 @@ export default function RecentConversations({
             <TableBody>
               {items.map((c) => (
                 <TableRow key={c.id}>
-                  <TableCell className="font-medium">
-                    {c.contactName ?? "—"}
-                  </TableCell>
+                  <TableCell className="font-medium">{c.contactName ?? "—"}</TableCell>
                   <TableCell>
                     <Badge variant="outline" className="capitalize">
                       {c.channel}
@@ -83,9 +74,7 @@ export default function RecentConversations({
                   <TableCell className="hidden sm:table-cell">
                     <Badge
                       variant="outline"
-                      className={
-                        c.status === "active" ? "text-success" : "text-muted-foreground"
-                      }
+                      className={c.status === "active" ? "text-success" : "text-muted-foreground"}
                     >
                       {c.status}
                     </Badge>
@@ -100,5 +89,5 @@ export default function RecentConversations({
         )}
       </CardContent>
     </Card>
-  );
+  )
 }

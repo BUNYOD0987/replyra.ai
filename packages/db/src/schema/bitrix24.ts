@@ -1,6 +1,6 @@
-import { pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import { workspaces } from "./workspaces";
-import { agents } from "./agents";
+import { pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core"
+import { agents } from "./agents"
+import { workspaces } from "./workspaces"
 
 /* ── CRM: Bitrix24 connections ─────────────────────────────────── */
 
@@ -23,17 +23,13 @@ export const bitrix24Connections = pgTable(
     // e.g. https://mycompany.bitrix24.ru/rest/1/ABC123/
     webhookUrlEncrypted: text("webhook_url_encrypted").notNull(),
     status: text("status").default("active").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
     // One Bitrix24 portal per workspace (single-portal mode for now).
     uniqueIndex("bitrix24_connections_ws_unique").on(t.workspaceId),
   ],
-);
+)
 
-export type Bitrix24Connection = typeof bitrix24Connections.$inferSelect;
+export type Bitrix24Connection = typeof bitrix24Connections.$inferSelect

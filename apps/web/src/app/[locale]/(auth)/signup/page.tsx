@@ -1,25 +1,25 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link } from "@/i18n/routing";
-import SignupForm from "@/components/auth/SignupForm";
+import SignupForm from "@/components/auth/SignupForm"
+import { Link } from "@/i18n/routing"
+import { getTranslations, setRequestLocale } from "next-intl/server"
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: string }>
 }) {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "auth" });
-  return { title: t("signupTitle"), robots: { index: false, follow: true } };
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "auth" })
+  return { title: t("signupTitle"), robots: { index: false, follow: true } }
 }
 
 export default async function SignupPage({
   params,
 }: {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: string }>
 }) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const t = await getTranslations("auth");
+  const { locale } = await params
+  setRequestLocale(locale)
+  const t = await getTranslations("auth")
 
   return (
     <div>
@@ -34,10 +34,13 @@ export default async function SignupPage({
       </div>
       <p className="mt-5 text-center text-[0.9rem] text-[var(--lp-muted)]">
         {t("haveAccount")}{" "}
-        <Link href="/login" className="border-b-[1.5px] border-[var(--lp-accent)] font-bold text-[var(--lp-ink)] no-underline">
+        <Link
+          href="/login"
+          className="border-b-[1.5px] border-[var(--lp-accent)] font-bold text-[var(--lp-ink)] no-underline"
+        >
           {t("loginLink")}
         </Link>
       </p>
     </div>
-  );
+  )
 }

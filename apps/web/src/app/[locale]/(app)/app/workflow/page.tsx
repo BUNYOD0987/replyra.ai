@@ -1,33 +1,33 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { getUser } from "@/lib/auth-server";
-import { serverApi } from "@/lib/api-server";
-import { redirect } from "next/navigation";
-import PageHeader from "@/components/app/PageHeader";
-import FlowEditor from "@/components/app/FlowEditor";
-import EmptyState from "@/components/app/EmptyState";
-import AgentWorkflowSelector from "@/components/app/AgentWorkflowSelector";
-import { Workflow as WorkflowIcon } from "lucide-react";
-import NewAgentSheet from "@/components/app/NewAgentSheet";
-import type { Node, Edge } from "reactflow";
+import AgentWorkflowSelector from "@/components/app/AgentWorkflowSelector"
+import EmptyState from "@/components/app/EmptyState"
+import FlowEditor from "@/components/app/FlowEditor"
+import NewAgentSheet from "@/components/app/NewAgentSheet"
+import PageHeader from "@/components/app/PageHeader"
+import { serverApi } from "@/lib/api-server"
+import { getUser } from "@/lib/auth-server"
+import { Workflow as WorkflowIcon } from "lucide-react"
+import { getTranslations, setRequestLocale } from "next-intl/server"
+import { redirect } from "next/navigation"
+import type { Edge, Node } from "reactflow"
 
 export default async function WorkflowPage({
   params,
   searchParams,
 }: {
-  params: Promise<{ locale: string }>;
-  searchParams: Promise<{ agentId?: string }>;
+  params: Promise<{ locale: string }>
+  searchParams: Promise<{ agentId?: string }>
 }) {
-  const { locale } = await params;
-  const { agentId: selectedAgentId } = await searchParams;
-  setRequestLocale(locale);
-  const t = await getTranslations("workflowB");
+  const { locale } = await params
+  const { agentId: selectedAgentId } = await searchParams
+  setRequestLocale(locale)
+  const t = await getTranslations("workflowB")
 
-  const user = await getUser();
-  if (!user) redirect(`/${locale}/login`);
+  const user = await getUser()
+  if (!user) redirect(`/${locale}/login`)
 
-  const api = await serverApi();
-  const { data: agents, error } = await api.agents.get();
-  if (error) redirect(`/${locale}/login`);
+  const api = await serverApi()
+  const { data: agents, error } = await api.agents.get()
+  if (error) redirect(`/${locale}/login`)
 
   if (!agents || agents.length === 0) {
     return (
@@ -40,14 +40,13 @@ export default async function WorkflowPage({
           action={<NewAgentSheet label={t("newAgent")} />}
         />
       </div>
-    );
+    )
   }
 
   // Resolve agent: explicit ?agentId= param → fallback to first agent.
-  const agent =
-    agents.find((a) => a.id === selectedAgentId) ?? agents[0];
+  const agent = agents.find((a) => a.id === selectedAgentId) ?? agents[0]
 
-  const { data: wf } = await api.workflows.get({ query: { agentId: agent.id } });
+  const { data: wf } = await api.workflows.get({ query: { agentId: agent.id } })
 
   const initialNodes: Node[] =
     wf && "nodesJson" in wf && wf.nodesJson
@@ -71,7 +70,7 @@ export default async function WorkflowPage({
             position: { x: 560, y: 200 },
             data: { label: t("nodes.finish"), nodeType: "finish" },
           },
-        ];
+        ]
 
   const initialEdges: Edge[] =
     wf && "edgesJson" in wf && wf.edgesJson
@@ -79,7 +78,7 @@ export default async function WorkflowPage({
       : [
           { id: "e1", source: "start-1", target: "ai-1", animated: true },
           { id: "e2", source: "ai-1", target: "finish-1", animated: true },
-        ];
+        ]
 
   return (
     <div>
@@ -93,11 +92,7 @@ export default async function WorkflowPage({
           />
         </div>
       )}
-      <FlowEditor
-        agentId={agent.id}
-        initialNodes={initialNodes}
-        initialEdges={initialEdges}
-      />
+      <FlowEditor agentId={agent.id} initialNodes={initialNodes} initialEdges={initialEdges} />
     </div>
-  );
+  )
 }

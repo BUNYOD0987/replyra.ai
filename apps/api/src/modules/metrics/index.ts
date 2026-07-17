@@ -1,16 +1,16 @@
-import { Elysia, t } from "elysia";
-import { authPlugin } from "../auth/plugin";
-import { requireUserWorkspace } from "../../services/workspace";
+import { Elysia, t } from "elysia"
 import {
-  getKpiCounts,
-  pctDelta,
-  getAvgResponseLatencySec,
-  getConversationTrend,
-  getRecentActivity,
-  getChannelBreakdown,
-  getRecentConversations,
   type RecentConversation,
-} from "../../services/metrics";
+  getAvgResponseLatencySec,
+  getChannelBreakdown,
+  getConversationTrend,
+  getKpiCounts,
+  getRecentActivity,
+  getRecentConversations,
+  pctDelta,
+} from "../../services/metrics"
+import { requireUserWorkspace } from "../../services/workspace"
+import { authPlugin } from "../auth/plugin"
 
 /**
  * Tiny in-memory cache: metrics are aggregate counts that change slowly, but
@@ -19,53 +19,51 @@ import {
  * `${workspaceId}:trend:${days}`. Not shared across processes — fine for a
  * single API instance (dev / small prod).
  */
-const CACHE_TTL_MS = 30_000;
+const CACHE_TTL_MS = 30_000
 
-const TREND_WINDOWS = [7, 30, 90] as const;
-type TrendWindow = (typeof TREND_WINDOWS)[number];
+const TREND_WINDOWS = [7, 30, 90] as const
+type TrendWindow = (typeof TREND_WINDOWS)[number]
 
 function parseTrendDays(raw: string | undefined): TrendWindow {
-  const n = Number(raw);
-  return (TREND_WINDOWS as readonly number[]).includes(n)
-    ? (n as TrendWindow)
-    : 30;
+  const n = Number(raw)
+  return (TREND_WINDOWS as readonly number[]).includes(n) ? (n as TrendWindow) : 30
 }
 
 type OverviewData = {
   kpis: {
-    chats: number;
-    contacts: number;
-    activeAgents: number;
-    avgLatencySec: number | null;
-    deltas: { chats: number };
-  };
-  trend: { day: string; count: number }[];
-  channels: { channel: string; count: number }[];
+    chats: number
+    contacts: number
+    activeAgents: number
+    avgLatencySec: number | null
+    deltas: { chats: number }
+  }
+  trend: { day: string; count: number }[]
+  channels: { channel: string; count: number }[]
   activity: {
-    type: string;
-    label: string;
-    at: string;
-    channel?: string;
-  }[];
-  recentConversations: RecentConversation[];
-};
+    type: string
+    label: string
+    at: string
+    channel?: string
+  }[]
+  recentConversations: RecentConversation[]
+}
 const cache = new Map<
   string,
   { at: number; data: OverviewData | { trend: { day: string; count: number }[] } }
->();
+>()
 
-const trendSchema = t.Array(t.Object({ day: t.String(), count: t.Number() }));
+const trendSchema = t.Array(t.Object({ day: t.String(), count: t.Number() }))
 
 export const metricsModule = new Elysia({ prefix: "/metrics", tags: ["metrics"] })
   .use(authPlugin)
   .get(
     "/overview",
     async ({ user }) => {
-      const ws = await requireUserWorkspace(user.id);
+      const ws = await requireUserWorkspace(user.id)
 
-      const hit = cache.get(ws.id);
+      const hit = cache.get(ws.id)
       if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
-        return hit.data as OverviewData;
+        return hit.data as OverviewData
       }
 
       const [kpis, avgLatencySec, trend, channels, activity, recentConversations] =
@@ -76,7 +74,7 @@ export const metricsModule = new Elysia({ prefix: "/metrics", tags: ["metrics"] 
           getChannelBreakdown(ws.id, 30),
           getRecentActivity(ws.id, 8),
           getRecentConversations(ws.id, 8),
-        ]);
+        ])
       const data: OverviewData = {
         kpis: {
           chats: kpis.chats,
@@ -89,9 +87,9 @@ export const metricsModule = new Elysia({ prefix: "/metrics", tags: ["metrics"] 
         channels,
         activity,
         recentConversations,
-      };
-      cache.set(ws.id, { at: Date.now(), data });
-      return data;
+      }
+      cache.set(ws.id, { at: Date.now(), data })
+      return data
     },
     {
       auth: true,
@@ -129,23 +127,23 @@ export const metricsModule = new Elysia({ prefix: "/metrics", tags: ["metrics"] 
   .get(
     "/trend",
     async ({ user, query }) => {
-      const ws = await requireUserWorkspace(user.id);
-      const days = parseTrendDays(query.days);
+      const ws = await requireUserWorkspace(user.id)
+      const days = parseTrendDays(query.days)
 
-      const key = `${ws.id}:trend:${days}`;
-      const hit = cache.get(key);
+      const key = `${ws.id}:trend:${days}`
+      const hit = cache.get(key)
       if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
-        return hit.data as { trend: { day: string; count: number }[] };
+        return hit.data as { trend: { day: string; count: number }[] }
       }
 
-      const trend = await getConversationTrend(ws.id, days);
-      const data = { trend };
-      cache.set(key, { at: Date.now(), data });
-      return data;
+      const trend = await getConversationTrend(ws.id, days)
+      const data = { trend }
+      cache.set(key, { at: Date.now(), data })
+      return data
     },
     {
       auth: true,
       query: t.Object({ days: t.Optional(t.String()) }),
       response: t.Object({ trend: trendSchema }),
     },
-  );
+  )

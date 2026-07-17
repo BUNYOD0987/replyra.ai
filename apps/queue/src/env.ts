@@ -1,4 +1,4 @@
-export const REDIS_URL = process.env.REDIS_URL ?? "redis://localhost:6379";
+export const REDIS_URL = process.env.REDIS_URL ?? "redis://localhost:6379"
 
 /**
  * Optional explicit Redis password. If set, it overrides any password embedded
@@ -6,4 +6,4 @@ export const REDIS_URL = process.env.REDIS_URL ?? "redis://localhost:6379";
  * so either mechanism works; this env var exists for setups that keep the
  * password out of the URL.
  */
-export const REDIS_PASSWORD = process.env.REDIS_PASSWORD || undefined;
+export const REDIS_PASSWORD = process.env.REDIS_PASSWORD || undefined

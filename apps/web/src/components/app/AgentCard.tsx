@@ -1,37 +1,37 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/routing";
-import { Link } from "@/i18n/routing";
-import type { Agent } from "@replyra/db/schema";
-import { Bot, Globe, Trash2, Play, Pause, Pencil, MessageSquare } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { api } from "@/lib/api";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge"
+import { useRouter } from "@/i18n/routing"
+import { Link } from "@/i18n/routing"
+import { api } from "@/lib/api"
+import { cn } from "@/lib/utils"
+import type { Agent } from "@replyra/db/schema"
+import { Bot, Globe, MessageSquare, Pause, Pencil, Play, Trash2 } from "lucide-react"
+import { useTranslations } from "next-intl"
+import { useState } from "react"
 
 export default function AgentCard({ agent }: { agent: Agent }) {
-  const t = useTranslations("agents");
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
+  const t = useTranslations("agents")
+  const router = useRouter()
+  const [busy, setBusy] = useState(false)
 
   async function toggleStatus() {
-    setBusy(true);
-    const next = agent.status === "active" ? "paused" : "active";
-    await api.agents({ id: agent.id }).status.patch({ status: next });
-    router.refresh();
-    setBusy(false);
+    setBusy(true)
+    const next = agent.status === "active" ? "paused" : "active"
+    await api.agents({ id: agent.id }).status.patch({ status: next })
+    router.refresh()
+    setBusy(false)
   }
 
   async function onDelete() {
-    if (!confirm(`${agent.name} — o'chirilsinmi?`)) return;
-    setBusy(true);
-    await api.agents({ id: agent.id }).delete();
-    router.refresh();
-    setBusy(false);
+    if (!confirm(`${agent.name} — o'chirilsinmi?`)) return
+    setBusy(true)
+    await api.agents({ id: agent.id }).delete()
+    router.refresh()
+    setBusy(false)
   }
 
-  const isActive = agent.status === "active";
+  const isActive = agent.status === "active"
 
   return (
     <div className="rounded-2xl border bg-card shadow-xs p-6">
@@ -39,17 +39,14 @@ export default function AgentCard({ agent }: { agent: Agent }) {
         <div className="h-11 w-11 rounded-xl bg-primary/15 grid place-items-center">
           <Bot className="h-5 w-5 text-primary" />
         </div>
-        <Badge variant={isActive ? "success" : "secondary"}>
-          {t(`status.${agent.status}`)}
-        </Badge>
+        <Badge variant={isActive ? "success" : "secondary"}>{t(`status.${agent.status}`)}</Badge>
       </div>
 
-      <h3 className="text-lg font-semibold text-foreground">
-        {agent.name}
-      </h3>
+      <h3 className="text-lg font-semibold text-foreground">{agent.name}</h3>
       <div className="mt-2 space-y-1 text-sm text-muted-foreground">
         <div className="flex items-center gap-2">
-          <Globe className="h-3.5 w-3.5" /> {agent.language} · {t(`fields.tone${agent.tone.charAt(0).toUpperCase()}${agent.tone.slice(1)}` as never)}
+          <Globe className="h-3.5 w-3.5" /> {agent.language} ·{" "}
+          {t(`fields.tone${agent.tone.charAt(0).toUpperCase()}${agent.tone.slice(1)}` as never)}
         </div>
       </div>
 
@@ -69,7 +66,8 @@ export default function AgentCard({ agent }: { agent: Agent }) {
         >
           <Pencil className="h-3.5 w-3.5" />
         </Link>
-        <button type="button"
+        <button
+          type="button"
           onClick={toggleStatus}
           disabled={busy}
           title={isActive ? "Pause" : "Activate"}
@@ -77,7 +75,8 @@ export default function AgentCard({ agent }: { agent: Agent }) {
         >
           {isActive ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
         </button>
-        <button type="button"
+        <button
+          type="button"
           onClick={onDelete}
           disabled={busy}
           title={t("delete" as never) || "Delete"}
@@ -87,5 +86,5 @@ export default function AgentCard({ agent }: { agent: Agent }) {
         </button>
       </div>
     </div>
-  );
+  )
 }

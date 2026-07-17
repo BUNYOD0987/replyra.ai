@@ -1,6 +1,6 @@
-import { CONTACTS } from "@/lib/contacts";
+import { CONTACTS } from "@/lib/contacts"
 
-export const dynamic = "force-static";
+export const dynamic = "force-static"
 
 // Цены и факты синхронизированы с messages pricing.* — при изменении обновить вручную.
 const BODY = `# Replyra.AI
@@ -28,10 +28,10 @@ const BODY = `# Replyra.AI
 
 - Email: ${CONTACTS.email}
 - Telegram: https://t.me/${CONTACTS.telegram}
-`;
+`
 
 export function GET() {
   return new Response(BODY, {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
-  });
+  })
 }

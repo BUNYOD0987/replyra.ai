@@ -15,7 +15,7 @@ export const auth = betterAuth({
   trustedOrigins: [
     process.env.WEB_URL ?? "http://localhost:3000",
     "http://localhost:3000",
-    "https://linza-app.vercel.app",
+    "https://replyra-app.vercel.app",
   ],
   emailAndPassword: {
     enabled: true,
@@ -24,7 +24,7 @@ export const auth = betterAuth({
   },
   advanced: {
     cookiePrefix: "replyra",
-    // Cross-origin: Vercel (linza-app.vercel.app) → Render (better-than-zowy-ai.onrender.com)
+    // Cross-origin: Vercel (replyra-app.vercel.app) → Render (better-than-zowy-ai.onrender.com)
     // SameSite=None + Secure is REQUIRED for the browser to send the session cookie
     // on cross-origin fetch requests with credentials: "include".
     // Locally (http) Secure must be false, otherwise the browser drops the cookie.

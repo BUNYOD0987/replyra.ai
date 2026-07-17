@@ -1,27 +1,27 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { getUser } from "@/lib/auth-server";
-import { serverApi } from "@/lib/api-server";
-import { notFound, redirect } from "next/navigation";
-import PageHeader from "@/components/app/PageHeader";
-import Playground from "@/components/app/Playground";
-import { Link } from "@/i18n/routing";
-import { ArrowLeft } from "lucide-react";
+import PageHeader from "@/components/app/PageHeader"
+import Playground from "@/components/app/Playground"
+import { Link } from "@/i18n/routing"
+import { serverApi } from "@/lib/api-server"
+import { getUser } from "@/lib/auth-server"
+import { ArrowLeft } from "lucide-react"
+import { getTranslations, setRequestLocale } from "next-intl/server"
+import { notFound, redirect } from "next/navigation"
 
 export default async function PlaygroundPage({
   params,
 }: {
-  params: Promise<{ locale: string; id: string }>;
+  params: Promise<{ locale: string; id: string }>
 }) {
-  const { locale, id } = await params;
-  setRequestLocale(locale);
-  const t = await getTranslations("promptStudio");
+  const { locale, id } = await params
+  setRequestLocale(locale)
+  const t = await getTranslations("promptStudio")
 
-  const user = await getUser();
-  if (!user) redirect(`/${locale}/login`);
+  const user = await getUser()
+  if (!user) redirect(`/${locale}/login`)
 
-  const api = await serverApi();
-  const { data: agent } = await api.agents({ id }).get();
-  if (!agent || "error" in agent) notFound();
+  const api = await serverApi()
+  const { data: agent } = await api.agents({ id }).get()
+  if (!agent || "error" in agent) notFound()
 
   return (
     <div className="max-w-3xl">
@@ -36,5 +36,5 @@ export default async function PlaygroundPage({
       <PageHeader title={t("title")} subtitle={`${agent.name} — ${t("test")}`} />
       <Playground agentId={agent.id} agentName={agent.name} />
     </div>
-  );
+  )
 }

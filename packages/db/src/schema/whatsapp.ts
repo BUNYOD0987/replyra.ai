@@ -1,6 +1,6 @@
-import { pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import { workspaces } from "./workspaces";
-import { agents } from "./agents";
+import { pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core"
+import { agents } from "./agents"
+import { workspaces } from "./workspaces"
 
 /* ── Channels: whatsapp accounts (Meta Cloud API) ──────────────── */
 
@@ -28,21 +28,14 @@ export const whatsappAccounts = pgTable(
     // Random per-account token echoed back during Meta webhook verification.
     verifyToken: text("verify_token").notNull(),
     status: text("status").default("active").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
     // One WhatsApp number per workspace — a second workspace may connect the
     // same number, but not the same workspace twice.
-    uniqueIndex("whatsapp_accounts_ws_phone_unique").on(
-      t.workspaceId,
-      t.wabaPhoneNumberId,
-    ),
+    uniqueIndex("whatsapp_accounts_ws_phone_unique").on(t.workspaceId, t.wabaPhoneNumberId),
   ],
-);
+)
 
-export type WhatsappAccount = typeof whatsappAccounts.$inferSelect;
+export type WhatsappAccount = typeof whatsappAccounts.$inferSelect

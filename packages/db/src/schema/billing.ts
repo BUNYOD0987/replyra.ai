@@ -36,14 +36,7 @@ export const checkoutSessions = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
-  (t) => [
-    index("checkout_sessions_lookup_idx").on(
-      t.workspaceId,
-      t.planId,
-      t.provider,
-      t.status,
-    ),
-  ],
+  (t) => [index("checkout_sessions_lookup_idx").on(t.workspaceId, t.planId, t.provider, t.status)],
 )
 
 export const payments = pgTable(

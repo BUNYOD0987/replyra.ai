@@ -1,33 +1,39 @@
-"use client";
+"use client"
 
-import { useTransition } from "react";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Bot } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Bot, Loader2 } from "lucide-react"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { useTransition } from "react"
 
-type AgentOption = { id: string; name: string };
+type AgentOption = { id: string; name: string }
 
 export default function AgentWorkflowSelector({
   agents,
   currentId,
   label,
 }: {
-  agents: AgentOption[];
-  currentId: string;
-  label: string;
+  agents: AgentOption[]
+  currentId: string
+  label: string
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useSearchParams();
-  const [pending, startTransition] = useTransition();
+  const router = useRouter()
+  const pathname = usePathname()
+  const params = useSearchParams()
+  const [pending, startTransition] = useTransition()
 
   function handleChange(id: string) {
-    const next = new URLSearchParams(params.toString());
-    next.set("agentId", id);
+    const next = new URLSearchParams(params.toString())
+    next.set("agentId", id)
     startTransition(() => {
-      router.push(`${pathname}?${next.toString()}`);
-      router.refresh();
-    });
+      router.push(`${pathname}?${next.toString()}`)
+      router.refresh()
+    })
   }
 
   return (
@@ -55,5 +61,5 @@ export default function AgentWorkflowSelector({
         </SelectContent>
       </Select>
     </div>
-  );
+  )
 }

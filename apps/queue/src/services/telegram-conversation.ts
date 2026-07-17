@@ -1,6 +1,6 @@
-import { and, desc, eq } from "drizzle-orm";
-import { db, schema } from "@replyra/db";
-import type { ModelMessage } from "@replyra/ai"; // re-exported (queue has no direct `ai` dep)
+import type { ModelMessage } from "@replyra/ai" // re-exported (queue has no direct `ai` dep)
+import { db, schema } from "@replyra/db"
+import { and, desc, eq } from "drizzle-orm"
 
 /** Find or create the (workspace, agent, telegram, chatId) conversation. */
 export async function loadTelegramConversation(
@@ -20,8 +20,8 @@ export async function loadTelegramConversation(
         eq(schema.conversations.externalChatId, chatId),
       ),
     )
-    .limit(1);
-  if (rows[0]) return rows[0];
+    .limit(1)
+  if (rows[0]) return rows[0]
 
   const [created] = await db
     .insert(schema.conversations)
@@ -32,36 +32,33 @@ export async function loadTelegramConversation(
       externalChatId: chatId,
       contactName,
     })
-    .returning();
-  return created;
+    .returning()
+  return created
 }
 
 /** Last N messages as model messages (oldest → newest). */
-export async function loadHistory(
-  conversationId: string,
-  limit = 10,
-): Promise<ModelMessage[]> {
+export async function loadHistory(conversationId: string, limit = 10): Promise<ModelMessage[]> {
   const rows = await db
     .select()
     .from(schema.messages)
     .where(eq(schema.messages.conversationId, conversationId))
     .orderBy(desc(schema.messages.createdAt))
-    .limit(limit);
+    .limit(limit)
   return rows.reverse().map((m) => ({
     role: m.role === "assistant" ? "assistant" : "user",
     content: textFromParts(m.partsJson),
-  }));
+  }))
 }
 
 function textFromParts(partsJson: string): string {
   try {
-    const parts = JSON.parse(partsJson) as Array<{ type: string; text?: string }>;
+    const parts = JSON.parse(partsJson) as Array<{ type: string; text?: string }>
     return parts
       .filter((p) => p.type === "text")
       .map((p) => p.text ?? "")
-      .join("");
+      .join("")
   } catch {
-    return partsJson;
+    return partsJson
   }
 }
 
@@ -88,12 +85,12 @@ export async function saveTelegramMessage(
         dedupeKey: opts.dedupeKey,
       })
       .onConflictDoNothing({ target: schema.messages.dedupeKey })
-      .returning({ id: schema.messages.id });
-    if (rows.length === 0) return { inserted: false }; // retry duplicate — already saved
+      .returning({ id: schema.messages.id })
+    if (rows.length === 0) return { inserted: false } // retry duplicate — already saved
     await tx
       .update(schema.conversations)
       .set({ lastMessageAt: new Date() })
-      .where(eq(schema.conversations.id, conversationId));
-    return { inserted: true };
-  });
+      .where(eq(schema.conversations.id, conversationId))
+    return { inserted: true }
+  })
 }

@@ -1,6 +1,6 @@
-import { pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import { workspaces } from "./workspaces";
-import { agents } from "./agents";
+import { pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core"
+import { agents } from "./agents"
+import { workspaces } from "./workspaces"
 
 /* ── Channels: instagram accounts (Meta Graph API) ──────────────── */
 
@@ -27,21 +27,14 @@ export const instagramAccounts = pgTable(
     // Random per-account token echoed back during Meta webhook verification.
     verifyToken: text("verify_token").notNull(),
     status: text("status").default("active").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
     // One IG account per workspace — a second workspace may connect the same
     // IG account, but not the same workspace twice.
-    uniqueIndex("instagram_accounts_ws_ig_unique").on(
-      t.workspaceId,
-      t.igUserId,
-    ),
+    uniqueIndex("instagram_accounts_ws_ig_unique").on(t.workspaceId, t.igUserId),
   ],
-);
+)
 
-export type InstagramAccount = typeof instagramAccounts.$inferSelect;
+export type InstagramAccount = typeof instagramAccounts.$inferSelect

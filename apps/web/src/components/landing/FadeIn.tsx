@@ -1,16 +1,16 @@
-"use client";
+"use client"
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion"
 
 type Props = {
-  children: React.ReactNode;
-  delay?: number;
-  className?: string;
-};
+  children: React.ReactNode
+  delay?: number
+  className?: string
+}
 
 export default function FadeIn({ children, delay = 0, className }: Props) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
+  const reduce = useReducedMotion()
+  if (reduce) return <div className={className}>{children}</div>
   return (
     <motion.div
       className={className}
@@ -21,5 +21,5 @@ export default function FadeIn({ children, delay = 0, className }: Props) {
     >
       {children}
     </motion.div>
-  );
+  )
 }

@@ -8,7 +8,7 @@
  * literally. Postgres treats backslash as the default escape character.
  */
 export function escapeLikePattern(input: string): string {
-  return input.replace(/[\\%_]/g, "\\$&");
+  return input.replace(/[\\%_]/g, "\\$&")
 }
 
 /**
@@ -20,5 +20,5 @@ export function extractKeywords(query: string): string[] {
     .toLowerCase()
     .split(/\s+/)
     .filter((w) => w.length > 3)
-    .slice(0, 5);
+    .slice(0, 5)
 }

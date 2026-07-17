@@ -17,12 +17,7 @@
         "name": "Start",
         "price": "0 so'm",
         "desc": "Birinchi botingizni sinang",
-        "features": [
-          "1 ta agent",
-          "500 xabar/oy",
-          "1 kanal",
-          "Asosiy tahlil"
-        ]
+        "features": ["1 ta agent", "500 xabar/oy", "1 kanal", "Asosiy tahlil"]
       },
       "pro": {
         "name": "Pro",
