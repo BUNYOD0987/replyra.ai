@@ -1,28 +1,35 @@
-"use client"
-
-import { motion, useReducedMotion } from "framer-motion"
 import { useTranslations } from "next-intl"
 import Image from "next/image"
 import LandingButton from "./LandingButton"
 
-const EASE = [0.32, 0.72, 0, 1] as const
-
+/**
+ * Above-the-fold entrance. Deliberately NOT framer-motion.
+ *
+ * motion's `initial` is serialised into the SSR HTML, so the headline shipped as
+ * opacity:0 and stayed invisible until JS downloaded, hydrated and animated it —
+ * the LCP element gated behind the bundle (98% of a 3.7s LCP on a mid-range
+ * Android was render delay, not network). Worse, useReducedMotion cannot run on
+ * the server, so React hydrated the reduced-motion branch over markup that still
+ * carried opacity:0 and never patched it: reduced-motion users got a permanently
+ * blank hero.
+ *
+ * So: the resting state IS the server state. `lp-rise` (globals.css) animates
+ * transform only and never touches opacity — text is painted and LCP-eligible on
+ * the very first frame, with or without JS. The class is pure CSS, so
+ * prefers-reduced-motion degrades to "no animation" rather than "no content".
+ */
 function Rise({
   children,
   delay,
   className,
 }: { children: React.ReactNode; delay: number; className?: string }) {
-  const reduce = useReducedMotion()
-  if (reduce) return <div className={className}>{children}</div>
   return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 26, filter: "blur(6px)" }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      transition={{ duration: 1.1, delay, ease: EASE }}
+    <div
+      className={className ? `lp-rise ${className}` : "lp-rise"}
+      style={{ animationDelay: `${delay}s` }}
     >
       {children}
-    </motion.div>
+    </div>
   )
 }
 
@@ -40,20 +47,20 @@ export default function Hero() {
           className="object-cover object-[center_30%]"
         />
       </div>
-      <div className="hero-scrim absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(20,14,8,0.8)_0%,rgba(20,14,8,0.22)_48%,rgba(20,14,8,0.38)_100%)]" />
+      <div className="hero-scrim absolute inset-0 -z-10" />
 
       <div className="mx-auto w-full max-w-[1240px] px-5 pb-[84px] pt-[140px] md:px-10">
         <div className="grid items-end gap-14 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
             <Rise delay={0.15}>
-              <h1 className="text-[clamp(2.5rem,5.2vw,5rem)] font-extrabold leading-[1.02] tracking-[-0.03em] [text-shadow:0_2px_30px_rgba(0,0,0,0.3)]">
+              <h1 className="text-balance text-[clamp(2.5rem,5.2vw,5rem)] font-extrabold leading-[1.02] tracking-[-0.02em] md:tracking-[-0.03em] [text-shadow:0_2px_30px_rgba(0,0,0,0.3)]">
                 {t("title1")}
                 <br />
                 {t("title2")}
               </h1>
             </Rise>
             <Rise delay={0.3}>
-              <p className="mt-5 max-w-[27em] text-[1.15rem] font-medium text-white/88">
+              <p className="mt-5 max-w-[27em] text-[clamp(1rem,1.4vw,1.15rem)] font-medium text-white">
                 {t("sub")}
               </p>
             </Rise>
@@ -61,16 +68,20 @@ export default function Hero() {
               <LandingButton href="/signup" variant="white" withArrow>
                 {t("ctaPrimary")}
               </LandingButton>
-              <LandingButton href="/#industries" variant="glass">
+              <LandingButton href="/#pricing" variant="glass">
                 {t("ctaSecondary")}
               </LandingButton>
             </Rise>
           </div>
 
-          <div className="flex flex-col items-start gap-3.5 lg:items-end">
-            <Rise delay={0.7}>
+          {/* Decorative transcript. It mirrors what the agent actually sends
+              today — plain text, no quick-reply chips, since no channel
+              implements them. Hidden from assistive tech; the copy above
+              already states the capability. */}
+          <div className="flex flex-col items-start gap-3.5 lg:items-end" aria-hidden="true">
+            <Rise delay={0.7} className="w-full lg:w-auto">
               <div className="rounded-3xl border border-white/14 bg-white/8 p-1.5 backdrop-blur-sm">
-                <div className="w-[290px] rounded-[18px] bg-white/90 p-5 text-[#181512] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_30px_80px_-20px_rgba(0,0,0,0.45)]">
+                <div className="w-full max-w-[290px] rounded-[18px] bg-white/90 p-5 text-[#181512] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_30px_80px_-20px_rgba(0,0,0,0.45)]">
                   <small className="mb-1.5 block text-[0.72rem] font-bold opacity-60">
                     {t("chatUserMeta")}
                   </small>
@@ -78,24 +89,14 @@ export default function Hero() {
                 </div>
               </div>
             </Rise>
-            <Rise delay={0.95}>
+            <Rise delay={0.95} className="w-full lg:w-auto">
               <div className="rounded-3xl border border-white/14 bg-white/8 p-1.5 backdrop-blur-sm">
-                <div className="w-[330px] rounded-[18px] border border-white/14 bg-[var(--lp-glass)] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_30px_80px_-20px_rgba(0,0,0,0.45)] backdrop-blur-xl">
+                <div className="w-full max-w-[330px] rounded-[18px] border border-white/14 bg-[var(--lp-glass)] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_30px_80px_-20px_rgba(0,0,0,0.45)] backdrop-blur-xl">
                   <div className="mb-2.5 flex items-center gap-2.5 text-[0.9rem] font-bold">
                     <span className="h-2 w-2 rounded-full bg-[#7ED09B]" />
                     {t("agentName")}
                   </div>
                   <p className="text-[0.95rem] leading-normal">{t("chatAgent")}</p>
-                  <div className="mt-3.5 flex gap-2">
-                    {(["slot1", "slot2", "slot3"] as const).map((s, i) => (
-                      <span
-                        key={s}
-                        className={`flex-1 cursor-pointer rounded-[10px] border border-white/28 py-2 text-center text-[0.85rem] font-bold transition-all duration-500 ease-[var(--lp-ease)] hover:bg-white hover:text-[#181512]${i === 1 ? " bg-white text-[#181512]" : ""}`}
-                      >
-                        {t(s)}
-                      </span>
-                    ))}
-                  </div>
                 </div>
               </div>
             </Rise>

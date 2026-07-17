@@ -1,6 +1,6 @@
 "use client"
 
-import { motion, useReducedMotion } from "framer-motion"
+import { useEffect, useRef } from "react"
 
 type Props = {
   children: React.ReactNode
@@ -8,18 +8,46 @@ type Props = {
   className?: string
 }
 
+/**
+ * Scroll-reveal for below-the-fold sections.
+ *
+ * Was framer-motion, which serialises `initial` into the SSR HTML. Because
+ * useReducedMotion() cannot run on the server, React hydrated the reduced-motion
+ * branch (a plain div, no style prop) over markup that already carried
+ * opacity:0 — and React does not patch inline-style mismatches on hydration.
+ * Verified against a production build: 19 blocks stayed at computed opacity 0
+ * forever. The motion accommodation was erasing the page for exactly the users
+ * it was meant to help.
+ *
+ * The hidden state now lives in CSS behind prefers-reduced-motion:
+ * no-preference, so the reveal is opt-in by media query instead of by a runtime
+ * branch that has no server equivalent. JS only adds the "in" class.
+ */
 export default function FadeIn({ children, delay = 0, className }: Props) {
-  const reduce = useReducedMotion()
-  if (reduce) return <div className={className}>{children}</div>
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        el.classList.add("lp-fade-in")
+        io.disconnect() // once: true
+      },
+      { threshold: 0.25 },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
   return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 28, filter: "blur(6px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.9, delay, ease: [0.32, 0.72, 0, 1] }}
+    <div
+      ref={ref}
+      className={className ? `lp-fade ${className}` : "lp-fade"}
+      style={delay ? { transitionDelay: `${delay}s` } : undefined}
     >
       {children}
-    </motion.div>
+    </div>
   )
 }

@@ -544,25 +544,21 @@
       "pricing": "Narxlar",
       "faq": "FAQ",
       "login": "Kirish",
-      "cta": "Boshlash"
+      "cta": "Boshlash",
+      "menuOpen": "Menyuni ochish",
+      "menuClose": "Menyuni yopish"
     },
     "hero": {
-      "title1": "Eng yaxshi xizmat.",
-      "title2": "Mijoz tilida.",
-      "sub": "Replyra mijozlaringizga Telegram, Instagram va saytda javob beradi. O‘zbek, rus va ingliz tillarida. Bir zumda, 24/7.",
+      "title1": "Mijozlarga o'zbekcha",
+      "title2": "javob beramiz. Darhol.",
+      "sub": "Replyra Telegram va saytda yozishmalarni olib boradi — o'zbek, rus va ingliz tillarida. Kecha-kunduz, biznesingiz bilimlar bazasi asosida. Instagram — tez orada.",
       "ctaPrimary": "Bepul boshlash",
-      "ctaSecondary": "Demoni ko‘rish",
+      "ctaSecondary": "Narxlarni ko'rish",
       "chatUserMeta": "Mijoz · 21:47",
       "chatUser": "Ertaga soat nechada ochilasizlar? Buyurtmani olib ketmoqchiman",
       "agentName": "Replyra Agent",
-      "chatAgent": "Ertaga 9:00 dan ishlaymiz! Buyurtmangiz №4821 tayyor. Qulay vaqtni tanlang:",
-      "slot1": "9:00",
-      "slot2": "11:30",
-      "slot3": "14:00",
-      "imageAlt": "Sotuvchi kassada to‘lov qabul qilmoqda"
-    },
-    "trust": {
-      "label": "Biz bilan ishlaydigan jamoalar"
+      "chatAgent": "Ertaga 9:00 dan 18:00 gacha ishlaymiz. Buyurtmangizni istalgan vaqtda olib ketishingiz mumkin!",
+      "imageAlt": "Do'kon peshtaxtasi ortidagi sotuvchi"
     },
     "industries": {
       "title": "Bitta agent. Sohangizdagi minglab suhbatlar",

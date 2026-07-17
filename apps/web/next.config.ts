@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, "../.."),
   images: {
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
+    // AVIF первым — заметно легче WebP на фотографиях, а лендинг целиком
+    // держится на них. Клиенты без поддержки падают на WebP, затем на JPEG.
+    formats: ["image/avif", "image/webp"],
+    // Исходники — 2400px, поэтому srcset выше этого рекламировал апскейл.
+    deviceSizes: [390, 640, 828, 1080, 1200, 1920, 2400],
   },
 }
 
