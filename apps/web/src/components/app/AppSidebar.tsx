@@ -100,7 +100,7 @@ export default function AppSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <Link href="/app/dashboard">
-                <Logo className="size-7 shrink-0" />
+                <Logo className="size-7 shrink-0 text-[var(--color-gold)]" />
                 <span className="text-lg font-semibold text-sidebar-foreground">Replyra.AI</span>
               </Link>
             </SidebarMenuButton>
