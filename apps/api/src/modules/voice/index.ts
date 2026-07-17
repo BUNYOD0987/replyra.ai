@@ -1,33 +1,31 @@
-import { Elysia, t } from "elysia";
-import { eq, and, ne, desc } from "drizzle-orm";
-import { db, schema } from "@replyra/db";
-import { requireUserWorkspace } from "../../services/workspace";
+import { db, schema } from "@replyra/db"
+import { and, desc, eq, ne } from "drizzle-orm"
+import { Elysia, t } from "elysia"
 import {
-  isVoiceEnabled,
   createVapiAssistant,
   deleteVapiAssistant,
+  isVoiceEnabled,
   verifyVapiWebhookSecret,
-} from "../../services/voice";
-import { authPlugin } from "../auth/plugin";
+} from "../../services/voice"
+import { requireUserWorkspace } from "../../services/workspace"
+import { authPlugin } from "../auth/plugin"
 
 export const voiceModule = new Elysia({ prefix: "/voice", tags: ["voice"] })
   .use(authPlugin)
   // GET /voice/status — is voice AI available?
-  .get(
-    "/status",
-    () => ({ enabled: isVoiceEnabled() }),
-    { detail: { summary: "Voice AI availability" } },
-  )
+  .get("/status", () => ({ enabled: isVoiceEnabled() }), {
+    detail: { summary: "Voice AI availability" },
+  })
   // GET /voice/agents — list voice-enabled agents for this workspace
   .get(
     "/agents",
     async ({ user }) => {
-      const ws = await requireUserWorkspace(user.id);
+      const ws = await requireUserWorkspace(user.id)
       return db
         .select()
         .from(schema.voiceAgents)
         .where(eq(schema.voiceAgents.workspaceId, ws.id))
-        .orderBy(desc(schema.voiceAgents.createdAt));
+        .orderBy(desc(schema.voiceAgents.createdAt))
     },
     { auth: true },
   )
@@ -35,7 +33,7 @@ export const voiceModule = new Elysia({ prefix: "/voice", tags: ["voice"] })
   .post(
     "/enable",
     async ({ user, body, set }) => {
-      const ws = await requireUserWorkspace(user.id);
+      const ws = await requireUserWorkspace(user.id)
 
       // Check if already enabled
       const existing = await db
@@ -47,31 +45,26 @@ export const voiceModule = new Elysia({ prefix: "/voice", tags: ["voice"] })
             eq(schema.voiceAgents.agentId, body.agentId),
           ),
         )
-        .limit(1);
+        .limit(1)
 
       if (existing.length > 0 && existing[0].enabled) {
-        return existing[0];
+        return existing[0]
       }
 
       // Fetch agent config
       const [agent] = await db
         .select()
         .from(schema.agents)
-        .where(
-          and(
-            eq(schema.agents.workspaceId, ws.id),
-            eq(schema.agents.id, body.agentId),
-          ),
-        )
-        .limit(1);
+        .where(and(eq(schema.agents.workspaceId, ws.id), eq(schema.agents.id, body.agentId)))
+        .limit(1)
 
       if (!agent) {
-        set.status = 404;
-        return { error: "agent_not_found" };
+        set.status = 404
+        return { error: "agent_not_found" }
       }
 
       // Create or update Vapi assistant
-      let vapiAssistantId = existing[0]?.vapiAssistantId;
+      let vapiAssistantId = existing[0]?.vapiAssistantId
       try {
         const result = await createVapiAssistant({
           name: agent.name,
@@ -80,11 +73,11 @@ export const voiceModule = new Elysia({ prefix: "/voice", tags: ["voice"] })
           language: agent.language,
           voiceModel: body.voiceModel,
           ttsProvider: body.ttsProvider,
-        });
-        vapiAssistantId = result.id;
+        })
+        vapiAssistantId = result.id
       } catch (err) {
-        set.status = 502;
-        return { error: "vapi_error", message: (err as Error).message };
+        set.status = 502
+        return { error: "vapi_error", message: (err as Error).message }
       }
 
       // Upsert voice agent record
@@ -100,8 +93,8 @@ export const voiceModule = new Elysia({ prefix: "/voice", tags: ["voice"] })
             updatedAt: new Date(),
           })
           .where(eq(schema.voiceAgents.id, existing[0].id))
-          .returning();
-        return updated;
+          .returning()
+        return updated
       }
 
       const [created] = await db
@@ -115,9 +108,9 @@ export const voiceModule = new Elysia({ prefix: "/voice", tags: ["voice"] })
           ttsProvider: body.ttsProvider ?? "elevenlabs",
           voiceModel: body.voiceModel,
         })
-        .returning();
-      set.status = 201;
-      return created;
+        .returning()
+      set.status = 201
+      return created
     },
     {
       auth: true,
@@ -133,7 +126,7 @@ export const voiceModule = new Elysia({ prefix: "/voice", tags: ["voice"] })
   .post(
     "/disable",
     async ({ user, body }) => {
-      const ws = await requireUserWorkspace(user.id);
+      const ws = await requireUserWorkspace(user.id)
       const [row] = await db
         .update(schema.voiceAgents)
         .set({ enabled: false, updatedAt: new Date() })
@@ -143,19 +136,16 @@ export const voiceModule = new Elysia({ prefix: "/voice", tags: ["voice"] })
             eq(schema.voiceAgents.agentId, body.agentId),
           ),
         )
-        .returning();
+        .returning()
 
       // Clean up Vapi assistant. Deletion failure is not fatal — the row is
       // already disabled — but must be visible for manual cleanup.
       if (row?.vapiAssistantId) {
         await deleteVapiAssistant(row.vapiAssistantId).catch((err) => {
-          console.error(
-            `[voice] failed to delete Vapi assistant ${row.vapiAssistantId}:`,
-            err,
-          );
-        });
+          console.error(`[voice] failed to delete Vapi assistant ${row.vapiAssistantId}:`, err)
+        })
       }
-      return row;
+      return row
     },
     {
       auth: true,
@@ -166,13 +156,13 @@ export const voiceModule = new Elysia({ prefix: "/voice", tags: ["voice"] })
   .get(
     "/calls",
     async ({ user }) => {
-      const ws = await requireUserWorkspace(user.id);
+      const ws = await requireUserWorkspace(user.id)
       return db
         .select()
         .from(schema.voiceCalls)
         .where(eq(schema.voiceCalls.workspaceId, ws.id))
         .orderBy(desc(schema.voiceCalls.createdAt))
-        .limit(50);
+        .limit(50)
     },
     { auth: true },
   )
@@ -184,48 +174,46 @@ export const voiceModule = new Elysia({ prefix: "/voice", tags: ["voice"] })
     "/webhook",
     async ({ body, headers, set }) => {
       if (!verifyVapiWebhookSecret(headers["x-vapi-secret"])) {
-        set.status = 401;
-        return { error: "unauthorized" };
+        set.status = 401
+        return { error: "unauthorized" }
       }
 
-      const raw = body as { message?: unknown } & Record<string, unknown>;
+      const raw = body as { message?: unknown } & Record<string, unknown>
       const msg = (raw.message ?? raw) as {
-        type?: string;
-        call?: { id?: string; assistantId?: string };
-        assistantId?: string;
-        transcript?: string;
-        recordingUrl?: string;
-        durationSeconds?: number;
-        summary?: string;
-        status?: string;
-      };
+        type?: string
+        call?: { id?: string; assistantId?: string }
+        assistantId?: string
+        transcript?: string
+        recordingUrl?: string
+        durationSeconds?: number
+        summary?: string
+        status?: string
+      }
 
       if (!msg.type || !msg.call?.id) {
-        set.status = 400;
-        return { error: "invalid_webhook" };
+        set.status = 400
+        return { error: "invalid_webhook" }
       }
 
       // Resolve the workspace through the assistant ID. Events for unknown
       // assistants are acknowledged but ignored (200 so Vapi stops retrying).
-      const assistantId = msg.assistantId ?? msg.call.assistantId;
+      const assistantId = msg.assistantId ?? msg.call.assistantId
       const [voiceAgent] = assistantId
         ? await db
             .select()
             .from(schema.voiceAgents)
             .where(eq(schema.voiceAgents.vapiAssistantId, assistantId))
             .limit(1)
-        : [];
+        : []
 
       if (!voiceAgent) {
         console.warn(
           `[voice] webhook for unknown assistant: ${assistantId ?? "?"} call=${msg.call.id}`,
-        );
-        return { ok: true, ignored: true };
+        )
+        return { ok: true, ignored: true }
       }
 
-      console.log(
-        `[voice] webhook: ${msg.type} call=${msg.call.id} status=${msg.status ?? "?"}`,
-      );
+      console.log(`[voice] webhook: ${msg.type} call=${msg.call.id} status=${msg.status ?? "?"}`)
 
       if (msg.type === "call-started" || msg.type === "call-start") {
         await db
@@ -236,7 +224,7 @@ export const voiceModule = new Elysia({ prefix: "/voice", tags: ["voice"] })
             vapiCallId: msg.call.id,
             status: "in-progress",
           })
-          .onConflictDoNothing({ target: schema.voiceCalls.vapiCallId });
+          .onConflictDoNothing({ target: schema.voiceCalls.vapiCallId })
       }
 
       if (msg.type === "end-call" || msg.type === "call-ended") {
@@ -248,9 +236,7 @@ export const voiceModule = new Elysia({ prefix: "/voice", tags: ["voice"] })
             status: "ended",
             transcript: msg.transcript,
             recordingUrl: msg.recordingUrl,
-            durationSec: msg.durationSeconds
-              ? Math.round(msg.durationSeconds)
-              : undefined,
+            durationSec: msg.durationSeconds ? Math.round(msg.durationSeconds) : undefined,
             summary: msg.summary,
             endedAt: new Date(),
           })
@@ -260,13 +246,13 @@ export const voiceModule = new Elysia({ prefix: "/voice", tags: ["voice"] })
               eq(schema.voiceCalls.workspaceId, voiceAgent.workspaceId),
               ne(schema.voiceCalls.status, "ended"),
             ),
-          );
+          )
       }
 
-      return { ok: true };
+      return { ok: true }
     },
     {
       // Envelope varies by event type; the handler validates what it needs.
       body: t.Any(),
     },
-  );
+  )

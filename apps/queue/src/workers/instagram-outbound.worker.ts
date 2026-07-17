@@ -1,30 +1,28 @@
-import { type Job, Worker } from "bullmq";
-import { eq } from "drizzle-orm";
-import { db, schema } from "@replyra/db";
-import { instagramOutboundPayload } from "@replyra/queues";
-import { decryptSecret } from "@replyra/shared";
+import { db, schema } from "@replyra/db"
+import { instagramOutboundPayload } from "@replyra/queues"
+import { decryptSecret } from "@replyra/shared"
+import { type Job, Worker } from "bullmq"
+import { eq } from "drizzle-orm"
 
-const GRAPH = "https://graph.facebook.com/v21.0";
+const GRAPH = "https://graph.facebook.com/v21.0"
 
 /**
  * Outbound processor factory. Holds a self-reference so the processor can call
  * `rateLimit()` on a Meta throttle (429), mirroring the Telegram outbound worker.
  */
 export function makeInstagramOutboundProcessor(getWorker: () => Worker) {
-  return async function processInstagramOutbound(
-    job: Job,
-  ): Promise<{ ok: true }> {
-    const d = instagramOutboundPayload.parse(job.data);
+  return async function processInstagramOutbound(job: Job): Promise<{ ok: true }> {
+    const d = instagramOutboundPayload.parse(job.data)
 
     // The account row holds the IG user id (the "from" id) + encrypted token.
     const [rec] = await db
       .select()
       .from(schema.instagramAccounts)
       .where(eq(schema.instagramAccounts.id, d.accountId))
-      .limit(1);
-    if (!rec) return { ok: true }; // account removed — drop
+      .limit(1)
+    if (!rec) return { ok: true } // account removed — drop
 
-    const accessToken = decryptSecret(rec.accessTokenEncrypted);
+    const accessToken = decryptSecret(rec.accessTokenEncrypted)
 
     // Send API: POST /{ig-user-id}/messages
     const res = await fetch(`${GRAPH}/${rec.igUserId}/messages`, {
@@ -36,19 +34,19 @@ export function makeInstagramOutboundProcessor(getWorker: () => Worker) {
         messaging_type: "RESPONSE",
         access_token: accessToken,
       }),
-    });
+    })
 
     if (res.status === 429) {
       // Honor Meta's retry-after hint if present; otherwise a short backoff.
-      const retryAfter = Number(res.headers.get("retry-after") ?? 2);
-      await getWorker().rateLimit(retryAfter * 1000);
-      throw Worker.RateLimitError();
+      const retryAfter = Number(res.headers.get("retry-after") ?? 2)
+      await getWorker().rateLimit(retryAfter * 1000)
+      throw Worker.RateLimitError()
     }
     if (!res.ok) {
       // Surface the Graph API error body for diagnostics, then let BullMQ retry.
-      const body = await res.text().catch(() => "");
-      throw new Error(`instagram send failed (${res.status}): ${body}`);
+      const body = await res.text().catch(() => "")
+      throw new Error(`instagram send failed (${res.status}): ${body}`)
     }
-    return { ok: true };
-  };
+    return { ok: true }
+  }
 }

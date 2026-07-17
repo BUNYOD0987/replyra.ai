@@ -1,7 +1,7 @@
-import { retrieveChunks } from "@replyra/ai";
+import { retrieveChunks } from "@replyra/ai"
 import {
-  afterAll,
   API_URL,
+  afterAll,
   beforeAll,
   cleanupByEmail,
   cookieValue,
@@ -9,17 +9,16 @@ import {
   register,
   test,
   testEmail,
-} from "./helpers";
+} from "./helpers"
 
-let emailA: string;
-let emailB: string;
-let cookieA: string;
-let cookieB: string;
-let wsA: string;
-let wsB: string;
+let emailA: string
+let emailB: string
+let cookieA: string
+let cookieB: string
+let wsA: string
+let wsB: string
 
-const SECRET_FACT =
-  "Replyra.AI kompaniyasining maxfiy kodi BANANA-42 hisoblanadi.";
+const SECRET_FACT = "Replyra.AI kompaniyasining maxfiy kodi BANANA-42 hisoblanadi."
 
 async function makeWorkspace(cookie: string): Promise<string> {
   // Creating an agent provisions/returns the workspace id.
@@ -27,66 +26,66 @@ async function makeWorkspace(cookie: string): Promise<string> {
     method: "POST",
     headers: { "Content-Type": "application/json", cookie },
     body: JSON.stringify({ name: "KB Agent", language: "uz" }),
-  });
-  return (await res.json()).workspaceId;
+  })
+  return (await res.json()).workspaceId
 }
 
 async function waitReady(cookie: string, sourceId: string, ms = 30000) {
   for (let i = 0; i < ms / 1000; i++) {
-    const res = await fetch(`${API_URL}/knowledge/sources`, { headers: { cookie } });
-    const list = (await res.json()) as Array<{ id: string; status: string }>;
-    const s = list.find((x) => x.id === sourceId);
-    if (s?.status === "ready") return true;
-    if (s?.status === "error") throw new Error("ingestion errored");
-    await new Promise((r) => setTimeout(r, 1000));
+    const res = await fetch(`${API_URL}/knowledge/sources`, { headers: { cookie } })
+    const list = (await res.json()) as Array<{ id: string; status: string }>
+    const s = list.find((x) => x.id === sourceId)
+    if (s?.status === "ready") return true
+    if (s?.status === "error") throw new Error("ingestion errored")
+    await new Promise((r) => setTimeout(r, 1000))
   }
-  throw new Error("timeout waiting for ready");
+  throw new Error("timeout waiting for ready")
 }
 
 beforeAll(async () => {
-  emailA = testEmail();
-  emailB = testEmail();
-  cookieA = cookieValue((await register(emailA)).cookie);
-  cookieB = cookieValue((await register(emailB)).cookie);
-  wsA = await makeWorkspace(cookieA);
-  wsB = await makeWorkspace(cookieB);
-});
+  emailA = testEmail()
+  emailB = testEmail()
+  cookieA = cookieValue((await register(emailA)).cookie)
+  cookieB = cookieValue((await register(emailB)).cookie)
+  wsA = await makeWorkspace(cookieA)
+  wsB = await makeWorkspace(cookieB)
+})
 
 afterAll(async () => {
-  await cleanupByEmail(emailA);
-  await cleanupByEmail(emailB);
-});
+  await cleanupByEmail(emailA)
+  await cleanupByEmail(emailB)
+})
 
 test("GET /knowledge/sources without auth → 401", async () => {
-  const res = await fetch(`${API_URL}/knowledge/sources`);
-  expect(res.status).toBe(401);
-});
+  const res = await fetch(`${API_URL}/knowledge/sources`)
+  expect(res.status).toBe(401)
+})
 
 test("text source ingests to ready with chunks", async () => {
   const res = await fetch(`${API_URL}/knowledge/sources/text`, {
     method: "POST",
     headers: { "Content-Type": "application/json", cookie: cookieA },
     body: JSON.stringify({ name: "Secret", text: SECRET_FACT }),
-  });
-  expect(res.status).toBe(201);
-  const src = await res.json();
+  })
+  expect(res.status).toBe(201)
+  const src = await res.json()
 
-  await waitReady(cookieA, src.id);
+  await waitReady(cookieA, src.id)
 
   const chunksRes = await fetch(`${API_URL}/knowledge/sources/${src.id}/chunks`, {
     headers: { cookie: cookieA },
-  });
-  const chunks = await chunksRes.json();
-  expect(chunks.length).toBeGreaterThan(0);
-});
+  })
+  const chunks = await chunksRes.json()
+  expect(chunks.length).toBeGreaterThan(0)
+})
 
 test("retrieval is workspace-isolated (CRITICAL)", async () => {
   // A's secret is already ingested (previous test). B has nothing.
-  const fromA = await retrieveChunks({ workspaceId: wsA, query: "maxfiy kod" });
-  const fromB = await retrieveChunks({ workspaceId: wsB, query: "maxfiy kod" });
+  const fromA = await retrieveChunks({ workspaceId: wsA, query: "maxfiy kod" })
+  const fromB = await retrieveChunks({ workspaceId: wsB, query: "maxfiy kod" })
 
   // A finds its own secret…
-  expect(fromA.some((c) => c.content.includes("BANANA-42"))).toBe(true);
+  expect(fromA.some((c) => c.content.includes("BANANA-42"))).toBe(true)
   // …B must NOT see A's chunks at all.
-  expect(fromB.length).toBe(0);
-});
+  expect(fromB.length).toBe(0)
+})

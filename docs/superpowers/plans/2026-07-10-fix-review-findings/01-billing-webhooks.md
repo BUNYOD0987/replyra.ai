@@ -4,7 +4,7 @@
 
 **Goal:** Close five code-review findings in the Payme/Click billing webhooks: (1+2) webhooks currently trust `workspaceId` taken from attacker-controllable payload fields, so a leaked `PAYME_KEY`/`CLICK_SECRET_KEY` lets an attacker activate subscriptions for arbitrary workspaces — fix by persisting a `checkout_sessions` row before redirect and only accepting webhook transactions that match a pending session; (3) the Click `complete` handler has a wrong comment ("status 2 = paid" is Payme terminology, not Click) and loose protocol handling — align it with Click's documented SHOP-API contract (action 0=prepare / 1=complete; request `error` field: 0 = paid, <0 = failed/cancelled; official response error-code table); (4) `.catch(() => {})` in the Click cancel path swallows DB failures while acking success to Click — log and return error `-7` so Click retries; (5) `plan` is duplicated between `subscriptions` and `workspaces` — make `subscriptions` the source of truth and `workspaces.plan` a denormalized cache updated in the same transaction.
 
-**Architecture:** Bun monorepo (`bun@1.3.14`, turbo). API = ElysiaJS app at `apps/api` (entry `apps/api/src/index.ts`, listens on `PORT` from `apps/api/.env`, which is **3011**). DB = Postgres 17 via drizzle (`packages/db`, client exported as `db` + `schema` from `@linza/db`). Shared plan definitions in `packages/shared/src/plans.ts` (`@linza/shared`): `PlanId = "free" | "start" | "pro" | "business" | "enterprise"`, `PAID_PLANS = ["pro", "business"]`, pro = 790 000 UZS (= 79 000 000 tiyin), business = 2 490 000 UZS (= 249 000 000 tiyin). Billing services in `apps/api/src/services/billing.ts`; webhook modules in `apps/api/src/modules/billing/{payme,click}.ts`; checkout endpoint in `apps/api/src/modules/billing/index.ts`.
+**Architecture:** Bun monorepo (`bun@1.3.14`, turbo). API = ElysiaJS app at `apps/api` (entry `apps/api/src/index.ts`, listens on `PORT` from `apps/api/.env`, which is **3011**). DB = Postgres 17 via drizzle (`packages/db`, client exported as `db` + `schema` from `@replyra/db`). Shared plan definitions in `packages/shared/src/plans.ts` (`@replyra/shared`): `PlanId = "free" | "start" | "pro" | "business" | "enterprise"`, `PAID_PLANS = ["pro", "business"]`, pro = 790 000 UZS (= 79 000 000 tiyin), business = 2 490 000 UZS (= 249 000 000 tiyin). Billing services in `apps/api/src/services/billing.ts`; webhook modules in `apps/api/src/modules/billing/{payme,click}.ts`; checkout endpoint in `apps/api/src/modules/billing/index.ts`.
 
 **Tech Stack:** TypeScript, ElysiaJS 1.4, drizzle-orm 0.45 + drizzle-kit 0.31, postgres.js (pool `max: 1` — drizzle `db.transaction` works fine on it), bun test, biome 1.9.
 
@@ -19,7 +19,7 @@
 
 - Bun `1.3.14`; run everything with `bun` (never npm/npx — use `bunx` if a binary is needed).
 - **No new dependencies.** Everything uses already-installed packages.
-- Tests are **integration tests against a running API server**. `apps/api/tests/helpers.ts` reads `API_URL` (set to `http://localhost:3011` in `apps/api/.env`; bun auto-loads `.env` from the cwd for both `bun run` and `bun test`). `apps/api/.env` already contains `DATABASE_URL=postgresql://macbookpro@localhost:5432/linza`, `PORT=3011`, `CLICK_SECRET_KEY=test_click_secret`, `PAYME_KEY=test_payme_key` — the test file's fallbacks match these. **Always run tests with cwd `apps/api`.**
+- Tests are **integration tests against a running API server**. `apps/api/tests/helpers.ts` reads `API_URL` (set to `http://localhost:3011` in `apps/api/.env`; bun auto-loads `.env` from the cwd for both `bun run` and `bun test`). `apps/api/.env` already contains `DATABASE_URL=postgresql://macbookpro@localhost:5432/replyra`, `PORT=3011`, `CLICK_SECRET_KEY=test_click_secret`, `PAYME_KEY=test_payme_key` — the test file's fallbacks match these. **Always run tests with cwd `apps/api`.**
 - The server is started **without watch mode** in this plan — you MUST restart it after every change to `apps/api/src/**` (exact commands are repeated in every task; do not skip them).
 - Test command shape: `cd /Users/macbookpro/development/better-than-zowy-ai/apps/api && bun test tests/billing.test.ts` (verified: `apps/api/package.json` has `"test": "bun test"`).
 - `bunx biome check --write <changed files>` must pass on all files this plan touches before the final commit (repo-wide `biome check .` may have pre-existing noise — only ensure no NEW issues on touched files).
@@ -36,7 +36,7 @@ cd /Users/macbookpro/development/better-than-zowy-ai
 git checkout -b fix/billing-webhook-hardening
 
 # Postgres must be up (expect one row: "1"):
-psql postgresql://macbookpro@localhost:5432/linza -c "select 1"
+psql postgresql://macbookpro@localhost:5432/replyra -c "select 1"
 
 # Redis is used by queue modules at boot:
 redis-cli ping   # expect: PONG
@@ -44,11 +44,11 @@ redis-cli ping   # expect: PONG
 # Start the API server (background, no watch):
 pkill -f "bun run src/index.ts" 2>/dev/null || true
 cd /Users/macbookpro/development/better-than-zowy-ai/apps/api
-nohup bun run src/index.ts > /private/tmp/linza-api.log 2>&1 &
+nohup bun run src/index.ts > /private/tmp/replyra-api.log 2>&1 &
 sleep 2
 curl -s http://localhost:3011/health
 # expect: {"status":"ok","ts":<number>}
-# If it fails, inspect /private/tmp/linza-api.log.
+# If it fails, inspect /private/tmp/replyra-api.log.
 
 # Baseline: the existing billing suite must be green before you change anything:
 bun test tests/billing.test.ts
@@ -76,13 +76,13 @@ bunx tsc --noEmit > /private/tmp/tsc-db-baseline.txt 2>&1 || true
   - `findPendingCheckoutSession(args: { workspaceId: string; planId: string; provider: "click" | "payme" }): Promise<typeof schema.checkoutSessions.$inferSelect | null>`
   - `consumeCheckoutSession(sessionId: string): Promise<typeof schema.checkoutSessions.$inferSelect | null>`
 - Produces (in `packages/db/src/schema/billing.ts`): `checkoutSessions` pgTable, `CheckoutSession` type.
-- Consumes: `getPlan`, `planPriceTiyin`, `PlanId` from `@linza/shared`; `db`, `schema` from `@linza/db`.
+- Consumes: `getPlan`, `planPriceTiyin`, `PlanId` from `@replyra/shared`; `db`, `schema` from `@replyra/db`.
 
 - [ ] **Step 1: Write the failing test.** Create `/Users/macbookpro/development/better-than-zowy-ai/apps/api/tests/checkout-sessions.test.ts` with exactly:
 
 ```ts
 import { and, eq } from "drizzle-orm";
-import { db, schema } from "@linza/db";
+import { db, schema } from "@replyra/db";
 import {
   consumeCheckoutSession,
   createCheckoutSession,
@@ -265,13 +265,13 @@ import { eq, and, gt, desc, sql } from "drizzle-orm";
 3d. Same file, Edit — old_string:
 
 ```ts
-import { getPlan, type PlanId, BILLING_PERIOD_DAYS } from "@linza/shared";
+import { getPlan, type PlanId, BILLING_PERIOD_DAYS } from "@replyra/shared";
 ```
 
 new_string:
 
 ```ts
-import { getPlan, planPriceTiyin, type PlanId, BILLING_PERIOD_DAYS } from "@linza/shared";
+import { getPlan, planPriceTiyin, type PlanId, BILLING_PERIOD_DAYS } from "@replyra/shared";
 ```
 
 3e. Same file, Edit — old_string:
@@ -369,9 +369,9 @@ bun run db:generate
 # expect output mentioning: 1 tables / checkout_sessions ... and
 # "Your SQL migration file ➜ drizzle/0001_<name>.sql"
 grep -l "checkout_sessions" packages/db/drizzle/0001_*.sql   # sanity: table is in the new file
-DATABASE_URL=postgresql://macbookpro@localhost:5432/linza bun run db:migrate
+DATABASE_URL=postgresql://macbookpro@localhost:5432/replyra bun run db:migrate
 # expect: exits 0 (drizzle applies the new journal entry)
-psql postgresql://macbookpro@localhost:5432/linza -c "\d checkout_sessions" | head -5
+psql postgresql://macbookpro@localhost:5432/replyra -c "\d checkout_sessions" | head -5
 # expect: the table description (id, workspace_id, plan_id, ...)
 ```
 
@@ -464,7 +464,7 @@ new_string:
 ```bash
 pkill -f "bun run src/index.ts" 2>/dev/null || true
 cd /Users/macbookpro/development/better-than-zowy-ai/apps/api
-nohup bun run src/index.ts > /private/tmp/linza-api.log 2>&1 &
+nohup bun run src/index.ts > /private/tmp/replyra-api.log 2>&1 &
 sleep 2
 curl -s http://localhost:3011/health   # expect {"status":"ok",...}
 ```
@@ -660,7 +660,7 @@ new_string:
 ```bash
 pkill -f "bun run src/index.ts" 2>/dev/null || true
 cd /Users/macbookpro/development/better-than-zowy-ai/apps/api
-nohup bun run src/index.ts > /private/tmp/linza-api.log 2>&1 &
+nohup bun run src/index.ts > /private/tmp/replyra-api.log 2>&1 &
 sleep 2
 curl -s http://localhost:3011/health   # expect {"status":"ok",...}
 ```
@@ -889,7 +889,7 @@ function parsePlanFromMeta(metaJson: string | null): PlanId | null {
 ```bash
 pkill -f "bun run src/index.ts" 2>/dev/null || true
 cd /Users/macbookpro/development/better-than-zowy-ai/apps/api
-nohup bun run src/index.ts > /private/tmp/linza-api.log 2>&1 &
+nohup bun run src/index.ts > /private/tmp/replyra-api.log 2>&1 &
 sleep 2
 curl -s http://localhost:3011/health   # expect {"status":"ok",...}
 ```
@@ -992,7 +992,7 @@ import {
   findPendingCheckoutSession,
   consumeCheckoutSession,
 } from "../../services/billing";
-import { getPlan, planPriceTiyin, type PlanId } from "@linza/shared";
+import { getPlan, planPriceTiyin, type PlanId } from "@replyra/shared";
 
 /**
  * Click Shop API integration.
@@ -1222,7 +1222,7 @@ Then restart the API server:
 ```bash
 pkill -f "bun run src/index.ts" 2>/dev/null || true
 cd /Users/macbookpro/development/better-than-zowy-ai/apps/api
-nohup bun run src/index.ts > /private/tmp/linza-api.log 2>&1 &
+nohup bun run src/index.ts > /private/tmp/replyra-api.log 2>&1 &
 sleep 2
 curl -s http://localhost:3011/health   # expect {"status":"ok",...}
 ```
@@ -1274,7 +1274,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 ```ts
 import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { db, schema } from "@linza/db";
+import { db, schema } from "@replyra/db";
 ```
 
 new_string:
@@ -1282,7 +1282,7 @@ new_string:
 ```ts
 import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { db, schema } from "@linza/db";
+import { db, schema } from "@replyra/db";
 import { activateSubscription } from "../src/services/billing";
 ```
 
@@ -1474,7 +1474,7 @@ Then restart the API server (the webhook path in test 1b runs server-side):
 ```bash
 pkill -f "bun run src/index.ts" 2>/dev/null || true
 cd /Users/macbookpro/development/better-than-zowy-ai/apps/api
-nohup bun run src/index.ts > /private/tmp/linza-api.log 2>&1 &
+nohup bun run src/index.ts > /private/tmp/replyra-api.log 2>&1 &
 sleep 2
 curl -s http://localhost:3011/health   # expect {"status":"ok",...}
 ```
@@ -1512,7 +1512,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 ```bash
 pkill -f "bun run src/index.ts" 2>/dev/null || true
 cd /Users/macbookpro/development/better-than-zowy-ai/apps/api
-nohup bun run src/index.ts > /private/tmp/linza-api.log 2>&1 &
+nohup bun run src/index.ts > /private/tmp/replyra-api.log 2>&1 &
 sleep 2
 curl -s http://localhost:3011/health   # expect {"status":"ok",...}
 

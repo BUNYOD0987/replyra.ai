@@ -1,17 +1,17 @@
-import { ToolLoopAgent, isStepCount, type InferAgentUIMessage } from "ai";
-import { DEFAULT_MODEL } from "./models";
-import { buildTools } from "./tools";
+import { type InferAgentUIMessage, ToolLoopAgent, isStepCount } from "ai"
+import { DEFAULT_MODEL } from "./models"
+import { buildTools } from "./tools"
 
 export type AgentConfig = {
   /** Gateway model id, e.g. "google/gemini-3.1-flash-lite". */
-  model?: string | null;
-  systemPrompt: string;
+  model?: string | null
+  systemPrompt: string
   /** 0..1 sampling temperature (DB stores 0..100 int; caller divides). */
-  temperature?: number;
-  workspaceId: string;
-  agentId: string;
-  ragEnabled: boolean;
-};
+  temperature?: number
+  workspaceId: string
+  agentId: string
+  ragEnabled: boolean
+}
 
 /**
  * Build a ToolLoopAgent from a stored agent config. The model runs through the
@@ -25,7 +25,7 @@ export function buildAgent(cfg: AgentConfig) {
     temperature: cfg.temperature,
     tools: buildTools({ workspaceId: cfg.workspaceId, ragEnabled: cfg.ragEnabled }),
     stopWhen: isStepCount(8),
-  });
+  })
 }
 
-export type AgentUIMessage = InferAgentUIMessage<ReturnType<typeof buildAgent>>;
+export type AgentUIMessage = InferAgentUIMessage<ReturnType<typeof buildAgent>>

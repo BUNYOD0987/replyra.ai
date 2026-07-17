@@ -4,7 +4,7 @@
 
 **Goal:** Make the BullMQ workers in `apps/queue` safe under retries: no duplicate user/assistant messages, no double-billed usage events, no duplicate Telegram sends, atomic message+conversation writes, a length assertion in ingestion, and a clean producer-connection shutdown. All six review findings are resolved here; the executor makes no design decisions.
 
-**Architecture:** A bun monorepo ("linza"). `apps/queue` runs 4 BullMQ Workers (maintenance, ingestion, telegram-inbound, telegram-outbound) on one shared ioredis connection (`apps/queue/src/redis.ts`). Producers enqueue via `getQueue()` from `packages/queues` (shared lazy `producerConnection`). Persistence is Postgres via drizzle (`packages/db`, `db` client + `schema` barrel). The inbound worker saves the user message, calls `generateAgentReply` (`@linza/ai`), saves the assistant message + a `usage_events` row, and enqueues an outbound job; the outbound worker sends via grammy. Retries (`DEFAULT_JOB_OPTIONS.attempts: 5` in `packages/queues/src/producer.ts`) re-run the whole processor, so every DB write and the Telegram send must be idempotent **keyed to `job.id`**.
+**Architecture:** A bun monorepo ("replyra"). `apps/queue` runs 4 BullMQ Workers (maintenance, ingestion, telegram-inbound, telegram-outbound) on one shared ioredis connection (`apps/queue/src/redis.ts`). Producers enqueue via `getQueue()` from `packages/queues` (shared lazy `producerConnection`). Persistence is Postgres via drizzle (`packages/db`, `db` client + `schema` barrel). The inbound worker saves the user message, calls `generateAgentReply` (`@replyra/ai`), saves the assistant message + a `usage_events` row, and enqueues an outbound job; the outbound worker sends via grammy. Retries (`DEFAULT_JOB_OPTIONS.attempts: 5` in `packages/queues/src/producer.ts`) re-run the whole processor, so every DB write and the Telegram send must be idempotent **keyed to `job.id`**.
 
 **Idempotency design (decided — do not revisit):**
 - `messages.dedupe_key` (nullable, UNIQUE) + `usage_events.dedupe_key` (nullable, UNIQUE). Inbound worker writes with keys `tg-in:<jobId>:user`, `tg-in:<jobId>:assistant`, `tg-in:<jobId>` via `INSERT ... ON CONFLICT DO NOTHING`. Postgres treats NULLs as distinct, so rows without a key (web chat, etc.) are unaffected.
@@ -19,10 +19,10 @@
 - Work from repo root `/Users/macbookpro/development/better-than-zowy-ai`. All commands below are run from repo root unless a path is given.
 - bun 1.3.x. **No new dependencies.** Do not run `bun install` unless a command fails asking for it.
 - Tests run with `bun test <file>` (bun's runner picks up `*.test.ts`; the pre-existing `apps/queue/tests/enqueue.e2e.ts` is intentionally NOT a `.test.ts` file — leave it alone, it needs a live worker setup).
-- Redis is only required for Task 5's test: start it with `docker compose up -d redis` (repo `docker-compose.yml` exposes `redis:7-alpine` on 6379). All other new tests mock `@linza/db` / `@linza/ai` / `grammy` with `mock.module` and need **no** Redis and **no** Postgres.
-- Postgres/`DATABASE_URL` is NOT required for any test (they mock `@linza/db`; schema tests import `packages/db/src/schema/*` directly, which has no client side-effect). `bun run db:generate` needs no DB either. `bun run db:migrate` needs a live DB — see Task 1 Step 4.
+- Redis is only required for Task 5's test: start it with `docker compose up -d redis` (repo `docker-compose.yml` exposes `redis:7-alpine` on 6379). All other new tests mock `@replyra/db` / `@replyra/ai` / `grammy` with `mock.module` and need **no** Redis and **no** Postgres.
+- Postgres/`DATABASE_URL` is NOT required for any test (they mock `@replyra/db`; schema tests import `packages/db/src/schema/*` directly, which has no client side-effect). `bun run db:generate` needs no DB either. `bun run db:migrate` needs a live DB — see Task 1 Step 4.
 - Lint: `bunx biome lint apps/queue packages/queues packages/db` must exit 0 after every task (it is clean at baseline — verified). **Do NOT run `biome check` or `biome format --write`**: the repo's committed style (semicolons) predates the biome `semicolons: "asNeeded"` config, so `biome check` fails at baseline on untouched files. Match the existing style of each file you touch: semicolons, double quotes, trailing commas, 2-space indent.
-- Types: after code tasks run `bun --filter '@linza/queue' check-types` and `bun --filter '@linza/queues' check-types` and `bun --filter '@linza/db' check-types` (tsconfigs only include `src/**`, so test files are not type-checked by tsc — that is expected and fine).
+- Types: after code tasks run `bun --filter '@replyra/queue' check-types` and `bun --filter '@replyra/queues' check-types` and `bun --filter '@replyra/db' check-types` (tsconfigs only include `src/**`, so test files are not type-checked by tsc — that is expected and fine).
 - Conventional commits, one commit per task, ending with:
   `Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>`
 - Do not modify `packages/db/drizzle/0000_calm_zombie.sql` or `packages/db/drizzle/0001_enable_vector.sql` (the latter is a hand-written migration that is deliberately absent from `meta/_journal.json`). A newly generated migration file may also start with the `0001_` prefix (journal next idx is 1) — that filename collision-in-prefix is harmless; do not rename anything.
@@ -47,7 +47,7 @@
 
 **Interfaces:**
 - Produces: `messages.dedupeKey: text("dedupe_key").unique()` (nullable), `usageEvents.dedupeKey: text("dedupe_key").unique()` (nullable), `export const telegramOutboundSends` pgTable with `jobId` (text PK), `conversationId` (text nullable), `sentAt` (timestamptz default now, not null), `export type TelegramOutboundSend`.
-- Consumed by: Tasks 2, 3, 4 via the `@linza/db` schema barrel (`packages/db/src/schema/index.ts` already does `export * from "./telegram"` etc. — no barrel change needed).
+- Consumed by: Tasks 2, 3, 4 via the `@replyra/db` schema barrel (`packages/db/src/schema/index.ts` already does `export * from "./telegram"` etc. — no barrel change needed).
 
 - [ ] Step 1: Write the failing test at `/Users/macbookpro/development/better-than-zowy-ai/packages/db/tests/schema-idempotency.test.ts`:
 
@@ -166,7 +166,7 @@ export type TelegramOutboundSend = typeof telegramOutboundSends.$inferSelect;
 ```bash
 bun test packages/db/tests/schema-idempotency.test.ts   # expect: 3 pass, 0 fail
 bun run db:generate                                     # drizzle-kit generate — no DB needed
-bun --filter '@linza/db' check-types
+bun --filter '@replyra/db' check-types
 ```
 
 `db:generate` must report 1 new migration adding: `ALTER TABLE "messages" ADD COLUMN "dedupe_key" text` + unique constraint, same for `usage_events`, and `CREATE TABLE "telegram_outbound_sends"`. Inspect the new SQL file under `packages/db/drizzle/` and confirm it contains exactly those changes (no drops). Then apply it if a database is reachable: if `DATABASE_URL` is set in the shell or present in `apps/api/.env` or `apps/queue/.env`, run `DATABASE_URL=<that url> bun run db:migrate`. If no database is reachable, skip migrate (no test in this plan needs it) and say so in your final report.
@@ -209,7 +209,7 @@ export async function saveTelegramMessage(
 
 ```ts
 import { beforeEach, expect, mock, test } from "bun:test";
-import * as schema from "@linza/db/schema";
+import * as schema from "@replyra/db/schema";
 
 // Mutable state driving the fake drizzle transaction.
 let insertReturns: Array<{ id: string }> = [{ id: "m1" }];
@@ -242,7 +242,7 @@ const tx = {
   }),
 };
 
-mock.module("@linza/db", () => ({
+mock.module("@replyra/db", () => ({
   db: {
     transaction: async <T>(fn: (t: typeof tx) => Promise<T>): Promise<T> => {
       calls.txUsed = true;
@@ -366,7 +366,7 @@ No import changes needed (`db`, `schema`, `eq` are already imported at the top o
 ```bash
 bun test apps/queue/tests/telegram-conversation.test.ts    # expect: 3 pass, 0 fail
 bunx biome lint apps/queue
-bun --filter '@linza/queue' check-types
+bun --filter '@replyra/queue' check-types
 ```
 
 Note: `check-types` compiles `src/**` only; the worker in `src/workers/telegram-inbound.worker.ts` still calls the old 4-arg shape `{ tokensIn, tokensOut }` — that literal is assignable to the new options bag, so tsc stays green before Task 3.
@@ -400,8 +400,8 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 ```ts
 import { expect, mock, test } from "bun:test";
 import type { Job } from "bullmq";
-import * as schema from "@linza/db/schema";
-import * as queuesActual from "@linza/queues";
+import * as schema from "@replyra/db/schema";
+import * as queuesActual from "@replyra/queues";
 
 // Sequential results: 1st select = agents lookup, 2nd = ready knowledge source.
 const selectResults: unknown[][] = [
@@ -412,7 +412,7 @@ let selectCall = 0;
 const usageInserts: Record<string, unknown>[] = [];
 const usageConflicts: unknown[] = [];
 
-mock.module("@linza/db", () => ({
+mock.module("@replyra/db", () => ({
   db: {
     select: (_sel?: unknown) => ({
       from: (_t: unknown) => ({
@@ -443,7 +443,7 @@ mock.module("../src/services/telegram-conversation", () => ({
   },
 }));
 
-mock.module("@linza/ai", () => ({
+mock.module("@replyra/ai", () => ({
   generateAgentReply: async () => ({
     text: "javob",
     usage: { inputTokens: 100, outputTokens: 50 },
@@ -451,7 +451,7 @@ mock.module("@linza/ai", () => ({
 }));
 
 const addCalls: Array<{ name: string; data: unknown; opts: unknown }> = [];
-mock.module("@linza/queues", () => ({
+mock.module("@replyra/queues", () => ({
   ...queuesActual,
   getQueue: () => ({
     add: async (name: string, data: unknown, opts?: unknown) => {
@@ -605,7 +605,7 @@ No import changes needed.
 bun test apps/queue/tests/telegram-inbound.test.ts         # expect: 1 pass, 0 fail
 bun test apps/queue/tests/telegram-conversation.test.ts    # still 3 pass
 bunx biome lint apps/queue
-bun --filter '@linza/queue' check-types
+bun --filter '@replyra/queue' check-types
 ```
 
 - [ ] Step 5: Commit:
@@ -639,14 +639,14 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 ```ts
 import { beforeEach, expect, mock, test } from "bun:test";
 import type { Job, Worker } from "bullmq";
-import * as schema from "@linza/db/schema";
+import * as schema from "@replyra/db/schema";
 
 let sendStateRows: unknown[] = [];
 let botRows: unknown[] = [{ id: "b1", botTokenEncrypted: "enc" }];
 const sent: Array<{ chatId: string; text: string }> = [];
 const sendInserts: Record<string, unknown>[] = [];
 
-mock.module("@linza/db", () => ({
+mock.module("@replyra/db", () => ({
   db: {
     // Dispatch on the table object so call order doesn't matter.
     select: (_sel?: unknown) => ({
@@ -682,7 +682,7 @@ mock.module("grammy", () => ({
   GrammyError: class extends Error {},
 }));
 
-mock.module("@linza/shared", () => ({
+mock.module("@replyra/shared", () => ({
   decryptSecret: (s: string) => `dec:${s}`,
 }));
 
@@ -825,7 +825,7 @@ No import changes needed.
 ```bash
 bun test apps/queue/tests/telegram-outbound.test.ts    # expect: 3 pass, 0 fail
 bunx biome lint apps/queue
-bun --filter '@linza/queue' check-types
+bun --filter '@replyra/queue' check-types
 ```
 
 - [ ] Step 5: Commit:
@@ -851,7 +851,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 - Test: `/Users/macbookpro/development/better-than-zowy-ai/packages/queues/tests/close.test.ts` (create) — **requires Redis**: run `docker compose up -d redis` first.
 
 **Interfaces:**
-- Produces: `export async function closeQueues(): Promise<void>` from `@linza/queues` — closes every memoized `Queue`, clears the memo map, then `producerConnection.quit()` (guarded by `status !== "end"`).
+- Produces: `export async function closeQueues(): Promise<void>` from `@replyra/queues` — closes every memoized `Queue`, clears the memo map, then `producerConnection.quit()` (guarded by `status !== "end"`).
 - Finding 3 resolution (investigated — decided, comment only): BullMQ 5.79.2 internally duplicates a provided ioredis instance for each Worker's blocking connection, so the shared connection in `apps/queue/src/index.ts` is safe. Add the explanatory comment; do NOT switch Workers to `connection.duplicate()`.
 
 - [ ] Step 1: Write the failing test at `/Users/macbookpro/development/better-than-zowy-ai/packages/queues/tests/close.test.ts`:
@@ -927,14 +927,14 @@ In `/Users/macbookpro/development/better-than-zowy-ai/apps/queue/src/index.ts`, 
 
 ```ts
 import { Worker } from "bullmq";
-import { QUEUE } from "@linza/queues";
+import { QUEUE } from "@replyra/queues";
 ```
 
 with:
 
 ```ts
 import { Worker } from "bullmq";
-import { closeQueues, QUEUE } from "@linza/queues";
+import { closeQueues, QUEUE } from "@replyra/queues";
 ```
 
 then replace:
@@ -976,8 +976,8 @@ with:
 bun test packages/queues/tests/close.test.ts       # expect: 1 pass, 0 fail
 bun test packages/queues/tests/payloads.test.ts    # still 4 pass
 bunx biome lint packages/queues apps/queue
-bun --filter '@linza/queues' check-types
-bun --filter '@linza/queue' check-types
+bun --filter '@replyra/queues' check-types
+bun --filter '@replyra/queue' check-types
 ```
 
 - [ ] Step 5: Commit:
@@ -986,7 +986,7 @@ bun --filter '@linza/queue' check-types
 git add packages/queues/src/producer.ts packages/queues/src/index.ts packages/queues/tests/close.test.ts apps/queue/src/index.ts
 git commit -m "fix(queues): close producer queues and connection on shutdown
 
-Export closeQueues() from @linza/queues and call it in the queue app's
+Export closeQueues() from @replyra/queues and call it in the queue app's
 shutdown path; previously the memoized producer connection leaked and was
 masked by process.exit(0). Also document why one shared ioredis connection
 across Workers is safe (BullMQ duplicates it for blocking ops internally).
@@ -1011,12 +1011,12 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 ```ts
 import { expect, mock, test } from "bun:test";
 import type { Job } from "bullmq";
-import * as schema from "@linza/db/schema";
+import * as schema from "@replyra/db/schema";
 
 const statusUpdates: Record<string, unknown>[] = [];
 const chunkInserts: unknown[] = [];
 
-mock.module("@linza/db", () => ({
+mock.module("@replyra/db", () => ({
   db: {
     select: (_sel?: unknown) => ({
       from: (_t: unknown) => ({
@@ -1044,7 +1044,7 @@ mock.module("@linza/db", () => ({
   schema,
 }));
 
-mock.module("@linza/ai", () => ({
+mock.module("@replyra/ai", () => ({
   chunkText: (_t: string) => ["chunk-a", "chunk-b"],
   embedTexts: async (_values: string[]) => [[0.1, 0.2]], // 1 embedding for 2 chunks
 }));
@@ -1104,7 +1104,7 @@ with:
 ```bash
 bun test apps/queue/tests/ingestion.test.ts    # expect: 1 pass, 0 fail
 bunx biome lint apps/queue
-bun --filter '@linza/queue' check-types
+bun --filter '@replyra/queue' check-types
 ```
 
 - [ ] Step 5: Commit:
@@ -1138,6 +1138,6 @@ bun test packages/db/tests/schema-idempotency.test.ts \
 Expected: 16 pass, 0 fail (3 schema + 4 payloads + 1 close + 3 conversation + 1 inbound + 3 outbound + 1 ingestion). (Do NOT run bare `bun test` at repo root — `apps/api/tests` are integration tests that need a running API server.)
 
 - [ ] `bunx biome lint apps/queue packages/queues packages/db` → "No fixes applied", exit 0.
-- [ ] `bun --filter '@linza/db' check-types && bun --filter '@linza/queues' check-types && bun --filter '@linza/queue' check-types` → all pass.
+- [ ] `bun --filter '@replyra/db' check-types && bun --filter '@replyra/queues' check-types && bun --filter '@replyra/queue' check-types` → all pass.
 - [ ] `git log --oneline -6` shows the six conventional commits from Tasks 1–6.
 - [ ] Report whether `bun run db:migrate` was applied (Task 1 Step 4) or skipped for lack of a reachable `DATABASE_URL`; if skipped, flag it as the single remaining deploy step.

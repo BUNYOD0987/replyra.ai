@@ -1,122 +1,112 @@
-"use client";
+"use client"
 
-import {
-  CheckCircle2,
-  FileText,
-  Link2,
-  Loader2,
-  Trash2,
-  Upload,
-  X,
-} from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "@/i18n/routing";
-import { api } from "@/lib/api";
+import { useRouter } from "@/i18n/routing"
+import { api } from "@/lib/api"
+import { CheckCircle2, FileText, Link2, Loader2, Trash2, Upload, X } from "lucide-react"
+import { useTranslations } from "next-intl"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 type Source = {
-  id: string;
-  type: string;
-  name: string;
-  status: string;
-  createdAt: string | Date;
-};
-type Chunk = { chunkIndex: number; content: string };
+  id: string
+  type: string
+  name: string
+  status: string
+  createdAt: string | Date
+}
+type Chunk = { chunkIndex: number; content: string }
 
 export default function KnowledgeManager() {
-  const tc = useTranslations("common");
-  const router = useRouter();
-  const [sources, setSources] = useState<Source[]>([]);
-  const [loadError, setLoadError] = useState(false);
-  const [name, setName] = useState("");
-  const [text, setText] = useState("");
-  const [url, setUrl] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [openChunks, setOpenChunks] = useState<Chunk[] | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const tc = useTranslations("common")
+  const router = useRouter()
+  const [sources, setSources] = useState<Source[]>([])
+  const [loadError, setLoadError] = useState(false)
+  const [name, setName] = useState("")
+  const [text, setText] = useState("")
+  const [url, setUrl] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [openChunks, setOpenChunks] = useState<Chunk[] | null>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
 
   const refresh = useCallback(async () => {
     try {
-      const { data, error } = await api.knowledge.sources.get();
+      const { data, error } = await api.knowledge.sources.get()
       if (error) {
         // Session expired mid-use: send to login. Other errors: show state.
         if (error.status === 401 || error.status === 403) {
-          router.push("/login");
-          return;
+          router.push("/login")
+          return
         }
-        setLoadError(true);
-        return;
+        setLoadError(true)
+        return
       }
-      setLoadError(false);
-      setSources(data as Source[]);
+      setLoadError(false)
+      setSources(data as Source[])
     } catch {
       // Network failure (Eden throws on fetch rejection)
-      setLoadError(true);
+      setLoadError(true)
     }
-  }, [router]);
+  }, [router])
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    void refresh()
+  }, [refresh])
 
   // Poll while anything is still processing.
   useEffect(() => {
-    const pending = sources.some(
-      (s) => s.status === "pending" || s.status === "processing",
-    );
-    if (!pending) return;
+    const pending = sources.some((s) => s.status === "pending" || s.status === "processing")
+    if (!pending) return
     const t = setInterval(() => {
-      void refresh();
-    }, 3000);
-    return () => clearInterval(t);
-  }, [sources, refresh]);
+      void refresh()
+    }, 3000)
+    return () => clearInterval(t)
+  }, [sources, refresh])
 
   async function addText() {
-    if (!text.trim()) return;
-    setBusy(true);
+    if (!text.trim()) return
+    setBusy(true)
     try {
       await api.knowledge.sources.text.post({
         name: name.trim() || "Matn manba",
         text: text.trim(),
-      });
-      setText("");
-      setName("");
-      await refresh();
+      })
+      setText("")
+      setName("")
+      await refresh()
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
   }
 
   async function addUrl() {
-    if (!url.trim()) return;
-    setBusy(true);
+    if (!url.trim()) return
+    setBusy(true)
     try {
-      await api.knowledge.sources.url.post({ url: url.trim() });
-      setUrl("");
-      await refresh();
+      await api.knowledge.sources.url.post({ url: url.trim() })
+      setUrl("")
+      await refresh()
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
   }
 
   async function addFile(file: File) {
-    setBusy(true);
+    setBusy(true)
     try {
-      await api.knowledge.sources.file.post({ file });
-      await refresh();
+      await api.knowledge.sources.file.post({ file })
+      await refresh()
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
   }
 
   async function remove(id: string) {
-    await api.knowledge.sources({ id }).delete();
-    await refresh();
+    await api.knowledge.sources({ id }).delete()
+    await refresh()
   }
 
   async function viewChunks(id: string) {
-    const { data } = await api.knowledge.sources({ id }).chunks.get();
-    setOpenChunks((data as Chunk[]) ?? []);
+    const { data } = await api.knowledge.sources({ id }).chunks.get()
+    setOpenChunks((data as Chunk[]) ?? [])
   }
 
   return (
@@ -139,9 +129,7 @@ export default function KnowledgeManager() {
       {/* Add sources */}
       <div className="grid md:grid-cols-[1.4fr_1fr] gap-4">
         <div className="rounded-2xl border bg-card shadow-xs p-5">
-          <div className="text-sm font-medium text-foreground mb-3">
-            Matn qo'shish
-          </div>
+          <div className="text-sm font-medium text-foreground mb-3">Matn qo'shish</div>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -203,9 +191,9 @@ export default function KnowledgeManager() {
             accept=".pdf,.txt,.md,text/plain,application/pdf"
             className="hidden"
             onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) addFile(f);
-              e.target.value = "";
+              const f = e.target.files?.[0]
+              if (f) addFile(f)
+              e.target.value = ""
             }}
           />
         </div>
@@ -213,9 +201,7 @@ export default function KnowledgeManager() {
 
       {/* Sources list */}
       <div>
-        <h3 className="text-base font-semibold text-foreground mb-3">
-          Manbalar
-        </h3>
+        <h3 className="text-base font-semibold text-foreground mb-3">Manbalar</h3>
         <div className="rounded-2xl border bg-card shadow-xs overflow-hidden">
           {sources.length === 0 && (
             <div className="px-5 py-8 text-center text-sm text-muted-foreground">
@@ -233,9 +219,7 @@ export default function KnowledgeManager() {
                 <FileText className="h-4 w-4" strokeWidth={1.5} />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium text-foreground truncate">
-                  {s.name}
-                </div>
+                <div className="text-sm font-medium text-foreground truncate">{s.name}</div>
                 <div className="text-xs text-muted-foreground">{s.type}</div>
               </div>
               <StatusBadge status={s.status} />
@@ -266,14 +250,8 @@ export default function KnowledgeManager() {
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4">
           <div className="rounded-2xl border bg-card shadow-xs max-w-2xl w-full max-h-[80vh] overflow-hidden flex flex-col">
             <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-              <span className="text-sm font-medium text-foreground">
-                {openChunks.length} chunk
-              </span>
-              <button
-                type="button"
-                onClick={() => setOpenChunks(null)}
-                aria-label="Yopish"
-              >
+              <span className="text-sm font-medium text-foreground">{openChunks.length} chunk</span>
+              <button type="button" onClick={() => setOpenChunks(null)} aria-label="Yopish">
                 <X className="h-5 w-5 text-muted-foreground" />
               </button>
             </div>
@@ -283,8 +261,7 @@ export default function KnowledgeManager() {
                   key={c.chunkIndex}
                   className="rounded-lg border border-border bg-accent/50 p-3 text-xs text-foreground/80"
                 >
-                  <span className="text-muted-foreground">#{c.chunkIndex}</span>{" "}
-                  {c.content}
+                  <span className="text-muted-foreground">#{c.chunkIndex}</span> {c.content}
                 </div>
               ))}
             </div>
@@ -292,7 +269,7 @@ export default function KnowledgeManager() {
         </div>
       )}
     </div>
-  );
+  )
 }
 
 function StatusBadge({ status }: { status: string }) {
@@ -301,12 +278,11 @@ function StatusBadge({ status }: { status: string }) {
       <span className="flex items-center gap-1.5 text-xs text-success">
         <CheckCircle2 className="h-3.5 w-3.5" /> tayyor
       </span>
-    );
-  if (status === "error")
-    return <span className="text-xs text-red-400">xato</span>;
+    )
+  if (status === "error") return <span className="text-xs text-red-400">xato</span>
   return (
     <span className="flex items-center gap-1.5 text-xs text-primary">
       <Loader2 className="h-3.5 w-3.5 animate-spin" /> {status}
     </span>
-  );
+  )
 }

@@ -1,6 +1,6 @@
-import { index, pgTable, text, integer, timestamp } from "drizzle-orm/pg-core";
-import { workspaces } from "./workspaces";
-import { agents } from "./agents";
+import { index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core"
+import { agents } from "./agents"
+import { workspaces } from "./workspaces"
 
 /* ── Product: workflows ───────────────────────────── */
 
@@ -20,11 +20,9 @@ export const workflows = pgTable(
     nodesJson: text("nodes_json").default("[]").notNull(),
     edgesJson: text("edges_json").default("[]").notNull(),
     version: integer("version").default(1).notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [index("workflows_workspace_agent_idx").on(t.workspaceId, t.agentId)],
-);
+)
 
-export type Workflow = typeof workflows.$inferSelect;
+export type Workflow = typeof workflows.$inferSelect

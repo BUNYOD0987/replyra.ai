@@ -1,6 +1,6 @@
-import { and, desc, eq } from "drizzle-orm";
-import { db, schema } from "@replyra/db";
-import type { ModelMessage } from "@replyra/ai";
+import type { ModelMessage } from "@replyra/ai"
+import { db, schema } from "@replyra/db"
+import { and, desc, eq } from "drizzle-orm"
 
 /** Find or create the (workspace, agent, instagram, senderId) conversation. */
 export async function loadInstagramConversation(
@@ -20,8 +20,8 @@ export async function loadInstagramConversation(
         eq(schema.conversations.externalChatId, senderId),
       ),
     )
-    .limit(1);
-  if (rows[0]) return rows[0];
+    .limit(1)
+  if (rows[0]) return rows[0]
 
   const [created] = await db
     .insert(schema.conversations)
@@ -32,36 +32,33 @@ export async function loadInstagramConversation(
       externalChatId: senderId,
       contactName,
     })
-    .returning();
-  return created;
+    .returning()
+  return created
 }
 
 /** Last N messages as model messages (oldest → newest). */
-export async function loadHistory(
-  conversationId: string,
-  limit = 10,
-): Promise<ModelMessage[]> {
+export async function loadHistory(conversationId: string, limit = 10): Promise<ModelMessage[]> {
   const rows = await db
     .select()
     .from(schema.messages)
     .where(eq(schema.messages.conversationId, conversationId))
     .orderBy(desc(schema.messages.createdAt))
-    .limit(limit);
+    .limit(limit)
   return rows.reverse().map((m) => ({
     role: m.role === "assistant" ? "assistant" : "user",
     content: textFromParts(m.partsJson),
-  }));
+  }))
 }
 
 function textFromParts(partsJson: string): string {
   try {
-    const parts = JSON.parse(partsJson) as Array<{ type: string; text?: string }>;
+    const parts = JSON.parse(partsJson) as Array<{ type: string; text?: string }>
     return parts
       .filter((p) => p.type === "text")
       .map((p) => p.text ?? "")
-      .join("");
+      .join("")
   } catch {
-    return partsJson;
+    return partsJson
   }
 }
 
@@ -77,9 +74,9 @@ export async function saveInstagramMessage(
     partsJson: JSON.stringify([{ type: "text", text }]),
     tokensIn: tokens.tokensIn,
     tokensOut: tokens.tokensOut,
-  });
+  })
   await db
     .update(schema.conversations)
     .set({ lastMessageAt: new Date() })
-    .where(eq(schema.conversations.id, conversationId));
+    .where(eq(schema.conversations.id, conversationId))
 }

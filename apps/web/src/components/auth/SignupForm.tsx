@@ -1,39 +1,39 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/routing";
-import { signUp } from "@/lib/auth-client";
-import FormField from "@/components/app/FormField";
-import { Loader2, ArrowRight } from "lucide-react";
+import FormField from "@/components/app/FormField"
+import { useRouter } from "@/i18n/routing"
+import { signUp } from "@/lib/auth-client"
+import { ArrowRight, Loader2 } from "lucide-react"
+import { useTranslations } from "next-intl"
+import { useState } from "react"
 
 export default function SignupForm() {
-  const t = useTranslations("auth");
-  const router = useRouter();
+  const t = useTranslations("auth")
+  const router = useRouter()
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [name, setName] = useState("")
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [error, setError] = useState("")
+  const [loading, setLoading] = useState(false)
 
   async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
+    e.preventDefault()
+    setError("")
+    setLoading(true)
 
     try {
-      const { error: signUpError } = await signUp.email({ name, email, password });
+      const { error: signUpError } = await signUp.email({ name, email, password })
       if (signUpError) {
-        setError(t("errors.email_taken"));
-        setLoading(false);
-        return;
+        setError(t("errors.email_taken"))
+        setLoading(false)
+        return
       }
-      router.push("/app/dashboard");
-      router.refresh();
+      router.push("/app/dashboard")
+      router.refresh()
     } catch {
-      setError(t("errors.generic"));
-      setLoading(false);
+      setError(t("errors.generic"))
+      setLoading(false)
     }
   }
 
@@ -90,16 +90,20 @@ export default function SignupForm() {
         {loading ? (
           <>
             {t("signupBtn")}
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/14"><Loader2 className="h-4 w-4 animate-spin" /></span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/14">
+              <Loader2 className="h-4 w-4 animate-spin" />
+            </span>
           </>
         ) : (
           <>
             {t("signupBtn")}
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/14 transition-transform duration-500 ease-[var(--lp-ease)] group-hover:-translate-y-px group-hover:translate-x-0.5 group-hover:scale-105"><ArrowRight className="h-4 w-4" /></span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/14 transition-transform duration-500 ease-[var(--lp-ease)] group-hover:-translate-y-px group-hover:translate-x-0.5 group-hover:scale-105">
+              <ArrowRight className="h-4 w-4" />
+            </span>
           </>
         )}
       </button>
       <p className="text-xs text-[var(--lp-muted)] text-center">{t("agree")}</p>
     </form>
-  );
+  )
 }

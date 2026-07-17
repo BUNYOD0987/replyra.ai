@@ -1,4 +1,4 @@
-export { QUEUE, type QueueName } from "./names";
+export { QUEUE, type QueueName } from "./names"
 export {
   ingestionPayload,
   type IngestionPayload,
@@ -16,6 +16,6 @@ export {
   type WhatsappOutboundPayload,
   maintenancePayload,
   type MaintenancePayload,
-} from "./payloads";
-export { getQueue, closeQueues, DEFAULT_JOB_OPTIONS } from "./producer";
-export { producerConnection } from "./connection";
+} from "./payloads"
+export { getQueue, closeQueues, DEFAULT_JOB_OPTIONS } from "./producer"
+export { producerConnection } from "./connection"

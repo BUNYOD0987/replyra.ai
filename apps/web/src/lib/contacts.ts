@@ -2,4 +2,4 @@
 export const CONTACTS = {
   email: "hello@replyra.ai",
   telegram: "replyra_ai",
-} as const;
+} as const

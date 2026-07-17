@@ -4,7 +4,7 @@
 
 **Goal:** Fix 6 code-review findings in `apps/web`: (1) wire the dead session-guard middleware, (2) honor the `?next=` post-login redirect with an open-redirect guard, (3) fix the agent temperature 0–100 ↔ 0–1 conversion, (4) unify the API base-URL port fallback to 3011, (5) handle `signOut()` failure in the sidebar, (6) distinguish 401 from other API errors in data loads.
 
-**Architecture:** Bun monorepo (`bun@1.3.14` workspaces + turbo). `apps/web` is Next.js 15 App Router with next-intl (locales `uz`/`ru`/`en`, `localePrefix: "always"`, config in `apps/web/src/i18n/routing.ts`) and shadcn UI. Auth is better-auth served by the Elysia API in `apps/api` (session cookie `linza.session_token`); the web app talks to it via Eden Treaty (`@elysiajs/eden`) clients in `apps/web/src/lib/`. Eden calls return `{ data, error }` where `error` has a numeric `.status` — HTTP errors do NOT throw; only network failures throw. There is **no toast library** — the codebase pattern for errors is an inline red banner `div` (see `LoginForm.tsx:62-66`). Protected pages live under `apps/web/src/app/[locale]/(app)/app/...`; auth pages under `apps/web/src/app/[locale]/(auth)/`.
+**Architecture:** Bun monorepo (`bun@1.3.14` workspaces + turbo). `apps/web` is Next.js 15 App Router with next-intl (locales `uz`/`ru`/`en`, `localePrefix: "always"`, config in `apps/web/src/i18n/routing.ts`) and shadcn UI. Auth is better-auth served by the Elysia API in `apps/api` (session cookie `replyra.session_token`); the web app talks to it via Eden Treaty (`@elysiajs/eden`) clients in `apps/web/src/lib/`. Eden calls return `{ data, error }` where `error` has a numeric `.status` — HTTP errors do NOT throw; only network failures throw. There is **no toast library** — the codebase pattern for errors is an inline red banner `div` (see `LoginForm.tsx:62-66`). Protected pages live under `apps/web/src/app/[locale]/(app)/app/...`; auth pages under `apps/web/src/app/[locale]/(auth)/`.
 
 **Tech Stack:** Next.js App Router, next-intl 4, better-auth (react client), Eden Treaty, Tailwind v4, biome, `bun test` (see existing `apps/web/src/lib/utils.test.ts` for the pattern: `import { expect, test } from "bun:test"`).
 
@@ -149,9 +149,9 @@ import { isAppPath, stripLocalePrefix } from "./lib/auth-redirect";
 
 const intlMiddleware = createMiddleware(routing);
 
-// better-auth cookie name uses a dot: "linza.session_token" (cookiePrefix: "linza").
+// better-auth cookie name uses a dot: "replyra.session_token" (cookiePrefix: "replyra").
 const SESSION_COOKIE =
-  process.env.SESSION_COOKIE_NAME ?? "linza.session_token";
+  process.env.SESSION_COOKIE_NAME ?? "replyra.session_token";
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -342,7 +342,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>
 **Interfaces:**
 - Produces `toSliderTemperature(dbValue: number): number` (DB int 0–100 → slider 0–1, clamped)
 - Produces `toDbTemperature(sliderValue: number): number` (slider 0–1 → DB int 0–100, rounded + clamped)
-- Consumes `Agent` type from `@linza/db/schema` (its `temperature` field is the 0–100 integer)
+- Consumes `Agent` type from `@replyra/db/schema` (its `temperature` field is the 0–100 integer)
 
 **Steps:**
 
@@ -390,7 +390,7 @@ test("round-trips are stable at every slider step", () => {
 ```ts
 /**
  * Agent temperature is stored in the DB as an integer 0-100
- * (see @linza/db Agent.temperature); the UI slider works in 0-1.
+ * (see @replyra/db Agent.temperature); the UI slider works in 0-1.
  */
 
 function clamp01(v: number): number {

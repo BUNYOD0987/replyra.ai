@@ -1,6 +1,6 @@
-import { index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
-import { workspaces } from "./workspaces";
-import { agents } from "./agents";
+import { index, pgTable, text, timestamp } from "drizzle-orm/pg-core"
+import { agents } from "./agents"
+import { workspaces } from "./workspaces"
 
 /* ── Channels: telegram bots ──────────────────────── */
 
@@ -20,7 +20,7 @@ export const telegramBots = pgTable(
     status: text("status").default("active").notNull(),
   },
   (t) => [index("telegram_bots_workspace_idx").on(t.workspaceId)],
-);
+)
 
 /**
  * Outbound send ledger — one row per successfully delivered Telegram message,
@@ -31,7 +31,7 @@ export const telegramOutboundSends = pgTable("telegram_outbound_sends", {
   jobId: text("job_id").primaryKey(),
   conversationId: text("conversation_id"),
   sentAt: timestamp("sent_at", { withTimezone: true }).defaultNow().notNull(),
-});
+})
 
-export type TelegramBot = typeof telegramBots.$inferSelect;
-export type TelegramOutboundSend = typeof telegramOutboundSends.$inferSelect;
+export type TelegramBot = typeof telegramBots.$inferSelect
+export type TelegramOutboundSend = typeof telegramOutboundSends.$inferSelect

@@ -1,22 +1,17 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
-import { and, asc, desc, eq } from "drizzle-orm";
-import { db, schema } from "@replyra/db";
-import { getQueue, type IngestionPayload, QUEUE } from "@replyra/queues";
+import { mkdir, writeFile } from "node:fs/promises"
+import { join } from "node:path"
+import { db, schema } from "@replyra/db"
+import { type IngestionPayload, QUEUE, getQueue } from "@replyra/queues"
+import { and, asc, desc, eq } from "drizzle-orm"
 
-const DATA_DIR =
-  process.env.KNOWLEDGE_DIR ?? join(process.cwd(), ".data", "knowledge");
+const DATA_DIR = process.env.KNOWLEDGE_DIR ?? join(process.cwd(), ".data", "knowledge")
 
 async function enqueue(sourceId: string, workspaceId: string) {
-  const payload: IngestionPayload = { sourceId, workspaceId };
-  await getQueue(QUEUE.ingestion).add("ingest", payload);
+  const payload: IngestionPayload = { sourceId, workspaceId }
+  await getQueue(QUEUE.ingestion).add("ingest", payload)
 }
 
-export async function createTextSource(
-  workspaceId: string,
-  name: string,
-  text: string,
-) {
+export async function createTextSource(workspaceId: string, name: string, text: string) {
   const [src] = await db
     .insert(schema.knowledgeSources)
     .values({
@@ -26,9 +21,9 @@ export async function createTextSource(
       status: "pending",
       metaJson: JSON.stringify({ text }),
     })
-    .returning();
-  await enqueue(src.id, workspaceId);
-  return src;
+    .returning()
+  await enqueue(src.id, workspaceId)
+  return src
 }
 
 export async function createUrlSource(workspaceId: string, url: string) {
@@ -41,9 +36,9 @@ export async function createUrlSource(workspaceId: string, url: string) {
       status: "pending",
       metaJson: JSON.stringify({ url }),
     })
-    .returning();
-  await enqueue(src.id, workspaceId);
-  return src;
+    .returning()
+  await enqueue(src.id, workspaceId)
+  return src
 }
 
 export async function createFileSource(
@@ -55,16 +50,16 @@ export async function createFileSource(
   const [src] = await db
     .insert(schema.knowledgeSources)
     .values({ workspaceId, type: "file", name, status: "pending", metaJson: "{}" })
-    .returning();
-  await mkdir(DATA_DIR, { recursive: true });
-  const path = join(DATA_DIR, src.id);
-  await writeFile(path, bytes);
+    .returning()
+  await mkdir(DATA_DIR, { recursive: true })
+  const path = join(DATA_DIR, src.id)
+  await writeFile(path, bytes)
   await db
     .update(schema.knowledgeSources)
     .set({ metaJson: JSON.stringify({ path, mime }) })
-    .where(eq(schema.knowledgeSources.id, src.id));
-  await enqueue(src.id, workspaceId);
-  return src;
+    .where(eq(schema.knowledgeSources.id, src.id))
+  await enqueue(src.id, workspaceId)
+  return src
 }
 
 export async function listSources(workspaceId: string) {
@@ -78,7 +73,7 @@ export async function listSources(workspaceId: string) {
     })
     .from(schema.knowledgeSources)
     .where(eq(schema.knowledgeSources.workspaceId, workspaceId))
-    .orderBy(desc(schema.knowledgeSources.createdAt));
+    .orderBy(desc(schema.knowledgeSources.createdAt))
 }
 
 export async function getChunks(workspaceId: string, sourceId: string) {
@@ -94,7 +89,7 @@ export async function getChunks(workspaceId: string, sourceId: string) {
         eq(schema.knowledgeChunks.workspaceId, workspaceId),
       ),
     )
-    .orderBy(asc(schema.knowledgeChunks.chunkIndex));
+    .orderBy(asc(schema.knowledgeChunks.chunkIndex))
 }
 
 export async function deleteSource(workspaceId: string, sourceId: string) {
@@ -105,7 +100,7 @@ export async function deleteSource(workspaceId: string, sourceId: string) {
         eq(schema.knowledgeSources.id, sourceId),
         eq(schema.knowledgeSources.workspaceId, workspaceId),
       ),
-    );
+    )
   // knowledge_chunks cascade via FK.
 }
 
@@ -120,6 +115,6 @@ export async function hasKnowledge(workspaceId: string): Promise<boolean> {
         eq(schema.knowledgeSources.status, "ready"),
       ),
     )
-    .limit(1);
-  return rows.length > 0;
+    .limit(1)
+  return rows.length > 0
 }

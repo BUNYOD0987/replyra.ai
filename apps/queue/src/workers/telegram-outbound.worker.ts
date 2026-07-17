@@ -1,9 +1,9 @@
-import { type Job, Worker } from "bullmq";
-import { eq } from "drizzle-orm";
-import { db, schema } from "@replyra/db";
-import { telegramOutboundPayload } from "@replyra/queues";
-import { decryptSecret } from "@replyra/shared";
-import { Bot, GrammyError } from "grammy";
+import { db, schema } from "@replyra/db"
+import { telegramOutboundPayload } from "@replyra/queues"
+import { decryptSecret } from "@replyra/shared"
+import { type Job, Worker } from "bullmq"
+import { eq } from "drizzle-orm"
+import { Bot, GrammyError } from "grammy"
 
 /**
  * Outbound processor factory. Needs a reference to its own Worker to call
@@ -11,11 +11,9 @@ import { Bot, GrammyError } from "grammy";
  * index.ts). On 429 the job is re-queued without consuming an attempt.
  */
 export function makeOutboundProcessor(getWorker: () => Worker) {
-  return async function processTelegramOutbound(
-    job: Job,
-  ): Promise<{ ok: true }> {
-    const d = telegramOutboundPayload.parse(job.data);
-    const sendKey = `tg-out:${job.id}`;
+  return async function processTelegramOutbound(job: Job): Promise<{ ok: true }> {
+    const d = telegramOutboundPayload.parse(job.data)
+    const sendKey = `tg-out:${job.id}`
 
     // sendMessage is not idempotent on Telegram's side. The ledger row written
     // after a successful send makes a retried job (e.g. worker crashed or lost
@@ -26,32 +24,32 @@ export function makeOutboundProcessor(getWorker: () => Worker) {
       .select({ jobId: schema.telegramOutboundSends.jobId })
       .from(schema.telegramOutboundSends)
       .where(eq(schema.telegramOutboundSends.jobId, sendKey))
-      .limit(1);
-    if (already) return { ok: true };
+      .limit(1)
+    if (already) return { ok: true }
 
     const [rec] = await db
       .select()
       .from(schema.telegramBots)
       .where(eq(schema.telegramBots.id, d.botId))
-      .limit(1);
-    if (!rec) return { ok: true };
+      .limit(1)
+    if (!rec) return { ok: true }
 
-    const bot = new Bot(decryptSecret(rec.botTokenEncrypted));
+    const bot = new Bot(decryptSecret(rec.botTokenEncrypted))
     try {
-      await bot.api.sendMessage(d.chatId, d.text);
+      await bot.api.sendMessage(d.chatId, d.text)
     } catch (e) {
       if (e instanceof GrammyError && e.error_code === 429) {
-        const retryMs = (e.parameters?.retry_after ?? 1) * 1000;
-        await getWorker().rateLimit(retryMs);
-        throw Worker.RateLimitError();
+        const retryMs = (e.parameters?.retry_after ?? 1) * 1000
+        await getWorker().rateLimit(retryMs)
+        throw Worker.RateLimitError()
       }
-      throw e;
+      throw e
     }
 
     await db
       .insert(schema.telegramOutboundSends)
       .values({ jobId: sendKey, conversationId: d.conversationId })
-      .onConflictDoNothing();
-    return { ok: true };
-  };
+      .onConflictDoNothing()
+    return { ok: true }
+  }
 }

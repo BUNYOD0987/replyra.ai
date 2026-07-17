@@ -1,6 +1,6 @@
-import { tool } from "ai";
-import { z } from "zod";
-import { retrieveChunks } from "../rag";
+import { tool } from "ai"
+import { z } from "zod"
+import { retrieveChunks } from "../rag"
 
 /**
  * Knowledge-base search tool. Retrieves the most relevant chunks from the
@@ -28,18 +28,18 @@ export const searchKnowledge = (workspaceId: string) =>
         query,
         topK: 5,
         minSimilarity: 0.15,
-      });
+      })
       if (chunks.length === 0) {
         return {
           results: [],
           note: "No relevant information found. Try rephrasing the query in English or Russian.",
-        };
+        }
       }
       return {
         results: chunks.map((c) => ({
           text: c.content,
           similarity: Number(c.similarity.toFixed(3)),
         })),
-      };
+      }
     },
-  });
+  })

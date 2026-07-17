@@ -1,10 +1,7 @@
-import { eq } from "drizzle-orm";
-import { db, schema } from "@replyra/db";
-import type { Conversation } from "@replyra/db/schema";
-import {
-  createLead,
-  decryptSecret,
-} from "@replyra/shared";
+import { db, schema } from "@replyra/db"
+import type { Conversation } from "@replyra/db/schema"
+import { createLead, decryptSecret } from "@replyra/shared"
+import { eq } from "drizzle-orm"
 
 /**
  * Create a Bitrix24 lead for a conversation if it hasn't been synced yet.
@@ -19,17 +16,17 @@ export async function syncLeadIfNew(
   conversation: Conversation,
   firstMessageText: string,
 ): Promise<void> {
-  if (conversation.crmLeadId) return;
+  if (conversation.crmLeadId) return
 
   // Look up the workspace's B24 connection + decrypt the webhook URL.
   const [conn] = await db
     .select()
     .from(schema.bitrix24Connections)
     .where(eq(schema.bitrix24Connections.workspaceId, conversation.workspaceId))
-    .limit(1);
-  if (!conn) return; // no B24 connection — nothing to do
+    .limit(1)
+  if (!conn) return // no B24 connection — nothing to do
 
-  const webhookUrl = decryptSecret(conn.webhookUrlEncrypted);
+  const webhookUrl = decryptSecret(conn.webhookUrlEncrypted)
 
   try {
     const leadId = await createLead(webhookUrl, {
@@ -37,15 +34,12 @@ export async function syncLeadIfNew(
       comment: firstMessageText.slice(0, 1000),
       title: `${conversation.channel} — ${conversation.contactName ?? "suhbat"}`,
       source: conversation.channel,
-    });
+    })
     await db
       .update(schema.conversations)
       .set({ crmLeadId: leadId })
-      .where(eq(schema.conversations.id, conversation.id));
+      .where(eq(schema.conversations.id, conversation.id))
   } catch (e) {
-    console.error(
-      `[crm-sync] failed to create lead for conv ${conversation.id}:`,
-      e,
-    );
+    console.error(`[crm-sync] failed to create lead for conv ${conversation.id}:`, e)
   }
 }

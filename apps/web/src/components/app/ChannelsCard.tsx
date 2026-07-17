@@ -1,9 +1,4 @@
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 export default function ChannelsCard({
   title,
@@ -11,12 +6,12 @@ export default function ChannelsCard({
   channels,
   labels,
 }: {
-  title: string;
-  emptyLabel: string;
-  channels: { channel: string; count: number }[];
-  labels: Record<string, string>;
+  title: string
+  emptyLabel: string
+  channels: { channel: string; count: number }[]
+  labels: Record<string, string>
 }) {
-  const total = channels.reduce((s, c) => s + c.count, 0);
+  const total = channels.reduce((s, c) => s + c.count, 0)
 
   return (
     <Card>
@@ -25,13 +20,11 @@ export default function ChannelsCard({
       </CardHeader>
       <CardContent>
         {total === 0 ? (
-          <p className="py-4 text-center text-sm text-muted-foreground">
-            {emptyLabel}
-          </p>
+          <p className="py-4 text-center text-sm text-muted-foreground">{emptyLabel}</p>
         ) : (
           <div className="space-y-3">
             {channels.map((c) => {
-              const pct = Math.round((c.count / total) * 100);
+              const pct = Math.round((c.count / total) * 100)
               return (
                 <div key={c.channel}>
                   <div className="mb-1 flex items-center justify-between text-sm">
@@ -41,17 +34,14 @@ export default function ChannelsCard({
                     </span>
                   </div>
                   <div className="h-1.5 rounded-full bg-accent">
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${pct}%` }}
-                    />
+                    <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
-              );
+              )
             })}
           </div>
         )}
       </CardContent>
     </Card>
-  );
+  )
 }

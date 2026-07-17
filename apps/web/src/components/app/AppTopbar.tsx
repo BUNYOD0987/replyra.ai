@@ -1,22 +1,22 @@
-"use client";
+"use client"
 
-import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/routing";
-import LocaleSwitcher from "@/components/layout/LocaleSwitcher";
-import ThemeToggle from "@/components/app/ThemeToggle";
-import { SidebarTrigger } from "@/components/ui/sidebar";
-import { Separator } from "@/components/ui/separator";
-import { Button } from "@/components/ui/button";
+import ThemeToggle from "@/components/app/ThemeToggle"
+import LocaleSwitcher from "@/components/layout/LocaleSwitcher"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Plus, Upload, Plug, Bot } from "lucide-react";
+} from "@/components/ui/dropdown-menu"
+import { Separator } from "@/components/ui/separator"
+import { SidebarTrigger } from "@/components/ui/sidebar"
+import { Link } from "@/i18n/routing"
+import { Bot, Plug, Plus, Upload } from "lucide-react"
+import { useTranslations } from "next-intl"
 
 export default function AppTopbar() {
-  const t = useTranslations("topbar");
+  const t = useTranslations("topbar")
 
   return (
     <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur-sm">
@@ -55,5 +55,5 @@ export default function AppTopbar() {
         <LocaleSwitcher variant="app" />
       </div>
     </header>
-  );
+  )
 }

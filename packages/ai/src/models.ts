@@ -6,6 +6,6 @@
  * Decision (see docs/plans/2026-07-05-phase-3.md §8): primary model is
  * Gemini 3.1 Flash-Lite (1M context, cheap, verified to answer in Uzbek).
  */
-export const DEFAULT_MODEL = "google/gemini-3.1-flash-lite";
-export const FALLBACK_MODEL = "openai/gpt-4o-mini";
-export const EMBEDDING_MODEL = "openai/text-embedding-3-small"; // Phase 6 (RAG)
+export const DEFAULT_MODEL = "google/gemini-3.1-flash-lite"
+export const FALLBACK_MODEL = "openai/gpt-4o-mini"
+export const EMBEDDING_MODEL = "openai/text-embedding-3-small" // Phase 6 (RAG)

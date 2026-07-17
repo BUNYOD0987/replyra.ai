@@ -1,6 +1,6 @@
-import { and, desc, eq } from "drizzle-orm";
-import { db, schema } from "@replyra/db";
-import type { Conversation } from "@replyra/db/schema";
+import { db, schema } from "@replyra/db"
+import type { Conversation } from "@replyra/db/schema"
+import { and, desc, eq } from "drizzle-orm"
 
 /**
  * Reuse the most recent conversation for (workspace, agent, channel), or create
@@ -23,14 +23,14 @@ export async function loadOrCreateConversation(
       ),
     )
     .orderBy(desc(schema.conversations.lastMessageAt))
-    .limit(1);
-  if (existing) return existing;
+    .limit(1)
+  if (existing) return existing
 
   const [created] = await db
     .insert(schema.conversations)
     .values({ workspaceId, agentId, channel })
-    .returning();
-  return created;
+    .returning()
+  return created
 }
 
 /** Insert one message (parts stored as JSON) and bump the conversation clock. */
@@ -46,19 +46,15 @@ export async function persistMessage(
     partsJson: JSON.stringify(parts),
     tokensIn: tokens.tokensIn,
     tokensOut: tokens.tokensOut,
-  });
+  })
   await db
     .update(schema.conversations)
     .set({ lastMessageAt: new Date() })
-    .where(eq(schema.conversations.id, conversationId));
+    .where(eq(schema.conversations.id, conversationId))
 }
 
 /** Record a metered usage event. No-op for zero/unknown quantities. */
-export async function recordUsage(
-  workspaceId: string,
-  kind: string,
-  qty: number,
-): Promise<void> {
-  if (qty <= 0) return;
-  await db.insert(schema.usageEvents).values({ workspaceId, kind, qty });
+export async function recordUsage(workspaceId: string, kind: string, qty: number): Promise<void> {
+  if (qty <= 0) return
+  await db.insert(schema.usageEvents).values({ workspaceId, kind, qty })
 }

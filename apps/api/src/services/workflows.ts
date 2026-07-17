@@ -1,22 +1,16 @@
-import { eq, and } from "drizzle-orm";
-import { db, schema } from "@replyra/db";
-import type { Workflow } from "@replyra/db/schema";
+import { db, schema } from "@replyra/db"
+import type { Workflow } from "@replyra/db/schema"
+import { and, eq } from "drizzle-orm"
 
-export async function getWorkflow(
-  workspaceId: string,
-  agentId: string,
-): Promise<Workflow | null> {
+export async function getWorkflow(workspaceId: string, agentId: string): Promise<Workflow | null> {
   const rows = await db
     .select()
     .from(schema.workflows)
     .where(
-      and(
-        eq(schema.workflows.workspaceId, workspaceId),
-        eq(schema.workflows.agentId, agentId),
-      ),
+      and(eq(schema.workflows.workspaceId, workspaceId), eq(schema.workflows.agentId, agentId)),
     )
-    .limit(1);
-  return rows[0] ?? null;
+    .limit(1)
+  return rows[0] ?? null
 }
 
 export async function saveWorkflow(
@@ -24,7 +18,7 @@ export async function saveWorkflow(
   agentId: string,
   input: { nodesJson: string; edgesJson: string; name?: string },
 ): Promise<Workflow> {
-  const existing = await getWorkflow(workspaceId, agentId);
+  const existing = await getWorkflow(workspaceId, agentId)
   if (existing) {
     const [updated] = await db
       .update(schema.workflows)
@@ -36,8 +30,8 @@ export async function saveWorkflow(
         updatedAt: new Date(),
       })
       .where(eq(schema.workflows.id, existing.id))
-      .returning();
-    return updated;
+      .returning()
+    return updated
   }
   const [created] = await db
     .insert(schema.workflows)
@@ -48,6 +42,6 @@ export async function saveWorkflow(
       nodesJson: input.nodesJson,
       edgesJson: input.edgesJson,
     })
-    .returning();
-  return created;
+    .returning()
+  return created
 }

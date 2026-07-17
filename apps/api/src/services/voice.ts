@@ -15,30 +15,30 @@
  * webhooks are rejected.
  */
 
-import { timingSafeEqual } from "node:crypto";
+import { timingSafeEqual } from "node:crypto"
 
-const VAPI_BASE = "https://api.vapi.ai";
-const VAPI_KEY = process.env.VAPI_API_KEY;
-const VAPI_WEBHOOK_SECRET = process.env.VAPI_WEBHOOK_SECRET;
+const VAPI_BASE = "https://api.vapi.ai"
+const VAPI_KEY = process.env.VAPI_API_KEY
+const VAPI_WEBHOOK_SECRET = process.env.VAPI_WEBHOOK_SECRET
 
 export function isVoiceEnabled(): boolean {
-  return Boolean(VAPI_KEY);
+  return Boolean(VAPI_KEY)
 }
 
 /** Constant-time check of the `x-vapi-secret` webhook header. */
 export function verifyVapiWebhookSecret(header: string | undefined): boolean {
-  if (!VAPI_WEBHOOK_SECRET || !header) return false;
-  const a = Buffer.from(header);
-  const b = Buffer.from(VAPI_WEBHOOK_SECRET);
-  return a.length === b.length && timingSafeEqual(a, b);
+  if (!VAPI_WEBHOOK_SECRET || !header) return false
+  const a = Buffer.from(header)
+  const b = Buffer.from(VAPI_WEBHOOK_SECRET)
+  return a.length === b.length && timingSafeEqual(a, b)
 }
 
 function vapiHeaders(): HeadersInit {
-  if (!VAPI_KEY) throw new Error("VAPI_API_KEY not set");
+  if (!VAPI_KEY) throw new Error("VAPI_API_KEY not set")
   return {
     Authorization: `Bearer ${VAPI_KEY}`,
     "Content-Type": "application/json",
-  };
+  }
 }
 
 /**
@@ -46,23 +46,21 @@ function vapiHeaders(): HeadersInit {
  * The assistant is the "brain" — model, system prompt, voice config.
  */
 export async function createVapiAssistant(args: {
-  name: string;
-  systemPrompt: string;
-  model: string;
-  language: string;
-  voiceModel?: string;
-  ttsProvider?: string;
+  name: string
+  systemPrompt: string
+  model: string
+  language: string
+  voiceModel?: string
+  ttsProvider?: string
 }): Promise<{ id: string }> {
   if (!VAPI_KEY) {
     // Stub mode — return fake ID so the UI flow works without a key.
-    return { id: `stub-assistant-${Date.now()}` };
+    return { id: `stub-assistant-${Date.now()}` }
   }
 
   // Map our model IDs to Vapi's model format.
   // Vapi uses "openai/gpt-4o-mini" style; we pass through.
-  const vapiModel = args.model.includes("/")
-    ? args.model
-    : `openai/${args.model}`;
+  const vapiModel = args.model.includes("/") ? args.model : `openai/${args.model}`
 
   const body = {
     name: args.name,
@@ -88,21 +86,21 @@ export async function createVapiAssistant(args: {
       provider: args.ttsProvider ?? "11labs",
       voiceId: args.voiceModel ?? (args.language === "uz" ? "Antoni" : "Rachel"),
     },
-  };
+  }
 
   const res = await fetch(`${VAPI_BASE}/assistant`, {
     method: "POST",
     headers: vapiHeaders(),
     body: JSON.stringify(body),
-  });
+  })
 
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Vapi assistant creation failed: ${res.status} ${text}`);
+    const text = await res.text()
+    throw new Error(`Vapi assistant creation failed: ${res.status} ${text}`)
   }
 
-  const data = await res.json();
-  return { id: data.id };
+  const data = await res.json()
+  return { id: data.id }
 }
 
 /**
@@ -110,10 +108,10 @@ export async function createVapiAssistant(args: {
  * that the frontend SDK uses to connect.
  */
 export async function startWebCall(args: {
-  assistantId: string;
+  assistantId: string
 }): Promise<{ callId: string; serverUrl: string }> {
   if (!VAPI_KEY) {
-    return { callId: `stub-call-${Date.now()}`, serverUrl: "" };
+    return { callId: `stub-call-${Date.now()}`, serverUrl: "" }
   }
 
   const res = await fetch(`${VAPI_BASE}/call/web`, {
@@ -122,63 +120,57 @@ export async function startWebCall(args: {
     body: JSON.stringify({
       assistantId: args.assistantId,
     }),
-  });
+  })
 
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Vapi web call failed: ${res.status} ${text}`);
+    const text = await res.text()
+    throw new Error(`Vapi web call failed: ${res.status} ${text}`)
   }
 
-  const data = await res.json();
-  return { callId: data.id, serverUrl: data.webCallUrl ?? "" };
+  const data = await res.json()
+  return { callId: data.id, serverUrl: data.webCallUrl ?? "" }
 }
 
 /**
  * Get call details (transcript, recording) from Vapi.
  */
-export async function getVapiCall(
-  callId: string,
-): Promise<{
-  status: string;
-  transcript?: string;
-  recordingUrl?: string;
-  durationSec?: number;
-  summary?: string;
+export async function getVapiCall(callId: string): Promise<{
+  status: string
+  transcript?: string
+  recordingUrl?: string
+  durationSec?: number
+  summary?: string
 } | null> {
-  if (!VAPI_KEY) return null;
+  if (!VAPI_KEY) return null
 
   const res = await fetch(`${VAPI_BASE}/call/${callId}`, {
     headers: vapiHeaders(),
-  });
+  })
 
-  if (!res.ok) return null;
+  if (!res.ok) return null
 
-  const data = await res.json();
+  const data = await res.json()
   return {
     status: data.status ?? "ended",
     transcript: data.transcript,
     recordingUrl: data.recordingUrl,
-    durationSec: data.durationSeconds
-      ? Math.round(data.durationSeconds)
-      : undefined,
+    durationSec: data.durationSeconds ? Math.round(data.durationSeconds) : undefined,
     summary: data.summary,
-  };
+  }
 }
 
 /**
  * Delete a Vapi assistant (when voice is disabled for an agent).
  */
-export async function deleteVapiAssistant(
-  assistantId: string,
-): Promise<void> {
-  if (!VAPI_KEY) return;
+export async function deleteVapiAssistant(assistantId: string): Promise<void> {
+  if (!VAPI_KEY) return
 
   const res = await fetch(`${VAPI_BASE}/assistant/${assistantId}`, {
     method: "DELETE",
     headers: vapiHeaders(),
-  });
+  })
   if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    throw new Error(`Vapi assistant deletion failed: ${res.status} ${text}`);
+    const text = await res.text().catch(() => "")
+    throw new Error(`Vapi assistant deletion failed: ${res.status} ${text}`)
   }
 }

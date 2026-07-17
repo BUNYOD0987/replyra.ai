@@ -1,76 +1,72 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/routing";
-import FormField from "@/components/app/FormField";
-import { Loader2, ArrowRight } from "lucide-react";
-import type { Agent } from "@replyra/db/schema";
-import { api } from "@/lib/api";
-import { toDbTemperature, toSliderTemperature } from "@/lib/temperature";
+import FormField from "@/components/app/FormField"
+import { useRouter } from "@/i18n/routing"
+import { api } from "@/lib/api"
+import { toDbTemperature, toSliderTemperature } from "@/lib/temperature"
+import type { Agent } from "@replyra/db/schema"
+import { ArrowRight, Loader2 } from "lucide-react"
+import { useTranslations } from "next-intl"
+import { useState } from "react"
 
 type Props = {
-  agent?: Agent; // present when editing
+  agent?: Agent // present when editing
   /** Called after a successful create/update instead of navigating to /app/agents. */
-  onSuccess?: () => void;
+  onSuccess?: () => void
   /** Called by the Cancel button instead of navigating to /app/agents. */
-  onCancel?: () => void;
+  onCancel?: () => void
   /** Drop the card chrome for embedding in a Sheet. */
-  frameless?: boolean;
-};
+  frameless?: boolean
+}
 
 export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Props) {
-  const t = useTranslations("agents");
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const t = useTranslations("agents")
+  const router = useRouter()
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
+    e.preventDefault()
+    setError("")
+    setLoading(true)
 
-    const fd = new FormData(e.currentTarget);
+    const fd = new FormData(e.currentTarget)
     const payload = {
       name: fd.get("name") as string,
       language: fd.get("language") as string,
       tone: fd.get("tone") as string,
       systemPrompt: fd.get("systemPrompt") as string,
       temperature: toDbTemperature(Number(fd.get("temperature"))), // 0-1 → 0-100 int
-    };
+    }
 
     try {
       const { error: reqError } = agent
         ? await api.agents({ id: agent.id }).put(payload)
-        : await api.agents.post(payload);
+        : await api.agents.post(payload)
       if (reqError) {
-        setError(t("errors.generic"));
-        setLoading(false);
-        return;
+        setError(t("errors.generic"))
+        setLoading(false)
+        return
       }
-      setLoading(false);
+      setLoading(false)
       if (onSuccess) {
-        onSuccess();
+        onSuccess()
       } else {
-        router.push("/app/agents");
-        router.refresh();
+        router.push("/app/agents")
+        router.refresh()
       }
     } catch {
-      setError("Error");
-      setLoading(false);
+      setError("Error")
+      setLoading(false)
     }
   }
 
-  const temp = agent ? toSliderTemperature(agent.temperature) : 0.7;
+  const temp = agent ? toSliderTemperature(agent.temperature) : 0.7
 
   return (
     <form
       onSubmit={onSubmit}
-      className={
-        frameless
-          ? "space-y-5"
-          : "rounded-2xl border bg-card shadow-xs p-6 space-y-5"
-      }
+      className={frameless ? "space-y-5" : "rounded-2xl border bg-card shadow-xs p-6 space-y-5"}
     >
       <FormField
         name="name"
@@ -82,7 +78,10 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
 
       <div className="grid sm:grid-cols-2 gap-5">
         <div className="space-y-1.5">
-          <label htmlFor="agent-language" className="block text-xs font-medium text-foreground/80 uppercase tracking-wider">
+          <label
+            htmlFor="agent-language"
+            className="block text-xs font-medium text-foreground/80 uppercase tracking-wider"
+          >
             {t("fields.language")}
           </label>
           <select
@@ -97,7 +96,10 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
           </select>
         </div>
         <div className="space-y-1.5">
-          <label htmlFor="agent-tone" className="block text-xs font-medium text-foreground/80 uppercase tracking-wider">
+          <label
+            htmlFor="agent-tone"
+            className="block text-xs font-medium text-foreground/80 uppercase tracking-wider"
+          >
             {t("fields.tone")}
           </label>
           <select
@@ -114,7 +116,10 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="agent-prompt" className="block text-xs font-medium text-foreground/80 uppercase tracking-wider">
+        <label
+          htmlFor="agent-prompt"
+          className="block text-xs font-medium text-foreground/80 uppercase tracking-wider"
+        >
           {t("fields.prompt")}
         </label>
         <textarea
@@ -128,7 +133,10 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="agent-temperature" className="block text-xs font-medium text-foreground/80 uppercase tracking-wider">
+        <label
+          htmlFor="agent-temperature"
+          className="block text-xs font-medium text-foreground/80 uppercase tracking-wider"
+        >
           {t("fields.temperature")} — <span id="temp-val">{temp.toFixed(1)}</span>
         </label>
         <input
@@ -140,8 +148,8 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
           step="0.1"
           defaultValue={temp}
           onChange={(e) => {
-            const el = document.getElementById("temp-val");
-            if (el) el.textContent = Number(e.target.value).toFixed(1);
+            const el = document.getElementById("temp-val")
+            if (el) el.textContent = Number(e.target.value).toFixed(1)
           }}
           className="w-full accent-primary"
         />
@@ -177,5 +185,5 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
         </button>
       </div>
     </form>
-  );
+  )
 }

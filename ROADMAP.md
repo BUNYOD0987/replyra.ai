@@ -210,7 +210,7 @@
 | Bitrix24 webhook | B24 → приложения → webhook | ⏳ нужен для live CRM | 2 |
 | Aisha AI API | aisha.group | ⏳ нужен для узб голоса | 3 |
 | sipout.net SIP | sipout.net | ⏳ нужен для реал звонков | 3 |
-| Домен linza.uz | registrar.uz | ⏳ желательно | 2 |
+| Домен replyra.ai | registrar.uz | ⏳ желательно | 2 |
 
 ---
 

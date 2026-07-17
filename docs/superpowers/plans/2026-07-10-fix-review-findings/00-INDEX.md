@@ -4,7 +4,7 @@
 
 **Goal:** Fix all 24 findings from the 2026-07-10 whole-project code review (10 critical bugs, 11 risks, 3 resolved questions) across billing webhooks, queue idempotency, web app, DB schema/infra, and AI chunking.
 
-**Context:** Bun 1.3.14 monorepo (turbo). Apps: `apps/api` (ElysiaJS, port **3011**), `apps/web` (Next.js App Router + next-intl), `apps/queue` (BullMQ workers). Packages: `@linza/db` (drizzle + postgres.js), `@linza/queues` (BullMQ + ioredis), `@linza/ai`, `@linza/shared`.
+**Context:** Bun 1.3.14 monorepo (turbo). Apps: `apps/api` (ElysiaJS, port **3011**), `apps/web` (Next.js App Router + next-intl), `apps/queue` (BullMQ workers). Packages: `@replyra/db` (drizzle + postgres.js), `@replyra/queues` (BullMQ + ioredis), `@replyra/ai`, `@replyra/shared`.
 
 ## Execution order (mandatory)
 

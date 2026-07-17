@@ -6,7 +6,7 @@
 
 ## Problem
 
-The current landing is pinned dark (`<div className="dark bg-aurora …">`), every section repeats the same "centered heading + uniform card grid" rhythm, there is no motion, cards are flat dark rectangles, and the logo is still the Linza magnifier/lens. The user wants: light as the default, a working light/dark toggle, and a professional (non-generic) look.
+The current landing is pinned dark (`<div className="dark bg-aurora …">`), every section repeats the same "centered heading + uniform card grid" rhythm, there is no motion, cards are flat dark rectangles, and the logo is still the Replyra magnifier/lens. The user wants: light as the default, a working light/dark toggle, and a professional (non-generic) look.
 
 ## Decisions
 
@@ -56,7 +56,7 @@ New SVG mark replacing the magnifier: rounded speech-bubble outline with a reply
 
 ### 6. Content fixes riding along
 
-- Chat mockup URL text `app.linza.uz/chat` → `app.replyra.ai/chat` (display string only; real domain TBD).
+- Chat mockup URL text `app.replyra.ai/chat` → `app.replyra.ai/chat` (display string only; real domain TBD).
 - Auth layout: unpin dark, brand block uses new Logo.
 
 ## Non-goals

@@ -1,10 +1,6 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { Link, usePathname, useRouter } from "@/i18n/routing";
-import Logo from "@/components/layout/Logo";
-import { signOut } from "@/lib/auth-client";
+import Logo from "@/components/layout/Logo"
 import {
   Sidebar,
   SidebarContent,
@@ -15,24 +11,28 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar";
+} from "@/components/ui/sidebar"
+import { Link, usePathname, useRouter } from "@/i18n/routing"
+import { signOut } from "@/lib/auth-client"
 import {
-  LayoutDashboard,
-  Bot,
-  MessageSquareText,
-  BookOpen,
-  Workflow,
-  Users,
-  Plug,
   BarChart3,
-  Wallet,
-  Settings,
+  BookOpen,
+  Bot,
+  LayoutDashboard,
   LogOut,
+  MessageSquareText,
   Phone,
-} from "lucide-react";
+  Plug,
+  Settings,
+  Users,
+  Wallet,
+  Workflow,
+} from "lucide-react"
+import { useTranslations } from "next-intl"
+import { useState } from "react"
 
-type NavItem = { href: string; icon: typeof LayoutDashboard; labelKey: string };
-type NavGroup = { groupKey: string; items: NavItem[] };
+type NavItem = { href: string; icon: typeof LayoutDashboard; labelKey: string }
+type NavGroup = { groupKey: string; items: NavItem[] }
 
 const NAV: NavGroup[] = [
   {
@@ -61,35 +61,35 @@ const NAV: NavGroup[] = [
       { href: "/app/settings", icon: Settings, labelKey: "settings" },
     ],
   },
-];
+]
 
 export default function AppSidebar({
   userName,
   userEmail,
 }: {
-  userName: string;
-  userEmail: string;
+  userName: string
+  userEmail: string
 }) {
-  const t = useTranslations("sidebar");
-  const tt = useTranslations("topbar");
-  const ta = useTranslations("auth");
-  const pathname = usePathname();
-  const router = useRouter();
-  const [loggingOut, setLoggingOut] = useState(false);
-  const [logoutError, setLogoutError] = useState("");
+  const t = useTranslations("sidebar")
+  const tt = useTranslations("topbar")
+  const ta = useTranslations("auth")
+  const pathname = usePathname()
+  const router = useRouter()
+  const [loggingOut, setLoggingOut] = useState(false)
+  const [logoutError, setLogoutError] = useState("")
 
   async function logout() {
-    setLoggingOut(true);
-    setLogoutError("");
+    setLoggingOut(true)
+    setLogoutError("")
     try {
-      const { error } = await signOut();
-      if (error) throw new Error(error.message ?? "signOut failed");
-      router.push("/login");
-      router.refresh();
+      const { error } = await signOut()
+      if (error) throw new Error(error.message ?? "signOut failed")
+      router.push("/login")
+      router.refresh()
     } catch {
       // Session is still active — stay on the page and let the user retry.
-      setLogoutError(ta("errors.generic"));
-      setLoggingOut(false);
+      setLogoutError(ta("errors.generic"))
+      setLoggingOut(false)
     }
   }
 
@@ -101,9 +101,7 @@ export default function AppSidebar({
             <SidebarMenuButton size="lg" asChild>
               <Link href="/app/dashboard">
                 <Logo className="size-7 shrink-0" />
-                <span className="text-lg font-semibold text-sidebar-foreground">
-                  Replyra.AI
-                </span>
+                <span className="text-lg font-semibold text-sidebar-foreground">Replyra.AI</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -116,22 +114,18 @@ export default function AppSidebar({
             <SidebarGroupLabel>{t(group.groupKey)}</SidebarGroupLabel>
             <SidebarMenu>
               {group.items.map((item) => {
-                const active = pathname.startsWith(item.href);
-                const Icon = item.icon;
+                const active = pathname.startsWith(item.href)
+                const Icon = item.icon
                 return (
                   <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={active}
-                      tooltip={t(item.labelKey)}
-                    >
+                    <SidebarMenuButton asChild isActive={active} tooltip={t(item.labelKey)}>
                       <Link href={item.href}>
                         <Icon />
                         <span>{t(item.labelKey)}</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                );
+                )
               })}
             </SidebarMenu>
           </SidebarGroup>
@@ -148,19 +142,13 @@ export default function AppSidebar({
                 </span>
                 <div className="grid flex-1 text-left leading-tight">
                   <span className="truncate text-sm font-medium">{userName}</span>
-                  <span className="truncate text-xs text-sidebar-foreground/60">
-                    {userEmail}
-                  </span>
+                  <span className="truncate text-xs text-sidebar-foreground/60">{userEmail}</span>
                 </div>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              onClick={logout}
-              disabled={loggingOut}
-              tooltip={tt("logout")}
-            >
+            <SidebarMenuButton onClick={logout} disabled={loggingOut} tooltip={tt("logout")}>
               <LogOut />
               <span>{tt("logout")}</span>
             </SidebarMenuButton>
@@ -176,5 +164,5 @@ export default function AppSidebar({
         </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
-  );
+  )
 }

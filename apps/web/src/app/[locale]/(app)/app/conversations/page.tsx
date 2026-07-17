@@ -1,23 +1,41 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import PageHeader from "@/components/app/PageHeader";
-import DemoBadge from "@/components/app/DemoBadge";
-import { MessageSquare } from "lucide-react";
+import DemoBadge from "@/components/app/DemoBadge"
+import PageHeader from "@/components/app/PageHeader"
+import { MessageSquare } from "lucide-react"
+import { getTranslations, setRequestLocale } from "next-intl/server"
 
 const CONVOS = [
-  { name: "Akmal R.", channel: "Telegram", last: "Rahmat, buyurtma qabul qilindi", time: "2 min", unread: 2 },
-  { name: "Gulnoza S.", channel: "Website", last: "Mahsulot narxi qancha?", time: "12 min", unread: 0 },
-  { name: "Bobur A.", channel: "WhatsApp", last: "Yetkazib berish vaqti?", time: "1 soat", unread: 1 },
+  {
+    name: "Akmal R.",
+    channel: "Telegram",
+    last: "Rahmat, buyurtma qabul qilindi",
+    time: "2 min",
+    unread: 2,
+  },
+  {
+    name: "Gulnoza S.",
+    channel: "Website",
+    last: "Mahsulot narxi qancha?",
+    time: "12 min",
+    unread: 0,
+  },
+  {
+    name: "Bobur A.",
+    channel: "WhatsApp",
+    last: "Yetkazib berish vaqti?",
+    time: "1 soat",
+    unread: 1,
+  },
   { name: "Madina Y.", channel: "Instagram", last: "Tashakkur!", time: "3 soat", unread: 0 },
-];
+]
 
 export default async function ConversationsPage({
   params,
 }: {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: string }>
 }) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const t = await getTranslations("promptStudio");
+  const { locale } = await params
+  setRequestLocale(locale)
+  const t = await getTranslations("promptStudio")
 
   return (
     <div>
@@ -45,7 +63,9 @@ export default async function ConversationsPage({
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-foreground truncate">{c.name}</span>
-                <span className="text-[10px] text-muted-foreground bg-accent rounded px-1.5 py-0.5">{c.channel}</span>
+                <span className="text-[10px] text-muted-foreground bg-accent rounded px-1.5 py-0.5">
+                  {c.channel}
+                </span>
               </div>
               <p className="text-xs text-muted-foreground truncate mt-0.5">{c.last}</p>
             </div>
@@ -54,5 +74,5 @@ export default async function ConversationsPage({
         ))}
       </div>
     </div>
-  );
+  )
 }

@@ -1,26 +1,26 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import PageHeader from "@/components/app/PageHeader";
-import DemoBadge from "@/components/app/DemoBadge";
-import StatCard from "@/components/app/StatCard";
-import { TrendingUp } from "lucide-react";
+import DemoBadge from "@/components/app/DemoBadge"
+import PageHeader from "@/components/app/PageHeader"
+import StatCard from "@/components/app/StatCard"
+import { TrendingUp } from "lucide-react"
+import { getTranslations, setRequestLocale } from "next-intl/server"
 
-const BARS = [38, 52, 41, 68, 55, 79, 64, 88, 72, 95, 82, 100];
-const MAX = Math.max(...BARS);
+const BARS = [38, 52, 41, 68, 55, 79, 64, 88, 72, 95, 82, 100]
+const MAX = Math.max(...BARS)
 
 const CHANNEL_DATA = [
   { name: "Telegram", value: 62 },
   { name: "WhatsApp", value: 28 },
   { name: "Website", value: 10 },
-];
+]
 
 export default async function AnalyticsPage({
   params,
 }: {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: string }>
 }) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const t = await getTranslations("analyticsB");
+  const { locale } = await params
+  setRequestLocale(locale)
+  const t = await getTranslations("analyticsB")
 
   return (
     <div>
@@ -38,7 +38,9 @@ export default async function AnalyticsPage({
         {/* Chart */}
         <div className="rounded-2xl border bg-card shadow-xs p-6">
           <div className="flex items-center justify-between mb-5">
-            <span className="text-xs text-muted-foreground uppercase tracking-wider">{t("chats")}</span>
+            <span className="text-xs text-muted-foreground uppercase tracking-wider">
+              {t("chats")}
+            </span>
             <span className="text-xs text-success flex items-center gap-1">
               <TrendingUp className="h-3 w-3" /> +18.4%
             </span>
@@ -78,5 +80,5 @@ export default async function AnalyticsPage({
         </div>
       </div>
     </div>
-  );
+  )
 }

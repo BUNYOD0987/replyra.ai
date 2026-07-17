@@ -1,1 +1,0 @@
-CREATE INDEX "checkout_sessions_lookup_idx" ON "checkout_sessions" USING btree ("workspace_id","plan_id","provider","status");

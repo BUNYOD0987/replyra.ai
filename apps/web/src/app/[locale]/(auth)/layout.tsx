@@ -1,15 +1,15 @@
-import Image from "next/image";
-import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/routing";
-import LocaleSwitcher from "@/components/layout/LocaleSwitcher";
-import AuthCard from "@/components/auth/AuthCard";
+import AuthCard from "@/components/auth/AuthCard"
+import LocaleSwitcher from "@/components/layout/LocaleSwitcher"
+import { Link } from "@/i18n/routing"
+import { useTranslations } from "next-intl"
+import Image from "next/image"
 
 export default function AuthLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: React.ReactNode
 }) {
-  const t = useTranslations("auth");
+  const t = useTranslations("auth")
   return (
     <div className="landing relative isolate flex min-h-[100dvh] flex-col overflow-hidden">
       <Image
@@ -23,7 +23,10 @@ export default function AuthLayout({
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_90%_90%_at_50%_45%,rgba(20,14,8,0.55),rgba(20,14,8,0.78))]" />
 
       <div className="flex items-center justify-between px-6 py-7 md:px-11">
-        <Link href="/" className="flex items-center gap-2 text-[1.1rem] font-extrabold tracking-tight text-white no-underline">
+        <Link
+          href="/"
+          className="flex items-center gap-2 text-[1.1rem] font-extrabold tracking-tight text-white no-underline"
+        >
           <span className="h-2 w-2 rounded-full bg-[var(--lp-accent)]" />
           Replyra
         </Link>
@@ -38,5 +41,5 @@ export default function AuthLayout({
         {t("footNote")}
       </p>
     </div>
-  );
+  )
 }

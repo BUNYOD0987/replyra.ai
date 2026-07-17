@@ -1,16 +1,16 @@
-"use client";
+"use client"
 
-import { Loader2, Instagram, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api } from "@/lib/api"
+import { Instagram, Loader2, Trash2 } from "lucide-react"
+import { useEffect, useState } from "react"
 
 type Account = {
-  id: string;
-  igUsername: string | null;
-  igUserId: string;
-  status: string;
-};
-type Agent = { id: string; name: string };
+  id: string
+  igUsername: string | null
+  igUserId: string
+  status: string
+}
+type Agent = { id: string; name: string }
 
 /**
  * Instagram connection card.
@@ -21,50 +21,47 @@ type Agent = { id: string; name: string };
  * authorize URL and redirect, and (2) list/remove connected accounts.
  */
 export default function InstagramConnect() {
-  const [agentId, setAgentId] = useState("");
-  const [agents, setAgents] = useState<Agent[]>([]);
-  const [accounts, setAccounts] = useState<Account[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [agentId, setAgentId] = useState("")
+  const [agents, setAgents] = useState<Agent[]>([])
+  const [accounts, setAccounts] = useState<Account[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
 
   async function refresh() {
-    const [a, acc] = await Promise.all([
-      api.agents.get(),
-      api.instagram.accounts.get(),
-    ]);
-    if (a.data) setAgents(a.data.map((x) => ({ id: x.id, name: x.name })));
-    if (acc.data) setAccounts(acc.data as Account[]);
+    const [a, acc] = await Promise.all([api.agents.get(), api.instagram.accounts.get()])
+    if (a.data) setAgents(a.data.map((x) => ({ id: x.id, name: x.name })))
+    if (acc.data) setAccounts(acc.data as Account[])
   }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: load once on mount
   useEffect(() => {
-    refresh().catch(() => {});
-  }, []);
+    refresh().catch(() => {})
+  }, [])
 
   async function connect() {
-    setError("");
-    setLoading(true);
+    setError("")
+    setLoading(true)
     try {
       // The agent is bound on the OAuth callback side via the account's default
       // agent; for now we pass it through state. The API returns the authorize URL.
-      void agentId;
+      void agentId
       const { data, error: reqError } = await api.instagram.accounts.post({
         agentId: agentId || undefined,
-      });
+      })
       if (reqError || !data?.url) {
-        setError("oauth_failed");
-        return;
+        setError("oauth_failed")
+        return
       }
       // Redirect the browser to Facebook's consent screen.
-      window.location.href = data.url;
+      window.location.href = data.url
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
   }
 
   async function remove(id: string) {
-    await api.instagram.accounts({ id }).delete();
-    await refresh();
+    await api.instagram.accounts({ id }).delete()
+    await refresh()
   }
 
   return (
@@ -74,9 +71,7 @@ export default function InstagramConnect() {
           <Instagram className="h-5 w-5" strokeWidth={1.5} />
         </div>
         <div>
-          <h3 className="font-semibold text-foreground">
-            Instagram Direct
-          </h3>
+          <h3 className="font-semibold text-foreground">Instagram Direct</h3>
           <p className="text-xs text-muted-foreground">
             Instagram biznes akkountingizni agentga ulang (Facebook orqali).
           </p>
@@ -115,9 +110,7 @@ export default function InstagramConnect() {
 
       <div className="space-y-2">
         {accounts.length === 0 && (
-          <p className="text-xs text-muted-foreground">
-            Ulangan Instagram akkountlar yo'q.
-          </p>
+          <p className="text-xs text-muted-foreground">Ulangan Instagram akkountlar yo'q.</p>
         )}
         {accounts.map((acc) => (
           <div
@@ -140,5 +133,5 @@ export default function InstagramConnect() {
         ))}
       </div>
     </div>
-  );
+  )
 }

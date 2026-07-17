@@ -1,13 +1,7 @@
-import { TrendingDown, TrendingUp } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge"
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { cn } from "@/lib/utils"
+import { TrendingDown, TrendingUp } from "lucide-react"
 
 export default function KpiCard({
   label,
@@ -16,23 +10,21 @@ export default function KpiCard({
   deltaGoodWhenUp = true,
   insight,
 }: {
-  label: string;
-  value: string;
-  delta?: number;
-  deltaGoodWhenUp?: boolean;
-  insight: string;
+  label: string
+  value: string
+  delta?: number
+  deltaGoodWhenUp?: boolean
+  insight: string
 }) {
-  const up = (delta ?? 0) >= 0;
-  const good = up === deltaGoodWhenUp;
-  const TrendIcon = up ? TrendingUp : TrendingDown;
+  const up = (delta ?? 0) >= 0
+  const good = up === deltaGoodWhenUp
+  const TrendIcon = up ? TrendingUp : TrendingDown
 
   return (
     <Card className="gap-2 py-5">
       <CardHeader className="relative">
         <CardDescription>{label}</CardDescription>
-        <CardTitle className="font-mono text-3xl font-semibold tabular-nums">
-          {value}
-        </CardTitle>
+        <CardTitle className="font-mono text-3xl font-semibold tabular-nums">{value}</CardTitle>
         {delta !== undefined && (
           <Badge
             variant="outline"
@@ -51,5 +43,5 @@ export default function KpiCard({
         <p className="text-xs text-muted-foreground">{insight}</p>
       </CardFooter>
     </Card>
-  );
+  )
 }

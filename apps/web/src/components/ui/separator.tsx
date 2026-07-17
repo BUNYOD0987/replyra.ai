@@ -1,12 +1,12 @@
-import type * as React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils"
+import type * as React from "react"
 
 function Separator({
   className,
   orientation = "horizontal",
   ...props
 }: React.ComponentProps<"div"> & {
-  orientation?: "horizontal" | "vertical";
+  orientation?: "horizontal" | "vertical"
 }) {
   return (
     <div
@@ -20,7 +20,7 @@ function Separator({
       )}
       {...props}
     />
-  );
+  )
 }
 
-export { Separator };
+export { Separator }

@@ -1,15 +1,19 @@
-"use client";
+"use client"
 
-import Image from "next/image";
-import { useTranslations } from "next-intl";
-import { motion, useReducedMotion } from "framer-motion";
-import LandingButton from "./LandingButton";
+import { motion, useReducedMotion } from "framer-motion"
+import { useTranslations } from "next-intl"
+import Image from "next/image"
+import LandingButton from "./LandingButton"
 
-const EASE = [0.32, 0.72, 0, 1] as const;
+const EASE = [0.32, 0.72, 0, 1] as const
 
-function Rise({ children, delay, className }: { children: React.ReactNode; delay: number; className?: string }) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
+function Rise({
+  children,
+  delay,
+  className,
+}: { children: React.ReactNode; delay: number; className?: string }) {
+  const reduce = useReducedMotion()
+  if (reduce) return <div className={className}>{children}</div>
   return (
     <motion.div
       className={className}
@@ -19,15 +23,22 @@ function Rise({ children, delay, className }: { children: React.ReactNode; delay
     >
       {children}
     </motion.div>
-  );
+  )
 }
 
 export default function Hero() {
-  const t = useTranslations("landing.hero");
+  const t = useTranslations("landing.hero")
   return (
     <header className="relative isolate flex min-h-[100dvh] items-end overflow-hidden text-white">
       <div className="absolute inset-0 -z-20">
-        <Image src="/landing/hero.jpg" alt={t("imageAlt")} fill priority sizes="100vw" className="object-cover object-[center_30%]" />
+        <Image
+          src="/landing/hero.jpg"
+          alt={t("imageAlt")}
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-[center_30%]"
+        />
       </div>
       <div className="hero-scrim absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(20,14,8,0.8)_0%,rgba(20,14,8,0.22)_48%,rgba(20,14,8,0.38)_100%)]" />
 
@@ -42,11 +53,17 @@ export default function Hero() {
               </h1>
             </Rise>
             <Rise delay={0.3}>
-              <p className="mt-5 max-w-[27em] text-[1.15rem] font-medium text-white/88">{t("sub")}</p>
+              <p className="mt-5 max-w-[27em] text-[1.15rem] font-medium text-white/88">
+                {t("sub")}
+              </p>
             </Rise>
             <Rise delay={0.45} className="mt-8 flex flex-wrap gap-3.5">
-              <LandingButton href="/signup" variant="white" withArrow>{t("ctaPrimary")}</LandingButton>
-              <LandingButton href="/#industries" variant="glass">{t("ctaSecondary")}</LandingButton>
+              <LandingButton href="/signup" variant="white" withArrow>
+                {t("ctaPrimary")}
+              </LandingButton>
+              <LandingButton href="/#industries" variant="glass">
+                {t("ctaSecondary")}
+              </LandingButton>
             </Rise>
           </div>
 
@@ -54,7 +71,9 @@ export default function Hero() {
             <Rise delay={0.7}>
               <div className="rounded-3xl border border-white/14 bg-white/8 p-1.5 backdrop-blur-sm">
                 <div className="w-[290px] rounded-[18px] bg-white/90 p-5 text-[#181512] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_30px_80px_-20px_rgba(0,0,0,0.45)]">
-                  <small className="mb-1.5 block text-[0.72rem] font-bold opacity-60">{t("chatUserMeta")}</small>
+                  <small className="mb-1.5 block text-[0.72rem] font-bold opacity-60">
+                    {t("chatUserMeta")}
+                  </small>
                   <p className="text-[0.95rem] leading-normal">{t("chatUser")}</p>
                 </div>
               </div>
@@ -71,10 +90,7 @@ export default function Hero() {
                     {(["slot1", "slot2", "slot3"] as const).map((s, i) => (
                       <span
                         key={s}
-                        className={
-                          "flex-1 cursor-pointer rounded-[10px] border border-white/28 py-2 text-center text-[0.85rem] font-bold transition-all duration-500 ease-[var(--lp-ease)] hover:bg-white hover:text-[#181512]" +
-                          (i === 1 ? " bg-white text-[#181512]" : "")
-                        }
+                        className={`flex-1 cursor-pointer rounded-[10px] border border-white/28 py-2 text-center text-[0.85rem] font-bold transition-all duration-500 ease-[var(--lp-ease)] hover:bg-white hover:text-[#181512]${i === 1 ? " bg-white text-[#181512]" : ""}`}
                       >
                         {t(s)}
                       </span>
@@ -87,5 +103,5 @@ export default function Hero() {
         </div>
       </div>
     </header>
-  );
+  )
 }

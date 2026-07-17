@@ -1,14 +1,14 @@
-import { Elysia, t } from "elysia";
-import { authPlugin } from "../auth/plugin";
-import { requireUserWorkspace } from "../../services/workspace";
+import { Elysia, t } from "elysia"
 import {
+  Bitrix24Error,
   connectPortal,
   deleteConnection,
   getConnection,
   getWebhookUrl,
   listLeads,
-  Bitrix24Error,
-} from "../../services/bitrix24";
+} from "../../services/bitrix24"
+import { requireUserWorkspace } from "../../services/workspace"
+import { authPlugin } from "../auth/plugin"
 
 /**
  * Bitrix24 CRM channel — inbound-webhook based (no OAuth, no App Review).
@@ -25,9 +25,9 @@ export const bitrix24Module = new Elysia({
   .get(
     "/connection",
     async ({ user }) => {
-      const ws = await requireUserWorkspace(user.id);
-      const conn = await getConnection(ws.id);
-      if (!conn) return null;
+      const ws = await requireUserWorkspace(user.id)
+      const conn = await getConnection(ws.id)
+      if (!conn) return null
       // Never expose the encrypted webhook URL — only metadata.
       return {
         id: conn.id,
@@ -35,7 +35,7 @@ export const bitrix24Module = new Elysia({
         status: conn.status,
         agentId: conn.agentId,
         createdAt: conn.createdAt,
-      };
+      }
     },
     { auth: true },
   )
@@ -43,20 +43,20 @@ export const bitrix24Module = new Elysia({
   .post(
     "/connection",
     async ({ user, body, set }) => {
-      const ws = await requireUserWorkspace(user.id);
+      const ws = await requireUserWorkspace(user.id)
       try {
-        const conn = await connectPortal(ws.id, body.agentId ?? null, body.webhookUrl);
-        set.status = 201;
+        const conn = await connectPortal(ws.id, body.agentId ?? null, body.webhookUrl)
+        set.status = 201
         return {
           id: conn.id,
           portalUrl: conn.portalUrl,
           status: conn.status,
-        };
+        }
       } catch (e) {
-        set.status = 400;
+        set.status = 400
         return {
           error: e instanceof Bitrix24Error ? e.code : "connect_failed",
-        };
+        }
       }
     },
     {
@@ -71,9 +71,9 @@ export const bitrix24Module = new Elysia({
   .delete(
     "/connection/:id",
     async ({ user, params, set }) => {
-      const ws = await requireUserWorkspace(user.id);
-      await deleteConnection(ws.id, params.id);
-      set.status = 204;
+      const ws = await requireUserWorkspace(user.id)
+      await deleteConnection(ws.id, params.id)
+      set.status = 204
     },
     { auth: true, params: t.Object({ id: t.String() }) },
   )
@@ -83,25 +83,25 @@ export const bitrix24Module = new Elysia({
   .get(
     "/leads",
     async ({ user, query, set }) => {
-      const ws = await requireUserWorkspace(user.id);
-      const webhookUrl = await getWebhookUrl(ws.id);
+      const ws = await requireUserWorkspace(user.id)
+      const webhookUrl = await getWebhookUrl(ws.id)
       if (!webhookUrl) {
-        set.status = 400;
-        return { error: "no_bitrix24_connection" };
+        set.status = 400
+        return { error: "no_bitrix24_connection" }
       }
       try {
-        const leads = await listLeads(webhookUrl, Number(query.limit ?? 50));
-        return { leads };
+        const leads = await listLeads(webhookUrl, Number(query.limit ?? 50))
+        return { leads }
       } catch (e) {
-        set.status = 502;
+        set.status = 502
         return {
           error: "bitrix24_unreachable",
           detail: e instanceof Error ? e.message : undefined,
-        };
+        }
       }
     },
     {
       auth: true,
       query: t.Object({ limit: t.Optional(t.String()) }),
     },
-  );
+  )

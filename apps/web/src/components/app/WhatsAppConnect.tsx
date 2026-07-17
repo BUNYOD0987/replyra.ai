@@ -1,16 +1,16 @@
-"use client";
+"use client"
 
-import { Loader2, MessageCircle, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api } from "@/lib/api"
+import { Loader2, MessageCircle, Trash2 } from "lucide-react"
+import { useEffect, useState } from "react"
 
 type Account = {
-  id: string;
-  displayPhoneNumber: string | null;
-  wabaPhoneNumberId: string;
-  status: string;
-};
-type Agent = { id: string; name: string };
+  id: string
+  displayPhoneNumber: string | null
+  wabaPhoneNumberId: string
+  status: string
+}
+type Agent = { id: string; name: string }
 
 /**
  * WhatsApp connection card.
@@ -20,47 +20,44 @@ type Agent = { id: string; name: string };
  * Here we only request the authorize URL + list/remove connected numbers.
  */
 export default function WhatsAppConnect() {
-  const [agentId, setAgentId] = useState("");
-  const [agents, setAgents] = useState<Agent[]>([]);
-  const [accounts, setAccounts] = useState<Account[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [agentId, setAgentId] = useState("")
+  const [agents, setAgents] = useState<Agent[]>([])
+  const [accounts, setAccounts] = useState<Account[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
 
   async function refresh() {
-    const [a, acc] = await Promise.all([
-      api.agents.get(),
-      api.whatsapp.accounts.get(),
-    ]);
-    if (a.data) setAgents(a.data.map((x) => ({ id: x.id, name: x.name })));
-    if (acc.data) setAccounts(acc.data as Account[]);
+    const [a, acc] = await Promise.all([api.agents.get(), api.whatsapp.accounts.get()])
+    if (a.data) setAgents(a.data.map((x) => ({ id: x.id, name: x.name })))
+    if (acc.data) setAccounts(acc.data as Account[])
   }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: load once on mount
   useEffect(() => {
-    refresh().catch(() => {});
-  }, []);
+    refresh().catch(() => {})
+  }, [])
 
   async function connect() {
-    setError("");
-    setLoading(true);
+    setError("")
+    setLoading(true)
     try {
-      void agentId;
+      void agentId
       const { data, error: reqError } = await api.whatsapp.accounts.post({
         agentId: agentId || undefined,
-      });
+      })
       if (reqError || !data?.url) {
-        setError("oauth_failed");
-        return;
+        setError("oauth_failed")
+        return
       }
-      window.location.href = data.url;
+      window.location.href = data.url
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
   }
 
   async function remove(id: string) {
-    await api.whatsapp.accounts({ id }).delete();
-    await refresh();
+    await api.whatsapp.accounts({ id }).delete()
+    await refresh()
   }
 
   return (
@@ -70,9 +67,7 @@ export default function WhatsAppConnect() {
           <MessageCircle className="h-5 w-5" strokeWidth={1.5} />
         </div>
         <div>
-          <h3 className="font-semibold text-foreground">
-            WhatsApp Business
-          </h3>
+          <h3 className="font-semibold text-foreground">WhatsApp Business</h3>
           <p className="text-xs text-muted-foreground">
             WhatsApp biznes raqamingizni agentga ulang (Facebook orqali).
           </p>
@@ -111,9 +106,7 @@ export default function WhatsAppConnect() {
 
       <div className="space-y-2">
         {accounts.length === 0 && (
-          <p className="text-xs text-muted-foreground">
-            Ulangan WhatsApp raqamlar yo'q.
-          </p>
+          <p className="text-xs text-muted-foreground">Ulangan WhatsApp raqamlar yo'q.</p>
         )}
         {accounts.map((acc) => (
           <div
@@ -136,5 +129,5 @@ export default function WhatsAppConnect() {
         ))}
       </div>
     </div>
-  );
+  )
 }

@@ -1,22 +1,16 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/routing";
-import { Plus } from "lucide-react";
-import AgentForm from "@/components/app/AgentForm";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import AgentForm from "@/components/app/AgentForm"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { useRouter } from "@/i18n/routing"
+import { Plus } from "lucide-react"
+import { useTranslations } from "next-intl"
+import { useState } from "react"
 
 export default function NewAgentSheet({ label }: { label: string }) {
-  const t = useTranslations("agents");
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const t = useTranslations("agents")
+  const router = useRouter()
+  const [open, setOpen] = useState(false)
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -32,13 +26,13 @@ export default function NewAgentSheet({ label }: { label: string }) {
           <AgentForm
             frameless
             onSuccess={() => {
-              setOpen(false);
-              router.refresh();
+              setOpen(false)
+              router.refresh()
             }}
             onCancel={() => setOpen(false)}
           />
         </div>
       </SheetContent>
     </Sheet>
-  );
+  )
 }

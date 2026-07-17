@@ -1,9 +1,9 @@
-import IORedis from "ioredis";
+import IORedis from "ioredis"
 
-const REDIS_URL = process.env.REDIS_URL ?? "redis://localhost:6379";
+const REDIS_URL = process.env.REDIS_URL ?? "redis://localhost:6379"
 
 // Optional explicit password — overrides any password embedded in REDIS_URL.
-const REDIS_PASSWORD = process.env.REDIS_PASSWORD || undefined;
+const REDIS_PASSWORD = process.env.REDIS_PASSWORD || undefined
 
 /**
  * Producer connection (used by the API to enqueue jobs and by Bull Board).
@@ -18,4 +18,4 @@ const REDIS_PASSWORD = process.env.REDIS_PASSWORD || undefined;
 export const producerConnection = new IORedis(REDIS_URL, {
   lazyConnect: true,
   ...(REDIS_PASSWORD ? { password: REDIS_PASSWORD } : {}),
-});
+})

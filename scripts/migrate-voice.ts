@@ -1,7 +1,7 @@
+import { sql } from "drizzle-orm"
 // One-off migration script: create voice tables on the production DB
 // pointed to by DATABASE_URL. Run with: bun run scripts/migrate-voice.ts
-import { db } from "../packages/db/src/index";
-import { sql } from "drizzle-orm";
+import { db } from "../packages/db/src/index"
 
 const DDL = sql.raw(`
 CREATE TABLE IF NOT EXISTS "voice_calls" (
@@ -38,26 +38,26 @@ CREATE TABLE IF NOT EXISTS "voice_agents" (
 );
 CREATE INDEX IF NOT EXISTS "voice_agents_workspace_idx" ON "voice_agents" ("workspace_id");
 CREATE INDEX IF NOT EXISTS "voice_agents_agent_idx" ON "voice_agents" ("agent_id");
-`);
+`)
 
 async function main() {
-  const target = process.env.DATABASE_URL;
-  console.log("Migrating voice tables on:", target?.replace(/:[^:@]+@/, ":***@"));
+  const target = process.env.DATABASE_URL
+  console.log("Migrating voice tables on:", target?.replace(/:[^:@]+@/, ":***@"))
 
-  await db.execute(DDL);
+  await db.execute(DDL)
 
   const r = await db.execute(
     sql.raw(`SELECT tablename FROM pg_tables WHERE tablename LIKE 'voice%' ORDER BY tablename`),
-  );
+  )
   console.log(
     "✅ Voice tables present:",
     (r.rows as { tablename: string }[]).map((x) => x.tablename),
-  );
+  )
 
-  process.exit(0);
+  process.exit(0)
 }
 
 main().catch((e) => {
-  console.error("❌ Migration failed:", e.message);
-  process.exit(1);
-});
+  console.error("❌ Migration failed:", e.message)
+  process.exit(1)
+})

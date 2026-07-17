@@ -80,7 +80,7 @@
 - [ ] Analytics — реальные метрики из диалогов
 
 ### Дополнительно
-- [ ] Кастомный домен `linza.uz` (купить + настроить DNS в Vercel)
+- [ ] Кастомный домен `replyra.ai` (купить + настроить DNS в Vercel)
 - [ ] Восстановление пароля / email-верификация
 - [ ] 2FA
 - [ ] Приглашения в workspace по email
@@ -96,7 +96,7 @@ GitHub:      BUNYOD0987/better-than-zowy-ai
 Vercel:      аккаунт flex27853-3462
 Supabase:    проект supa (project ref: dakvsgsewliwnmcpigcn)
 Supabase пароль: [хранится у владельца]
-Тест-аккаунт Replyra.AI: davron@linza.uz / replyra2026
+Тест-аккаунт Replyra.AI: davron@replyra.ai / replyra2026
 ```
 
 ---

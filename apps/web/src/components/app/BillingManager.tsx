@@ -1,80 +1,78 @@
-"use client";
+"use client"
 
-import { Check, Loader2 } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "@/i18n/routing";
-import { api } from "@/lib/api";
+import { useRouter } from "@/i18n/routing"
+import { api } from "@/lib/api"
+import { Check, Loader2 } from "lucide-react"
+import { useTranslations } from "next-intl"
+import { useCallback, useEffect, useState } from "react"
 
 type Plan = {
-  id: string;
-  name: { uz: string; ru: string; en: string };
-  priceUZS: number;
-  messageQuota: number;
-  features: { uz: string[]; ru: string[]; en: string[] };
-  popular?: boolean;
-};
+  id: string
+  name: { uz: string; ru: string; en: string }
+  priceUZS: number
+  messageQuota: number
+  features: { uz: string[]; ru: string[]; en: string[] }
+  popular?: boolean
+}
 type Sub = {
-  plan: string;
-  status: string;
-  messageQuota: number;
-  usage: number;
-};
+  plan: string
+  status: string
+  messageQuota: number
+  usage: number
+}
 
-const fmt = (n: number) => new Intl.NumberFormat("uz-UZ").format(n);
+const fmt = (n: number) => new Intl.NumberFormat("uz-UZ").format(n)
 
 export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" }) {
-  const tc = useTranslations("common");
-  const router = useRouter();
-  const [plans, setPlans] = useState<Plan[]>([]);
-  const [sub, setSub] = useState<Sub | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [loadError, setLoadError] = useState(false);
+  const tc = useTranslations("common")
+  const router = useRouter()
+  const [plans, setPlans] = useState<Plan[]>([])
+  const [sub, setSub] = useState<Sub | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState(false)
 
   const load = useCallback(async () => {
     try {
-      const [p, s] = await Promise.all([
-        api.billing.plans.get(),
-        api.billing.subscription.get(),
-      ]);
+      const [p, s] = await Promise.all([api.billing.plans.get(), api.billing.subscription.get()])
       const unauthorized = [p.error, s.error].some(
         (e) => e && (e.status === 401 || e.status === 403),
-      );
+      )
       if (unauthorized) {
-        router.push("/login");
-        return;
+        router.push("/login")
+        return
       }
       if (p.error || s.error) {
-        setLoadError(true);
-        return;
+        setLoadError(true)
+        return
       }
-      setLoadError(false);
-      if (p.data) setPlans(p.data.plans as Plan[]);
-      if (s.data) setSub(s.data as Sub);
+      setLoadError(false)
+      if (p.data) setPlans(p.data.plans as Plan[])
+      if (s.data) setSub(s.data as Sub)
     } catch {
       // Network failure (Eden throws on fetch rejection)
-      setLoadError(true);
+      setLoadError(true)
     }
-  }, [router]);
+  }, [router])
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void load()
+  }, [load])
 
   async function pay(planId: string, provider: "payme" | "click") {
-    setBusy(`${planId}:${provider}`);
+    setBusy(`${planId}:${provider}`)
     try {
-      const { data, error } = await api.billing.checkout.post({ planId, provider });
-      if (error || !data?.checkoutUrl) return;
-      window.location.href = data.checkoutUrl; // redirect to provider checkout
+      const { data, error } = await api.billing.checkout.post({ planId, provider })
+      if (error || !data?.checkoutUrl) return
+      window.location.href = data.checkoutUrl // redirect to provider checkout
     } finally {
-      setBusy(null);
+      setBusy(null)
     }
   }
 
-  const usagePct = sub && sub.messageQuota > 0
-    ? Math.min(100, Math.round((sub.usage / sub.messageQuota) * 100))
-    : 0;
+  const usagePct =
+    sub && sub.messageQuota > 0
+      ? Math.min(100, Math.round((sub.usage / sub.messageQuota) * 100))
+      : 0
 
   return (
     <div className="space-y-8">
@@ -99,9 +97,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
           <span className="text-xs text-muted-foreground uppercase tracking-wider">
             Joriy tarif
           </span>
-          <div className="mt-2 text-3xl font-bold text-foreground capitalize">
-            {sub.plan}
-          </div>
+          <div className="mt-2 text-3xl font-bold text-foreground capitalize">{sub.plan}</div>
           <div className="mt-6 max-w-md">
             <div className="flex justify-between text-sm mb-2">
               <span className="text-foreground/80">Xabarlar</span>
@@ -110,10 +106,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
               </span>
             </div>
             <div className="h-2.5 rounded-full bg-accent overflow-hidden">
-              <div
-                className="h-full rounded-full bg-primary"
-                style={{ width: `${usagePct}%` }}
-              />
+              <div className="h-full rounded-full bg-primary" style={{ width: `${usagePct}%` }} />
             </div>
           </div>
         </div>
@@ -122,8 +115,8 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
       {/* Plans */}
       <div className="grid md:grid-cols-3 gap-5">
         {plans.map((plan) => {
-          const isCurrent = sub?.plan === plan.id;
-          const paid = plan.priceUZS > 0;
+          const isCurrent = sub?.plan === plan.id
+          const paid = plan.priceUZS > 0
           return (
             <div
               key={plan.id}
@@ -131,9 +124,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                 plan.popular ? "border-primary/50" : ""
               }`}
             >
-              <div className="text-xl font-semibold text-foreground">
-                {plan.name[locale]}
-              </div>
+              <div className="text-xl font-semibold text-foreground">{plan.name[locale]}</div>
               <div className="mt-2 text-2xl font-bold text-foreground">
                 {plan.priceUZS === 0 ? "0" : fmt(plan.priceUZS)}
                 <span className="text-sm text-muted-foreground font-normal"> so'm/oy</span>
@@ -174,12 +165,10 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                   ))}
                 </div>
               ) : (
-                <div className="mt-5 text-center text-sm text-muted-foreground py-2.5">
-                  Bepul
-                </div>
+                <div className="mt-5 text-center text-sm text-muted-foreground py-2.5">Bepul</div>
               )}
             </div>
-          );
+          )
         })}
       </div>
 
@@ -187,5 +176,5 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
         To'lov Payme yoki Click orqali. Test rejimi — real to'lov amalga oshmaydi.
       </p>
     </div>
-  );
+  )
 }

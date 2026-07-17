@@ -1,5 +1,5 @@
-import { index, pgTable, text, integer, timestamp, vector } from "drizzle-orm/pg-core";
-import { workspaces } from "./workspaces";
+import { index, integer, pgTable, text, timestamp, vector } from "drizzle-orm/pg-core"
+import { workspaces } from "./workspaces"
 
 /* ── Knowledge (RAG) — §1.4 / §3 ──────────────────── */
 
@@ -16,12 +16,10 @@ export const knowledgeSources = pgTable(
     name: text("name").notNull(),
     status: text("status").default("pending").notNull(), // pending | processing | ready | error
     metaJson: text("meta_json"),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [index("ks_workspace_idx").on(t.workspaceId)],
-);
+)
 
 export const knowledgeChunks = pgTable(
   "knowledge_chunks",
@@ -48,7 +46,7 @@ export const knowledgeChunks = pgTable(
     // (requires the pg_trgm extension — created in migration 0005).
     index("kc_content_trgm_idx").using("gin", t.content.op("gin_trgm_ops")),
   ],
-);
+)
 
-export type KnowledgeSource = typeof knowledgeSources.$inferSelect;
-export type KnowledgeChunk = typeof knowledgeChunks.$inferSelect;
+export type KnowledgeSource = typeof knowledgeSources.$inferSelect
+export type KnowledgeChunk = typeof knowledgeChunks.$inferSelect

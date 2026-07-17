@@ -1,27 +1,27 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { getUser } from "@/lib/auth-server";
-import { serverApi } from "@/lib/api-server";
-import { notFound, redirect } from "next/navigation";
-import PageHeader from "@/components/app/PageHeader";
-import AgentForm from "@/components/app/AgentForm";
-import { Link } from "@/i18n/routing";
-import { ArrowLeft } from "lucide-react";
+import AgentForm from "@/components/app/AgentForm"
+import PageHeader from "@/components/app/PageHeader"
+import { Link } from "@/i18n/routing"
+import { serverApi } from "@/lib/api-server"
+import { getUser } from "@/lib/auth-server"
+import { ArrowLeft } from "lucide-react"
+import { getTranslations, setRequestLocale } from "next-intl/server"
+import { notFound, redirect } from "next/navigation"
 
 export default async function EditAgentPage({
   params,
 }: {
-  params: Promise<{ locale: string; id: string }>;
+  params: Promise<{ locale: string; id: string }>
 }) {
-  const { locale, id } = await params;
-  setRequestLocale(locale);
-  const t = await getTranslations("agents");
+  const { locale, id } = await params
+  setRequestLocale(locale)
+  const t = await getTranslations("agents")
 
-  const user = await getUser();
-  if (!user) redirect(`/${locale}/login`);
+  const user = await getUser()
+  if (!user) redirect(`/${locale}/login`)
 
-  const api = await serverApi();
-  const { data: agent } = await api.agents({ id }).get();
-  if (!agent || "error" in agent) notFound();
+  const api = await serverApi()
+  const { data: agent } = await api.agents({ id }).get()
+  if (!agent || "error" in agent) notFound()
 
   return (
     <div className="max-w-2xl">
@@ -36,5 +36,5 @@ export default async function EditAgentPage({
       <PageHeader title={`${t("fields.name")}: ${agent.name}`} />
       <AgentForm agent={agent} />
     </div>
-  );
+  )
 }

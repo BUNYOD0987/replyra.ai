@@ -4,7 +4,7 @@
 
 **Goal:** Fix five review findings in the data layer and infra: (1) missing FK on `knowledge_chunks.workspace_id`, (2) unauthenticated Redis exposed on all interfaces, (3) missing unique `(workspace_id, user_id)` on `workspace_members`, (4) missing indexes on FK/filter columns across product tables, (5) hardcoded `max: 1` postgres pool.
 
-**Architecture:** Bun 1.3.14 turborepo monorepo. `packages/db` (`@linza/db`) owns the drizzle-orm schema (`src/schema/*.ts`), the postgres-js client (`src/client.ts`), and generated SQL migrations (`drizzle/`). `apps/api` (Elysia) and `apps/queue` (BullMQ workers) both import `db`/`schema` from `@linza/db`. Redis connections: `packages/queues/src/connection.ts` (producer, used by API) and `apps/queue/src/redis.ts` (worker, config from `apps/queue/src/env.ts`). Infra: `docker-compose.yml` at repo root contains ONLY a `redis` service — **there is no postgres service in docker-compose**; Postgres 17 + pgvector runs as a local install and is reached via `DATABASE_URL` (see `.env.example`). Env files: `.env` at repo root plus per-app copies (`apps/api/.env`, `apps/queue/.env`, `apps/web/.env`) because bun loads `.env` from each process's cwd.
+**Architecture:** Bun 1.3.14 turborepo monorepo. `packages/db` (`@replyra/db`) owns the drizzle-orm schema (`src/schema/*.ts`), the postgres-js client (`src/client.ts`), and generated SQL migrations (`drizzle/`). `apps/api` (Elysia) and `apps/queue` (BullMQ workers) both import `db`/`schema` from `@replyra/db`. Redis connections: `packages/queues/src/connection.ts` (producer, used by API) and `apps/queue/src/redis.ts` (worker, config from `apps/queue/src/env.ts`). Infra: `docker-compose.yml` at repo root contains ONLY a `redis` service — **there is no postgres service in docker-compose**; Postgres 17 + pgvector runs as a local install and is reached via `DATABASE_URL` (see `.env.example`). Env files: `.env` at repo root plus per-app copies (`apps/api/.env`, `apps/queue/.env`, `apps/web/.env`) because bun loads `.env` from each process's cwd.
 
 **Tech Stack:** bun 1.3.14, drizzle-orm `^0.45.2` (catalog), drizzle-kit `^0.31.10`, postgres-js `^3.4.9`, ioredis (BullMQ), redis:7-alpine, biome 1.9, turbo 2.10.
 
@@ -238,7 +238,7 @@ New:
 
 ```bash
 cd /Users/macbookpro/development/better-than-zowy-ai
-bun run check && bun --filter @linza/db check-types
+bun run check && bun --filter @replyra/db check-types
 ```
 
 Expected: no errors.
@@ -321,7 +321,7 @@ export type WorkspaceMember = typeof workspaceMembers.$inferSelect;
 
 ```bash
 cd /Users/macbookpro/development/better-than-zowy-ai
-bun run check && bun --filter @linza/db check-types
+bun run check && bun --filter @replyra/db check-types
 ```
 
 Expected: no errors. (The only writer is `apps/api/src/lib/auth.ts:57`, which inserts one member row on signup — insert call signature is unaffected by table-level constraints.)
@@ -496,7 +496,7 @@ New:
 cd /Users/macbookpro/development/better-than-zowy-ai
 bun run format          # biome format --write . (fixes indentation from the 3-arg conversions)
 bun run check
-bun --filter @linza/db check-types
+bun --filter @replyra/db check-types
 ```
 
 Expected: no errors.
@@ -653,13 +653,13 @@ const sql = postgres(connectionString, { max: poolMax, prepare: false });
 Old:
 ```
 # --- Database (Postgres 17 + pgvector) ---
-DATABASE_URL=postgresql://<user>@localhost:5432/linza
+DATABASE_URL=postgresql://<user>@localhost:5432/replyra
 ```
 
 New:
 ```
 # --- Database (Postgres 17 + pgvector) ---
-DATABASE_URL=postgresql://<user>@localhost:5432/linza
+DATABASE_URL=postgresql://<user>@localhost:5432/replyra
 # DB_POOL_MAX=10   # postgres-js pool size (default 10); set 1 for serverless
 ```
 
@@ -667,7 +667,7 @@ DATABASE_URL=postgresql://<user>@localhost:5432/linza
 
 ```bash
 cd /Users/macbookpro/development/better-than-zowy-ai
-bun run check && bun --filter @linza/db check-types
+bun run check && bun --filter @replyra/db check-types
 DATABASE_URL="postgresql://x@localhost:5432/x" DB_POOL_MAX=abc bun -e 'await import("./packages/db/src/client.ts").then(()=>console.log("BAD: no throw")).catch((e)=>console.log("OK threw:", e.message))'
 DATABASE_URL="postgresql://x@localhost:5432/x" bun -e 'await import("./packages/db/src/client.ts").then(()=>console.log("OK default pool")).catch((e)=>console.log("BAD:", e.message))'
 ```

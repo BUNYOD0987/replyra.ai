@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
-import { routing } from "@/i18n/routing";
-import { CONTACTS } from "@/lib/contacts";
+import { routing } from "@/i18n/routing"
+import { CONTACTS } from "@/lib/contacts"
+import type { Metadata } from "next"
 
-export const SITE_URL = "https://replyra.ai";
-export const SITE_NAME = "Replyra.AI";
+export const SITE_URL = "https://replyra.ai"
+export const SITE_NAME = "Replyra.AI"
 
 const OG_LOCALES: Record<string, string> = {
   uz: "uz_UZ",
   ru: "ru_RU",
   en: "en_US",
-};
+}
 
 export function buildPageMetadata({
   locale,
@@ -19,19 +19,19 @@ export function buildPageMetadata({
   ogType = "website",
   ogImage,
 }: {
-  locale: string;
-  path: string;
-  title: string | { absolute: string };
-  description: string;
-  ogType?: "website" | "article";
+  locale: string
+  path: string
+  title: string | { absolute: string }
+  description: string
+  ogType?: "website" | "article"
   /** Абсолютный URL OG-картинки; по умолчанию — локальный /{locale}/opengraph-image */
-  ogImage?: string;
+  ogImage?: string
 }): Metadata {
   const languages: Record<string, string> = Object.fromEntries(
     routing.locales.map((l) => [l, `${SITE_URL}/${l}${path}`]),
-  );
-  languages["x-default"] = `${SITE_URL}/${routing.defaultLocale}${path}`;
-  const ogTitle = typeof title === "string" ? title : title.absolute;
+  )
+  languages["x-default"] = `${SITE_URL}/${routing.defaultLocale}${path}`
+  const ogTitle = typeof title === "string" ? title : title.absolute
 
   return {
     title,
@@ -47,9 +47,7 @@ export function buildPageMetadata({
       siteName: SITE_NAME,
       url: `${SITE_URL}/${locale}${path}`,
       locale: OG_LOCALES[locale],
-      alternateLocale: routing.locales
-        .filter((l) => l !== locale)
-        .map((l) => OG_LOCALES[l]),
+      alternateLocale: routing.locales.filter((l) => l !== locale).map((l) => OG_LOCALES[l]),
       images: [
         {
           url: ogImage ?? `${SITE_URL}/${locale}/opengraph-image`,
@@ -60,7 +58,7 @@ export function buildPageMetadata({
     },
     twitter: { card: "summary_large_image" },
     robots: { index: true, follow: true },
-  };
+  }
 }
 
 // Цены синхронизированы с messages pricing.plans.*.price — менять в обоих местах.
@@ -68,7 +66,7 @@ const PLAN_OFFERS = [
   { name: "Start", price: "0" },
   { name: "Pro", price: "790000" },
   { name: "Business", price: "2490000" },
-] as const;
+] as const
 
 export function orgJsonLd() {
   return {
@@ -85,7 +83,7 @@ export function orgJsonLd() {
       contactType: "customer support",
       email: CONTACTS.email,
     },
-  };
+  }
 }
 
 export function webSiteJsonLd(locale: string) {
@@ -96,7 +94,7 @@ export function webSiteJsonLd(locale: string) {
     url: SITE_URL,
     inLanguage: locale,
     publisher: { "@id": `${SITE_URL}/#organization` },
-  };
+  }
 }
 
 export function softwareAppJsonLd(description: string) {
@@ -116,7 +114,7 @@ export function softwareAppJsonLd(description: string) {
       price: o.price,
       priceCurrency: "UZS",
     })),
-  };
+  }
 }
 
 export function faqJsonLd(items: { q: string; a: string }[]) {
@@ -128,7 +126,7 @@ export function faqJsonLd(items: { q: string; a: string }[]) {
       name: i.q,
       acceptedAnswer: { "@type": "Answer", text: i.a },
     })),
-  };
+  }
 }
 
 export function blogPostingJsonLd({
@@ -139,12 +137,12 @@ export function blogPostingJsonLd({
   date,
   inLanguage,
 }: {
-  locale: string;
-  slug: string;
-  title: string;
-  excerpt: string;
-  date: string;
-  inLanguage: string;
+  locale: string
+  slug: string
+  title: string
+  excerpt: string
+  date: string
+  inLanguage: string
 }) {
   return {
     "@context": "https://schema.org",
@@ -156,7 +154,7 @@ export function blogPostingJsonLd({
     mainEntityOfPage: `${SITE_URL}/${locale}/blog/${slug}`,
     author: { "@id": `${SITE_URL}/#organization` },
     publisher: { "@id": `${SITE_URL}/#organization` },
-  };
+  }
 }
 
 export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
@@ -169,7 +167,7 @@ export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
       name: it.name,
       item: it.url,
     })),
-  };
+  }
 }
 
 export function contactPageJsonLd(locale: string, title: string) {
@@ -179,5 +177,5 @@ export function contactPageJsonLd(locale: string, title: string) {
     name: title,
     url: `${SITE_URL}/${locale}/contacts`,
     mainEntity: { "@id": `${SITE_URL}/#organization` },
-  };
+  }
 }

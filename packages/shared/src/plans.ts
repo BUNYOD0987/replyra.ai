@@ -10,31 +10,31 @@
  * use {@link planPriceTiyin} to convert.
  */
 
-export type PlanId = "free" | "start" | "pro" | "business" | "enterprise";
+export type PlanId = "free" | "start" | "pro" | "business" | "enterprise"
 
 export type LocalizedText = {
-  uz: string;
-  ru: string;
-  en: string;
-};
+  uz: string
+  ru: string
+  en: string
+}
 
 export type Plan = {
-  id: PlanId;
-  name: LocalizedText;
+  id: PlanId
+  name: LocalizedText
   /** Monthly price in UZS. 0 = free. */
-  priceUZS: number;
+  priceUZS: number
   /** Message quota per billing period (month). 0 = unlimited. */
-  messageQuota: number;
+  messageQuota: number
   features: {
-    uz: string[];
-    ru: string[];
-    en: string[];
-  };
+    uz: string[]
+    ru: string[]
+    en: string[]
+  }
   /** Highlighted on the landing page. */
-  popular?: boolean;
+  popular?: boolean
   /** Voice add-on pricing (UZS per minute), if the plan includes Voice. */
-  voice?: { pricePerMin: number; minMinutes: number; name: LocalizedText };
-};
+  voice?: { pricePerMin: number; minMinutes: number; name: LocalizedText }
+}
 
 export const PLANS: Record<PlanId, Plan> = {
   free: {
@@ -158,18 +158,18 @@ export const PLANS: Record<PlanId, Plan> = {
       en: ["1 agent", "500 messages/mo", "1 channel", "Basic analytics"],
     },
   },
-};
+}
 
 /** Plans that require payment (excludes free/enterprise). */
-export const PAID_PLANS: readonly PlanId[] = ["pro", "business"];
+export const PAID_PLANS: readonly PlanId[] = ["pro", "business"]
 
 /** Voice add-on tiers (UZS per minute). Separate from chat plans. */
 export const VOICE_PLANS: Array<{
-  id: string;
-  name: LocalizedText;
-  pricePerMin: number;
-  minMinutes: number;
-  popular?: boolean;
+  id: string
+  name: LocalizedText
+  pricePerMin: number
+  minMinutes: number
+  popular?: boolean
 }> = [
   {
     id: "voice_starter",
@@ -192,27 +192,27 @@ export const VOICE_PLANS: Array<{
     minMinutes: 500,
     popular: true,
   },
-];
+]
 
 /** Resolve a plan by id. Returns undefined for unknown ids. */
 export function getPlan(id: string): Plan | undefined {
-  return PLANS[id as PlanId];
+  return PLANS[id as PlanId]
 }
 
 /** Convert a UZS amount to tiyin (1 UZS = 100 tiyin). Payme/Click use tiyin. */
 export function toTiyin(uzs: number): number {
-  return Math.round(uzs * 100);
+  return Math.round(uzs * 100)
 }
 
 /** Inverse of {@link toTiyin}. */
 export function fromTiyin(tiyin: number): number {
-  return Math.round(tiyin / 100);
+  return Math.round(tiyin / 100)
 }
 
 /** Plan price in tiyin (convenience). */
 export function planPriceTiyin(plan: Plan): number {
-  return toTiyin(plan.priceUZS);
+  return toTiyin(plan.priceUZS)
 }
 
 /** Billing period length in days. */
-export const BILLING_PERIOD_DAYS = 30;
+export const BILLING_PERIOD_DAYS = 30

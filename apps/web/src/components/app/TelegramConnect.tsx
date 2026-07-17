@@ -1,55 +1,55 @@
-"use client";
+"use client"
 
-import { Loader2, Send, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api } from "@/lib/api"
+import { Loader2, Send, Trash2 } from "lucide-react"
+import { useEffect, useState } from "react"
 
-type Bot = { id: string; botUsername: string | null; status: string };
-type Agent = { id: string; name: string };
+type Bot = { id: string; botUsername: string | null; status: string }
+type Agent = { id: string; name: string }
 
 export default function TelegramConnect() {
-  const [token, setToken] = useState("");
-  const [agentId, setAgentId] = useState("");
-  const [agents, setAgents] = useState<Agent[]>([]);
-  const [bots, setBots] = useState<Bot[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [token, setToken] = useState("")
+  const [agentId, setAgentId] = useState("")
+  const [agents, setAgents] = useState<Agent[]>([])
+  const [bots, setBots] = useState<Bot[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
 
   async function refresh() {
-    const [a, b] = await Promise.all([api.agents.get(), api.telegram.bots.get()]);
-    if (a.data) setAgents(a.data.map((x) => ({ id: x.id, name: x.name })));
-    if (b.data) setBots(b.data as Bot[]);
+    const [a, b] = await Promise.all([api.agents.get(), api.telegram.bots.get()])
+    if (a.data) setAgents(a.data.map((x) => ({ id: x.id, name: x.name })))
+    if (b.data) setBots(b.data as Bot[])
   }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: load once on mount
   useEffect(() => {
-    refresh().catch(() => {});
-  }, []);
+    refresh().catch(() => {})
+  }, [])
 
   async function connect(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-    if (!token.trim()) return;
-    setLoading(true);
+    e.preventDefault()
+    setError("")
+    if (!token.trim()) return
+    setLoading(true)
     try {
       const { error: reqError } = await api.telegram.bots.post({
         token: token.trim(),
         agentId: agentId || null,
-      });
+      })
       if (reqError) {
-        setError("invalid_token");
-        return;
+        setError("invalid_token")
+        return
       }
-      setToken("");
-      await refresh();
+      setToken("")
+      await refresh()
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
   }
 
   async function remove(id: string) {
-    await api.telegram.bots({ id }).delete();
-    await refresh();
+    await api.telegram.bots({ id }).delete()
+    await refresh()
   }
 
   return (
@@ -102,9 +102,7 @@ export default function TelegramConnect() {
       )}
 
       <div className="space-y-2">
-        {bots.length === 0 && (
-          <p className="text-xs text-muted-foreground">Ulangan botlar yo'q.</p>
-        )}
+        {bots.length === 0 && <p className="text-xs text-muted-foreground">Ulangan botlar yo'q.</p>}
         {bots.map((b) => (
           <div
             key={b.id}
@@ -126,5 +124,5 @@ export default function TelegramConnect() {
         ))}
       </div>
     </div>
-  );
+  )
 }

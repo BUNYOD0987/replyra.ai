@@ -1,16 +1,16 @@
-"use client";
+"use client"
 
-import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react"
+import { useTheme } from "next-themes"
+import { useEffect, useState } from "react"
 
 export default function ThemeToggle() {
-  const [mounted, setMounted] = useState(false);
-  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false)
+  const { resolvedTheme, setTheme } = useTheme()
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    setMounted(true)
+  }, [])
 
   // Avoid hydration mismatch — render placeholder until mounted
   if (!mounted) {
@@ -22,10 +22,10 @@ export default function ThemeToggle() {
       >
         <Sun className="size-4 opacity-50" />
       </button>
-    );
+    )
   }
 
-  const isDark = resolvedTheme === "dark";
+  const isDark = resolvedTheme === "dark"
 
   return (
     <button
@@ -42,5 +42,5 @@ export default function ThemeToggle() {
       )}
       <span className="sr-only">Toggle theme</span>
     </button>
-  );
+  )
 }
