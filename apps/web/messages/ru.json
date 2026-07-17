@@ -383,11 +383,11 @@
       },
       "whatsapp": {
         "name": "WhatsApp Business",
-        "desc": "Код готов. Реальные сообщения — после одобрения Meta."
+        "desc": "Код готов. Нужно зарегистрировать Facebook App и пройти проверку Meta."
       },
       "instagram": {
         "name": "Instagram Direct",
-        "desc": "Код готов. Реальные сообщения — после одобрения Meta."
+        "desc": "Код готов. Нужно зарегистрировать Facebook App и пройти проверку Meta."
       },
       "bitrix24": {
         "name": "Bitrix24 CRM",
@@ -406,7 +406,7 @@
     "statusSubtitle": "Что работает сегодня, а что ещё нет — без прикрас.",
     "status": {
       "live": "Работает",
-      "review": "Ждёт проверки Meta",
+      "review": "Нужен Facebook App",
       "wip": "В разработке"
     }
   },
