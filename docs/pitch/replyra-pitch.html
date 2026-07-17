@@ -80,6 +80,24 @@ nav {
 .nav-links a:hover, .nav-links a:focus-visible { color: var(--ink); }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
+/* language switcher */
+.lang {
+  margin-left: auto; flex-shrink: 0;
+  display: inline-flex; align-items: center; gap: 2px;
+  border: 1px solid var(--line); border-radius: 999px; padding: 2px;
+  background: var(--card);
+}
+.lang button {
+  font: inherit; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em;
+  color: var(--muted); background: transparent; border: none;
+  border-radius: 999px; padding: 4px 9px; cursor: pointer; line-height: 1;
+}
+.lang button:hover { color: var(--ink); }
+.lang button[aria-pressed="true"] {
+  background: var(--ink); color: var(--paper);
+}
+.lang button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 /* sections */
 section { padding: 76px 0; border-bottom: 1px solid var(--line); }
 .eyebrow {
@@ -178,6 +196,7 @@ td:first-child { font-weight: 600; }
 @media (max-width: 860px) {
   .wrap { padding: 0 20px; }
   .nav-in { padding: 12px 20px; }
+  .nav-links { display: none; }
   .hero-grid, .grid-3, .grid-2, .steps, .modules { grid-template-columns: 1fr; }
   .plans { grid-template-columns: repeat(2, 1fr); }
   .step { border-left: none; padding-left: 0; border-top: 1px solid var(--line); padding-top: 20px; }
@@ -188,6 +207,7 @@ td:first-child { font-weight: 600; }
 @media (max-width: 560px) { .plans { grid-template-columns: 1fr; } }
 @media print {
   nav { position: static; }
+  .lang { display: none; }
   section { padding: 34px 0; break-inside: avoid; }
 }
 </style>
@@ -196,15 +216,20 @@ td:first-child { font-weight: 600; }
   <div class="nav-in">
     <span class="logo"><i></i>Replyra.AI</span>
     <div class="nav-links">
-      <a href="#problem">Проблема</a>
-      <a href="#solution">Решение</a>
-      <a href="#how">Как работает</a>
-      <a href="#why-now">Почему сейчас</a>
-      <a href="#product">Продукт</a>
-      <a href="#diff">Отличия</a>
-      <a href="#model">Модель</a>
-      <a href="#done">Что сделано</a>
-      <a href="#roadmap">Дорожная карта</a>
+      <a href="#problem" data-i18n="nav.problem">Проблема</a>
+      <a href="#solution" data-i18n="nav.solution">Решение</a>
+      <a href="#how" data-i18n="nav.how">Как работает</a>
+      <a href="#why-now" data-i18n="nav.why">Почему сейчас</a>
+      <a href="#product" data-i18n="nav.product">Продукт</a>
+      <a href="#diff" data-i18n="nav.diff">Отличия</a>
+      <a href="#model" data-i18n="nav.model">Модель</a>
+      <a href="#done" data-i18n="nav.done">Что сделано</a>
+      <a href="#roadmap" data-i18n="nav.roadmap">Дорожная карта</a>
+    </div>
+    <div class="lang" role="group" aria-label="Язык / Til / Language">
+      <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+      <button type="button" data-lang="uz" aria-pressed="false">UZ</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
     </div>
   </div>
 </nav>
@@ -212,49 +237,49 @@ td:first-child { font-weight: 600; }
 <header class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="eyebrow"><b>Replyra.AI</b> · презентация проекта</div>
-      <h1>ИИ-агент, который отвечает вашим клиентам. На их языке.</h1>
-      <p class="lead muted" style="margin-top:20px">SaaS-платформа для бизнеса Узбекистана: агент ведёт переписку с клиентами в Telegram, Instagram и на сайте — на узбекском, русском и английском. Мгновенно, круглосуточно, без кода.</p>
+      <div class="eyebrow" data-i18n="hero.eyebrow"><b>Replyra.AI</b> · презентация проекта</div>
+      <h1 data-i18n="hero.h1">ИИ-агент, который отвечает вашим клиентам. На их языке.</h1>
+      <p class="lead muted" style="margin-top:20px" data-i18n="hero.lead">SaaS-платформа для бизнеса Узбекистана: агент ведёт переписку с клиентами в Telegram, Instagram и на сайте — на узбекском, русском и английском. Мгновенно, круглосуточно, без кода.</p>
       <div class="chips">
-        <span class="chip"><b>3 языка</b> · узбекский как родной</span>
-        <span class="chip"><b>24/7</b> · без ночных смен</span>
-        <span class="chip"><b>15 минут</b> · до работающего агента</span>
+        <span class="chip" data-i18n="hero.chip1"><b>3 языка</b> · узбекский как родной</span>
+        <span class="chip" data-i18n="hero.chip2"><b>24/7</b> · без ночных смен</span>
+        <span class="chip" data-i18n="hero.chip3"><b>15 минут</b> · до работающего агента</span>
       </div>
     </div>
     <div class="chat" aria-label="Пример диалога">
       <div class="bubble b-user">
-        <small>Клиент · 21:47</small>
+        <small data-i18n="hero.bubbleUser">Клиент · 21:47</small>
         Ertaga soat nechada ochilasizlar? Buyurtmani olib ketmoqchiman
       </div>
       <div class="bubble b-agent">
-        <small><span class="dot"></span>Replyra Agent</small>
+        <small data-i18n-html="hero.bubbleAgent"><span class="dot"></span>Replyra Agent</small>
         Ertaga 9:00 dan ishlaymiz! Buyurtmangiz №4821 tayyor. Qulay vaqtni tanlang:
         <div class="slots"><span>9:00</span><span class="on">11:30</span><span>14:00</span></div>
       </div>
-      <p class="chat-note">Реальный сценарий работы агента: клиент написал на узбекском в нерабочее время — агент ответил из базы знаний магазина.</p>
+      <p class="chat-note" data-i18n="hero.chatNote">Реальный сценарий работы агента: клиент написал на узбекском в нерабочее время — агент ответил из базы знаний магазина.</p>
     </div>
   </div>
 </header>
 
 <section id="problem">
   <div class="wrap">
-    <div class="eyebrow"><b>01</b> Проблема</div>
-    <h2>Бизнес теряет клиентов в переписке</h2>
+    <div class="eyebrow"><b>01</b> <span data-i18n="problem.eyebrow">Проблема</span></div>
+    <h2 data-i18n="problem.h2">Бизнес теряет клиентов в переписке</h2>
     <div class="grid-3">
       <div class="card">
-        <div class="big accent">Язык</div>
-        <h3>Клиент пишет на узбекском — бизнес отвечает на русском</h3>
-        <p>Вопросы о деньгах, доставке и возврате люди задают на родном языке. Ответ на «неродном» добавляет трение — часть диалогов просто не доходит до оплаты, и в метриках этого не видно.</p>
+        <div class="big accent" data-i18n="problem.c1big">Язык</div>
+        <h3 data-i18n="problem.c1h">Клиент пишет на узбекском — бизнес отвечает на русском</h3>
+        <p data-i18n="problem.c1p">Вопросы о деньгах, доставке и возврате люди задают на родном языке. Ответ на «неродном» добавляет трение — часть диалогов просто не доходит до оплаты, и в метриках этого не видно.</p>
       </div>
       <div class="card">
-        <div class="big accent">Время</div>
-        <h3>Ночью, в выходные и в пиковые часы заявки ждут</h3>
-        <p>Клиент, не получивший ответ за минуты, уходит к тому, кто ответил быстрее. Держать смену операторов на три языка круглосуточно — дорого и сложно.</p>
+        <div class="big accent" data-i18n="problem.c2big">Время</div>
+        <h3 data-i18n="problem.c2h">Ночью, в выходные и в пиковые часы заявки ждут</h3>
+        <p data-i18n="problem.c2p">Клиент, не получивший ответ за минуты, уходит к тому, кто ответил быстрее. Держать смену операторов на три языка круглосуточно — дорого и сложно.</p>
       </div>
       <div class="card">
-        <div class="big accent">Рутина</div>
-        <h3>Большинство вопросов повторяются дословно</h3>
-        <p>«Где мой заказ», «есть ли в наличии», «до скольки работаете» — операторы тратят день на копирование одних и тех же ответов вместо сложных случаев, которые действительно требуют человека.</p>
+        <div class="big accent" data-i18n="problem.c3big">Рутина</div>
+        <h3 data-i18n="problem.c3h">Большинство вопросов повторяются дословно</h3>
+        <p data-i18n="problem.c3p">«Где мой заказ», «есть ли в наличии», «до скольки работаете» — операторы тратят день на копирование одних и тех же ответов вместо сложных случаев, которые действительно требуют человека.</p>
       </div>
     </div>
   </div>
@@ -262,21 +287,21 @@ td:first-child { font-weight: 600; }
 
 <section id="solution">
   <div class="wrap">
-    <div class="eyebrow"><b>02</b> Решение</div>
-    <h2>Один агент — все каналы, все языки</h2>
-    <p class="lead muted">Replyra подключается к каналам бизнеса и отвечает на типовые вопросы сама — на том языке, на котором написал клиент. Ответы строятся на знаниях конкретного бизнеса: каталоге, ценах, графике, условиях доставки.</p>
+    <div class="eyebrow"><b>02</b> <span data-i18n="solution.eyebrow">Решение</span></div>
+    <h2 data-i18n="solution.h2">Один агент — все каналы, все языки</h2>
+    <p class="lead muted" data-i18n="solution.lead">Replyra подключается к каналам бизнеса и отвечает на типовые вопросы сама — на том языке, на котором написал клиент. Ответы строятся на знаниях конкретного бизнеса: каталоге, ценах, графике, условиях доставки.</p>
     <div class="grid-3">
       <div class="card">
-        <h3>Отвечает как сотрудник</h3>
-        <p>Не скрипт с кнопками, а живой диалог на естественном узбекском, русском или английском — из базы знаний, а не из общего шаблона.</p>
+        <h3 data-i18n="solution.c1h">Отвечает как сотрудник</h3>
+        <p data-i18n="solution.c1p">Не скрипт с кнопками, а живой диалог на естественном узбекском, русском или английском — из базы знаний, а не из общего шаблона.</p>
       </div>
       <div class="card">
-        <h3>Передаёт сложное человеку</h3>
-        <p>Спор по заказу или нестандартный запрос — агент передаёт диалог оператору вместе с историей переписки. Клиент не объясняет всё заново.</p>
+        <h3 data-i18n="solution.c2h">Передаёт сложное человеку</h3>
+        <p data-i18n="solution.c2p">Спор по заказу или нестандартный запрос — агент передаёт диалог оператору вместе с историей переписки. Клиент не объясняет всё заново.</p>
       </div>
       <div class="card">
-        <h3>Одна база знаний — все языки</h3>
-        <p>Изменилась цена или график — обновляется один источник, агент сразу отвечает корректно на любом языке. Ничего не расходится.</p>
+        <h3 data-i18n="solution.c3h">Одна база знаний — все языки</h3>
+        <p data-i18n="solution.c3p">Изменилась цена или график — обновляется один источник, агент сразу отвечает корректно на любом языке. Ничего не расходится.</p>
       </div>
     </div>
   </div>
@@ -284,23 +309,23 @@ td:first-child { font-weight: 600; }
 
 <section id="how">
   <div class="wrap">
-    <div class="eyebrow"><b>03</b> Как работает</div>
-    <h2>Три шага до работающего агента</h2>
+    <div class="eyebrow"><b>03</b> <span data-i18n="how.eyebrow">Как работает</span></div>
+    <h2 data-i18n="how.h2">Три шага до работающего агента</h2>
     <div class="steps">
       <div class="step">
         <div class="n">1</div>
-        <h3>Загрузите знания</h3>
-        <p class="muted" style="font-size:0.93rem">Прайс, FAQ, каталог — файлом или ссылкой. Агент индексирует материалы за минуты (RAG-поиск по базе знаний).</p>
+        <h3 data-i18n="how.s1h">Загрузите знания</h3>
+        <p class="muted" style="font-size:0.93rem" data-i18n="how.s1p">Прайс, FAQ, каталог — файлом или ссылкой. Агент индексирует материалы за минуты (RAG-поиск по базе знаний).</p>
       </div>
       <div class="step">
         <div class="n">2</div>
-        <h3>Настройте характер</h3>
-        <p class="muted" style="font-size:0.93rem">Тон, языки, правила передачи оператору — в визуальном конструкторе, без единой строки кода.</p>
+        <h3 data-i18n="how.s2h">Настройте характер</h3>
+        <p class="muted" style="font-size:0.93rem" data-i18n="how.s2p">Тон, языки, правила передачи оператору — в визуальном конструкторе, без единой строки кода.</p>
       </div>
       <div class="step">
         <div class="n">3</div>
-        <h3>Подключите каналы</h3>
-        <p class="muted" style="font-size:0.93rem">Telegram, Instagram, WhatsApp, виджет на сайте. Агент отвечает везде одновременно, диалоги стекаются в одну CRM.</p>
+        <h3 data-i18n="how.s3h">Подключите каналы</h3>
+        <p class="muted" style="font-size:0.93rem" data-i18n="how.s3p">Telegram, Instagram, WhatsApp, виджет на сайте. Агент отвечает везде одновременно, диалоги стекаются в одну CRM.</p>
       </div>
     </div>
   </div>
@@ -308,20 +333,20 @@ td:first-child { font-weight: 600; }
 
 <section id="why-now">
   <div class="wrap">
-    <div class="eyebrow"><b>04</b> Почему сейчас</div>
-    <h2>Окно возможности открыто</h2>
+    <div class="eyebrow"><b>04</b> <span data-i18n="why.eyebrow">Почему сейчас</span></div>
+    <h2 data-i18n="why.h2">Окно возможности открыто</h2>
     <div class="grid-3">
       <div class="card">
-        <h3>Технология созрела</h3>
-        <p>Современные языковые модели впервые дают качественный естественный узбекский. Ещё два года назад такой продукт был технически невозможен.</p>
+        <h3 data-i18n="why.c1h">Технология созрела</h3>
+        <p data-i18n="why.c1p">Современные языковые модели впервые дают качественный естественный узбекский. Ещё два года назад такой продукт был технически невозможен.</p>
       </div>
       <div class="card">
-        <h3>Торговля живёт в мессенджерах</h3>
-        <p>В Узбекистане продажи и поддержка происходят в Telegram и Instagram — а не в email и колл-центрах, под которые построены западные решения.</p>
+        <h3 data-i18n="why.c2h">Торговля живёт в мессенджерах</h3>
+        <p data-i18n="why.c2p">В Узбекистане продажи и поддержка происходят в Telegram и Instagram — а не в email и колл-центрах, под которые построены западные решения.</p>
       </div>
       <div class="card">
-        <h3>Ниша свободна</h3>
-        <p>Глобальные платформы не работают с узбекским языком, локальными платежами и требованиями к хранению данных. Локального лидера в этой нише пока нет.</p>
+        <h3 data-i18n="why.c3h">Ниша свободна</h3>
+        <p data-i18n="why.c3p">Глобальные платформы не работают с узбекским языком, локальными платежами и требованиями к хранению данных. Локального лидера в этой нише пока нет.</p>
       </div>
     </div>
   </div>
@@ -329,39 +354,39 @@ td:first-child { font-weight: 600; }
 
 <section id="product">
   <div class="wrap">
-    <div class="eyebrow"><b>05</b> Продукт</div>
-    <h2>Платформа целиком, не только чат-бот</h2>
-    <p class="lead muted">Личный кабинет закрывает весь цикл: от создания агента до аналитики и оплаты.</p>
+    <div class="eyebrow"><b>05</b> <span data-i18n="product.eyebrow">Продукт</span></div>
+    <h2 data-i18n="product.h2">Платформа целиком, не только чат-бот</h2>
+    <p class="lead muted" data-i18n="product.lead">Личный кабинет закрывает весь цикл: от создания агента до аналитики и оплаты.</p>
     <div class="modules">
-      <div class="module"><h3>ИИ-агенты <span class="badge ok">Готово</span></h3><p>Создание и управление агентами: язык, тон, правила поведения.</p></div>
-      <div class="module"><h3>Prompt Studio <span class="badge ok">Готово</span></h3><p>Тонкая настройка характера агента с живым предпросмотром диалога.</p></div>
-      <div class="module"><h3>База знаний (RAG) <span class="badge ok">Готово</span></h3><p>Документы, ссылки, каталоги — агент отвечает по данным бизнеса.</p></div>
-      <div class="module"><h3>Workflow Builder <span class="badge ok">Готово</span></h3><p>Сценарии диалогов и автоматизаций в визуальном редакторе.</p></div>
-      <div class="module"><h3>CRM <span class="badge ok">Готово</span></h3><p>Лиды из диалогов, воронка, этапы сделок — без сторонней CRM.</p></div>
-      <div class="module"><h3>Аналитика <span class="badge ok">Готово</span></h3><p>Диалоги, конверсия, нагрузка по каналам, стоимость ИИ.</p></div>
-      <div class="module"><h3>Интеграции <span class="badge ok">Готово</span></h3><p>Telegram, WhatsApp, Instagram, виджет сайта, Bitrix24, REST API.</p></div>
-      <div class="module"><h3>Биллинг <span class="badge ok">Готово</span></h3><p>Подписка и оплата через Click и Payme — в сумах.</p></div>
-      <div class="module"><h3>Голосовые агенты <span class="badge wip">В разработке</span></h3><p>Приём и совершение звонков: IVR-конструктор, узбекские голоса.</p></div>
+      <div class="module"><h3><span data-i18n="product.m1">ИИ-агенты</span> <span class="badge ok" data-i18n="badge.done">Готово</span></h3><p data-i18n="product.m1p">Создание и управление агентами: язык, тон, правила поведения.</p></div>
+      <div class="module"><h3><span data-i18n="product.m2">Prompt Studio</span> <span class="badge ok" data-i18n="badge.done">Готово</span></h3><p data-i18n="product.m2p">Тонкая настройка характера агента с живым предпросмотром диалога.</p></div>
+      <div class="module"><h3><span data-i18n="product.m3">База знаний (RAG)</span> <span class="badge ok" data-i18n="badge.done">Готово</span></h3><p data-i18n="product.m3p">Документы, ссылки, каталоги — агент отвечает по данным бизнеса.</p></div>
+      <div class="module"><h3><span data-i18n="product.m4">Workflow Builder</span> <span class="badge ok" data-i18n="badge.done">Готово</span></h3><p data-i18n="product.m4p">Сценарии диалогов и автоматизаций в визуальном редакторе.</p></div>
+      <div class="module"><h3><span data-i18n="product.m5">CRM</span> <span class="badge ok" data-i18n="badge.done">Готово</span></h3><p data-i18n="product.m5p">Лиды из диалогов, воронка, этапы сделок — без сторонней CRM.</p></div>
+      <div class="module"><h3><span data-i18n="product.m6">Аналитика</span> <span class="badge ok" data-i18n="badge.done">Готово</span></h3><p data-i18n="product.m6p">Диалоги, конверсия, нагрузка по каналам, стоимость ИИ.</p></div>
+      <div class="module"><h3><span data-i18n="product.m7">Интеграции</span> <span class="badge wip" data-i18n="badge.wip">В разработке</span></h3><p data-i18n="product.m7p">Telegram, WhatsApp, Instagram, виджет сайта, Bitrix24, REST API.</p></div>
+      <div class="module"><h3><span data-i18n="product.m8">Биллинг</span> <span class="badge wip" data-i18n="badge.wip">В разработке</span></h3><p data-i18n="product.m8p">Подписка и оплата через Click и Payme — в сумах.</p></div>
+      <div class="module"><h3><span data-i18n="product.m9">Голосовые агенты</span> <span class="badge wip" data-i18n="badge.wip">В разработке</span></h3><p data-i18n="product.m9p">Приём и совершение звонков: IVR-конструктор, узбекские голоса.</p></div>
     </div>
   </div>
 </section>
 
 <section id="diff">
   <div class="wrap">
-    <div class="eyebrow"><b>06</b> Отличия</div>
-    <h2>Построено для этого рынка, а не адаптировано</h2>
+    <div class="eyebrow"><b>06</b> <span data-i18n="diff.eyebrow">Отличия</span></div>
+    <h2 data-i18n="diff.h2">Построено для этого рынка, а не адаптировано</h2>
     <div class="tbl-wrap">
       <table>
         <thead>
-          <tr><th>Критерий</th><th class="col-hl">Replyra.AI</th><th>Глобальные платформы</th><th>Ручная поддержка</th></tr>
+          <tr><th data-i18n="diff.thCrit">Критерий</th><th class="col-hl">Replyra.AI</th><th data-i18n="diff.thGlobal">Глобальные платформы</th><th data-i18n="diff.thManual">Ручная поддержка</th></tr>
         </thead>
         <tbody>
-          <tr><td>Естественный узбекский</td><td class="col-hl yes">Да, как родной</td><td class="no">Нет / машинный перевод</td><td class="no">Зависит от смены</td></tr>
-          <tr><td>Ответ ночью и в выходные</td><td class="col-hl yes">Мгновенно</td><td class="yes">Мгновенно</td><td class="no">Часы ожидания</td></tr>
-          <tr><td>Оплата Click / Payme в сумах</td><td class="col-hl yes">Да</td><td class="no">Карта в валюте</td><td>—</td></tr>
-          <tr><td>Хранение данных в Узбекистане (ЗРУ-547)</td><td class="col-hl yes">Да, для Enterprise</td><td class="no">Нет</td><td>—</td></tr>
-          <tr><td>Запуск без программиста</td><td class="col-hl yes">15 минут</td><td class="no">Настройка и интеграторы</td><td>—</td></tr>
-          <tr><td>Стоимость масштабирования</td><td class="col-hl yes">Подписка</td><td class="no">Растёт с числом операторов</td><td class="no">Линейно: люди и смены</td></tr>
+          <tr><td data-i18n="diff.r1c">Естественный узбекский</td><td class="col-hl yes" data-i18n="diff.r1a">Да, как родной</td><td class="no" data-i18n="diff.r1g">Нет / машинный перевод</td><td class="no" data-i18n="diff.r1m">Зависит от смены</td></tr>
+          <tr><td data-i18n="diff.r2c">Ответ ночью и в выходные</td><td class="col-hl yes" data-i18n="diff.r2a">Мгновенно</td><td class="yes" data-i18n="diff.r2g">Мгновенно</td><td class="no" data-i18n="diff.r2m">Часы ожидания</td></tr>
+          <tr><td data-i18n="diff.r3c">Оплата Click / Payme в сумах</td><td class="col-hl yes" data-i18n="diff.r3a">Да (sandbox)</td><td class="no" data-i18n="diff.r3g">Карта в валюте</td><td>—</td></tr>
+          <tr><td data-i18n="diff.r4c">Хранение данных в Узбекистане (ЗРУ-547)</td><td class="col-hl yes" data-i18n="diff.r4a">Да, для Enterprise</td><td class="no" data-i18n="diff.r4g">Нет</td><td>—</td></tr>
+          <tr><td data-i18n="diff.r5c">Запуск без программиста</td><td class="col-hl yes" data-i18n="diff.r5a">15 минут</td><td class="no" data-i18n="diff.r5g">Настройка и интеграторы</td><td>—</td></tr>
+          <tr><td data-i18n="diff.r6c">Стоимость масштабирования</td><td class="col-hl yes" data-i18n="diff.r6a">Подписка</td><td class="no" data-i18n="diff.r6g">Растёт с числом операторов</td><td class="no" data-i18n="diff.r6m">Линейно: люди и смены</td></tr>
         </tbody>
       </table>
     </div>
@@ -370,77 +395,77 @@ td:first-child { font-weight: 600; }
 
 <section id="model">
   <div class="wrap">
-    <div class="eyebrow"><b>07</b> Бизнес-модель</div>
-    <h2>Подписка от нуля до Enterprise</h2>
-    <p class="muted" style="margin-top:4px; font-size:0.9rem">Тарифы планируемые — финализируются по итогам первых пилотов.</p>
+    <div class="eyebrow"><b>07</b> <span data-i18n="model.eyebrow">Бизнес-модель</span></div>
+    <h2 data-i18n="model.h2">Подписка от нуля до Enterprise</h2>
+    <p class="muted" style="margin-top:4px; font-size:0.9rem" data-i18n="model.note">Тарифы планируемые — финализируются по итогам первых пилотов.</p>
     <div class="plans">
       <div class="plan">
         <div class="name">Start</div>
-        <div class="price">0 сум</div>
-        <div class="per">навсегда бесплатно</div>
-        <ul><li>1 агент</li><li>500 сообщений/мес</li><li>1 канал</li></ul>
+        <div class="price" data-i18n="model.p1Price">0 сум</div>
+        <div class="per" data-i18n="model.p1Per">навсегда бесплатно</div>
+        <ul><li data-i18n="model.p1l1">1 агент</li><li data-i18n="model.p1l2">500 сообщений/мес</li><li data-i18n="model.p1l3">1 канал</li></ul>
       </div>
       <div class="plan pop">
-        <div class="name">Pro <span class="badge ok">Ядро выручки</span></div>
+        <div class="name">Pro <span class="badge ok" data-i18n="model.core">Ядро выручки</span></div>
         <div class="price">790 000 сум</div>
-        <div class="per">в месяц</div>
-        <ul><li>8 агентов</li><li>5 000 сообщений/мес</li><li>3 канала, отчёты</li></ul>
+        <div class="per" data-i18n="model.p2Per">в месяц</div>
+        <ul><li data-i18n="model.p2l1">8 агентов</li><li data-i18n="model.p2l2">5 000 сообщений/мес</li><li data-i18n="model.p2l3">3 канала, отчёты</li></ul>
       </div>
       <div class="plan">
         <div class="name">Business</div>
         <div class="price">2 490 000 сум</div>
-        <div class="per">в месяц</div>
-        <ul><li>20 агентов</li><li>15 000 сообщений/мес</li><li>RAG, Workflow, CRM</li></ul>
+        <div class="per" data-i18n="model.p3Per">в месяц</div>
+        <ul><li data-i18n="model.p3l1">20 агентов</li><li data-i18n="model.p3l2">15 000 сообщений/мес</li><li>RAG, Workflow, CRM</li></ul>
       </div>
       <div class="plan">
         <div class="name">Enterprise</div>
-        <div class="price">Индивидуально</div>
-        <div class="per">по договору</div>
-        <ul><li>Свой сервер (ЗРУ-547)</li><li>White-label</li><li>SLA и интеграции</li></ul>
+        <div class="price" data-i18n="model.p4Price">Индивидуально</div>
+        <div class="per" data-i18n="model.p4Per">по договору</div>
+        <ul><li data-i18n="model.p4l1">Свой сервер (ЗРУ-547)</li><li>White-label</li><li data-i18n="model.p4l3">SLA и интеграции</li></ul>
       </div>
     </div>
-    <p class="muted" style="margin-top:22px; font-size:0.93rem; max-width:62ch">Экономика для клиента: тариф Pro сопоставим с частью зарплаты одного оператора — при работе 24/7 на трёх языках сразу во всех каналах.</p>
+    <p class="muted" style="margin-top:22px; font-size:0.93rem; max-width:62ch" data-i18n="model.econ">Экономика для клиента: тариф Pro сопоставим с частью зарплаты одного оператора — при работе 24/7 на трёх языках сразу во всех каналах.</p>
   </div>
 </section>
 
 <section id="done">
   <div class="wrap">
-    <div class="eyebrow"><b>08</b> Что сделано</div>
-    <h2>Продукт построен и готов к пилотам</h2>
+    <div class="eyebrow"><b>08</b> <span data-i18n="done.eyebrow">Что сделано</span></div>
+    <h2 data-i18n="done.h2">Продукт построен и готов к пилотам</h2>
     <div class="timeline">
       <div class="trow">
-        <div class="when">Платформа</div>
+        <div class="when" data-i18n="done.t1When">Платформа</div>
         <div>
-          <h3>Личный кабинет: 9 модулей <span class="badge ok">Готово</span></h3>
-          <p>Агенты, Prompt Studio, база знаний с RAG-поиском, workflow-конструктор, CRM, аналитика, интеграции каналов, биллинг, командные роли. Авторизация и рабочие пространства.</p>
+          <h3><span data-i18n="done.t1h">Личный кабинет: 9 модулей</span> <span class="badge ok" data-i18n="badge.done">Готово</span></h3>
+          <p data-i18n="done.t1p">Агенты, Prompt Studio, база знаний с RAG-поиском, workflow-конструктор, CRM, аналитика, интеграции каналов, биллинг, командные роли. Авторизация и рабочие пространства.</p>
         </div>
       </div>
       <div class="trow">
-        <div class="when">Сайт</div>
+        <div class="when" data-i18n="done.t2When">Сайт</div>
         <div>
-          <h3>Маркетинговый сайт: полный редизайн <span class="badge ok">Готово</span></h3>
-          <p>Лендинг, страницы «О нас», «Контакты», блог со статьями, политика конфиденциальности и условия использования. Светлая и тёмная темы, адаптив под мобильные.</p>
+          <h3><span data-i18n="done.t2h">Маркетинговый сайт: полный редизайн</span> <span class="badge ok" data-i18n="badge.done">Готово</span></h3>
+          <p data-i18n="done.t2p">Лендинг, страницы «О нас», «Контакты», блог со статьями, политика конфиденциальности и условия использования. Светлая и тёмная темы, адаптив под мобильные.</p>
         </div>
       </div>
       <div class="trow">
-        <div class="when">Локализация</div>
+        <div class="when" data-i18n="done.t3When">Локализация</div>
         <div>
-          <h3>Три языка во всём продукте <span class="badge ok">Готово</span></h3>
-          <p>Узбекский, русский и английский — интерфейс кабинета, сайт, документы. Узбекский — латиницей, вычитан как родной, а не переведён механически.</p>
+          <h3><span data-i18n="done.t3h">Три языка во всём продукте</span> <span class="badge ok" data-i18n="badge.done">Готово</span></h3>
+          <p data-i18n="done.t3p">Узбекский, русский и английский — интерфейс кабинета, сайт, документы. Узбекский — латиницей, вычитан как родной, а не переведён механически.</p>
         </div>
       </div>
       <div class="trow">
-        <div class="when">Видимость</div>
+        <div class="when" data-i18n="done.t4When">Видимость</div>
         <div>
-          <h3>SEO и оптимизация под ИИ-поисковики <span class="badge ok">Готово</span></h3>
-          <p>Разметка schema.org, hreflang для трёх языков, брендированные превью для соцсетей, sitemap, политика для ИИ-краулеров и llms.txt — сайт готов цитироваться и в Google, и в ответах ChatGPT/Perplexity.</p>
+          <h3><span data-i18n="done.t4h">SEO и оптимизация под ИИ-поисковики</span> <span class="badge ok" data-i18n="badge.done">Готово</span></h3>
+          <p data-i18n="done.t4p">Разметка schema.org, hreflang для трёх языков, брендированные превью для соцсетей, sitemap, политика для ИИ-краулеров и llms.txt — сайт готов цитироваться и в Google, и в ответах ChatGPT/Perplexity.</p>
         </div>
       </div>
       <div class="trow">
-        <div class="when">Основа</div>
+        <div class="when" data-i18n="done.t5When">Основа</div>
         <div>
-          <h3>Современный технологический стек <span class="badge ok">Готово</span></h3>
-          <p>Монорепозиторий, типизированный API, серверный рендеринг — база, которая выдержит рост без переписывания.</p>
+          <h3><span data-i18n="done.t5h">Современный технологический стек</span> <span class="badge ok" data-i18n="badge.done">Готово</span></h3>
+          <p data-i18n="done.t5p">Монорепозиторий, типизированный API, серверный рендеринг — база, которая выдержит рост без переписывания.</p>
           <div class="stack">
             <span>Next.js 16</span><span>React (RSC)</span><span>TypeScript</span><span>Bun</span><span>Turborepo</span><span>Tailwind 4</span><span>better-auth</span><span>PostgreSQL</span>
           </div>
@@ -452,28 +477,28 @@ td:first-child { font-weight: 600; }
 
 <section id="roadmap">
   <div class="wrap">
-    <div class="eyebrow"><b>09</b> Дорожная карта</div>
-    <h2>Ближайшие шаги</h2>
+    <div class="eyebrow"><b>09</b> <span data-i18n="roadmap.eyebrow">Дорожная карта</span></div>
+    <h2 data-i18n="roadmap.h2">Ближайшие шаги</h2>
     <div class="timeline">
       <div class="trow">
-        <div class="when">Сейчас</div>
+        <div class="when" data-i18n="roadmap.t1When">Сейчас</div>
         <div>
-          <h3>Запуск в продакшн и первые пилоты</h3>
-          <p>Домен replyra.ai, боевой деплой, 3–5 пилотных бизнесов (ритейл, доставка, услуги) для проверки экономики и сбора реальных метрик.</p>
+          <h3 data-i18n="roadmap.t1h">Запуск в продакшн и первые пилоты</h3>
+          <p data-i18n="roadmap.t1p">Домен replyra.ai, боевой деплой, 3–5 пилотных бизнесов (ритейл, доставка, услуги) для проверки экономики и сбора реальных метрик.</p>
         </div>
       </div>
       <div class="trow">
-        <div class="when">Далее</div>
+        <div class="when" data-i18n="roadmap.t2When">Далее</div>
         <div>
-          <h3>Голосовые агенты</h3>
-          <p>Приём и совершение звонков с узбекскими голосами: колл-центры и запись в клиники/салоны — второй продукт на той же платформе.</p>
+          <h3 data-i18n="roadmap.t2h">Голосовые агенты</h3>
+          <p data-i18n="roadmap.t2p">Приём и совершение звонков с узбекскими голосами: колл-центры и запись в клиники/салоны — второй продукт на той же платформе.</p>
         </div>
       </div>
       <div class="trow">
-        <div class="when">Параллельно</div>
+        <div class="when" data-i18n="roadmap.t3When">Параллельно</div>
         <div>
-          <h3>Юридическое оформление</h3>
-          <p>Регистрация компании, проверка публичных документов юристом, договоры для Enterprise-клиентов с локальным хранением данных.</p>
+          <h3 data-i18n="roadmap.t3h">Юридическое оформление</h3>
+          <p data-i18n="roadmap.t3p">Регистрация компании, проверка публичных документов юристом, договоры для Enterprise-клиентов с локальным хранением данных.</p>
         </div>
       </div>
     </div>
@@ -484,8 +509,8 @@ td:first-child { font-weight: 600; }
   <div class="wrap">
     <div class="final-card">
       <div>
-        <h2>Ищем партнёров для первых пилотов</h2>
-        <p class="sub">Продукт готов: запускаем агента на ваших данных и каналах, вместе смотрим на цифры. Обсуждаем форматы участия в проекте.</p>
+        <h2 data-i18n="final.h2">Ищем партнёров для первых пилотов</h2>
+        <p class="sub" data-i18n="final.sub">Продукт готов: запускаем агента на ваших данных и каналах, вместе смотрим на цифры. Обсуждаем форматы участия в проекте.</p>
       </div>
       <div class="contact">
         <a href="mailto:hello@replyra.ai">hello@replyra.ai</a>
@@ -493,8 +518,427 @@ td:first-child { font-weight: 600; }
       </div>
     </div>
     <div class="foot">
-      <span>© 2026 Replyra.AI — презентация для личной встречи</span>
+      <span data-i18n="final.foot1">© 2026 Replyra.AI — презентация для личной встречи</span>
       <span>replyra.ai · uz / ru / en</span>
     </div>
   </div>
 </section>
+
+<script>
+(function () {
+  "use strict";
+  var DICT = {
+    ru: {
+      "nav.problem": "Проблема", "nav.solution": "Решение", "nav.how": "Как работает",
+      "nav.why": "Почему сейчас", "nav.product": "Продукт", "nav.diff": "Отличия",
+      "nav.model": "Модель", "nav.done": "Что сделано", "nav.roadmap": "Дорожная карта",
+
+      "hero.eyebrow": "<b>Replyra.AI</b> · презентация проекта",
+      "hero.h1": "ИИ-агент, который отвечает вашим клиентам. На их языке.",
+      "hero.lead": "SaaS-платформа для бизнеса Узбекистана: агент ведёт переписку с клиентами в Telegram, Instagram и на сайте — на узбекском, русском и английском. Мгновенно, круглосуточно, без кода.",
+      "hero.chip1": "<b>3 языка</b> · узбекский как родной",
+      "hero.chip2": "<b>24/7</b> · без ночных смен",
+      "hero.chip3": "<b>15 минут</b> · до работающего агента",
+      "hero.bubbleUser": "Клиент · 21:47",
+      "hero.bubbleAgent": '<span class="dot"></span>Replyra Agent',
+      "hero.chatNote": "Реальный сценарий работы агента: клиент написал на узбекском в нерабочее время — агент ответил из базы знаний магазина.",
+
+      "badge.done": "Готово", "badge.wip": "В разработке",
+
+      "problem.eyebrow": "Проблема",
+      "problem.h2": "Бизнес теряет клиентов в переписке",
+      "problem.c1big": "Язык", "problem.c1h": "Клиент пишет на узбекском — бизнес отвечает на русском",
+      "problem.c1p": "Вопросы о деньгах, доставке и возврате люди задают на родном языке. Ответ на «неродном» добавляет трение — часть диалогов просто не доходит до оплаты, и в метриках этого не видно.",
+      "problem.c2big": "Время", "problem.c2h": "Ночью, в выходные и в пиковые часы заявки ждут",
+      "problem.c2p": "Клиент, не получивший ответ за минуты, уходит к тому, кто ответил быстрее. Держать смену операторов на три языка круглосуточно — дорого и сложно.",
+      "problem.c3big": "Рутина", "problem.c3h": "Большинство вопросов повторяются дословно",
+      "problem.c3p": "«Где мой заказ», «есть ли в наличии», «до скольки работаете» — операторы тратят день на копирование одних и тех же ответов вместо сложных случаев, которые действительно требуют человека.",
+
+      "solution.eyebrow": "Решение",
+      "solution.h2": "Один агент — все каналы, все языки",
+      "solution.lead": "Replyra подключается к каналам бизнеса и отвечает на типовые вопросы сама — на том языке, на котором написал клиент. Ответы строятся на знаниях конкретного бизнеса: каталоге, ценах, графике, условиях доставки.",
+      "solution.c1h": "Отвечает как сотрудник",
+      "solution.c1p": "Не скрипт с кнопками, а живой диалог на естественном узбекском, русском или английском — из базы знаний, а не из общего шаблона.",
+      "solution.c2h": "Передаёт сложное человеку",
+      "solution.c2p": "Спор по заказу или нестандартный запрос — агент передаёт диалог оператору вместе с историей переписки. Клиент не объясняет всё заново.",
+      "solution.c3h": "Одна база знаний — все языки",
+      "solution.c3p": "Изменилась цена или график — обновляется один источник, агент сразу отвечает корректно на любом языке. Ничего не расходится.",
+
+      "how.eyebrow": "Как работает",
+      "how.h2": "Три шага до работающего агента",
+      "how.s1h": "Загрузите знания",
+      "how.s1p": "Прайс, FAQ, каталог — файлом или ссылкой. Агент индексирует материалы за минуты (RAG-поиск по базе знаний).",
+      "how.s2h": "Настройте характер",
+      "how.s2p": "Тон, языки, правила передачи оператору — в визуальном конструкторе, без единой строки кода.",
+      "how.s3h": "Подключите каналы",
+      "how.s3p": "Telegram, Instagram, WhatsApp, виджет на сайте. Агент отвечает везде одновременно, диалоги стекаются в одну CRM.",
+
+      "why.eyebrow": "Почему сейчас",
+      "why.h2": "Окно возможности открыто",
+      "why.c1h": "Технология созрела",
+      "why.c1p": "Современные языковые модели впервые дают качественный естественный узбекский. Ещё два года назад такой продукт был технически невозможен.",
+      "why.c2h": "Торговля живёт в мессенджерах",
+      "why.c2p": "В Узбекистане продажи и поддержка происходят в Telegram и Instagram — а не в email и колл-центрах, под которые построены западные решения.",
+      "why.c3h": "Ниша свободна",
+      "why.c3p": "Глобальные платформы не работают с узбекским языком, локальными платежами и требованиями к хранению данных. Локального лидера в этой нише пока нет.",
+
+      "product.eyebrow": "Продукт",
+      "product.h2": "Платформа целиком, не только чат-бот",
+      "product.lead": "Личный кабинет закрывает весь цикл: от создания агента до аналитики и оплаты.",
+      "product.m1": "ИИ-агенты", "product.m1p": "Создание и управление агентами: язык, тон, правила поведения.",
+      "product.m2": "Prompt Studio", "product.m2p": "Тонкая настройка характера агента с живым предпросмотром диалога.",
+      "product.m3": "База знаний (RAG)", "product.m3p": "Документы, ссылки, каталоги — агент отвечает по данным бизнеса.",
+      "product.m4": "Workflow Builder", "product.m4p": "Сценарии диалогов и автоматизаций в визуальном редакторе.",
+      "product.m5": "CRM", "product.m5p": "Лиды из диалогов, воронка, этапы сделок — без сторонней CRM.",
+      "product.m6": "Аналитика", "product.m6p": "Диалоги, конверсия, нагрузка по каналам, стоимость ИИ.",
+      "product.m7": "Интеграции", "product.m7p": "Telegram работает в проде; WhatsApp и Instagram — код готов, ожидают App Review у Meta. Виджет сайта, Bitrix24, REST API.",
+      "product.m8": "Биллинг", "product.m8p": "Подписка и оплата через Click и Payme — в сумах. Код готов в sandbox, ожидает мерчант-ключей.",
+      "product.m9": "Голосовые агенты", "product.m9p": "Приём и совершение звонков: IVR-конструктор, узбекские голоса.",
+
+      "diff.eyebrow": "Отличия",
+      "diff.h2": "Построено для этого рынка, а не адаптировано",
+      "diff.thCrit": "Критерий", "diff.thGlobal": "Глобальные платформы", "diff.thManual": "Ручная поддержка",
+      "diff.r1c": "Естественный узбекский", "diff.r1a": "Да, как родной", "diff.r1g": "Нет / машинный перевод", "diff.r1m": "Зависит от смены",
+      "diff.r2c": "Ответ ночью и в выходные", "diff.r2a": "Мгновенно", "diff.r2g": "Мгновенно", "diff.r2m": "Часы ожидания",
+      "diff.r3c": "Оплата Click / Payme в сумах", "diff.r3a": "Да (sandbox)", "diff.r3g": "Карта в валюте",
+      "diff.r4c": "Хранение данных в Узбекистане (ЗРУ-547)", "diff.r4a": "Да, для Enterprise", "diff.r4g": "Нет",
+      "diff.r5c": "Запуск без программиста", "diff.r5a": "15 минут", "diff.r5g": "Настройка и интеграторы",
+      "diff.r6c": "Стоимость масштабирования", "diff.r6a": "Подписка", "diff.r6g": "Растёт с числом операторов", "diff.r6m": "Линейно: люди и смены",
+
+      "model.eyebrow": "Бизнес-модель",
+      "model.h2": "Подписка от нуля до Enterprise",
+      "model.note": "Тарифы планируемые — финализируются по итогам первых пилотов.",
+      "model.core": "Ядро выручки",
+      "model.p1Price": "0 сум", "model.p1Per": "навсегда бесплатно",
+      "model.p1l1": "1 агент", "model.p1l2": "500 сообщений/мес", "model.p1l3": "1 канал",
+      "model.p2Per": "в месяц",
+      "model.p2l1": "8 агентов", "model.p2l2": "5 000 сообщений/мес", "model.p2l3": "3 канала, отчёты",
+      "model.p3Per": "в месяц",
+      "model.p3l1": "20 агентов", "model.p3l2": "15 000 сообщений/мес",
+      "model.p4Price": "Индивидуально", "model.p4Per": "по договору",
+      "model.p4l1": "Свой сервер (ЗРУ-547)", "model.p4l3": "SLA и интеграции",
+      "model.econ": "Экономика для клиента: тариф Pro сопоставим с частью зарплаты одного оператора — при работе 24/7 на трёх языках сразу во всех каналах.",
+
+      "done.eyebrow": "Что сделано",
+      "done.h2": "Продукт построен и готов к пилотам",
+      "done.t1When": "Платформа", "done.t1h": "Личный кабинет: 9 модулей",
+      "done.t1p": "Агенты, Prompt Studio, база знаний с RAG-поиском, workflow-конструктор, CRM, аналитика, командные роли. Авторизация и рабочие пространства. Интеграции каналов и биллинг — в разработке.",
+      "done.t2When": "Сайт", "done.t2h": "Маркетинговый сайт: полный редизайн",
+      "done.t2p": "Лендинг, страницы «О нас», «Контакты», блог со статьями, политика конфиденциальности и условия использования. Светлая и тёмная темы, адаптив под мобильные.",
+      "done.t3When": "Локализация", "done.t3h": "Три языка во всём продукте",
+      "done.t3p": "Узбекский, русский и английский — интерфейс кабинета, сайт, документы. Узбекский — латиницей, вычитан как родной, а не переведён механически.",
+      "done.t4When": "Видимость", "done.t4h": "SEO и оптимизация под ИИ-поисковики",
+      "done.t4p": "Разметка schema.org, hreflang для трёх языков, брендированные превью для соцсетей, sitemap, политика для ИИ-краулеров и llms.txt — сайт готов цитироваться и в Google, и в ответах ChatGPT/Perplexity.",
+      "done.t5When": "Основа", "done.t5h": "Современный технологический стек",
+      "done.t5p": "Монорепозиторий, типизированный API, серверный рендеринг — база, которая выдержит рост без переписывания.",
+
+      "roadmap.eyebrow": "Дорожная карта",
+      "roadmap.h2": "Ближайшие шаги",
+      "roadmap.t1When": "Сейчас", "roadmap.t1h": "Запуск в продакшн и первые пилоты",
+      "roadmap.t1p": "Домен replyra.ai, боевой деплой, 3–5 пилотных бизнесов (ритейл, доставка, услуги) для проверки экономики и сбора реальных метрик.",
+      "roadmap.t2When": "Далее", "roadmap.t2h": "Голосовые агенты",
+      "roadmap.t2p": "Приём и совершение звонков с узбекскими голосами: колл-центры и запись в клиники/салоны — второй продукт на той же платформе.",
+      "roadmap.t3When": "Параллельно", "roadmap.t3h": "Юридическое оформление",
+      "roadmap.t3p": "Регистрация компании, проверка публичных документов юристом, договоры для Enterprise-клиентов с локальным хранением данных.",
+
+      "final.h2": "Ищем партнёров для первых пилотов",
+      "final.sub": "Продукт готов: запускаем агента на ваших данных и каналах, вместе смотрим на цифры. Обсуждаем форматы участия в проекте.",
+      "final.foot1": "© 2026 Replyra.AI — презентация для личной встречи"
+    },
+
+    uz: {
+      "nav.problem": "Muammo", "nav.solution": "Yechim", "nav.how": "Qanday ishlaydi",
+      "nav.why": "Nima uchun hozir", "nav.product": "Mahsulot", "nav.diff": "Farqi",
+      "nav.model": "Model", "nav.done": "Bajarilgan ishlar", "nav.roadmap": "Yo'l xaritasi",
+
+      "hero.eyebrow": "<b>Replyra.AI</b> · loyiha taqdimoti",
+      "hero.h1": "Mijozlaringizga o'z tillarida javob beradigan AI-agent.",
+      "hero.lead": "O'zbekiston biznesi uchun SaaS platformasi: agent Telegram, Instagram va saytda mijozlar bilan yozishadi — o'zbek, rus va ingliz tillarida. Bir zumda, 24/7, kodsiz.",
+      "hero.chip1": "<b>3 til</b> · o'zbek — ona tili kabi",
+      "hero.chip2": "<b>24/7</b> · tungi smiralarsiz",
+      "hero.chip3": "<b>15 daqiqa</b> · ishlaydigan agentgacha",
+      "hero.bubbleUser": "Mijoz · 21:47",
+      "hero.bubbleAgent": '<span class="dot"></span>Replyra Agent',
+      "hero.chatNote": "Agent ishining real stsenariysi: mijoz ish vaqtidan tashqari o'zbekcha yozdi — agent do'kon bilimlar bazasidan javob berdi.",
+
+      "badge.done": "Tayyor", "badge.wip": "Ishlab chiqilmoqda",
+
+      "problem.eyebrow": "Muammo",
+      "problem.h2": "Biznes yozishmovchilikda mijozlarni yo'qotadi",
+      "problem.c1big": "Til", "problem.c1h": "Mijoz o'zbekcha yozadi — biznes ruscha javob beradi",
+      "problem.c1p": "Pul, yetkazib berish va qaytarish haqidagi savollar odamlar ona tilida beriladi. «Nooddiy» tildagi javob ishqalanish qo'shadi — ba'zi dialoglar to'losgacha yetmaydi va buning metrikalarda ko'rinmaydi.",
+      "problem.c2big": "Vaqt", "problem.c2h": "Tuni bo'yi, dam olish kunlari va cho'qqi soatlarida so'rovlar kutadi",
+      "problem.c2p": "Bir necha daqiqada javob olmagan mijoz tezroq javob bergan tomonga ketadi. Uch tilda kun bo'yi operatorlar smirasini ushlash — qimmat va murakkab.",
+      "problem.c3big": "Rotina", "problem.c3h": "Aksariyat savollar so'zma-soz takrorlanadi",
+      "problem.c3p": "«Buyurtmam qayerda», «borimi», «soat nechagacha ishlaysizlar» — operatorlar kunini bir xil javoblarni ko'chirishga sarflaydi, aslida inson kerak bo'lgan murakkab holatlar o'rniga.",
+
+      "solution.eyebrow": "Yechim",
+      "solution.h2": "Bitta agent — barcha kanallar, barcha tillar",
+      "solution.lead": "Replyra biznes kanallariga ulanadi va tipik savollarga o'zi javob beradi — mijoz qaysi tilda yozgan bo'lsa, o'shanda. Javoblar aniq biznesning bilimlari asosida quriladi: katalog, narxlar, jadval, yetkazib berish shartlari.",
+      "solution.c1h": "Xodim kabi javob beradi",
+      "solution.c1p": "Tugmalar bilan skript emas, balki tabiiy o'zbek, rus yoki ingliz tilidagi tirik dialog — umumiy shablon emas, bilimlar bazasidan.",
+      "solution.c2h": "Murakkabni insonga uzatadi",
+      "solution.c2p": "Buyurtma bo'yicha nizo yoki noodatiy so'rov — agent dialogni yozishma tarixi bilan operatorga uzatadi. Mijoz hammasini qaytadan tushuntirmaydi.",
+      "solution.c3h": "Bitta bilimlar bazasi — barcha tillar",
+      "solution.c3p": "Narx yoki jadval o'zgardi — bitta manba yangilanadi, agent darhol har qanday tilda to'g'ri javob beradi. Hech narsa mos tushmaydi.",
+
+      "how.eyebrow": "Qanday ishlaydi",
+      "how.h2": "Ishlaydigan agentgacha uch qadam",
+      "how.s1h": "Bilimlarni yuklang",
+      "how.s1p": "Prays, FAQ, katalog — fayl yoki havola bilan. Agent materiallarni daqiqalar ichida indekslaydi (bilimlar bazasi bo'yicha RAG-qidiruv).",
+      "how.s2h": "Xarakterni sozlang",
+      "how.s2p": "Ohang, tillar, operatorga uzatish qoidalari — vizual konstruktor-da, bitta satr kodsiz.",
+      "how.s3h": "Kanallarni ulang",
+      "how.s3p": "Telegram, Instagram, WhatsApp, saytda vidjet. Agent hamma joyda bir vaqtning o'zida javob beradi, dialoglar bitta CRM-ga yig'iladi.",
+
+      "why.eyebrow": "Nima uchun hozir",
+      "why.h2": "Imkoniyat oynasi ochiq",
+      "why.c1h": "Texnologiya pishdi",
+      "why.c1p": "Zamonaviy til modellari birinchi marta sifatli tabiiy o'zbek tilini beradi. Ikki yil oldin bunday mahsulot texnik jihatdan mumkin emas edi.",
+      "why.c2h": "Savdo messendjerlarda yashaydi",
+      "why.c2p": "O'zbekistonda savdo va qo'llab-quvvatlash Telegram va Instagram-da sodir bo'ladi — g'arbiy yechimlar qurilgan email va koll-markazlarda emas.",
+      "why.c3h": "Nisha bo'sh",
+      "why.c3p": "Global platformalar o'zbek tili, mahalliy to'lovlar va ma'lumotlarni saqlash talablari bilan ishlamaydi. Bu nishada hozircha mahalliy yetakchi yo'q.",
+
+      "product.eyebrow": "Mahsulot",
+      "product.h2": "Faqat chat-bot emas, butun platforma",
+      "product.lead": "Shaxsiy kabinet butun tsiklni yopadi: agent yaratishdan tortiq analitika va to'lovagacha.",
+      "product.m1": "AI-agentlar", "product.m1p": "Agentlarni yaratish va boshqarish: til, ohang, xatti-harakat qoidalari.",
+      "product.m2": "Prompt Studio", "product.m2p": "Agent xarakterining nozik sozlamasi, tirik dialog oldindan ko'rish bilan.",
+      "product.m3": "Bilimlar bazasi (RAG)", "product.m3p": "Hujjatlar, havolalar, kataloglar — agent biznes ma'lumotlari bo'yicha javob beradi.",
+      "product.m4": "Workflow Builder", "product.m4p": "Dialog va avtomatlashtirish stsenariylari vizual tahrirchi-da.",
+      "product.m5": "CRM", "product.m5p": "Dialoglardan lidlar, voronka, bitim bosqichlari — tashqi CRMsiz.",
+      "product.m6": "Analitika", "product.m6p": "Dialoglar, konversiya, kanallar bo'yicha yuk, AI qiymati.",
+      "product.m7": "Integratsiyalar", "product.m7p": "Telegram production-da ishlaydi; WhatsApp va Instagram — kod tayyor, Meta'da App Review kutmoqda. Sayt vidjeti, Bitrix24, REST API.",
+      "product.m8": "Billing", "product.m8p": "Obuna va to'lov Click va Payme orqali — so'mda. Kod sandbox-da tayyor, merchant kalitlarini kutmoqda.",
+      "product.m9": "Ovozli agentlar", "product.m9p": "Qo'ng'iroqlarni qabul qilish va bajarish: IVR-konstruktor, o'zbek ovozlari.",
+
+      "diff.eyebrow": "Farqi",
+      "diff.h2": "Bu bozor uchun qurilgan, moslashtirilgan emas",
+      "diff.thCrit": "Mezon", "diff.thGlobal": "Global platformalar", "diff.thManual": "Qo'lda qo'llab-quvvatlash",
+      "diff.r1c": "Tabiiy o'zbek tili", "diff.r1a": "Ha, ona tili kabi", "diff.r1g": "Yo'q / mashina tarjimasi", "diff.r1m": "Smiraga bog'liq",
+      "diff.r2c": "Tuni bo'yi va dam olish kunlari javob", "diff.r2a": "Bir zumda", "diff.r2g": "Bir zumda", "diff.r2m": "Kutish soatlari",
+      "diff.r3c": "So'mda Click / Payme to'lov", "diff.r3a": "Ha (sandbox)", "diff.r3g": "Valyutada karta",
+      "diff.r4c": "O'zbekistonda ma'lumotlarni saqlash (ZRU-547)", "diff.r4a": "Ha, Enterprise uchun", "diff.r4g": "Yo'q",
+      "diff.r5c": "Dasturchisiz ishga tushirish", "diff.r5a": "15 daqiqa", "diff.r5g": "Sozlash va integratorlar",
+      "diff.r6c": "Masshtablash qiymati", "diff.r6a": "Obuna", "diff.r6g": "Operatorlar soni bilan o'sadi", "diff.r6m": "Chiziqli: odamlar va smiralar",
+
+      "model.eyebrow": "Biznes-model",
+      "model.h2": "Noldan Enterprise gacha obuna",
+      "model.note": "Tariflar rejalashtirilgan — birinchi pilotlar natijasida yakunlanadi.",
+      "model.core": "Daromad yadrosi",
+      "model.p1Price": "0 so'm", "model.p1Per": "abadiy bepul",
+      "model.p1l1": "1 agent", "model.p1l2": "500 xabar/oy", "model.p1l3": "1 kanal",
+      "model.p2Per": "oyiga",
+      "model.p2l1": "8 agent", "model.p2l2": "5 000 xabar/oy", "model.p2l3": "3 kanal, hisobotlar",
+      "model.p3Per": "oyiga",
+      "model.p3l1": "20 agent", "model.p3l2": "15 000 xabar/oy",
+      "model.p4Price": "Individu-al", "model.p4Per": "shartnoma bo'yicha",
+      "model.p4l1": "O'z serveringiz (ZRU-547)", "model.p4l3": "SLA va integratsiyalar",
+      "model.econ": "Mijoz uchun iqtisodiyot: Pro tarifi bitta operatorning ish haqining bir qismiga teng — 24/7, uch tilda, barcha kanallarda ishlashda.",
+
+      "done.eyebrow": "Bajarilgan ishlar",
+      "done.h2": "Mahsulot qurilgan va pilotlarga tayyor",
+      "done.t1When": "Platforma", "done.t1h": "Shaxsiy kabinet: 9 modul",
+      "done.t1p": "Agentlar, Prompt Studio, RAG-qidiruv bilan bilimlar bazasi, workflow-konstruktor, CRM, analitika, jamoa rollari. Avtorizatsiya va ish maydonlari. Kanal integratsiyalari va billing — ishlab chiqilmoqda.",
+      "done.t2When": "Sayt", "done.t2h": "Marketing sayti: to'liq qayta dizayn",
+      "done.t2p": "Lending, «Biz haqimizda», «Kontaktlar» sahifalari, maqolalar bilan blog, maxfiylik siyosati va foydalanish shartlari. Yorug' va qorong'i mavzular, mobilga moslashuv.",
+      "done.t3When": "Lokalizatsiya", "done.t3h": "Butun mahsulotda uch til",
+      "done.t3p": "O'zbek, rus va ingliz — kabinet interfeysi, sayt, hujjatlar. O'zbek — lotin yozuvida, ona tili kabi tahrir qilingan, mexanik tarjima emas.",
+      "done.t4When": "Ko'rinish", "done.t4h": "SEO va AI-qidiruv tizimlariga moslash",
+      "done.t4p": "schema.org belgilash, uch til uchun hreflang, ijtimoiy tarmoqlar uchun brendlangan oldindan ko'rish, sitemap, AI-kravlerlar uchun siyosat va llms.txt — sayt ham Google'da, ham ChatGPT/Perplexity javoblarida iqtibosga tayyor.",
+      "done.t5When": "Asos", "done.t5h": "Zamonaviy texnologik stek",
+      "done.t5p": "Monorepo, tiplangan API, server-side rendering — qayta yozmasdan o'sishga chidamli baza.",
+
+      "roadmap.eyebrow": "Yo'l xaritasi",
+      "roadmap.h2": "Keyingi qadamlar",
+      "roadmap.t1When": "Hozir", "roadmap.t1h": "Production-ga ishga tushirish va birinchi pilotlar",
+      "roadmap.t1p": "replyra.ai domeni, jangovar deploy, iqtisodiyotni tekshirish va real metrikalarni yig'ish uchun 3–5 pilot biznes (riteyl, yetkazib berish, xizmatlar).",
+      "roadmap.t2When": "Keyin", "roadmap.t2h": "Ovozli agentlar",
+      "roadmap.t2p": "O'zbek ovozlari bilan qo'ng'iroqlarni qabul qilish va bajarish: koll-markazlar va klinikalar/salonlarga yozilish — bir xil platformadagi ikkinchi mahsulot.",
+      "roadmap.t3When": "Parallel ravishda", "roadmap.t3h": "Yuridik rasmiylashtirish",
+      "roadmap.t3p": "Kompaniyani ro'yxatdan o'tkazish, oshkora hujjatlarni yurist tekshiruvi, mahalliy ma'lumotlarni saqlash bilan Enterprise-mijozlar uchun shartnomalar.",
+
+      "final.h2": "Birinchi pilotlar uchun hamkorlar izlaymiz",
+      "final.sub": "Mahsulot tayyor: agentni sizning ma'lumotlaringiz va kanallaringizda ishga tushiramiz, raqamlarni birga ko'ramiz. Loyihada ishtirok etish formatlarini muhokama qilamiz.",
+      "final.foot1": "© 2026 Replyra.AI — shaxsiy uchrashuv uchun taqdimot"
+    },
+
+    en: {
+      "nav.problem": "Problem", "nav.solution": "Solution", "nav.how": "How it works",
+      "nav.why": "Why now", "nav.product": "Product", "nav.diff": "Difference",
+      "nav.model": "Model", "nav.done": "Done", "nav.roadmap": "Roadmap",
+
+      "hero.eyebrow": "<b>Replyra.AI</b> · project brief",
+      "hero.h1": "An AI agent that replies to your customers. In their language.",
+      "hero.lead": "A SaaS platform for businesses in Uzbekistan: the agent handles customer conversations in Telegram, Instagram and on your website — in Uzbek, Russian and English. Instantly, 24/7, no code.",
+      "hero.chip1": "<b>3 languages</b> · Uzbek as a native",
+      "hero.chip2": "<b>24/7</b> · no night shifts",
+      "hero.chip3": "<b>15 minutes</b> · to a working agent",
+      "hero.bubbleUser": "Customer · 21:47",
+      "hero.bubbleAgent": '<span class="dot"></span>Replyra Agent',
+      "hero.chatNote": "A real scenario of the agent at work: a customer wrote in Uzbek outside working hours — the agent replied from the store's knowledge base.",
+
+      "badge.done": "Ready", "badge.wip": "In progress",
+
+      "problem.eyebrow": "Problem",
+      "problem.h2": "Businesses lose customers in the chat",
+      "problem.c1big": "Language", "problem.c1h": "Customer writes in Uzbek — business replies in Russian",
+      "problem.c1p": "People ask about money, delivery and returns in their native language. A reply in a \"non-native\" language adds friction — some conversations never reach payment, and it doesn't show up in metrics.",
+      "problem.c2big": "Time", "problem.c2h": "At night, on weekends and at peak hours, requests wait",
+      "problem.c2p": "A customer who doesn't get an answer within minutes leaves for whoever replied faster. Staffing an operator shift in three languages around the clock is expensive and hard.",
+      "problem.c3big": "Routine", "problem.c3h": "Most questions repeat verbatim",
+      "problem.c3p": "\"Where's my order\", \"is it in stock\", \"until what time are you open\" — operators spend the day copying the same answers instead of complex cases that truly need a human.",
+
+      "solution.eyebrow": "Solution",
+      "solution.h2": "One agent — all channels, all languages",
+      "solution.lead": "Replyra connects to a business's channels and answers typical questions itself — in the language the customer wrote in. Answers are built on the knowledge of a specific business: catalog, prices, schedule, delivery terms.",
+      "solution.c1h": "Replies like an employee",
+      "solution.c1p": "Not a button script, but a live conversation in natural Uzbek, Russian or English — from the knowledge base, not a generic template.",
+      "solution.c2h": "Hands the complex to a human",
+      "solution.c2p": "A dispute over an order or an unusual request — the agent hands the conversation to an operator with the full history. The customer doesn't re-explain everything.",
+      "solution.c3h": "One knowledge base — all languages",
+      "solution.c3p": "Price or schedule changed — one source updates, and the agent immediately answers correctly in any language. Nothing drifts out of sync.",
+
+      "how.eyebrow": "How it works",
+      "how.h2": "Three steps to a working agent",
+      "how.s1h": "Upload your knowledge",
+      "how.s1p": "Price list, FAQ, catalog — as a file or a link. The agent indexes materials within minutes (RAG search over the knowledge base).",
+      "how.s2h": "Tune the personality",
+      "how.s2p": "Tone, languages, handoff rules — in a visual builder, without a single line of code.",
+      "how.s3h": "Connect channels",
+      "how.s3p": "Telegram, Instagram, WhatsApp, a website widget. The agent replies everywhere at once, conversations flow into one CRM.",
+
+      "why.eyebrow": "Why now",
+      "why.h2": "The window is open",
+      "why.c1h": "The tech has matured",
+      "why.c1p": "Modern language models deliver quality natural Uzbek for the first time. Two years ago, this product was technically impossible.",
+      "why.c2h": "Commerce lives in messengers",
+      "why.c2p": "In Uzbekistan, sales and support happen in Telegram and Instagram — not in email and call centers, which western solutions are built around.",
+      "why.c3h": "The niche is open",
+      "why.c3p": "Global platforms don't work with Uzbek, local payments and data residency requirements. There's no local leader in this niche yet.",
+
+      "product.eyebrow": "Product",
+      "product.h2": "A full platform, not just a chatbot",
+      "product.lead": "The dashboard closes the whole loop: from creating an agent to analytics and billing.",
+      "product.m1": "AI agents", "product.m1p": "Create and manage agents: language, tone, behavior rules.",
+      "product.m2": "Prompt Studio", "product.m2p": "Fine-tune the agent's personality with a live conversation preview.",
+      "product.m3": "Knowledge base (RAG)", "product.m3p": "Documents, links, catalogs — the agent answers from the business's data.",
+      "product.m4": "Workflow Builder", "product.m4p": "Conversation and automation scenarios in a visual editor.",
+      "product.m5": "CRM", "product.m5p": "Leads from conversations, pipeline, deal stages — without a third-party CRM.",
+      "product.m6": "Analytics", "product.m6p": "Conversations, conversion, load by channel, AI cost.",
+      "product.m7": "Integrations", "product.m7p": "Telegram is live in production; WhatsApp and Instagram — code ready, awaiting Meta App Review. Website widget, Bitrix24, REST API.",
+      "product.m8": "Billing", "product.m8p": "Subscription and payment via Click and Payme — in sums. Code ready in sandbox, awaiting merchant keys.",
+      "product.m9": "Voice agents", "product.m9p": "Inbound and outbound calls: IVR builder, Uzbek voices.",
+
+      "diff.eyebrow": "Difference",
+      "diff.h2": "Built for this market, not adapted to it",
+      "diff.thCrit": "Criterion", "diff.thGlobal": "Global platforms", "diff.thManual": "Manual support",
+      "diff.r1c": "Natural Uzbek", "diff.r1a": "Yes, as a native", "diff.r1g": "No / machine translation", "diff.r1m": "Depends on the shift",
+      "diff.r2c": "Reply at night and on weekends", "diff.r2a": "Instantly", "diff.r2g": "Instantly", "diff.r2m": "Hours of waiting",
+      "diff.r3c": "Click / Payme payment in sums", "diff.r3a": "Yes (sandbox)", "diff.r3g": "Card in foreign currency",
+      "diff.r4c": "Data residency in Uzbekistan (ZRU-547)", "diff.r4a": "Yes, for Enterprise", "diff.r4g": "No",
+      "diff.r5c": "Launch without a developer", "diff.r5a": "15 minutes", "diff.r5g": "Setup and integrators",
+      "diff.r6c": "Cost of scaling", "diff.r6a": "Subscription", "diff.r6g": "Grows with operator count", "diff.r6m": "Linear: people and shifts",
+
+      "model.eyebrow": "Business model",
+      "model.h2": "Subscription from zero to Enterprise",
+      "model.note": "Plans are indicative — finalized after the first pilots.",
+      "model.core": "Revenue core",
+      "model.p1Price": "0 sums", "model.p1Per": "free forever",
+      "model.p1l1": "1 agent", "model.p1l2": "500 messages/mo", "model.p1l3": "1 channel",
+      "model.p2Per": "per month",
+      "model.p2l1": "8 agents", "model.p2l2": "5,000 messages/mo", "model.p2l3": "3 channels, reports",
+      "model.p3Per": "per month",
+      "model.p3l1": "20 agents", "model.p3l2": "15,000 messages/mo",
+      "model.p4Price": "Custom", "model.p4Per": "by contract",
+      "model.p4l1": "Your own server (ZRU-547)", "model.p4l3": "SLA and integrations",
+      "model.econ": "Economics for the customer: the Pro plan is comparable to part of one operator's salary — while running 24/7 in three languages across all channels.",
+
+      "done.eyebrow": "Done",
+      "done.h2": "The product is built and ready for pilots",
+      "done.t1When": "Platform", "done.t1h": "Dashboard: 9 modules",
+      "done.t1p": "Agents, Prompt Studio, RAG-backed knowledge base, workflow builder, CRM, analytics, team roles. Auth and workspaces. Channel integrations and billing — in progress.",
+      "done.t2When": "Website", "done.t2h": "Marketing site: full redesign",
+      "done.t2p": "Landing, About, Contacts pages, a blog with articles, privacy policy and terms of use. Light and dark themes, mobile-friendly.",
+      "done.t3When": "Localization", "done.t3h": "Three languages across the product",
+      "done.t3p": "Uzbek, Russian and English — dashboard UI, website, documents. Uzbek in Latin script, edited as a native language, not machine-translated.",
+      "done.t4When": "Visibility", "done.t4h": "SEO and AI-search optimization",
+      "done.t4p": "schema.org markup, hreflang for three languages, branded social previews, sitemap, an AI-crawler policy and llms.txt — the site is ready to be cited both in Google and in ChatGPT/Perplexity answers.",
+      "done.t5When": "Foundation", "done.t5h": "A modern tech stack",
+      "done.t5p": "Monorepo, typed API, server-side rendering — a foundation that scales without a rewrite.",
+
+      "roadmap.eyebrow": "Roadmap",
+      "roadmap.h2": "Next steps",
+      "roadmap.t1When": "Now", "roadmap.t1h": "Production launch and first pilots",
+      "roadmap.t1p": "The replyra.ai domain, production deploy, 3–5 pilot businesses (retail, delivery, services) to validate the economics and collect real metrics.",
+      "roadmap.t2When": "Next", "roadmap.t2h": "Voice agents",
+      "roadmap.t2p": "Inbound and outbound calls with Uzbek voices: call centers and booking for clinics/salons — a second product on the same platform.",
+      "roadmap.t3When": "In parallel", "roadmap.t3h": "Legal setup",
+      "roadmap.t3p": "Company registration, legal review of public documents, contracts for Enterprise clients with local data residency.",
+
+      "final.h2": "We're looking for partners for the first pilots",
+      "final.sub": "The product is ready: we'll launch the agent on your data and channels and look at the numbers together. We're open about formats of involvement in the project.",
+      "final.foot1": "© 2026 Replyra.AI — brief for an in-person meeting"
+    }
+  };
+
+  var KEYS = ["ru", "uz", "en"];
+  var STORE = "replyra_pitch_lang";
+
+  function detect() {
+    try {
+      var saved = localStorage.getItem(STORE);
+      if (saved && KEYS.indexOf(saved) !== -1) return saved;
+    } catch (e) {}
+    var nav = (navigator.language || navigator.userLanguage || "ru").toLowerCase();
+    if (nav.indexOf("uz") === 0) return "uz";
+    if (nav.indexOf("en") === 0) return "en";
+    return "ru";
+  }
+
+  function apply(lang) {
+    var dict = DICT[lang] || DICT.ru;
+    var nodes = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < nodes.length; i++) {
+      var key = nodes[i].getAttribute("data-i18n");
+      var val = dict[key];
+      if (val == null) val = DICT.ru[key];
+      if (val != null) nodes[i].innerHTML = val;
+    }
+    var htmlNodes = document.querySelectorAll("[data-i18n-html]");
+    for (var j = 0; j < htmlNodes.length; j++) {
+      var hkey = htmlNodes[j].getAttribute("data-i18n-html");
+      var hval = dict[hkey];
+      if (hval == null) hval = DICT.ru[hkey];
+      if (hval != null) htmlNodes[j].innerHTML = hval;
+    }
+    var btns = document.querySelectorAll(".lang button");
+    for (var k = 0; k < btns.length; k++) {
+      btns[k].setAttribute("aria-pressed", btns[k].getAttribute("data-lang") === lang ? "true" : "false");
+    }
+    document.documentElement.setAttribute("lang", lang);
+  }
+
+  function init() {
+    var lang = detect();
+    apply(lang);
+    var btns = document.querySelectorAll(".lang button");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function () {
+        var l = this.getAttribute("data-lang");
+        try { localStorage.setItem(STORE, l); } catch (e) {}
+        apply(l);
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
