@@ -21,7 +21,6 @@ import LandingFooter from "@/components/landing/LandingFooter"
 import LandingNav from "@/components/landing/LandingNav"
 import MetricsBand from "@/components/landing/MetricsBand"
 import PricingSection from "@/components/landing/PricingSection"
-import TrustStrip from "@/components/landing/TrustStrip"
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -62,7 +61,6 @@ export default async function HomePage({ params }: Props) {
       <LandingNav />
       <main>
         <Hero />
-        <TrustStrip />
         <Industries />
         <HowSteps />
         {/* TODO: ProductShots после съёмки скриншотов */}

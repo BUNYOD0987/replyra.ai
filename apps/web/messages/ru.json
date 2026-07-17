@@ -544,25 +544,21 @@
       "pricing": "Цены",
       "faq": "FAQ",
       "login": "Войти",
-      "cta": "Начать"
+      "cta": "Начать",
+      "menuOpen": "Открыть меню",
+      "menuClose": "Закрыть меню"
     },
     "hero": {
-      "title1": "Лучший сервис.",
-      "title2": "На языке клиента.",
-      "sub": "Replyra отвечает вашим клиентам в Telegram, Instagram и на сайте. На узбекском, русском и английском. Мгновенно, 24/7.",
+      "title1": "Отвечаем клиентам",
+      "title2": "по-узбекски. Мгновенно.",
+      "sub": "Replyra ведёт переписку в Telegram и на сайте — на узбекском, русском и английском. Круглосуточно, по базе знаний вашего бизнеса. Instagram — скоро.",
       "ctaPrimary": "Начать бесплатно",
-      "ctaSecondary": "Смотреть демо",
+      "ctaSecondary": "Посмотреть цены",
       "chatUserMeta": "Клиент · 21:47",
       "chatUser": "Ertaga soat nechada ochilasizlar? Buyurtmani olib ketmoqchiman",
       "agentName": "Replyra Agent",
-      "chatAgent": "Ertaga 9:00 dan ishlaymiz! Buyurtmangiz №4821 tayyor. Qulay vaqtni tanlang:",
-      "slot1": "9:00",
-      "slot2": "11:30",
-      "slot3": "14:00",
-      "imageAlt": "Продавщица принимает оплату на кассе"
-    },
-    "trust": {
-      "label": "Работаем с командами"
+      "chatAgent": "Ertaga 9:00 dan 18:00 gacha ishlaymiz. Buyurtmangizni istalgan vaqtda olib ketishingiz mumkin!",
+      "imageAlt": "Продавщица за прилавком магазина"
     },
     "industries": {
       "title": "Один агент. Тысячи разговоров в вашей отрасли",

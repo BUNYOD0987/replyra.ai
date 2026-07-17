@@ -544,25 +544,21 @@
       "pricing": "Pricing",
       "faq": "FAQ",
       "login": "Log in",
-      "cta": "Get started"
+      "cta": "Get started",
+      "menuOpen": "Open menu",
+      "menuClose": "Close menu"
     },
     "hero": {
-      "title1": "Better service.",
-      "title2": "In their language.",
-      "sub": "Replyra answers your customers on Telegram, Instagram and your website. In Uzbek, Russian and English. Instantly, 24/7.",
+      "title1": "We answer customers",
+      "title2": "in Uzbek. Instantly.",
+      "sub": "Replyra handles chat on Telegram and your site — in Uzbek, Russian and English. Around the clock, from your business's knowledge base. Instagram coming soon.",
       "ctaPrimary": "Start for free",
-      "ctaSecondary": "Watch demo",
+      "ctaSecondary": "See pricing",
       "chatUserMeta": "Customer · 21:47",
       "chatUser": "Ertaga soat nechada ochilasizlar? Buyurtmani olib ketmoqchiman",
       "agentName": "Replyra Agent",
-      "chatAgent": "Ertaga 9:00 dan ishlaymiz! Buyurtmangiz №4821 tayyor. Qulay vaqtni tanlang:",
-      "slot1": "9:00",
-      "slot2": "11:30",
-      "slot3": "14:00",
-      "imageAlt": "Shop assistant taking a payment at the till"
-    },
-    "trust": {
-      "label": "Trusted by teams at"
+      "chatAgent": "Ertaga 9:00 dan 18:00 gacha ishlaymiz. Buyurtmangizni istalgan vaqtda olib ketishingiz mumkin!",
+      "imageAlt": "Shop assistant behind the counter"
     },
     "industries": {
       "title": "One agent. Thousands of conversations in your industry",
