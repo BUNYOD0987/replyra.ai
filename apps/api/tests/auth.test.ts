@@ -47,6 +47,26 @@ test("sign-in → with correct password succeeds", async () => {
   expect(res.headers.get("set-cookie")).toContain("replyra.session_token")
 })
 
+test("sign-in → session cookie is accepted by browsers (SameSite=None requires Secure)", async () => {
+  const res = await fetch(`${API_URL}/api/auth/sign-in/email`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password: "Test1234!" }),
+  })
+  const setCookie = res.headers.get("set-cookie") ?? ""
+  const sessionCookie = setCookie
+    .split(/,(?=[^;]+=)/)
+    .find((c) => c.includes("replyra.session_token"))
+  expect(sessionCookie).toBeDefined()
+  // Chrome/Firefox/Safari silently reject cookies with SameSite=None but no
+  // Secure flag. Locally (http) the cookie must therefore use SameSite=Lax;
+  // in production (https, cross-origin) SameSite=None + Secure is required.
+  const attrs = (sessionCookie ?? "").toLowerCase()
+  if (attrs.includes("samesite=none")) {
+    expect(attrs).toContain("secure")
+  }
+})
+
 test("sign-in → with wrong password fails (401)", async () => {
   const res = await fetch(`${API_URL}/api/auth/sign-in/email`, {
     method: "POST",
