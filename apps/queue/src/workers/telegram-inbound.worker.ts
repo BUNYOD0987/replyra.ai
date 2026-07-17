@@ -16,6 +16,12 @@ import {
   saveTelegramMessage,
 } from "../services/telegram-conversation"
 
+/** Sent when a customer messages with something the agent can't read yet
+ *  (photo, voice, document, ...). Uzbek — matches the default agent language. */
+const UNSUPPORTED_REPLY =
+  "Kechirasiz, men hozircha faqat matnli xabarlarni o'qiy olaman. " +
+  "Iltimos, savolingizni matn ko'rinishida yozing."
+
 /** Inbound Telegram message → agent reply → persist → enqueue outbound. */
 export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   const d = telegramInboundPayload.parse(job.data)
@@ -30,6 +36,31 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   if (!agent) return { ok: true } // agent removed — drop the message
 
   const conv = await loadTelegramConversation(d.workspaceId, d.agentId, d.chatId, d.contactName)
+
+  // Non-text message: the bot can't read it yet, but silence looks broken to
+  // the customer. Record it in the transcript and answer with a fallback. No
+  // AI call, so no quota is consumed.
+  if (d.kind === "unsupported") {
+    const label = d.mediaKind ?? "unknown"
+    await saveTelegramMessage(conv.id, "user", `[${label}]`, {
+      dedupeKey: `${jobKey}:user`,
+    })
+    await syncLeadIfNew(conv, `[${label}]`)
+    await saveTelegramMessage(conv.id, "assistant", UNSUPPORTED_REPLY, {
+      dedupeKey: `${jobKey}:assistant`,
+    })
+    const fallback: TelegramOutboundPayload = {
+      botId: d.botId,
+      chatId: d.chatId,
+      conversationId: conv.id,
+      text: UNSUPPORTED_REPLY,
+    }
+    await getQueue(QUEUE.telegramOutbound).add("outbound", fallback, {
+      jobId: `in-${job.id}`,
+    })
+    return { ok: true }
+  }
+
   await saveTelegramMessage(conv.id, "user", d.text, {
     dedupeKey: `${jobKey}:user`,
   })

@@ -7,6 +7,16 @@ import { useEffect, useState } from "react"
 type Bot = { id: string; botUsername: string | null; status: string }
 type Agent = { id: string; name: string }
 
+/** The API distinguishes these; showing one generic message for all of them
+ *  sent people to re-check a token that was never the problem. */
+const ERROR_TEXT: Record<string, string> = {
+  invalid_token: "Token noto'g'ri. @BotFather'dan tokenni tekshirib, qayta nusxalang.",
+  setwebhook_failed:
+    "Token to'g'ri, lekin Telegram webhook'ni ro'yxatdan o'tkaza olmadik. " +
+    "Server manzili ochiq (HTTPS) ekanini tekshiring va qayta urinib ko'ring.",
+  connect_failed: "Botni ulab bo'lmadi. Qayta urinib ko'ring.",
+}
+
 export default function TelegramConnect() {
   const [token, setToken] = useState("")
   const [agentId, setAgentId] = useState("")
@@ -37,7 +47,8 @@ export default function TelegramConnect() {
         agentId: agentId || null,
       })
       if (reqError) {
-        setError("invalid_token")
+        const code = (reqError.value as { error?: string } | undefined)?.error
+        setError(ERROR_TEXT[code ?? ""] ?? ERROR_TEXT.connect_failed)
         return
       }
       setToken("")
@@ -48,7 +59,12 @@ export default function TelegramConnect() {
   }
 
   async function remove(id: string) {
-    await api.telegram.bots({ id }).delete()
+    setError("")
+    const { error: reqError } = await api.telegram.bots({ id }).delete()
+    if (reqError) {
+      setError("Botni o'chirib bo'lmadi. Qayta urinib ko'ring.")
+      return
+    }
     await refresh()
   }
 
@@ -95,11 +111,7 @@ export default function TelegramConnect() {
         </button>
       </form>
 
-      {error && (
-        <p className="text-[11px] text-destructive mb-3">
-          Token noto'g'ri yoki bot ulanmadi. Qayta urinib ko'ring.
-        </p>
-      )}
+      {error && <p className="text-[11px] text-destructive mb-3">{error}</p>}
 
       <div className="space-y-2">
         {bots.length === 0 && <p className="text-xs text-muted-foreground">Ulangan botlar yo'q.</p>}
@@ -110,7 +122,11 @@ export default function TelegramConnect() {
           >
             <div className="text-sm text-foreground">
               @{b.botUsername ?? "bot"}{" "}
-              <span className="text-[11px] text-success">· {b.status}</span>
+              <span
+                className={`text-[11px] ${b.status === "active" ? "text-success" : "text-destructive"}`}
+              >
+                · {b.status}
+              </span>
             </div>
             <button
               type="button"

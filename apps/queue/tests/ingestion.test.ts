@@ -1,4 +1,5 @@
 import { expect, mock, test } from "bun:test"
+import * as ai from "@replyra/ai"
 import * as schema from "@replyra/db/schema"
 import type { Job } from "bullmq"
 
@@ -33,7 +34,12 @@ mock.module("@replyra/db", () => ({
   schema,
 }))
 
+// mock.module is global across the test run, so listing only the stubs here
+// would strip every other @replyra/ai export for other test files too (that is
+// what used to hide generateAgentReply from the inbound worker). Spread the
+// real module and override only what this test drives.
 mock.module("@replyra/ai", () => ({
+  ...ai,
   chunkText: (_t: string) => ["chunk-a", "chunk-b"],
   embedTexts: async (_values: string[]) => [[0.1, 0.2]], // 1 embedding for 2 chunks
 }))

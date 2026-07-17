@@ -109,6 +109,77 @@ test("webhook with valid secret → 200 and enqueues inbound job", async () => {
   expect(afterTotal).toBe(beforeTotal + 1)
 })
 
+/** Total jobs across every state we care about. */
+async function jobTotal() {
+  const c = await getQueue(QUEUE.telegramInbound).getJobCounts(
+    "wait",
+    "active",
+    "completed",
+    "delayed",
+  )
+  return (c.wait ?? 0) + (c.active ?? 0) + (c.completed ?? 0) + (c.delayed ?? 0)
+}
+
+test("re-delivered update_id does not enqueue a second job", async () => {
+  // Telegram re-delivers an update on any non-200 or timeout. Without a
+  // deterministic jobId that produced a second AI reply and a second billed
+  // message for one customer message.
+  const dupe = {
+    ...update,
+    update_id: 987_654,
+    message: { ...update.message, message_id: 4242 },
+  }
+  const post = () =>
+    fetch(`${API_URL}/telegram/webhook/${botId}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Telegram-Bot-Api-Secret-Token": SECRET,
+      },
+      body: JSON.stringify(dupe),
+    })
+
+  const before = await jobTotal()
+  expect((await post()).status).toBe(200)
+  const afterFirst = await jobTotal()
+  expect(afterFirst).toBe(before + 1)
+
+  // Same update delivered again — must be a no-op, and must still 200 so
+  // Telegram stops retrying.
+  expect((await post()).status).toBe(200)
+  expect(await jobTotal()).toBe(afterFirst)
+})
+
+test("non-text message enqueues an unsupported-kind job rather than vanishing", async () => {
+  // allowed_updates is ["message"], so Telegram delivers photos. They used to
+  // match no handler: 200 returned, nothing queued, customer got silence.
+  const photo = {
+    update_id: 987_655,
+    message: {
+      message_id: 4243,
+      date: 0,
+      chat: { id: 42, type: "private" },
+      from: { id: 42, is_bot: false, first_name: "T" },
+      photo: [{ file_id: "f1", file_unique_id: "u1", width: 90, height: 90 }],
+    },
+  }
+  const before = await jobTotal()
+  const res = await fetch(`${API_URL}/telegram/webhook/${botId}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Telegram-Bot-Api-Secret-Token": SECRET,
+    },
+    body: JSON.stringify(photo),
+  })
+  expect(res.status).toBe(200)
+  expect(await jobTotal()).toBe(before + 1)
+
+  const job = await getQueue(QUEUE.telegramInbound).getJob(`tg:${botId}:987655`)
+  expect(job?.data.kind).toBe("unsupported")
+  expect(job?.data.mediaKind).toBe("photo")
+})
+
 test("deleteBot logs deleteWebhook failure and still deletes the row", async () => {
   const [row] = await db
     .insert(schema.telegramBots)

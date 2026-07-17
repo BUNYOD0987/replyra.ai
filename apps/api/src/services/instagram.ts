@@ -120,6 +120,9 @@ export async function connectAccount(
 
   await subscribeAppToPage(pageId, pageAccessToken)
 
+  // Reconnecting an already-linked account must refresh it, not explode on the
+  // (workspaceId, igUserId) unique index — a bare insert surfaced to the user
+  // as a generic "oauth_failed" with no way forward.
   const [row] = await db
     .insert(schema.instagramAccounts)
     .values({
@@ -131,6 +134,16 @@ export async function connectAccount(
       accessTokenEncrypted: encryptSecret(pageAccessToken),
       verifyToken: generateWebhookSecret(),
       status: "active",
+    })
+    .onConflictDoUpdate({
+      target: [schema.instagramAccounts.workspaceId, schema.instagramAccounts.igUserId],
+      set: {
+        agentId,
+        igUsername,
+        pageId,
+        accessTokenEncrypted: encryptSecret(pageAccessToken),
+        status: "active",
+      },
     })
     .returning()
   return row

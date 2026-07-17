@@ -13,6 +13,29 @@ import {
 import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
 
+/** Name the attachment on a non-text message, for the fallback reply and for
+ *  the transcript. Order matters: Telegram sets `document` alongside some
+ *  richer types, so the specific ones are checked first. */
+function mediaKindOf(msg: object): string {
+  const m = msg as Record<string, unknown>
+  for (const k of [
+    "photo",
+    "voice",
+    "video_note",
+    "video",
+    "audio",
+    "sticker",
+    "animation",
+    "document",
+    "location",
+    "contact",
+    "poll",
+  ]) {
+    if (m[k]) return k
+  }
+  return "unknown"
+}
+
 export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram"] })
   .use(authPlugin)
   .get(
@@ -81,16 +104,47 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
       } as unknown as UserFromGetMe
       const bot = new Bot(token, { botInfo })
 
+      // Deterministic jobId per Telegram update. Telegram re-delivers an update
+      // on any non-200 or timeout; BullMQ drops the duplicate add, so a
+      // re-delivery can't produce a second AI reply or a second billed message.
+      const enqueue = (payload: TelegramInboundPayload, updateId: number) =>
+        getQueue(QUEUE.telegramInbound).add("inbound", payload, {
+          jobId: `tg:${rec.id}:${updateId}`,
+        })
+
       bot.on("message:text", async (ctx) => {
-        const payload: TelegramInboundPayload = {
-          botId: rec.id,
-          workspaceId: rec.workspaceId,
-          agentId,
-          chatId: String(ctx.chat.id),
-          text: ctx.message.text,
-          contactName: ctx.from?.first_name,
-        }
-        await getQueue(QUEUE.telegramInbound).add("inbound", payload)
+        await enqueue(
+          {
+            botId: rec.id,
+            workspaceId: rec.workspaceId,
+            agentId,
+            chatId: String(ctx.chat.id),
+            text: ctx.message.text,
+            contactName: ctx.from?.first_name,
+            kind: "text",
+          },
+          ctx.update.update_id,
+        )
+      })
+
+      // Catch-all for non-text messages. Registered AFTER the text handler,
+      // which never calls next() — so this only sees photo/voice/document/etc.
+      // Without it those updates match no handler, the webhook 200s, and the
+      // customer is left with silence.
+      bot.on("message", async (ctx) => {
+        await enqueue(
+          {
+            botId: rec.id,
+            workspaceId: rec.workspaceId,
+            agentId,
+            chatId: String(ctx.chat.id),
+            text: "",
+            contactName: ctx.from?.first_name,
+            kind: "unsupported",
+            mediaKind: mediaKindOf(ctx.message),
+          },
+          ctx.update.update_id,
+        )
       })
 
       return webhookCallback(bot, "std/http", {

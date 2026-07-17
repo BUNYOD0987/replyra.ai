@@ -1,4 +1,4 @@
-import { expect, mock, test } from "bun:test"
+import { beforeEach, expect, mock, test } from "bun:test"
 import * as schema from "@replyra/db/schema"
 import * as queuesActual from "@replyra/queues"
 import type { Job } from "bullmq"
@@ -67,6 +67,16 @@ mock.module("@replyra/queues", () => ({
 
 const { processTelegramInbound } = await import("../src/workers/telegram-inbound.worker")
 
+beforeEach(() => {
+  selectCall = 0
+  selectResults[0] = [{ id: "a1", name: "Agent", systemPrompt: null, model: null, temperature: 70 }]
+  selectResults[1] = [{ id: "kb1" }]
+  saveCalls.length = 0
+  addCalls.length = 0
+  usageInserts.length = 0
+  usageConflicts.length = 0
+})
+
 test("inbound writes and outbound enqueue are idempotent per job.id", async () => {
   const job = {
     id: "job-42",
@@ -103,4 +113,49 @@ test("inbound writes and outbound enqueue are idempotent per job.id", async () =
     text: "javob",
   })
   expect(addCalls[0]?.opts).toEqual({ jobId: "in-job-42" })
+})
+
+test("non-text message: answers with a fallback instead of silence", async () => {
+  // Telegram delivers photo/voice/etc. under the `message` update we subscribe
+  // to. These used to match no handler at all: the webhook 200'd and the
+  // customer got nothing back.
+  const job = {
+    id: "job-77",
+    data: {
+      botId: "b1",
+      workspaceId: "w1",
+      agentId: "a1",
+      chatId: "555",
+      text: "",
+      kind: "unsupported",
+      mediaKind: "photo",
+    },
+  } as unknown as Job
+
+  const res = await processTelegramInbound(job)
+  expect(res).toEqual({ ok: true })
+
+  // The attachment is recorded in the transcript so the conversation reads correctly.
+  expect(saveCalls[0]).toEqual(["conv1", "user", "[photo]", { dedupeKey: "tg-in:job-77:user" }])
+  expect(saveCalls[1]?.[1]).toBe("assistant")
+  expect(saveCalls[1]?.[2]).toContain("matnli")
+
+  // No AI call means no quota burn for a message the agent never read.
+  expect(usageInserts).toHaveLength(0)
+
+  // The customer still gets a reply, on the same deterministic outbound jobId.
+  expect(addCalls).toHaveLength(1)
+  expect((addCalls[0]?.data as { text: string }).text).toContain("matnli")
+  expect(addCalls[0]?.opts).toEqual({ jobId: "in-job-77" })
+})
+
+test("defaults to the text path when kind is absent (jobs enqueued pre-upgrade)", async () => {
+  const job = {
+    id: "job-88",
+    data: { botId: "b1", workspaceId: "w1", agentId: "a1", chatId: "555", text: "salom" },
+  } as unknown as Job
+
+  await processTelegramInbound(job)
+  expect(saveCalls[0]?.[2]).toBe("salom")
+  expect((addCalls[0]?.data as { text: string }).text).toBe("javob")
 })

@@ -1,6 +1,8 @@
 import { beforeEach, expect, mock, test } from "bun:test"
 import * as schema from "@replyra/db/schema"
 import type { Job, Worker } from "bullmq"
+import { TELEGRAM_TEXT_LIMIT } from "../../../packages/shared/src/chunk"
+import * as shared from "../../../packages/shared/src/index"
 
 let sendStateRows: unknown[] = []
 let botRows: unknown[] = [{ id: "b1", botTokenEncrypted: "enc" }]
@@ -12,10 +14,17 @@ mock.module("@replyra/db", () => ({
     // Dispatch on the table object so call order doesn't matter.
     select: (_sel?: unknown) => ({
       from: (table: unknown) => ({
-        where: (_w: unknown) => ({
-          limit: async (_n: number) =>
-            table === schema.telegramOutboundSends ? sendStateRows : botRows,
-        }),
+        // The ledger lookup awaits where() directly (it fetches every chunk key
+        // at once); the bot lookup ends in limit(). Support both shapes.
+        where: (_w: unknown) => {
+          const rows = table === schema.telegramOutboundSends ? sendStateRows : botRows
+          // Awaitable on its own, and still chainable via .limit().
+          const q = Promise.resolve(rows) as Promise<unknown[]> & {
+            limit: (n: number) => Promise<unknown[]>
+          }
+          q.limit = async (_n: number) => rows
+          return q
+        },
       }),
     }),
     insert: (_t: unknown) => ({
@@ -43,7 +52,12 @@ mock.module("grammy", () => ({
   GrammyError: class extends Error {},
 }))
 
+// mock.module replaces the WHOLE module AND is global across the test run, so
+// listing only the stubs here would strip every other export from @replyra/shared
+// for other test files too (that is what used to hide getPlan from the inbound
+// worker's quota check). Spread the real module and override only decryptSecret.
 mock.module("@replyra/shared", () => ({
+  ...shared,
   decryptSecret: (s: string) => `dec:${s}`,
 }))
 
@@ -78,6 +92,33 @@ test("retry after a recorded send: returns ok without resending", async () => {
   expect(res).toEqual({ ok: true })
   expect(sent).toEqual([])
   expect(sendInserts).toEqual([])
+})
+
+test("over-limit reply: sends ordered chunks, each with its own ledger key", async () => {
+  // Used to throw GrammyError 400 and deliver nothing at all.
+  const long = `${"a".repeat(TELEGRAM_TEXT_LIMIT)} ${"b".repeat(200)}`
+  const process = makeOutboundProcessor(getWorker as unknown as () => Worker)
+  const res = await process({ id: "in-44", data: { ...jobData, text: long } } as unknown as Job)
+
+  expect(res).toEqual({ ok: true })
+  expect(sent).toHaveLength(2)
+  expect(sent[0]?.text).toBe("a".repeat(TELEGRAM_TEXT_LIMIT))
+  expect(sent[1]?.text).toBe("b".repeat(200))
+  for (const s of sent) expect(s.text.length).toBeLessThanOrEqual(TELEGRAM_TEXT_LIMIT)
+  // Chunk 0 keeps the historical un-suffixed key so jobs enqueued before
+  // chunking shipped stay deduped.
+  expect(sendInserts.map((i) => i.jobId)).toEqual(["tg-out:in-44", "tg-out:in-44:1"])
+})
+
+test("retry mid-way through a chunked reply resumes at the first unsent chunk", async () => {
+  const long = `${"a".repeat(TELEGRAM_TEXT_LIMIT)} ${"b".repeat(200)}`
+  sendStateRows = [{ jobId: "tg-out:in-44" }] // chunk 0 already delivered
+  const process = makeOutboundProcessor(getWorker as unknown as () => Worker)
+  const res = await process({ id: "in-44", data: { ...jobData, text: long } } as unknown as Job)
+
+  expect(res).toEqual({ ok: true })
+  expect(sent).toEqual([{ chatId: "555", text: "b".repeat(200) }])
+  expect(sendInserts.map((i) => i.jobId)).toEqual(["tg-out:in-44:1"])
 })
 
 test("missing bot record: drops the job without sending or recording", async () => {
