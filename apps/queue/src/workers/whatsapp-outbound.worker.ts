@@ -1,6 +1,6 @@
 import { db, schema } from "@replyra/db"
 import { whatsappOutboundPayload } from "@replyra/queues"
-import { decryptSecret } from "@replyra/shared"
+import { META_TEXT_LIMIT, chunkText, decryptSecret } from "@replyra/shared"
 import { type Job, Worker } from "bullmq"
 import { eq } from "drizzle-orm"
 
@@ -25,29 +25,39 @@ export function makeWhatsappOutboundProcessor(getWorker: () => Worker) {
     if (!rec) return { ok: true } // account removed — drop
 
     const accessToken = decryptSecret(rec.accessTokenEncrypted)
-    const res = await fetch(`${META_GRAPH}/${rec.wabaPhoneNumberId}/messages`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({
-        messaging_product: "whatsapp",
-        recipient_type: "individual",
-        to: d.toPhone,
-        type: "text",
-        text: { body: d.text, preview_url: false },
-      }),
-    })
 
-    if (res.status === 429) {
-      const retryAfter = Number(res.headers.get("retry-after") ?? 2)
-      await getWorker().rateLimit(retryAfter * 1000)
-      throw Worker.RateLimitError()
-    }
-    if (!res.ok) {
-      const body = await res.text().catch(() => "")
-      throw new Error(`whatsapp send failed (${res.status}): ${body}`)
+    // A reply over Meta's text limit is rejected outright, so it goes out as
+    // several messages, sequentially to preserve order.
+    //
+    // Unlike the Telegram worker there is no send ledger for WhatsApp, so a
+    // retry after a partial failure re-sends the earlier chunks. That is the
+    // same duplicate exposure a single un-chunked send already has here;
+    // closing it needs a `whatsapp_outbound_sends` table, tracked separately.
+    for (const chunk of chunkText(d.text, META_TEXT_LIMIT)) {
+      const res = await fetch(`${META_GRAPH}/${rec.wabaPhoneNumberId}/messages`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({
+          messaging_product: "whatsapp",
+          recipient_type: "individual",
+          to: d.toPhone,
+          type: "text",
+          text: { body: chunk, preview_url: false },
+        }),
+      })
+
+      if (res.status === 429) {
+        const retryAfter = Number(res.headers.get("retry-after") ?? 2)
+        await getWorker().rateLimit(retryAfter * 1000)
+        throw Worker.RateLimitError()
+      }
+      if (!res.ok) {
+        const body = await res.text().catch(() => "")
+        throw new Error(`whatsapp send failed (${res.status}): ${body}`)
+      }
     }
     return { ok: true }
   }

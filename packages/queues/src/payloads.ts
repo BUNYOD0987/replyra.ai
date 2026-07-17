@@ -21,6 +21,13 @@ export const telegramInboundPayload = z.object({
   chatId: z.string(),
   text: z.string(),
   contactName: z.string().optional(),
+  // Telegram delivers photo/voice/document/... under the same `message` update
+  // we subscribe to. Those arrive as kind "unsupported" (with `mediaKind`
+  // naming the attachment) so the worker can answer with a fallback rather than
+  // dropping the update silently. Defaulted for jobs enqueued before this field
+  // existed.
+  kind: z.enum(["text", "unsupported"]).default("text"),
+  mediaKind: z.string().optional(),
 })
 export type TelegramInboundPayload = z.infer<typeof telegramInboundPayload>
 

@@ -28,18 +28,40 @@ export async function connectBot(
   const username: string = me.result.username
 
   const webhookSecret = generateWebhookSecret()
-  const [row] = await db
-    .insert(schema.telegramBots)
-    .values({
-      workspaceId,
-      agentId,
-      botTokenEncrypted: encryptSecret(token),
-      botUsername: username,
-      webhookSecret,
-      status: "active",
-    })
-    .returning()
 
+  // Reconnecting the same bot reuses its row. Inserting unconditionally piles
+  // up duplicate "active" rows for one bot, and only the last setWebhook wins —
+  // so every earlier row points at a webhook Telegram no longer calls.
+  const [existing] = await db
+    .select()
+    .from(schema.telegramBots)
+    .where(
+      and(
+        eq(schema.telegramBots.workspaceId, workspaceId),
+        eq(schema.telegramBots.botUsername, username),
+      ),
+    )
+    .limit(1)
+
+  const values = {
+    workspaceId,
+    agentId,
+    botTokenEncrypted: encryptSecret(token),
+    botUsername: username,
+    webhookSecret,
+    status: "active",
+  }
+  const [row] = existing
+    ? await db
+        .update(schema.telegramBots)
+        .set(values)
+        .where(eq(schema.telegramBots.id, existing.id))
+        .returning()
+    : await db.insert(schema.telegramBots).values(values).returning()
+
+  // The webhook URL embeds row.id, so the row must exist before this call. If
+  // registration fails the row is a lie — it would show as "active" in the UI
+  // while Telegram delivers nothing — so undo it before surfacing the error.
   const url = `${API_PUBLIC_URL}/telegram/webhook/${row.id}`
   const set = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {
     method: "POST",
@@ -52,7 +74,18 @@ export async function connectBot(
   })
     .then((r) => r.json())
     .catch(() => ({ ok: false }))
-  if (!set.ok) throw new TelegramError("setwebhook_failed")
+  if (!set.ok) {
+    if (existing) {
+      // Pre-existing row: don't delete the user's bot over a failed re-register.
+      await db
+        .update(schema.telegramBots)
+        .set({ status: "error" })
+        .where(eq(schema.telegramBots.id, row.id))
+    } else {
+      await db.delete(schema.telegramBots).where(eq(schema.telegramBots.id, row.id))
+    }
+    throw new TelegramError("setwebhook_failed")
+  }
 
   return row
 }

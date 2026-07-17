@@ -1,6 +1,7 @@
 import { QUEUE, type WhatsappInboundPayload, getQueue } from "@replyra/queues"
 import { Elysia, t } from "elysia"
 import { verifyMetaSignature } from "../../services/meta"
+import { consumeOAuthState, createOAuthState } from "../../services/oauth-state"
 import {
   WhatsappError,
   buildOAuthUrl,
@@ -68,6 +69,7 @@ export const whatsappModule = new Elysia({
             value?: {
               metadata?: { phone_number_id?: string }
               messages?: Array<{
+                id?: string
                 from?: string
                 text?: { body?: string }
                 type?: string
@@ -114,7 +116,17 @@ export const whatsappModule = new Elysia({
               text,
               contactName: nameByWaId.get(fromPhone),
             }
-            await getQueue(QUEUE.whatsappInbound).add("inbound", inbound)
+            // `id` is Meta's per-message id. Meta retries a delivery on any
+            // non-200 or timeout; keying the job on it makes BullMQ drop the
+            // duplicate, so a retry can't produce a second reply or second
+            // bill. Falling back to an add without a jobId (id absent)
+            // preserves at-least-once delivery rather than dropping the
+            // message.
+            await getQueue(QUEUE.whatsappInbound).add(
+              "inbound",
+              inbound,
+              msg.id ? { jobId: `wa:${account.id}:${msg.id}` } : undefined,
+            )
           }
         }
       }
@@ -143,10 +155,13 @@ export const whatsappModule = new Elysia({
     "/accounts",
     async ({ user, body }) => {
       const ws = await requireUserWorkspace(user.id)
-      // state embeds workspaceId AND agentId so the callback can bind the
-      // account to the selected agent. Format: "<wsId>:<agentId>:<nonce>".
-      const agentId = body.agentId ?? ""
-      const state = `${ws.id}:${agentId}:${crypto.randomUUID()}`
+      // state is an opaque one-time nonce; the workspace/agent binding lives
+      // server-side. Never encode workspaceId in the URL — the callback would
+      // have no way to tell a real binding from an attacker-supplied one.
+      const state = await createOAuthState({
+        workspaceId: ws.id,
+        agentId: body.agentId ?? null,
+      })
       const url = buildOAuthUrl(state)
       return { url }
     },
@@ -159,11 +174,18 @@ export const whatsappModule = new Elysia({
     async ({ query, set }) => {
       const code = query.code
       const state = query.state ?? ""
-      const [workspaceId, agentId] = state.split(":")
-      if (!code || !workspaceId) {
+      if (!code || !state) {
         set.status = 400
         return { error: "missing_code_or_state" }
       }
+      // Resolve the binding from the server-side store. A forged or replayed
+      // state resolves to null and is rejected before any token exchange.
+      const bound = await consumeOAuthState(state)
+      if (!bound) {
+        set.status = 400
+        return { error: "invalid_state" }
+      }
+      const { workspaceId, agentId } = bound
       try {
         const { accessToken } = await exchangeCodeForToken(code)
         const phones = await listPhoneNumbers(accessToken)
@@ -175,7 +197,7 @@ export const whatsappModule = new Elysia({
         const p = phones[0]
         await connectAccount(
           workspaceId,
-          agentId || null,
+          agentId,
           p.phoneNumberId,
           p.displayNumber,
           p.wabaId,

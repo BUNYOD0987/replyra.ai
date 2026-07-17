@@ -11,6 +11,7 @@ import {
   listPagesWithInstagram,
 } from "../../services/instagram"
 import { verifyMetaSignature } from "../../services/meta"
+import { consumeOAuthState, createOAuthState } from "../../services/oauth-state"
 import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
 
@@ -73,6 +74,9 @@ export const instagramModule = new Elysia({
           const recipientId = ev.recipient?.id
           const senderId = ev.sender?.id
           if (!text || !recipientId || !senderId) continue
+          // Echoes are our own outbound messages coming back; replying to them
+          // would loop the agent against itself.
+          if (ev.message?.is_echo) continue
 
           const account = await getAccountByIgUserId(recipientId)
           if (!account || !account.agentId) continue
@@ -85,7 +89,17 @@ export const instagramModule = new Elysia({
             text,
             senderName: undefined,
           }
-          await getQueue(QUEUE.instagramInbound).add("inbound", inbound)
+          // `mid` is Meta's per-message id. Meta retries a delivery on any
+          // non-200 or timeout; keying the job on mid makes BullMQ drop the
+          // duplicate, so a retry can't produce a second reply or second bill.
+          // Falling back to an add without a jobId (mid absent) preserves
+          // at-least-once delivery rather than dropping the message.
+          const mid = ev.message?.mid
+          await getQueue(QUEUE.instagramInbound).add(
+            "inbound",
+            inbound,
+            mid ? { jobId: `ig:${account.id}:${mid}` } : undefined,
+          )
         }
       }
       return { received: true }
@@ -113,10 +127,13 @@ export const instagramModule = new Elysia({
     "/accounts",
     async ({ user, body }) => {
       const ws = await requireUserWorkspace(user.id)
-      // state embeds workspaceId AND agentId so the callback can bind the
-      // account to the selected agent. Format: "<wsId>:<agentId>:<nonce>".
-      const agentId = body.agentId ?? ""
-      const state = `${ws.id}:${agentId}:${crypto.randomUUID()}`
+      // state is an opaque one-time nonce; the workspace/agent binding lives
+      // server-side. Never encode workspaceId in the URL — the callback would
+      // have no way to tell a real binding from an attacker-supplied one.
+      const state = await createOAuthState({
+        workspaceId: ws.id,
+        agentId: body.agentId ?? null,
+      })
       const url = buildOAuthUrl(ws.id, state)
       return { url }
     },
@@ -131,11 +148,18 @@ export const instagramModule = new Elysia({
     async ({ query, set }) => {
       const code = query.code
       const state = query.state ?? ""
-      const [workspaceId, agentId] = state.split(":")
-      if (!code || !workspaceId) {
+      if (!code || !state) {
         set.status = 400
         return { error: "missing_code_or_state" }
       }
+      // Resolve the binding from the server-side store. A forged or replayed
+      // state resolves to null and is rejected before any token exchange.
+      const bound = await consumeOAuthState(state)
+      if (!bound) {
+        set.status = 400
+        return { error: "invalid_state" }
+      }
+      const { workspaceId, agentId } = bound
       try {
         const { accessToken } = await exchangeCodeForToken(code)
         const pages = await listPagesWithInstagram(accessToken)
@@ -146,7 +170,7 @@ export const instagramModule = new Elysia({
         const p = pages[0]
         await connectAccount(
           workspaceId,
-          agentId || null,
+          agentId,
           p.pageAccessToken,
           p.pageId,
           p.igUserId,
@@ -188,5 +212,5 @@ export const instagramModule = new Elysia({
 type MetaMessagingEvent = {
   sender?: { id: string }
   recipient?: { id: string }
-  message?: { text?: string }
+  message?: { text?: string; mid?: string; is_echo?: boolean }
 }

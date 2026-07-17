@@ -1,6 +1,6 @@
 # STATUS — Replyra.AI (better-than-zowy-ai)
 
-> Точка входа для продолжения работы. Обновлено: 2026-07-10.
+> Точка входа для продолжения работы. Обновлено: 2026-07-17.
 > Мастер-план: `PLAN_V2.md`. Детальные планы фаз + журналы решений: `docs/plans/2026-07-0X-phase-N.md` (§8 в каждом — что и почему отклонили).
 
 ## Где мы сейчас
@@ -13,15 +13,36 @@
 | 3 `packages/ai` + чат | ✅ | ToolLoopAgent, стриминг `/chat`, Playground (проверено вживую) |
 | Next 16 upgrade | ✅ | next 16.2.10 + React 19.2, middleware→proxy |
 | 4 `apps/queue` | ✅ | BullMQ worker (Node), Bull Board `/admin/queues`, graceful shutdown |
-| 5 Telegram | ✅ | webhook (secret+botInfo), inbound→генерация→outbound, AES-256-GCM токены, UI |
+| 5 Telegram | ✅ | webhook (secret+botInfo), inbound→генерация→outbound, AES-256-GCM токены, UI. Только текст: медиа получает fallback-ответ, кнопок/команд/групп нет |
+| **5e Voice (Vapi)** | 🟡 **код готов, нужен ключ** | `services/voice.ts` + `modules/voice`, схема `voice_calls`, UI звонков + VoiceWidget. Без `VAPI_API_KEY` всё возвращает stub |
 | 6 Knowledge (RAG) | ✅ | ингестия (text/url/file+PDF), pgvector retrieval, searchKnowledge tool (проверено вживую), SSRF-гард |
 | 7 Биллинг | ✅ | Click + Payme вебхуки (mock/sandbox), тарифы (`packages/shared/plans.ts`), квоты, checkout UI |
-| **5b Instagram** | 🟡 **код готов, ждёт App Review** | Meta Graph API, OAuth-флоу, webhook (HMAC-SHA256), очереди, воркеры, UI |
-| **5c WhatsApp** | 🟡 **код готов, ждёт App Review** | WhatsApp Cloud API, OAuth, webhook, Send API, воркеры, UI. Общий `services/meta.ts` (HMAC) для IG+WA |
+| **5b Instagram** | 🟡 **текстовый DM готов, ждёт App Review** | Meta Graph API, OAuth-флоу, webhook (HMAC-SHA256), очереди, воркеры, UI. Только текстовый DM: сторис/комментарии/медиа/24h-окно не реализованы |
+| **5c WhatsApp** | 🟡 **текстовый DM готов, ждёт App Review** | WhatsApp Cloud API, OAuth, webhook, Send API, воркеры, UI. Общий `services/meta.ts` (HMAC) для IG+WA. Шаблонов нет → бизнес не может инициировать диалог |
 | **5d Bitrix24 CRM** | ✅ **код готов** | Webhook-based (нет OAuth/Review), авто-создание лидов из всех каналов, CRM Kanban, crmLeadId идемпотентность |
 | **8 Prod hardening** | ⬜ **следующая** | деплой, S3, мониторинг |
 
 Все фазы 0–7 запушены в `origin/main` (`BUNYOD0987/better-than-zowy-ai`).
+
+## Аудит каналов (2026-07-17)
+
+Починено в этой ветке:
+
+- **OAuth CSRF в IG + WA** — `state` генерировался, но не проверялся: колбэк доверял `workspaceId` из URL, что позволяло привязать чужой аккаунт в произвольный workspace. Теперь `state` — непрозрачный одноразовый nonce, привязка лежит в Redis (`services/oauth-state.ts`), колбэк вообще не читает workspace из URL.
+- **Meta-переменные в `render.yaml`** — их не было ни одной, на проде IG/WA не поднялись бы независимо от App Review. Плюс `WHATSAPP_OAUTH_REDIRECT_URL` не был описан в `.env.example` (молча падал на localhost).
+- **Идемпотентность вебхуков** — TG (`update_id`), IG (`mid`), WA (`id`). Ретрай провайдера больше не создаёт второй AI-ответ и второе списание квоты. Добавлен фильтр `is_echo` для IG.
+- **Немедиа-сообщения в TG** — раньше `allowed_updates:["message"]` доставлял фото/голос, а `on("message:text")` их не ловил: вебхук отвечал 200, клиент получал тишину. Теперь catch-all → fallback-ответ без вызова AI.
+- **Длинные ответы** — нарезка (TG 4096, Meta 1000) в `packages/shared/src/chunk.ts`. Раньше >4096 → GrammyError 400 → 5 ретраев → потеря.
+- **Реконнект** — IG `onConflictDoUpdate` вместо голого insert; TG переиспользует строку и откатывает её при провале `setWebhook` (раньше оставалась «active» без вебхука).
+- **UI** — TelegramConnect различает `invalid_token` / `setwebhook_failed` / `connect_failed` вместо одного «токен неверный».
+
+Осталось открытым:
+
+- Нет send-ledger для IG/WA → ретрай после частичной отправки повторит ранние чанки (нужны таблицы `instagram_outbound_sends` / `whatsapp_outbound_sends`).
+- Нет `expiresAt` и refresh-джобы для IG-токенов (~60 дней) → аккаунт тихо отваливается.
+- Не реализовано: кнопки/inline-клавиатуры, команды, typing, `parse_mode`, группы, сторис/комментарии→DM, 24h-окно и WA-шаблоны.
+- 1С / МойСклад / Billz — интеграций нет (у Zowy заявлены).
+- `apps/queue`: 3 теста падают в общем прогоне из-за коллизии глобальных `mock.module("@replyra/db")` между файлами (по отдельности проходят). Проблема была до этой ветки.
 
 **Фаза 7 (биллинг) — mock/sandbox:** state-machine платежей + идемпотентность + подписи готовы к проду, но реальных мерчант-ключей Click/Payme нет. Тест-креды в `.env` (`CLICK_SECRET_KEY`, `PAYME_KEY` и др.). Живой sandbox-цикл — когда будут ключи от Click/Payme.
 

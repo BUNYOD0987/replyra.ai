@@ -25,6 +25,17 @@ services:
         sync: false  # set to the Render URL after first deploy
       - key: API_PUBLIC_URL
         sync: false
+      # Meta (Instagram + WhatsApp) — one Facebook App backs both channels.
+      - key: FB_APP_ID
+        sync: false
+      - key: FB_APP_SECRET
+        sync: false
+      - key: META_VERIFY_TOKEN
+        sync: false  # must match the verify token in the FB webhook dashboard
+      - key: IG_OAUTH_REDIRECT_URL
+        sync: false  # <API_URL>/instagram/oauth/callback
+      - key: WHATSAPP_OAUTH_REDIRECT_URL
+        sync: false  # <API_URL>/whatsapp/oauth/callback
       - key: ADMIN_EMAILS
         value: bunyod@replyra.ai
       - key: NODE_ENV
