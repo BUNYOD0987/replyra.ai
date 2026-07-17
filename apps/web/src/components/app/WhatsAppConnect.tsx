@@ -2,6 +2,7 @@
 
 import { api } from "@/lib/api"
 import { Loader2, MessageCircle, Trash2 } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 
 type Account = {
@@ -20,6 +21,7 @@ type Agent = { id: string; name: string }
  * Here we only request the authorize URL + list/remove connected numbers.
  */
 export default function WhatsAppConnect() {
+  const t = useTranslations("connect.whatsapp")
   const [agentId, setAgentId] = useState("")
   const [agents, setAgents] = useState<Agent[]>([])
   const [accounts, setAccounts] = useState<Account[]>([])
@@ -67,10 +69,8 @@ export default function WhatsAppConnect() {
           <MessageCircle className="h-5 w-5" strokeWidth={1.5} />
         </div>
         <div>
-          <h3 className="font-semibold text-foreground">WhatsApp Business</h3>
-          <p className="text-xs text-muted-foreground">
-            WhatsApp biznes raqamingizni agentga ulang (Facebook orqali).
-          </p>
+          <h3 className="font-semibold text-foreground">{t("title")}</h3>
+          <p className="text-xs text-muted-foreground">{t("desc")}</p>
         </div>
       </div>
 
@@ -80,7 +80,7 @@ export default function WhatsAppConnect() {
           onChange={(e) => setAgentId(e.target.value)}
           className="flex-1 h-10 rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 cursor-pointer"
         >
-          <option value="">Agent tanlang…</option>
+          <option value="">{t("agentPh")}</option>
           {agents.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
@@ -94,7 +94,7 @@ export default function WhatsAppConnect() {
           className="h-10 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all duration-300 hover:bg-primary/90 active:scale-[0.97] disabled:opacity-40 flex items-center gap-2"
         >
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          WhatsApp ulash
+          {t("submit")}
         </button>
       </div>
 
@@ -105,9 +105,7 @@ export default function WhatsAppConnect() {
       )}
 
       <div className="space-y-2">
-        {accounts.length === 0 && (
-          <p className="text-xs text-muted-foreground">Ulangan WhatsApp raqamlar yo'q.</p>
-        )}
+        {accounts.length === 0 && <p className="text-xs text-muted-foreground">{t("empty")}</p>}
         {accounts.map((acc) => (
           <div
             key={acc.id}

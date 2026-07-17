@@ -376,38 +376,38 @@
   "integrationsB": {
     "title": "Integratsiyalar",
     "subtitle": "Kanallarni ulang — bir bot, barcha platformalar",
-    "connect": "Ulash",
-    "connected": "Ulangan",
-    "configure": "Sozlash",
     "channels": {
       "telegram": {
         "name": "Telegram",
-        "desc": "Bot tokeni orqali ulang"
+        "desc": "@BotFather bot tokeni orqali. Hozircha faqat matn."
       },
       "whatsapp": {
-        "name": "WhatsApp",
-        "desc": "WhatsApp Business API"
+        "name": "WhatsApp Business",
+        "desc": "Kod tayyor. Haqiqiy xabarlar — Meta ruxsatidan keyin."
       },
       "instagram": {
-        "name": "Instagram",
-        "desc": "Direct xabarlar"
+        "name": "Instagram Direct",
+        "desc": "Kod tayyor. Haqiqiy xabarlar — Meta ruxsatidan keyin."
       },
       "bitrix24": {
         "name": "Bitrix24 CRM",
-        "desc": "Avtomatik lider yaratish"
-      },
-      "messenger": {
-        "name": "Messenger",
-        "desc": "Facebook sahifangiz"
+        "desc": "Barcha kanallardan avtomatik lid yaratish."
       },
       "widget": {
         "name": "Sayt vidjeti",
-        "desc": "Embed kod bilan"
+        "desc": "Saytingizdagi chat. Hali amalga oshirilmagan."
       },
       "api": {
         "name": "REST API",
-        "desc": "Maxsus integratsiya uchun"
+        "desc": "O'z integratsiyangiz uchun kalitlar va webhook'lar. Hali yo'q."
       }
+    },
+    "statusTitle": "Kanallar holati",
+    "statusSubtitle": "Bugun nima ishlaydi va nima hali yo'q — bo'yamasdan.",
+    "status": {
+      "live": "Ishlayapti",
+      "review": "Meta tekshiruvini kutmoqda",
+      "wip": "Ishlanmoqda"
     }
   },
   "analyticsB": {
@@ -551,7 +551,7 @@
     "hero": {
       "title1": "Mijozlarga o'zbekcha",
       "title2": "javob beramiz. Darhol.",
-      "sub": "Replyra Telegram va saytda yozishmalarni olib boradi — o'zbek, rus va ingliz tillarida. Kecha-kunduz, biznesingiz bilimlar bazasi asosida. Instagram — tez orada.",
+      "sub": "Replyra Telegram'da yozishmalarni olib boradi — o'zbek, rus va ingliz tillarida. Kecha-kunduz, biznesingiz bilimlar bazasi asosida. Instagram va sayt vidjeti — tez orada.",
       "ctaPrimary": "Bepul boshlash",
       "ctaSecondary": "Narxlarni ko'rish",
       "chatUserMeta": "Mijoz · 21:47",
@@ -571,13 +571,13 @@
       },
       "delivery": {
         "title": "Ovqat va kuryer xizmatlari",
-        "desc": "Buyurtma qabul qilish va kuryerni kuzatish chatning o‘zida.",
-        "chip": "Kuryer 12 daqiqada yetib boradi. Kuzatish havolasi →"
+        "desc": "Buyurtma holati, yetkazish hududi va muddati — bilimlar bazangizdan.",
+        "chip": "Toshkent bo'ylab yetkazib berish — 1–2 kun, 25 000 so'mdan."
       },
       "services": {
         "title": "Klinikalar, salonlar, ta’lim",
-        "desc": "Yozilish, ko‘chirish, eslatmalar. Kalendar o‘zi to‘ladi.",
-        "chip": "Ertaga 11:30 bo‘sh. Yozib qo‘yaymi?"
+        "desc": "Jadval, narxlar, manzil va yozilish shartlari — agent javob beradi, siz yozasiz.",
+        "chip": "Ertaga 9:00 dan 18:00 gacha ishlaymiz. Manzil: Chilonzor, Bunyodkor 12."
       }
     },
     "how": {
@@ -609,6 +609,45 @@
       "title": "Mijozlaringiz allaqachon yozmoqda. Replyra javob bersin",
       "sub": "15 daqiqada ishga tushirish. Karta kerak emas, istalgan payt bekor qilish.",
       "button": "Bepul boshlash"
+    }
+  },
+  "connect": {
+    "telegram": {
+      "title": "Telegram bot",
+      "desc": "Bot tokenini @BotFather'dan oling va agentga ulang.",
+      "tokenPh": "Bot token (123456:ABC-...)",
+      "agentPh": "Agent tanlang…",
+      "submit": "Ulash",
+      "empty": "Ulangan botlar yo'q.",
+      "remove": "O'chirish",
+      "errInvalidToken": "Token noto'g'ri. @BotFather'dan tekshirib, qayta nusxalang.",
+      "errWebhook": "Token to'g'ri, lekin Telegram webhook'ni qabul qilmadi. Server manzili HTTPS orqali ochiq ekanini tekshiring.",
+      "errConnect": "Botni ulab bo'lmadi. Qayta urinib ko'ring.",
+      "errDelete": "Botni o'chirib bo'lmadi. Qayta urinib ko'ring."
+    },
+    "instagram": {
+      "title": "Instagram Direct",
+      "desc": "Instagram biznes akkountingizni Facebook orqali ulang.",
+      "agentPh": "Agent tanlang…",
+      "submit": "Instagram ulash",
+      "empty": "Ulangan Instagram akkountlar yo'q.",
+      "err": "Ulab bo'lmadi. Facebook sahifasiga bog'langan Instagram biznes akkount kerak."
+    },
+    "whatsapp": {
+      "title": "WhatsApp Business",
+      "desc": "WhatsApp biznes raqamingizni Facebook orqali ulang.",
+      "agentPh": "Agent tanlang…",
+      "submit": "WhatsApp ulash",
+      "empty": "Ulangan WhatsApp raqamlar yo'q.",
+      "err": "Ulab bo'lmadi. Raqam WhatsApp Business'da ro'yxatdan o'tganini tekshiring."
+    },
+    "bitrix24": {
+      "title": "Bitrix24 CRM",
+      "desc": "Har bir yangi mijoz avtomatik Bitrix24 CRM ga lid sifatida qo'shiladi.",
+      "urlPh": "https://xxx.bitrix24.ru/rest/1/CODE/",
+      "submit": "Ulash",
+      "empty": "Bitrix24 ulanmagan.",
+      "err": "Ulab bo'lmadi. Kiruvchi webhook manzilini tekshiring."
     }
   }
 }
