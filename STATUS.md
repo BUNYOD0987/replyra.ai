@@ -17,8 +17,8 @@
 | **5e Voice (Vapi)** | 🟡 **код готов, нужен ключ** | `services/voice.ts` + `modules/voice`, схема `voice_calls`, UI звонков + VoiceWidget. Без `VAPI_API_KEY` всё возвращает stub |
 | 6 Knowledge (RAG) | ✅ | ингестия (text/url/file+PDF), pgvector retrieval, searchKnowledge tool (проверено вживую), SSRF-гард |
 | 7 Биллинг | ✅ | Click + Payme вебхуки (mock/sandbox), тарифы (`packages/shared/plans.ts`), квоты, checkout UI |
-| **5b Instagram** | 🟡 **текстовый DM готов, ждёт App Review** | Meta Graph API, OAuth-флоу, webhook (HMAC-SHA256), очереди, воркеры, UI. Только текстовый DM: сторис/комментарии/медиа/24h-окно не реализованы |
-| **5c WhatsApp** | 🟡 **текстовый DM готов, ждёт App Review** | WhatsApp Cloud API, OAuth, webhook, Send API, воркеры, UI. Общий `services/meta.ts` (HMAC) для IG+WA. Шаблонов нет → бизнес не может инициировать диалог |
+| **5b Instagram** | 🟡 **текстовый DM готов, Facebook App не создан** | Meta Graph API, OAuth-флоу, webhook (HMAC-SHA256), очереди, воркеры, UI. Только текстовый DM: сторис/комментарии/медиа/24h-окно не реализованы |
+| **5c WhatsApp** | 🟡 **текстовый DM готов, Facebook App не создан** | WhatsApp Cloud API, OAuth, webhook, Send API, воркеры, UI. Общий `services/meta.ts` (HMAC) для IG+WA. Шаблонов нет → бизнес не может инициировать диалог |
 | **5d Bitrix24 CRM** | ✅ **код готов** | Webhook-based (нет OAuth/Review), авто-создание лидов из всех каналов, CRM Kanban, crmLeadId идемпотентность |
 | **8 Prod hardening** | ⬜ **следующая** | деплой, S3, мониторинг |
 
@@ -36,6 +36,8 @@
 - **Реконнект** — IG `onConflictDoUpdate` вместо голого insert; TG переиспользует строку и откатывает её при провале `setWebhook` (раньше оставалась «active» без вебхука).
 - **UI** — TelegramConnect различает `invalid_token` / `setwebhook_failed` / `connect_failed` вместо одного «токен неверный».
 
+Проверено 2026-07-17: `FB_APP_ID`, `FB_APP_SECRET`, `META_VERIFY_TOKEN` — **пустые**. Facebook App не зарегистрирован, заявка в App Review **не подавалась**. Формулировка «ждёт App Review» вводила в заблуждение: ждать нечего, пока не создан App. Порядок: создать Facebook App → заполнить креды → Business Verification → App Review на `instagram_manage_messages` / `whatsapp_business_messaging`.
+
 Осталось открытым:
 
 - Нет send-ledger для IG/WA → ретрай после частичной отправки повторит ранние чанки (нужны таблицы `instagram_outbound_sends` / `whatsapp_outbound_sends`).
@@ -46,7 +48,7 @@
 
 **Фаза 7 (биллинг) — mock/sandbox:** state-machine платежей + идемпотентность + подписи готовы к проду, но реальных мерчант-ключей Click/Payme нет. Тест-креды в `.env` (`CLICK_SECRET_KEY`, `PAYME_KEY` и др.). Живой sandbox-цикл — когда будут ключи от Click/Payme.
 
-**Фаза 5b (Instagram) — код готов, ждёт внешнего App Review у Meta:** полный пайплайн (OAuth → encrypted Page token → webhook с HMAC-SHA256 подписью → очередь `instagram-inbound` → AI+RAG → очередь `instagram-outbound` → Send API) реализован и проходит type-check. Реальные DM от пользователей придут только после регистрации Facebook App + App Review (доступ к `instagram_manage_messages`). До этого работает в режиме тестеров App (dev). Креды в `.env`: `FB_APP_ID`, `FB_APP_SECRET`, `IG_OAUTH_REDIRECT_URL`.
+**Фаза 5b (Instagram) — код готов, Facebook App ещё не зарегистрирован:** полный пайплайн (OAuth → encrypted Page token → webhook с HMAC-SHA256 подписью → очередь `instagram-inbound` → AI+RAG → очередь `instagram-outbound` → Send API) реализован и проходит type-check. Реальные DM от пользователей придут только после регистрации Facebook App + App Review (доступ к `instagram_manage_messages`). До этого работает в режиме тестеров App (dev). Креды в `.env`: `FB_APP_ID`, `FB_APP_SECRET`, `IG_OAUTH_REDIRECT_URL`.
 
 Все фазы 0–7 запушены в `origin/main` (`BUNYOD0987/better-than-zowy-ai`).
 
