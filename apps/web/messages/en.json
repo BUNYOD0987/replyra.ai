@@ -376,38 +376,38 @@
   "integrationsB": {
     "title": "Integrations",
     "subtitle": "Connect channels — one bot, all platforms",
-    "connect": "Connect",
-    "connected": "Connected",
-    "configure": "Configure",
     "channels": {
       "telegram": {
         "name": "Telegram",
-        "desc": "Connect via bot token"
+        "desc": "Via a bot token from @BotFather. Text only for now."
       },
       "whatsapp": {
-        "name": "WhatsApp",
-        "desc": "WhatsApp Business API"
+        "name": "WhatsApp Business",
+        "desc": "Code ready. Real messages once Meta approves."
       },
       "instagram": {
-        "name": "Instagram",
-        "desc": "Direct messages"
+        "name": "Instagram Direct",
+        "desc": "Code ready. Real messages once Meta approves."
       },
       "bitrix24": {
         "name": "Bitrix24 CRM",
-        "desc": "Automatic lead creation"
-      },
-      "messenger": {
-        "name": "Messenger",
-        "desc": "Your Facebook page"
+        "desc": "Auto-creates leads from every channel."
       },
       "widget": {
-        "name": "Website widget",
-        "desc": "With embed code"
+        "name": "Site widget",
+        "desc": "Chat on your own site. Not built yet."
       },
       "api": {
         "name": "REST API",
-        "desc": "For custom integration"
+        "desc": "Keys and webhooks for your own integration. Not built yet."
       }
+    },
+    "statusTitle": "Channel status",
+    "statusSubtitle": "What works today and what doesn't — no dressing up.",
+    "status": {
+      "live": "Live",
+      "review": "Awaiting Meta review",
+      "wip": "In development"
     }
   },
   "analyticsB": {
@@ -551,7 +551,7 @@
     "hero": {
       "title1": "We answer customers",
       "title2": "in Uzbek. Instantly.",
-      "sub": "Replyra handles chat on Telegram and your site — in Uzbek, Russian and English. Around the clock, from your business's knowledge base. Instagram coming soon.",
+      "sub": "Replyra handles chat on Telegram — in Uzbek, Russian and English. Around the clock, from your business's knowledge base. Instagram and the site widget are coming soon.",
       "ctaPrimary": "Start for free",
       "ctaSecondary": "See pricing",
       "chatUserMeta": "Customer · 21:47",
@@ -571,13 +571,13 @@
       },
       "delivery": {
         "title": "Food and courier services",
-        "desc": "Order intake and courier tracking right in the chat.",
-        "chip": "Courier arrives in 12 minutes. Tracking link →"
+        "desc": "Order status, delivery zones and timing — straight from your knowledge base.",
+        "chip": "Delivery across Tashkent — 1–2 days, from 25,000 UZS."
       },
       "services": {
         "title": "Clinics, salons, education",
-        "desc": "Booking, rescheduling, reminders. The calendar fills itself.",
-        "chip": "Ertaga 11:30 bo‘sh. Yozib qo‘yaymi?"
+        "desc": "Hours, prices, address and booking terms — the agent answers, you book.",
+        "chip": "Ertaga 9:00 dan 18:00 gacha ishlaymiz. Manzil: Chilonzor, Bunyodkor 12."
       }
     },
     "how": {
@@ -609,6 +609,45 @@
       "title": "Your customers are already texting. Let Replyra answer",
       "sub": "Launch in 15 minutes. No card needed, cancel anytime.",
       "button": "Start for free"
+    }
+  },
+  "connect": {
+    "telegram": {
+      "title": "Telegram bot",
+      "desc": "Get a bot token from @BotFather and connect it to an agent.",
+      "tokenPh": "Bot token (123456:ABC-...)",
+      "agentPh": "Choose an agent…",
+      "submit": "Connect",
+      "empty": "No bots connected.",
+      "remove": "Remove",
+      "errInvalidToken": "That token is wrong. Check it with @BotFather and copy it again.",
+      "errWebhook": "Token is valid, but Telegram rejected the webhook. Make sure your server is reachable over HTTPS, then retry.",
+      "errConnect": "Could not connect the bot. Please try again.",
+      "errDelete": "Could not remove the bot. Please try again."
+    },
+    "instagram": {
+      "title": "Instagram Direct",
+      "desc": "Connect your Instagram business account via Facebook.",
+      "agentPh": "Choose an agent…",
+      "submit": "Connect Instagram",
+      "empty": "No Instagram accounts connected.",
+      "err": "Could not connect. You need an Instagram business account linked to a Facebook Page."
+    },
+    "whatsapp": {
+      "title": "WhatsApp Business",
+      "desc": "Connect your WhatsApp business number via Facebook.",
+      "agentPh": "Choose an agent…",
+      "submit": "Connect WhatsApp",
+      "empty": "No WhatsApp numbers connected.",
+      "err": "Could not connect. Check that the number is registered with WhatsApp Business."
+    },
+    "bitrix24": {
+      "title": "Bitrix24 CRM",
+      "desc": "Every new customer is added to Bitrix24 as a lead automatically.",
+      "urlPh": "https://xxx.bitrix24.ru/rest/1/CODE/",
+      "submit": "Connect",
+      "empty": "Bitrix24 is not connected.",
+      "err": "Could not connect. Check the inbound webhook URL."
     }
   }
 }

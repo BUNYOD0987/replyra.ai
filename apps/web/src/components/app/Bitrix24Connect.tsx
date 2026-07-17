@@ -2,6 +2,7 @@
 
 import { api } from "@/lib/api"
 import { Link2, Loader2, Trash2 } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 
 type Connection = {
@@ -17,6 +18,7 @@ type Connection = {
  * encrypted. No OAuth, no App Review.
  */
 export default function Bitrix24Connect() {
+  const t = useTranslations("connect.bitrix24")
   const [webhookUrl, setWebhookUrl] = useState("")
   const [connection, setConnection] = useState<Connection | null>(null)
   const [loading, setLoading] = useState(false)
@@ -64,10 +66,8 @@ export default function Bitrix24Connect() {
           <Link2 className="h-5 w-5" strokeWidth={1.5} />
         </div>
         <div>
-          <h3 className="font-semibold text-foreground">Bitrix24 CRM</h3>
-          <p className="text-xs text-muted-foreground">
-            Har bir yangi mijoz avtomatik Bitrix24 CRM ga lider sifatida qo'shiladi.
-          </p>
+          <h3 className="font-semibold text-foreground">{t("title")}</h3>
+          <p className="text-xs text-muted-foreground">{t("desc")}</p>
         </div>
       </div>
 
@@ -91,7 +91,7 @@ export default function Bitrix24Connect() {
           <input
             value={webhookUrl}
             onChange={(e) => setWebhookUrl(e.target.value)}
-            placeholder="https://xxx.bitrix24.ru/rest/1/CODE/"
+            placeholder={t("urlPh")}
             className="flex-1 h-10 rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 focus:ring-[3px] focus:ring-primary/20 focus:bg-accent"
           />
           <button
@@ -100,7 +100,7 @@ export default function Bitrix24Connect() {
             className="h-10 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all duration-300 hover:bg-primary/90 active:scale-[0.97] disabled:opacity-40 flex items-center gap-2"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            Ulash
+            {t("submit")}
           </button>
         </form>
       )}

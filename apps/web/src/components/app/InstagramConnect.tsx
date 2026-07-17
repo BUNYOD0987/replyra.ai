@@ -2,6 +2,7 @@
 
 import { api } from "@/lib/api"
 import { Instagram, Loader2, Trash2 } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 
 type Account = {
@@ -21,6 +22,7 @@ type Agent = { id: string; name: string }
  * authorize URL and redirect, and (2) list/remove connected accounts.
  */
 export default function InstagramConnect() {
+  const t = useTranslations("connect.instagram")
   const [agentId, setAgentId] = useState("")
   const [agents, setAgents] = useState<Agent[]>([])
   const [accounts, setAccounts] = useState<Account[]>([])
@@ -71,10 +73,8 @@ export default function InstagramConnect() {
           <Instagram className="h-5 w-5" strokeWidth={1.5} />
         </div>
         <div>
-          <h3 className="font-semibold text-foreground">Instagram Direct</h3>
-          <p className="text-xs text-muted-foreground">
-            Instagram biznes akkountingizni agentga ulang (Facebook orqali).
-          </p>
+          <h3 className="font-semibold text-foreground">{t("title")}</h3>
+          <p className="text-xs text-muted-foreground">{t("desc")}</p>
         </div>
       </div>
 
@@ -84,7 +84,7 @@ export default function InstagramConnect() {
           onChange={(e) => setAgentId(e.target.value)}
           className="flex-1 h-10 rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 cursor-pointer"
         >
-          <option value="">Agent tanlang…</option>
+          <option value="">{t("agentPh")}</option>
           {agents.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
@@ -98,7 +98,7 @@ export default function InstagramConnect() {
           className="h-10 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all duration-300 hover:bg-primary/90 active:scale-[0.97] disabled:opacity-40 flex items-center gap-2"
         >
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          Instagram ulash
+          {t("submit")}
         </button>
       </div>
 
@@ -109,9 +109,7 @@ export default function InstagramConnect() {
       )}
 
       <div className="space-y-2">
-        {accounts.length === 0 && (
-          <p className="text-xs text-muted-foreground">Ulangan Instagram akkountlar yo'q.</p>
-        )}
+        {accounts.length === 0 && <p className="text-xs text-muted-foreground">{t("empty")}</p>}
         {accounts.map((acc) => (
           <div
             key={acc.id}
