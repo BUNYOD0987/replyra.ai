@@ -11,6 +11,19 @@ jobs:
     name: Lint, type-check, build
     runs-on: ubuntu-latest
 
+    # packages/queues has a real integration test (closeQueues quits the shared
+    # BullMQ connection) — it needs an actual Redis, not a mock.
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
     env:
       # Dummy values — Next.js needs these present at build time to collect
       # page data for API routes that read process.env at module load. Real
@@ -19,6 +32,7 @@ jobs:
       DIRECT_URL: postgresql://dummy:dummy@localhost:5432/dummy
       SESSION_COOKIE_NAME: replyra_session
       SESSION_MAX_AGE_DAYS: "30"
+      REDIS_URL: redis://localhost:6379
 
     steps:
       - name: Checkout
