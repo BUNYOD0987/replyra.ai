@@ -50,3 +50,8 @@ next-env.d.ts
 # Local knowledge-source files (dev)
 .data/
 .env*
+
+# Local-only: unrelated project parked in this worktree + agent tooling artifacts
+myApp/
+.agents/
+skills-lock.json
