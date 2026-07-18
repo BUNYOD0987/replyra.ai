@@ -49,12 +49,16 @@ function trend(days: number): { label: string; count: number }[] {
   })
 }
 
-function spark(seed: number): { i: number; v: number }[] {
-  return Array.from({ length: 12 }, (_, i) => ({
-    i,
-    v: 20 + i * 2 + Math.sin((i + seed) * 0.9) * 6 + noise(i + seed) * 5,
-  }))
+function spark(seed: number, descending = false): { i: number; v: number }[] {
+  return Array.from({ length: 12 }, (_, i) => {
+    const j = descending ? 11 - i : i
+    return { i, v: 20 + j * 2 + Math.sin((j + seed) * 0.9) * 6 + noise(j + seed) * 5 }
+  })
 }
+
+// Absolute total the channel ring splits — anchors the donut in a real number,
+// not the tautological 100% sum of its own shares. Matches the chats KPI.
+const TOTAL_CHATS = "2 481"
 
 const CHANNELS = [
   { name: "Telegram", value: 62, color: "var(--chart-2)" },
@@ -71,8 +75,16 @@ const tooltipStyle = {
   boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
 } as const
 
-function Sparkline({ seed, id }: { seed: number; id: string }) {
-  const data = useMemo(() => spark(seed), [seed])
+function Sparkline({
+  seed,
+  id,
+  descending = false,
+}: {
+  seed: number
+  id: string
+  descending?: boolean
+}) {
+  const data = useMemo(() => spark(seed, descending), [seed, descending])
   return (
     <ResponsiveContainer width="100%" height={40}>
       <AreaChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
@@ -99,17 +111,23 @@ function KpiTile({
   label,
   value,
   delta,
-  up = true,
+  direction = "up",
+  positive = true,
   seed,
   id,
 }: {
   label: string
   value: string
   delta: string
-  up?: boolean
+  /** Arrow + sparkline slope. */
+  direction?: "up" | "down"
+  /** Colour of the delta — decoupled from direction so a *falling* cost can
+   *  read as green (good) rather than red. */
+  positive?: boolean
   seed: number
   id: string
 }) {
+  const down = direction === "down"
   return (
     <div className="rounded-2xl border bg-card shadow-xs p-5 transition-transform duration-300 hover:-translate-y-0.5">
       <span className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</span>
@@ -121,14 +139,14 @@ function KpiTile({
           <div
             className={cn(
               "mt-1 flex items-center gap-1 text-xs",
-              up ? "text-success" : "text-destructive",
+              positive ? "text-success" : "text-destructive",
             )}
           >
-            {up ? "▲" : "▼"} {delta}
+            {down ? "▼" : "▲"} {delta}
           </div>
         </div>
         <div className="w-24 shrink-0">
-          <Sparkline seed={seed} id={id} />
+          <Sparkline seed={seed} id={id} descending={down} />
         </div>
       </div>
     </div>
@@ -139,7 +157,6 @@ export default function AnalyticsCharts() {
   const t = useTranslations("analyticsB")
   const [range, setRange] = useState<Range>(30)
   const data = useMemo(() => trend(range), [range])
-  const total = useMemo(() => CHANNELS.reduce((s, c) => s + c.value, 0), [])
 
   const rangeLabel: Record<Range, string> = { 7: t("d7"), 30: t("d30"), 90: t("d90") }
 
@@ -147,10 +164,19 @@ export default function AnalyticsCharts() {
     <div className="space-y-6">
       {/* KPI row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <KpiTile label={t("chats")} value="2 481" delta="18%" seed={1} id="sp1" />
+        <KpiTile label={t("chats")} value={TOTAL_CHATS} delta="18%" seed={1} id="sp1" />
         <KpiTile label={t("leads")} value="342" delta="24%" seed={5} id="sp2" />
         <KpiTile label={t("conversion")} value="13.8%" delta="2.1%" seed={9} id="sp3" />
-        <KpiTile label={t("cost")} value="94k" delta="7%" up={false} seed={13} id="sp4" />
+        {/* AI cost fell 7% — a decrease is good, so it stays green with a ▼. */}
+        <KpiTile
+          label={t("cost")}
+          value="94k"
+          delta="7%"
+          direction="down"
+          positive
+          seed={13}
+          id="sp4"
+        />
       </div>
 
       <div className="grid lg:grid-cols-[1.6fr_1fr] gap-6">
@@ -243,7 +269,9 @@ export default function AnalyticsCharts() {
               </PieChart>
             </ResponsiveContainer>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-2xl font-bold tracking-tight text-foreground">{total}%</span>
+              <span className="text-2xl font-bold tracking-tight text-foreground">
+                {TOTAL_CHATS}
+              </span>
               <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
                 {t("total")}
               </span>
