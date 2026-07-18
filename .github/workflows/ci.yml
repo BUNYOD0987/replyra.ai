@@ -45,5 +45,18 @@ jobs:
       - name: Lint
         run: bun run lint
 
+      # Hermetic suites only. apps/api tests are E2E against a running API and
+      # need live Postgres/Redis — they stay a local pre-deploy step for now.
+      # apps/queue files run one process each: bun's mock.module registry is
+      # global per process, so a file that mocks a module under test in another
+      # file breaks it when they share a run.
+      - name: Test
+        run: |
+          (cd packages/shared && bun test)
+          (cd packages/queues && bun test)
+          for f in apps/queue/tests/*.test.ts; do
+            (cd apps/queue && bun test "tests/$(basename "$f")") || exit 1
+          done
+
       - name: Build
         run: bunx turbo build

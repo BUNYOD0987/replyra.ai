@@ -1,5 +1,6 @@
 import { cors } from "@elysiajs/cors"
 import { openapi } from "@elysiajs/openapi"
+import * as Sentry from "@sentry/bun"
 import { Elysia } from "elysia"
 import { auth } from "./lib/auth"
 import { adminBoard } from "./modules/admin"
@@ -20,6 +21,12 @@ import { workflowsModule } from "./modules/workflows"
 
 const WEB_URL = process.env.WEB_URL ?? "http://localhost:3000"
 const PORT = Number(process.env.PORT ?? 3002)
+
+// Error monitoring. Without SENTRY_DSN this never initializes and every
+// capture below is a no-op — dev and CI run clean without an account.
+if (process.env.SENTRY_DSN) {
+  Sentry.init({ dsn: process.env.SENTRY_DSN, environment: process.env.NODE_ENV })
+}
 
 function isAdminEmail(email: string | undefined): boolean {
   if (!email) return false
@@ -87,6 +94,7 @@ const app = new Elysia()
       set.status = 403
       return { error: "no_workspace" }
     }
+    Sentry.captureException(error)
     set.status = 500
     return { error: "internal" }
   })

@@ -22,6 +22,7 @@
     "@replyra/db": "workspace:*",
     "@replyra/queues": "workspace:*",
     "@replyra/shared": "workspace:*",
+    "@sentry/bun": "^10.66.0",
     "ai": "catalog:",
     "better-auth": "^1.6.0",
     "bufferutil": "^4.1.0",
