@@ -59,6 +59,13 @@ describe("chunkText", () => {
     expect(() => chunkText("abc", 0)).toThrow("limit must be positive")
   })
 
+  test("returns no chunk for empty input (never an empty send)", () => {
+    // The bug this guards: chunkText("") used to early-return [""], which the
+    // outbound worker turned into sendMessage("") -> Telegram 400 -> every
+    // retry burned. [] makes the worker no-op instead.
+    expect(chunkText("", TELEGRAM_TEXT_LIMIT)).toEqual([])
+  })
+
   test("a realistic over-limit Telegram reply splits and stays in bounds", () => {
     // The bug this guards: >4096 chars used to throw GrammyError 400, burn all
     // 5 retries, and deliver nothing.

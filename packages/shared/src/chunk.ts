@@ -13,7 +13,11 @@
  */
 export function chunkText(text: string, limit: number): string[] {
   if (limit <= 0) throw new Error("chunkText: limit must be positive")
-  if (text.length <= limit) return [text]
+  // Empty (or already-short) input: return it as one chunk — but never emit an
+  // empty chunk, which providers reject (Telegram 400 "message text is empty",
+  // and a deterministic empty send burns every retry). Same invariant the
+  // multi-chunk path enforces via the filter below.
+  if (text.length <= limit) return text.length > 0 ? [text] : []
 
   const chunks: string[] = []
   let rest = text
