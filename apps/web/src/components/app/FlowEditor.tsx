@@ -121,6 +121,7 @@ export default function FlowEditor(props: {
   agentId: string
   initialNodes: Node[]
   initialEdges: Edge[]
+  initialEnabled: boolean
 }) {
   // ReactFlow hooks (useReactFlow, useNodesState, etc.) require a ReactFlow
   // store context. <ReactFlow> alone does NOT provide it to siblings — only
@@ -138,15 +139,21 @@ function FlowEditorInner({
   agentId,
   initialNodes,
   initialEdges,
+  initialEnabled,
 }: {
   agentId: string
   initialNodes: Node[]
   initialEdges: Edge[]
+  initialEnabled: boolean
 }) {
   const t = useTranslations("workflowB")
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle")
+  // Runtime switch. Autosave/manual save never send `enabled` (the API keeps
+  // the stored value) — only the toggle does, so a debounce can't flip it.
+  const [enabled, setEnabled] = useState(initialEnabled)
+  const [toggleError, setToggleError] = useState(false)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Node edit panel state
@@ -193,6 +200,23 @@ function FlowEditorInner({
       data: { label: t(`nodes.${labelKey}`), nodeType: type },
     }
     setNodes((nds) => [...nds, newNode])
+  }
+
+  async function toggleEnabled() {
+    const next = !enabled
+    setEnabled(next) // optimistic — reverted if the API refuses
+    setToggleError(false)
+    const { error } = await api.workflows.post({
+      agentId,
+      nodesJson: JSON.stringify(nodes),
+      edgesJson: JSON.stringify(edges),
+      enabled: next,
+    })
+    if (error) {
+      // 422 invalid_graph (no start node etc.) or network failure.
+      setEnabled(!next)
+      setToggleError(true)
+    }
   }
 
   function manualSave() {
@@ -288,6 +312,26 @@ function FlowEditorInner({
         onKeyDown={onKeyDown}
       >
         <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
+          {toggleError && (
+            <span className="text-[11px] text-destructive bg-background/80 px-2.5 py-1 rounded-full">
+              {t("runtimeError")}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={toggleEnabled}
+            title={t("runtimeHint")}
+            className={`flex items-center gap-1.5 text-xs px-3 py-1 rounded-full font-medium border transition-all duration-300 ${
+              enabled
+                ? "bg-success/10 text-success border-success/30"
+                : "bg-background/80 text-muted-foreground border-border"
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${enabled ? "bg-success" : "bg-muted-foreground/40"}`}
+            />
+            {enabled ? t("runtimeOn") : t("runtimeOff")}
+          </button>
           {saveState === "saving" && (
             <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground bg-background/80 px-2.5 py-1 rounded-full">
               <Loader2 className="h-3 w-3 animate-spin" /> {t("saving")}

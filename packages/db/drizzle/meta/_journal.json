@@ -57,6 +57,13 @@
       "when": 1784292735089,
       "tag": "0007_fearless_bloodstorm",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1784373246888,
+      "tag": "0008_nasty_crusher_hogan",
+      "breakpoints": true
     }
   ]
 }

@@ -3,6 +3,7 @@ import { db, schema } from "@replyra/db"
 import {
   type InstagramOutboundPayload,
   QUEUE,
+  type WorkflowExecutePayload,
   getQueue,
   instagramInboundPayload,
 } from "@replyra/queues"
@@ -15,6 +16,7 @@ import {
   saveInstagramMessage,
 } from "../services/instagram-conversation"
 import { getWorkspaceModel, isWithinQuota } from "../services/quota"
+import { getEnabledWorkflow } from "../services/workflows"
 
 /** Inbound Instagram DM → agent reply → persist → enqueue outbound.
  *  Mirrors telegram-inbound.worker.ts; only the channel + id fields differ. */
@@ -29,6 +31,15 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   if (!agent) return { ok: true } // agent removed — drop the message
 
   const conv = await loadInstagramConversation(d.workspaceId, d.agentId, d.senderId, d.senderName)
+
+  // A workflow handoff node parked this conversation with a human. Keep the
+  // transcript and CRM flowing, but send no auto-reply.
+  if (conv.status === "handoff") {
+    await saveInstagramMessage(conv.id, "user", d.text)
+    await syncLeadIfNew(conv, d.text)
+    return { ok: true }
+  }
+
   await saveInstagramMessage(conv.id, "user", d.text)
   // Best-effort CRM sync (idempotent — fires only on first message).
   await syncLeadIfNew(conv, d.text)
@@ -37,6 +48,25 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   // monthly allowance. The user message is already persisted — only the
   // auto-reply is skipped.
   if (!(await isWithinQuota(d.workspaceId))) return { ok: true }
+
+  // Workflow path: an enabled workflow intercepts the message and owns reply
+  // generation from here. Deterministic jobId — a retried inbound job can't
+  // start a second run.
+  const wf = await getEnabledWorkflow(d.workspaceId, d.agentId)
+  if (wf) {
+    const run: WorkflowExecutePayload = {
+      workflowId: wf.id,
+      workspaceId: d.workspaceId,
+      agentId: d.agentId,
+      conversationId: conv.id,
+      target: { channel: "instagram", accountId: d.accountId, recipientId: d.senderId },
+      text: d.text,
+      vars: {},
+      stepBase: 0,
+    }
+    await getQueue(QUEUE.workflow).add("execute", run, { jobId: `wf-${job.id}` })
+    return { ok: true }
+  }
 
   // Enable the knowledge tool only if the workspace has a ready source.
   const [kb] = await db

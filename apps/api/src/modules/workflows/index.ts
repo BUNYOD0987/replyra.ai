@@ -1,3 +1,4 @@
+import { parseWorkflowGraph } from "@replyra/shared"
 import { Elysia, t } from "elysia"
 import { getAgent } from "../../services/agents"
 import { getWorkflow, saveWorkflow } from "../../services/workflows"
@@ -9,6 +10,8 @@ const workflowBodySchema = t.Object({
   nodesJson: t.String({ maxLength: 500_000 }),
   edgesJson: t.String({ maxLength: 500_000 }),
   name: t.Optional(t.String()),
+  // Runtime switch: only an enabled workflow intercepts inbound messages.
+  enabled: t.Optional(t.Boolean()),
 })
 
 export const workflowsModule = new Elysia({ prefix: "/workflows", tags: ["workflows"] })
@@ -23,7 +26,7 @@ export const workflowsModule = new Elysia({ prefix: "/workflows", tags: ["workfl
         return { error: "agent_not_found" }
       }
       const workflow = await getWorkflow(ws.id, query.agentId)
-      return workflow ?? { nodesJson: "[]", edgesJson: "[]" }
+      return workflow ?? { nodesJson: "[]", edgesJson: "[]", enabled: false }
     },
     {
       auth: true,
@@ -39,10 +42,20 @@ export const workflowsModule = new Elysia({ prefix: "/workflows", tags: ["workfl
         set.status = 404
         return { error: "agent_not_found" }
       }
+      // Enabling gates on a runnable graph — otherwise the runtime would only
+      // discover a broken graph as a failed run on a live customer message.
+      if (body.enabled) {
+        const parsed = parseWorkflowGraph(body.nodesJson, body.edgesJson)
+        if (!parsed.ok) {
+          set.status = 422
+          return { error: "invalid_graph", detail: parsed.error }
+        }
+      }
       return saveWorkflow(ws.id, body.agentId, {
         nodesJson: body.nodesJson,
         edgesJson: body.edgesJson,
         name: body.name,
+        enabled: body.enabled,
       })
     },
     { auth: true, body: workflowBodySchema },

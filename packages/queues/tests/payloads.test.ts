@@ -1,5 +1,11 @@
 import { expect, test } from "bun:test"
-import { QUEUE, ingestionPayload, maintenancePayload, telegramInboundPayload } from "../src"
+import {
+  QUEUE,
+  ingestionPayload,
+  maintenancePayload,
+  telegramInboundPayload,
+  workflowExecutePayload,
+} from "../src"
 
 test("QUEUE has stable string names", () => {
   expect(QUEUE.ingestion).toBe("ingestion")
@@ -22,4 +28,47 @@ test("telegramInboundPayload requires botId + chatId + text", () => {
   expect(telegramInboundPayload.safeParse(ok).success).toBe(true)
   expect(telegramInboundPayload.safeParse({ ...ok, text: undefined }).success).toBe(false)
   expect(telegramInboundPayload.safeParse({ ...ok, contactName: "Ali" }).success).toBe(true)
+})
+
+test("workflowExecutePayload: target union + continuation defaults", () => {
+  const base = {
+    workflowId: "wf1",
+    workspaceId: "w",
+    agentId: "a",
+    conversationId: "c",
+    text: "salom",
+  }
+  const tg = { ...base, target: { channel: "telegram", botId: "b", chatId: "42" } }
+  const parsed = workflowExecutePayload.safeParse(tg)
+  expect(parsed.success).toBe(true)
+  // continuation state defaults for trigger jobs enqueued by inbound workers
+  if (parsed.success) {
+    expect(parsed.data.vars).toEqual({})
+    expect(parsed.data.stepBase).toBe(0)
+  }
+
+  const ig = { ...base, target: { channel: "instagram", accountId: "acc", recipientId: "r" } }
+  expect(workflowExecutePayload.safeParse(ig).success).toBe(true)
+  const wa = { ...base, target: { channel: "whatsapp", accountId: "acc", toPhone: "+998" } }
+  expect(workflowExecutePayload.safeParse(wa).success).toBe(true)
+
+  // wrong ids for the channel are rejected (discriminated union)
+  const bad = { ...base, target: { channel: "telegram", accountId: "acc", recipientId: "r" } }
+  expect(workflowExecutePayload.safeParse(bad).success).toBe(false)
+
+  // resume job round-trips its state
+  const resume = {
+    ...tg,
+    runId: "wfrun:1",
+    resumeNodeId: "m",
+    vars: { aiText: "javob" },
+    stepBase: 2,
+  }
+  const r = workflowExecutePayload.safeParse(resume)
+  expect(r.success).toBe(true)
+  if (r.success) expect(r.data.stepBase).toBe(2)
+})
+
+test("QUEUE.workflow is registered", () => {
+  expect(QUEUE.workflow).toBe("workflow")
 })
