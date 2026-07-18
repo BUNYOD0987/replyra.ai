@@ -49,3 +49,4 @@ next-env.d.ts
 
 # Local knowledge-source files (dev)
 .data/
+.env*
