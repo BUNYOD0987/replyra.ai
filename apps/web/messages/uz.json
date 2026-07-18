@@ -636,7 +636,8 @@
       "agentPh": "Agent tanlang…",
       "submit": "Instagram ulash",
       "empty": "Ulangan Instagram akkountlar yo'q.",
-      "err": "Ulab bo'lmadi. Facebook sahifasiga bog'langan Instagram biznes akkount kerak."
+      "err": "Ulab bo'lmadi. Facebook sahifasiga bog'langan Instagram biznes akkount kerak.",
+      "remove": "O'chirish"
     },
     "whatsapp": {
       "title": "WhatsApp Business",
@@ -644,7 +645,8 @@
       "agentPh": "Agent tanlang…",
       "submit": "WhatsApp ulash",
       "empty": "Ulangan WhatsApp raqamlar yo'q.",
-      "err": "Ulab bo'lmadi. Raqam WhatsApp Business'da ro'yxatdan o'tganini tekshiring."
+      "err": "Ulab bo'lmadi. Raqam WhatsApp Business'da ro'yxatdan o'tganini tekshiring.",
+      "remove": "O'chirish"
     },
     "bitrix24": {
       "title": "Bitrix24 CRM",
@@ -652,7 +654,8 @@
       "urlPh": "https://xxx.bitrix24.ru/rest/1/CODE/",
       "submit": "Ulash",
       "empty": "Bitrix24 ulanmagan.",
-      "err": "Ulab bo'lmadi. Kiruvchi webhook manzilini tekshiring."
+      "err": "Ulab bo'lmadi. Kiruvchi webhook manzilini tekshiring.",
+      "remove": "O'chirish"
     }
   }
 }

@@ -98,11 +98,7 @@ export default function WhatsAppConnect() {
         </button>
       </div>
 
-      {error && (
-        <p className="text-[11px] text-destructive mb-3">
-          Ulanish amalga oshmadi. Facebook App sozlamalarini tekshiring.
-        </p>
-      )}
+      {error && <p className="text-[11px] text-destructive mb-3">{t("err")}</p>}
 
       <div className="space-y-2">
         {accounts.length === 0 && <p className="text-xs text-muted-foreground">{t("empty")}</p>}
@@ -119,7 +115,7 @@ export default function WhatsAppConnect() {
               type="button"
               onClick={() => remove(acc.id)}
               className="text-muted-foreground transition-colors duration-300 hover:text-destructive"
-              aria-label="O'chirish"
+              aria-label={t("remove")}
             >
               <Trash2 className="h-4 w-4" />
             </button>
