@@ -9,7 +9,7 @@ import {
 import type { Job } from "bullmq"
 import { and, eq } from "drizzle-orm"
 import { syncLeadIfNew } from "../services/crm-sync"
-import { isWithinQuota } from "../services/quota"
+import { getWorkspaceModel, isWithinQuota } from "../services/quota"
 import {
   loadHistory,
   loadWhatsappConversation,
@@ -54,7 +54,7 @@ export async function processWhatsappInbound(job: Job): Promise<{ ok: true }> {
   const history = await loadHistory(conv.id)
   const reply = await generateAgentReply(
     {
-      model: agent.model ?? undefined,
+      model: await getWorkspaceModel(d.workspaceId),
       systemPrompt:
         agent.systemPrompt ??
         `Siz "${agent.name}" — mijozlarga yordam beruvchi AI-agentsiz. O'zbek tilida javob bering.`,

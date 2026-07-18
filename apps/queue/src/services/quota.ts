@@ -1,5 +1,5 @@
 import { db, schema } from "@replyra/db"
-import { type PlanId, getPlan } from "@replyra/shared"
+import { type PlanId, getPlan, getPlanModel } from "@replyra/shared"
 import { and, eq, gte, sql } from "drizzle-orm"
 
 /**
@@ -57,6 +57,16 @@ export async function isWithinQuota(workspaceId: string): Promise<boolean> {
   if (quota === 0) return true // unlimited
   const used = await getMonthUsage(workspaceId)
   return used < quota
+}
+
+/**
+ * The AI model this workspace's replies run on, decided by its plan. Higher
+ * plan → more capable model. Read at generation time so a plan change (incl.
+ * an admin one) takes effect on the very next message.
+ */
+export async function getWorkspaceModel(workspaceId: string): Promise<string> {
+  const sub = await getWorkspaceSubscription(workspaceId)
+  return getPlanModel(sub.plan)
 }
 
 /** Start of the current calendar month (usage resets on the 1st). */

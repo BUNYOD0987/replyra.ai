@@ -1,7 +1,17 @@
 import { db, schema } from "@replyra/db"
-import { type PlanId, getPlan } from "@replyra/shared"
+import { type PlanId, getPlanModel } from "@replyra/shared"
 import { and, eq, gte, sql } from "drizzle-orm"
 import { getWorkspaceSubscription } from "./billing"
+
+/**
+ * The AI Gateway model this workspace runs on, decided by its plan — the model
+ * ladder is the core upsell. Resolved at generation time so a plan change takes
+ * effect immediately.
+ */
+export async function getWorkspaceModel(workspaceId: string): Promise<string> {
+  const sub = await getWorkspaceSubscription(workspaceId)
+  return getPlanModel(sub.plan)
+}
 
 export type QuotaCheck = {
   allowed: boolean

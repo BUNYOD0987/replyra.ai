@@ -1,5 +1,6 @@
 import { buildAgent } from "@replyra/ai"
 import type { Agent } from "@replyra/db/schema"
+import { getPlanModel } from "@replyra/shared"
 import { createAgentUIStreamResponse, validateUIMessages } from "ai"
 import { Elysia, t } from "elysia"
 import { getAgent } from "../../services/agents"
@@ -68,7 +69,9 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(au
 
     return createAgentUIStreamResponse({
       agent: buildAgent({
-        model: agent.model ?? undefined,
+        // Model follows the workspace PLAN (quota.planId), not the agent's
+        // stored choice — higher plan, more capable model.
+        model: getPlanModel(quota.planId),
         systemPrompt: agent.systemPrompt ?? defaultPrompt(agent),
         temperature: agent.temperature / 100, // DB stores 0..100
         workspaceId: ws.id,
