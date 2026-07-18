@@ -98,10 +98,23 @@ export default function AppSidebar({
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
+            {/* Collapsed, the button is forced to size-8/p-2 and clips its
+                children, which left the mark squeezed next to a stray "R" from
+                the wordmark. The wrapper keeps the mark out of reach of the
+                button's [&>svg]:size-4 rule, p-0 gives it the full 32px, and
+                the wordmark hides outright rather than truncating. */}
+            <SidebarMenuButton
+              size="lg"
+              asChild
+              className="group-data-[collapsible=icon]:!p-0"
+            >
               <Link href="/app/dashboard">
-                <Logo className="size-7 shrink-0 text-[var(--color-gold)]" />
-                <span className="text-lg font-semibold text-sidebar-foreground">Replyra.AI</span>
+                <div className="flex size-8 shrink-0 items-center justify-center">
+                  <Logo className="h-6 w-auto text-[var(--color-gold)]" />
+                </div>
+                <span className="truncate text-lg font-semibold text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+                  Replyra.AI
+                </span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
