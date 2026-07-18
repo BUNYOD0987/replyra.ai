@@ -130,7 +130,7 @@ export default function KnowledgeManager() {
       {/* Add sources */}
       <div className="grid md:grid-cols-[1.4fr_1fr] gap-4">
         <div className="rounded-2xl border bg-card shadow-xs p-5">
-          <div className="text-sm font-medium text-foreground mb-3">Matn qo'shish</div>
+          <div className="text-sm font-medium text-foreground mb-3">{t("addText")}</div>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -150,14 +150,14 @@ export default function KnowledgeManager() {
             disabled={busy || !text.trim()}
             className="mt-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
           >
-            Qo'shish
+            {t("add")}
           </button>
         </div>
 
         <div className="space-y-4">
           <div className="rounded-2xl border bg-card shadow-xs p-5">
             <div className="flex items-center gap-2 mb-3 text-sm text-muted-foreground">
-              <Link2 className="h-4 w-4" /> URL orqali
+              <Link2 className="h-4 w-4" /> {t("viaUrl")}
             </div>
             <input
               type="url"
@@ -172,7 +172,7 @@ export default function KnowledgeManager() {
               disabled={busy || !url.trim()}
               className="rounded-lg bg-accent/50 border border-border px-4 py-2 text-sm text-foreground hover:bg-accent disabled:opacity-40"
             >
-              Qo'shish
+              {t("add")}
             </button>
           </div>
 
@@ -183,7 +183,7 @@ export default function KnowledgeManager() {
             className="w-full rounded-2xl bg-card shadow-xs p-5 border-dashed border-2 border-border flex flex-col items-center justify-center text-center hover:border-primary/40 disabled:opacity-40"
           >
             <Upload className="h-5 w-5 text-primary mb-2" />
-            <span className="text-sm text-foreground">Fayl yuklash</span>
+            <span className="text-sm text-foreground">{t("uploadFile")}</span>
             <span className="text-xs text-muted-foreground">PDF, TXT, MD</span>
           </button>
           <input
@@ -202,12 +202,10 @@ export default function KnowledgeManager() {
 
       {/* Sources list */}
       <div>
-        <h3 className="text-base font-semibold text-foreground mb-3">Manbalar</h3>
+        <h3 className="text-base font-semibold text-foreground mb-3">{t("sources")}</h3>
         <div className="rounded-2xl border bg-card shadow-xs overflow-hidden">
           {sources.length === 0 && (
-            <div className="px-5 py-8 text-center text-sm text-muted-foreground">
-              Hali manba yo'q. Matn, URL yoki fayl qo'shing.
-            </div>
+            <div className="px-5 py-8 text-center text-sm text-muted-foreground">{t("empty")}</div>
           )}
           {sources.map((s, i) => (
             <div
@@ -274,16 +272,17 @@ export default function KnowledgeManager() {
 }
 
 function StatusBadge({ status }: { status: string }) {
+  const t = useTranslations("knowledge")
   if (status === "ready")
     return (
       <span className="flex items-center gap-1.5 text-xs text-success">
-        <CheckCircle2 className="h-3.5 w-3.5" /> tayyor
+        <CheckCircle2 className="h-3.5 w-3.5" /> {t("ready")}
       </span>
     )
-  if (status === "error") return <span className="text-xs text-red-400">xato</span>
+  if (status === "error") return <span className="text-xs text-red-400">{t("error")}</span>
   return (
     <span className="flex items-center gap-1.5 text-xs text-primary">
-      <Loader2 className="h-3.5 w-3.5 animate-spin" /> {status}
+      <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("processing")}
     </span>
   )
 }

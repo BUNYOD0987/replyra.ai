@@ -303,7 +303,9 @@
     "test": "Sinash",
     "inputPlaceholder": "Xabar yozing…",
     "stop": "To‘xtatish",
-    "send": "Yuborish"
+    "send": "Yuborish",
+    "testMode": "test rejimi",
+    "error": "Xatolik yuz berdi. Qayta urinib ko‘ring."
   },
   "knowledge": {
     "title": "Knowledge Base",
@@ -326,7 +328,14 @@
     "textPlaceholder": "Bilim bazasiga matn joylashtiring…",
     "remove": "O‘chirish",
     "close": "Yopish",
-    "addText": "Matn qo‘shish"
+    "addText": "Matn qo‘shish",
+    "add": "Qo‘shish",
+    "viaUrl": "URL orqali",
+    "uploadFile": "Fayl yuklash",
+    "sources": "Manbalar",
+    "ready": "Tayyor",
+    "error": "Xato",
+    "processing": "Ishlanmoqda"
   },
   "workflowB": {
     "title": "Workflow Builder",
@@ -381,7 +390,10 @@
     "source": "Manba",
     "value": "Qiymat",
     "stage": "Bosqich",
-    "empty": "Leadlar yo'q"
+    "empty": "Leadlar yo'q",
+    "notConnectedTitle": "Bitrix24 CRM ulanmagan",
+    "notConnectedDesc": "Mijozlar avtomatik CRM ga qo‘shilishi uchun Bitrix24 webhook URL ni ulang. Har bir yangi suhbat lider sifatida yaratiladi.",
+    "connect": "Ulash"
   },
   "integrationsB": {
     "title": "Integratsiyalar",
@@ -449,7 +461,12 @@
       "free": "Start",
       "pro": "Business",
       "ent": "Enterprise"
-    }
+    },
+    "perMonth": "so‘m/oy",
+    "unlimited": "Cheksiz",
+    "messagesUnit": "xabar/oy",
+    "free": "Bepul",
+    "payNote": "To‘lov Payme yoki Click orqali. Test rejimi — real to‘lov amalga oshmaydi."
   },
   "settingsB": {
     "title": "Sozlamalar",

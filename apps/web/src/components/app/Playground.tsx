@@ -56,7 +56,7 @@ export default function Playground({
         </div>
         <div>
           <div className="text-sm font-medium text-foreground">{agentName}</div>
-          <div className="text-[11px] text-muted-foreground">Playground · test rejimi</div>
+          <div className="text-[11px] text-muted-foreground">Playground · {t("testMode")}</div>
         </div>
       </div>
 
@@ -100,7 +100,7 @@ export default function Playground({
         )}
         {error && (
           <div className="flex items-center gap-1.5 text-[11px] text-red-400/80">
-            <AlertCircle className="h-3.5 w-3.5" /> Xatolik yuz berdi. Qayta urinib ko'ring.
+            <AlertCircle className="h-3.5 w-3.5" /> {t("error")}
           </div>
         )}
       </div>

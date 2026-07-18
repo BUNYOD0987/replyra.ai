@@ -303,7 +303,9 @@
     "test": "Тест",
     "inputPlaceholder": "Напишите сообщение…",
     "stop": "Остановить",
-    "send": "Отправить"
+    "send": "Отправить",
+    "testMode": "тестовый режим",
+    "error": "Произошла ошибка. Попробуйте ещё раз."
   },
   "knowledge": {
     "title": "База знаний",
@@ -326,7 +328,14 @@
     "textPlaceholder": "Вставьте текст в базу знаний…",
     "remove": "Удалить",
     "close": "Закрыть",
-    "addText": "Добавить текст"
+    "addText": "Добавить текст",
+    "add": "Добавить",
+    "viaUrl": "Через URL",
+    "uploadFile": "Загрузить файл",
+    "sources": "Источники",
+    "ready": "Готов",
+    "error": "Ошибка",
+    "processing": "Обработка"
   },
   "workflowB": {
     "title": "Workflow Builder",
@@ -381,7 +390,10 @@
     "source": "Источник",
     "value": "Сумма",
     "stage": "Этап",
-    "empty": "Лидов нет"
+    "empty": "Лидов нет",
+    "notConnectedTitle": "Bitrix24 CRM не подключён",
+    "notConnectedDesc": "Подключите webhook-URL Bitrix24, чтобы клиенты автоматически попадали в CRM. Каждый новый диалог создаётся как лид.",
+    "connect": "Подключить"
   },
   "integrationsB": {
     "title": "Интеграции",
@@ -449,7 +461,12 @@
       "free": "Start",
       "pro": "Business",
       "ent": "Enterprise"
-    }
+    },
+    "perMonth": "сум/мес",
+    "unlimited": "Безлимит",
+    "messagesUnit": "сообщений/мес",
+    "free": "Бесплатно",
+    "payNote": "Оплата через Payme или Click. Тестовый режим — реальная оплата не проводится."
   },
   "settingsB": {
     "title": "Настройки",

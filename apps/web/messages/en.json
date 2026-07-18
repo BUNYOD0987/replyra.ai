@@ -303,7 +303,9 @@
     "test": "Test",
     "inputPlaceholder": "Type a message…",
     "stop": "Stop",
-    "send": "Send"
+    "send": "Send",
+    "testMode": "test mode",
+    "error": "Something went wrong. Please try again."
   },
   "knowledge": {
     "title": "Knowledge Base",
@@ -326,7 +328,14 @@
     "textPlaceholder": "Paste text into the knowledge base…",
     "remove": "Remove",
     "close": "Close",
-    "addText": "Add text"
+    "addText": "Add text",
+    "add": "Add",
+    "viaUrl": "Via URL",
+    "uploadFile": "Upload file",
+    "sources": "Sources",
+    "ready": "Ready",
+    "error": "Error",
+    "processing": "Processing"
   },
   "workflowB": {
     "title": "Workflow Builder",
@@ -381,7 +390,10 @@
     "source": "Source",
     "value": "Value",
     "stage": "Stage",
-    "empty": "No leads"
+    "empty": "No leads",
+    "notConnectedTitle": "Bitrix24 CRM not connected",
+    "notConnectedDesc": "Connect your Bitrix24 webhook URL so customers land in your CRM automatically. Every new conversation is created as a lead.",
+    "connect": "Connect"
   },
   "integrationsB": {
     "title": "Integrations",
@@ -449,7 +461,12 @@
       "free": "Start",
       "pro": "Business",
       "ent": "Enterprise"
-    }
+    },
+    "perMonth": "UZS/mo",
+    "unlimited": "Unlimited",
+    "messagesUnit": "messages/mo",
+    "free": "Free",
+    "payNote": "Payment via Payme or Click. Test mode — no real charge is made."
   },
   "settingsB": {
     "title": "Settings",

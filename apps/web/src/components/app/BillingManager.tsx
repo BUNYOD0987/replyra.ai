@@ -25,6 +25,7 @@ const fmt = (n: number) => new Intl.NumberFormat("uz-UZ").format(n)
 
 export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" }) {
   const tc = useTranslations("common")
+  const t = useTranslations("billingB")
   const router = useRouter()
   const [plans, setPlans] = useState<Plan[]>([])
   const [sub, setSub] = useState<Sub | null>(null)
@@ -95,12 +96,12 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
       {sub && (
         <div className="rounded-2xl border bg-card shadow-xs p-6">
           <span className="text-xs text-muted-foreground uppercase tracking-wider">
-            Joriy tarif
+            {t("currentPlan")}
           </span>
           <div className="mt-2 text-3xl font-bold text-foreground capitalize">{sub.plan}</div>
           <div className="mt-6 max-w-md">
             <div className="flex justify-between text-sm mb-2">
-              <span className="text-foreground/80">Xabarlar</span>
+              <span className="text-foreground/80">{t("messages")}</span>
               <span className="text-muted-foreground">
                 {fmt(sub.usage)} / {sub.messageQuota === 0 ? "∞" : fmt(sub.messageQuota)}
               </span>
@@ -127,10 +128,12 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
               <div className="text-xl font-semibold text-foreground">{plan.name[locale]}</div>
               <div className="mt-2 text-2xl font-bold text-foreground">
                 {plan.priceUZS === 0 ? "0" : fmt(plan.priceUZS)}
-                <span className="text-sm text-muted-foreground font-normal"> so'm/oy</span>
+                <span className="text-sm text-muted-foreground font-normal"> {t("perMonth")}</span>
               </div>
               <div className="text-xs text-muted-foreground mt-1">
-                {plan.messageQuota === 0 ? "Cheksiz" : `${fmt(plan.messageQuota)} xabar/oy`}
+                {plan.messageQuota === 0
+                  ? t("unlimited")
+                  : `${fmt(plan.messageQuota)} ${t("messagesUnit")}`}
               </div>
 
               <ul className="mt-4 space-y-2 flex-1">
@@ -144,7 +147,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
 
               {isCurrent ? (
                 <div className="mt-5 text-center text-sm text-muted-foreground py-2.5">
-                  Joriy tarif
+                  {t("currentPlan")}
                 </div>
               ) : paid ? (
                 <div className="mt-5 grid grid-cols-2 gap-2">
@@ -165,16 +168,16 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                   ))}
                 </div>
               ) : (
-                <div className="mt-5 text-center text-sm text-muted-foreground py-2.5">Bepul</div>
+                <div className="mt-5 text-center text-sm text-muted-foreground py-2.5">
+                  {t("free")}
+                </div>
               )}
             </div>
           )
         })}
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        To'lov Payme yoki Click orqali. Test rejimi — real to'lov amalga oshmaydi.
-      </p>
+      <p className="text-xs text-muted-foreground">{t("payNote")}</p>
     </div>
   )
 }
