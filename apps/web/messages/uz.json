@@ -669,6 +669,26 @@
       "exampleNote": "javob namunasi",
       "busy": "Bugungi demo tugadi — keyinroq urinib ko‘ring.",
       "hint": "Savolni bosing — agent ssenariy bo‘yicha emas, do‘kon hujjatlaridan javob beradi."
+    },
+    "rag": {
+      "eyebrow": "Nega Replyra",
+      "title": "Ssenariy bo‘yicha emas — hujjatlaringiz asosida javob beradi",
+      "sub": "Narxlar, FAQ yoki katalogni yuklang — agent ulardan bilimdon sotuvchidek javob beradi. Ssenariyli botlarga menyu bandi kerak; mijozlaringizga esa — javob.",
+      "question": "Shu ko‘ylakdan XL bormi? Qachon yetkazib berasiz?",
+      "scripted": {
+        "label": "Oddiy ssenariyli bot",
+        "reply": "Kechirasiz, tushunmadim. Iltimos, menyudan tanlang:",
+        "m1": "1 · Narxlar",
+        "m2": "2 · Manzil",
+        "m3": "3 · Operator",
+        "verdict": "Erkin savol — boshi berk ko‘cha. Mijoz ketadi yoki operatorni kutadi."
+      },
+      "grounded": {
+        "label": "Replyra agenti",
+        "reply": "Ha, XL o‘lchami bor! Toshkent bo‘ylab 1–2 kunda yetkazib beramiz, narxi 25 000 so‘m.",
+        "source": "Manba: Narxlar — Barakat.pdf",
+        "verdict": "Javob — sizning narxnomangizdan: mijoz tilida, soniyalarda, manba bilan."
+      }
     }
   },
   "connect": {
