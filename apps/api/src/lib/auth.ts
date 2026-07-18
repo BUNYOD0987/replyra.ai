@@ -15,6 +15,8 @@ export const auth = betterAuth({
   trustedOrigins: [
     process.env.WEB_URL ?? "http://localhost:3000",
     "http://localhost:3000",
+    "https://replyra.ai",
+    "https://www.replyra.ai",
     "https://replyra-app.vercel.app",
   ],
   emailAndPassword: {
@@ -24,19 +26,31 @@ export const auth = betterAuth({
   },
   advanced: {
     cookiePrefix: "replyra",
-    // Cross-origin: Vercel (replyra-app.vercel.app) → Render (better-than-zowy-ai.onrender.com)
-    // SameSite=None + Secure is REQUIRED for the browser to send the session cookie
-    // on cross-origin fetch requests with credentials: "include".
+    // Cookie topology, controlled by COOKIE_DOMAIN:
+    //
+    // COOKIE_DOMAIN=".replyra.ai" (production): web on replyra.ai and API on
+    // api.replyra.ai are same-site, so the session cookie is scoped to the
+    // shared parent domain and shipped with SameSite=Lax. This is the only
+    // topology where Vercel's SSR sees the session (a cookie set by
+    // *.onrender.com never reaches the replyra.ai server) and where
+    // Safari/iOS — which block third-party cookies outright — can log in.
+    //
+    // COOKIE_DOMAIN unset + production: legacy cross-site fallback
+    // (vercel.app ↔ onrender.com). SameSite=None+Secure lets Chrome send the
+    // cookie on cross-origin fetches, but SSR can't see the session and
+    // Safari blocks it — do not ship this on purpose.
+    //
     // Locally (http) browsers reject SameSite=None without Secure entirely,
-    // and Secure cookies never survive http — so use Lax there: web (:3000)
-    // and api (:3011) are both localhost, which browsers treat as same-site.
-    defaultCookieAttributes:
-      process.env.NODE_ENV === "production"
+    // and Secure cookies never survive http — so use Lax: web (:3000) and
+    // api (:3011) are both localhost, which browsers treat as same-site.
+    defaultCookieAttributes: process.env.COOKIE_DOMAIN
+      ? { sameSite: "lax", secure: true, httpOnly: true }
+      : process.env.NODE_ENV === "production"
         ? { sameSite: "none", secure: true, httpOnly: true }
         : { sameSite: "lax", secure: false, httpOnly: true },
-    crossSubDomainCookies: {
-      enabled: false,
-    },
+    crossSubDomainCookies: process.env.COOKIE_DOMAIN
+      ? { enabled: true, domain: process.env.COOKIE_DOMAIN }
+      : { enabled: false },
   },
   session: {
     expiresIn: 60 * 60 * 24 * Number(process.env.SESSION_MAX_AGE_DAYS ?? 30),
