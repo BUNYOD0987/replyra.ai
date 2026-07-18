@@ -11,46 +11,72 @@ import { makeOutboundProcessor } from "./workers/telegram-outbound.worker"
 import { processWhatsappInbound } from "./workers/whatsapp-inbound.worker"
 import { makeWhatsappOutboundProcessor } from "./workers/whatsapp-outbound.worker"
 
+/**
+ * Channel gate + Redis command budget.
+ *
+ * `ENABLED_CHANNELS` (comma list; default: all) controls which channel workers
+ * start. Maintenance and ingestion always run. In production only `telegram`
+ * is enabled until Meta approves the Facebook App — Instagram/WhatsApp workers
+ * would poll Redis 24/7 for queues nothing can enqueue into.
+ *
+ * `drainDelay: 30` (default 5s) matters on a metered Redis (Upstash free):
+ * 8 idle workers at the default add up to ~138K commands/day at zero traffic —
+ * past the free monthly cap. 30s keeps idle polling ~6× cheaper; job pickup is
+ * unaffected (BullMQ wakes workers via BRPOPLPUSH on new jobs, the delay only
+ * paces the empty-queue loop).
+ */
+const ENABLED_CHANNELS = new Set(
+  (process.env.ENABLED_CHANNELS ?? "telegram,instagram,whatsapp")
+    .split(",")
+    .map((c) => c.trim().toLowerCase())
+    .filter(Boolean),
+)
+
+const BASE = { connection, drainDelay: 30 } as const
+
 // Outbound workers hold a self-reference so their processors can call
 // rateLimit() on a platform 429/throttle. Limiters stay well under each
 // platform's burst cap (Telegram ~30 msg/s; Meta Send API is lower).
-const outboundWorker: Worker = new Worker(
-  QUEUE.telegramOutbound,
-  (job) => makeOutboundProcessor(() => outboundWorker)(job),
-  { connection, concurrency: 10, limiter: { max: 25, duration: 1000 } },
-)
-
-const igOutboundWorker: Worker = new Worker(
-  QUEUE.instagramOutbound,
-  (job) => makeInstagramOutboundProcessor(() => igOutboundWorker)(job),
-  { connection, concurrency: 5, limiter: { max: 10, duration: 1000 } },
-)
-
-const waOutboundWorker: Worker = new Worker(
-  QUEUE.whatsappOutbound,
-  (job) => makeWhatsappOutboundProcessor(() => waOutboundWorker)(job),
-  { connection, concurrency: 5, limiter: { max: 10, duration: 1000 } },
-)
-
-const workers = [
-  new Worker(QUEUE.maintenance, processMaintenance, { connection, concurrency: 4 }),
-  new Worker(QUEUE.ingestion, processIngestion, { connection, concurrency: 4 }),
-  new Worker(QUEUE.telegramInbound, processTelegramInbound, {
-    connection,
-    concurrency: 4,
-  }),
-  outboundWorker,
-  new Worker(QUEUE.instagramInbound, processInstagramInbound, {
-    connection,
-    concurrency: 4,
-  }),
-  igOutboundWorker,
-  new Worker(QUEUE.whatsappInbound, processWhatsappInbound, {
-    connection,
-    concurrency: 4,
-  }),
-  waOutboundWorker,
+const workers: Worker[] = [
+  new Worker(QUEUE.maintenance, processMaintenance, { ...BASE, concurrency: 4 }),
+  new Worker(QUEUE.ingestion, processIngestion, { ...BASE, concurrency: 4 }),
 ]
+
+if (ENABLED_CHANNELS.has("telegram")) {
+  const outboundWorker: Worker = new Worker(
+    QUEUE.telegramOutbound,
+    (job) => makeOutboundProcessor(() => outboundWorker)(job),
+    { ...BASE, concurrency: 10, limiter: { max: 25, duration: 1000 } },
+  )
+  workers.push(
+    new Worker(QUEUE.telegramInbound, processTelegramInbound, { ...BASE, concurrency: 4 }),
+    outboundWorker,
+  )
+}
+
+if (ENABLED_CHANNELS.has("instagram")) {
+  const igOutboundWorker: Worker = new Worker(
+    QUEUE.instagramOutbound,
+    (job) => makeInstagramOutboundProcessor(() => igOutboundWorker)(job),
+    { ...BASE, concurrency: 5, limiter: { max: 10, duration: 1000 } },
+  )
+  workers.push(
+    new Worker(QUEUE.instagramInbound, processInstagramInbound, { ...BASE, concurrency: 4 }),
+    igOutboundWorker,
+  )
+}
+
+if (ENABLED_CHANNELS.has("whatsapp")) {
+  const waOutboundWorker: Worker = new Worker(
+    QUEUE.whatsappOutbound,
+    (job) => makeWhatsappOutboundProcessor(() => waOutboundWorker)(job),
+    { ...BASE, concurrency: 5, limiter: { max: 10, duration: 1000 } },
+  )
+  workers.push(
+    new Worker(QUEUE.whatsappInbound, processWhatsappInbound, { ...BASE, concurrency: 4 }),
+    waOutboundWorker,
+  )
+}
 
 for (const w of workers) {
   w.on("failed", (job, err) =>
@@ -72,7 +98,7 @@ for (const w of workers) {
  * event loop looks.
  */
 const PORT = Number(process.env.PORT ?? 3020)
-const health = createServer((req, res) => {
+const health = createServer((_req, res) => {
   const redisOk = connection.status === "ready"
   const running = workers.filter((w) => w.isRunning()).length
   const ok = redisOk && running === workers.length && !shuttingDown
