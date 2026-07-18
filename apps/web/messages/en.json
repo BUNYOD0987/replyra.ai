@@ -636,7 +636,8 @@
       "agentPh": "Choose an agent…",
       "submit": "Connect Instagram",
       "empty": "No Instagram accounts connected.",
-      "err": "Could not connect. You need an Instagram business account linked to a Facebook Page."
+      "err": "Could not connect. You need an Instagram business account linked to a Facebook Page.",
+      "remove": "Remove"
     },
     "whatsapp": {
       "title": "WhatsApp Business",
@@ -644,7 +645,8 @@
       "agentPh": "Choose an agent…",
       "submit": "Connect WhatsApp",
       "empty": "No WhatsApp numbers connected.",
-      "err": "Could not connect. Check that the number is registered with WhatsApp Business."
+      "err": "Could not connect. Check that the number is registered with WhatsApp Business.",
+      "remove": "Remove"
     },
     "bitrix24": {
       "title": "Bitrix24 CRM",
@@ -652,7 +654,8 @@
       "urlPh": "https://xxx.bitrix24.ru/rest/1/CODE/",
       "submit": "Connect",
       "empty": "Bitrix24 is not connected.",
-      "err": "Could not connect. Check the inbound webhook URL."
+      "err": "Could not connect. Check the inbound webhook URL.",
+      "remove": "Remove"
     }
   }
 }

@@ -81,7 +81,7 @@ export default function Bitrix24Connect() {
             type="button"
             onClick={() => remove(connection.id)}
             className="text-muted-foreground transition-colors duration-300 hover:text-destructive"
-            aria-label="O'chirish"
+            aria-label={t("remove")}
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -105,11 +105,7 @@ export default function Bitrix24Connect() {
         </form>
       )}
 
-      {error && (
-        <p className="text-[11px] text-destructive mt-3">
-          Webhook noto'g'ri yoki ulanish amalga oshmadi. URL ni tekshiring.
-        </p>
-      )}
+      {error && <p className="text-[11px] text-destructive mt-3">{t("err")}</p>}
     </div>
   )
 }
