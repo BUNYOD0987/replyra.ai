@@ -92,17 +92,16 @@ export default async function CrmPage({
           <div className="h-12 w-12 rounded-xl bg-[#2fc7f7]/15 grid place-items-center text-[#2fc7f7] mx-auto mb-4">
             <Link2 className="h-6 w-6" strokeWidth={1.5} />
           </div>
-          <h3 className="font-semibold text-foreground mb-2">Bitrix24 CRM ulanmagan</h3>
+          <h3 className="font-semibold text-foreground mb-2">{t("notConnectedTitle")}</h3>
           <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
-            Mijozlar avtomatik CRM ga qo'shilishi uchun Bitrix24 webhook URL ni ulang. Har bir yangi
-            suhbat lider sifatida yaratiladi.
+            {t("notConnectedDesc")}
           </p>
           <Link
             href="/app/integrations"
             className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
             <Link2 className="h-4 w-4" />
-            Bitrix24 ulash
+            {t("connect")}
           </Link>
         </div>
       ) : (
