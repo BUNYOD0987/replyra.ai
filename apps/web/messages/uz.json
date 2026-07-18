@@ -599,7 +599,7 @@
     "hero": {
       "title1": "Mijozlarga o'zbekcha",
       "title2": "javob beramiz. Darhol.",
-      "sub": "Replyra Telegram'da yozishmalarni olib boradi — o'zbek, rus va ingliz tillarida. Kecha-kunduz, biznesingiz bilimlar bazasi asosida. Instagram va sayt vidjeti — tez orada.",
+      "sub": "Replyra mijozlaringizga Telegramda o‘zbek, rus va ingliz tillarida, kecha-yu kunduz, hujjatlaringiz asosida javob beradi. Har bir suhbat — Bitrix24’da tayyor lid. Instagram va WhatsApp — tez orada.",
       "ctaPrimary": "Bepul boshlash",
       "ctaSecondary": "Narxlarni ko'rish",
       "chatUserMeta": "Mijoz · 21:47",
@@ -651,7 +651,9 @@
       "m2v": "Soniyalar",
       "m2k": "istalgan vaqtda mijozga birinchi javobgacha",
       "m3v": "3 til",
-      "m3k": "o‘zbek, rus va ingliz tillari boshidanoq"
+      "m3k": "o‘zbek, rus va ingliz tillari boshidanoq",
+      "m4v": "Bitrix24",
+      "m4k": "har bir suhbat avtomatik ravishda CRM’dagi lidga aylanadi"
     },
     "finalCta": {
       "title": "Mijozlaringiz allaqachon yozmoqda. Replyra javob bersin",
