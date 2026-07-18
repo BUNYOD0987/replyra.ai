@@ -3,6 +3,7 @@ import { PLANS, type PlanId, getPlan } from "@replyra/shared"
 import { count, desc, eq } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { isAdminEmail } from "../../lib/admin"
+import { activateSubscription } from "../../services/billing"
 import { authPlugin } from "../auth/plugin"
 
 /**
@@ -111,29 +112,39 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
         set.status = 403
         return { error: "forbidden" }
       }
-      if (!PLAN_IDS.includes(body.plan as PlanId)) {
+      const plan = body.plan as PlanId
+      if (!PLAN_IDS.includes(plan)) {
         set.status = 400
         return { error: "invalid_plan" }
       }
 
-      const [updated] = await db
-        .update(schema.workspaces)
-        .set({ plan: body.plan })
+      // The workspace must exist — activateSubscription writes a subscription
+      // row FK'd to it and would fail loudly otherwise.
+      const [ws] = await db
+        .select({ id: schema.workspaces.id })
+        .from(schema.workspaces)
         .where(eq(schema.workspaces.id, params.id))
-        .returning({ id: schema.workspaces.id, plan: schema.workspaces.plan })
-
-      if (!updated) {
+        .limit(1)
+      if (!ws) {
         set.status = 404
         return { error: "not_found" }
       }
-      // Audit the manual change so plan edits aren't invisible.
+
+      // Go through the billing service, NOT a direct workspaces.plan write:
+      // subscriptions is the source of truth the client's quota and billing
+      // page read, and workspaces.plan is only its cache. Writing the cache
+      // alone changed what the admin sees but nothing the customer feels.
+      // This updates the subscription (plan + quota + period) and the cache
+      // in one transaction, so the new plan takes effect immediately.
+      const sub = await activateSubscription(params.id, plan)
+
       await db.insert(schema.auditLogs).values({
         workspaceId: params.id,
         actorId: user.id,
         action: "admin.plan.change",
-        payloadJson: JSON.stringify({ plan: body.plan, by: user.email }),
+        payloadJson: JSON.stringify({ plan, by: user.email }),
       })
-      return updated
+      return { id: params.id, plan: sub.plan }
     },
     {
       auth: true,
