@@ -3,11 +3,13 @@ import * as schema from "@replyra/db/schema"
 
 // Mutable state driving the fake drizzle transaction.
 let insertReturns: Array<{ id: string }> = [{ id: "m1" }]
+let selectReturns: Array<{ partsJson: string }> = []
 const calls = {
   txUsed: false,
   insertValues: [] as Record<string, unknown>[],
   conflictTargets: [] as unknown[],
   updates: 0,
+  selects: 0,
 }
 
 const tx = {
@@ -21,6 +23,18 @@ const tx = {
         },
       }
     },
+  }),
+  // The duplicate path reads the stored row back so delivery can use the
+  // canonical persisted text rather than the caller's (possibly regenerated) one.
+  select: (_sel: unknown) => ({
+    from: (_table: unknown) => ({
+      where: (_w: unknown) => ({
+        limit: async (_n: number) => {
+          calls.selects += 1
+          return selectReturns
+        },
+      }),
+    }),
   }),
   update: (_table: unknown) => ({
     set: (_v: unknown) => ({
@@ -46,10 +60,12 @@ const { saveTelegramMessage } = await import("../src/services/telegram-conversat
 
 beforeEach(() => {
   insertReturns = [{ id: "m1" }]
+  selectReturns = []
   calls.txUsed = false
   calls.insertValues.length = 0
   calls.conflictTargets.length = 0
   calls.updates = 0
+  calls.selects = 0
 })
 
 test("wraps message insert + lastMessageAt update in one transaction", async () => {
@@ -60,22 +76,36 @@ test("wraps message insert + lastMessageAt update in one transaction", async () 
   expect(calls.insertValues[0]?.dedupeKey).toBe("tg-in:1:user")
   expect(calls.insertValues[0]?.partsJson).toBe(JSON.stringify([{ type: "text", text: "salom" }]))
   expect(calls.updates).toBe(1)
-  expect(res).toEqual({ inserted: true })
+  expect(res).toEqual({ inserted: true, text: "salom" })
 })
 
-test("duplicate dedupeKey: no lastMessageAt update, reports not inserted", async () => {
+test("duplicate dedupeKey: no bump, returns the STORED text, not the caller's", async () => {
   insertReturns = [] // ON CONFLICT DO NOTHING returned no row
-  const res = await saveTelegramMessage("c1", "user", "salom", {
-    dedupeKey: "tg-in:1:user",
+  // The transcript already holds the first run's reply; a retry regenerates a
+  // different text — delivery must use what was persisted.
+  selectReturns = [{ partsJson: JSON.stringify([{ type: "text", text: "первый ответ" }]) }]
+  const res = await saveTelegramMessage("c1", "assistant", "перегенерированный ответ", {
+    dedupeKey: "tg-in:1:assistant",
   })
   expect(calls.updates).toBe(0)
-  expect(res).toEqual({ inserted: false })
+  expect(calls.selects).toBe(1)
+  expect(res).toEqual({ inserted: false, text: "первый ответ" })
+})
+
+test("duplicate without a readable stored row falls back to the caller's text", async () => {
+  insertReturns = []
+  selectReturns = [] // dedupe row vanished (e.g. purged) — nothing to read back
+  const res = await saveTelegramMessage("c1", "assistant", "javob", {
+    dedupeKey: "tg-in:1:assistant",
+  })
+  expect(res).toEqual({ inserted: false, text: "javob" })
 })
 
 test("tokens default to 0 and dedupeKey is optional", async () => {
-  await saveTelegramMessage("c1", "assistant", "javob")
+  const res = await saveTelegramMessage("c1", "assistant", "javob")
   expect(calls.insertValues[0]?.tokensIn).toBe(0)
   expect(calls.insertValues[0]?.tokensOut).toBe(0)
   expect(calls.insertValues[0]?.dedupeKey).toBeUndefined()
   expect(calls.updates).toBe(1)
+  expect(res).toEqual({ inserted: true, text: "javob" })
 })
