@@ -84,7 +84,8 @@ export default function AppSidebar({
     try {
       const { error } = await signOut()
       if (error) throw new Error(error.message ?? "signOut failed")
-      router.push("/login")
+      // After logout land on the public landing, not the login form.
+      router.push("/")
       router.refresh()
     } catch {
       // Session is still active — stay on the page and let the user retry.
