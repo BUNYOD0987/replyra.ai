@@ -4,7 +4,7 @@ export { buildTools, type ToolConfig } from "./tools"
 export { chunkText } from "./chunk"
 export { embedTexts, embedQuery } from "./embed"
 export { retrieveChunks } from "./rag"
-export { generateAgentReply } from "./generate"
+export { generateAgentReply, generateGroundedAnswer } from "./generate"
 // Re-export so consumers without a direct `ai` dep (e.g. apps/queue) can type
 // model messages via @replyra/ai.
 export type { ModelMessage } from "ai"

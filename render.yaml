@@ -59,6 +59,8 @@ services:
         value: https://api.replyra.ai/whatsapp/oauth/callback
       - key: ADMIN_EMAILS
         sync: false
+      - key: DEMO_WORKSPACE_ID # landing RAG demo; from `bun run scripts/seed-demo.ts`
+        sync: false
       - key: NODE_ENV
         value: production
       - key: PORT
