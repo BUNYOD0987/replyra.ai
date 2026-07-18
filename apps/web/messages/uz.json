@@ -17,7 +17,12 @@
         "name": "Start",
         "price": "0 so'm",
         "desc": "Birinchi botingizni sinang",
-        "features": ["1 ta agent", "500 xabar/oy", "1 kanal", "Asosiy tahlil"]
+        "features": [
+          "1 ta agent",
+          "500 xabar/oy",
+          "1 kanal",
+          "Asosiy tahlil"
+        ]
       },
       "pro": {
         "name": "Pro",
@@ -409,11 +414,11 @@
       },
       "whatsapp": {
         "name": "WhatsApp Business",
-        "desc": "Kod tayyor. Facebook App ro'yxatdan o'tkazilishi va Meta tekshiruvi kerak."
+        "desc": "WhatsApp Business’da o‘sha agent javob beradi. Meta tasdig‘ini kutmoqdamiz."
       },
       "instagram": {
         "name": "Instagram Direct",
-        "desc": "Kod tayyor. Facebook App ro'yxatdan o'tkazilishi va Meta tekshiruvi kerak."
+        "desc": "Direktdagi xabarlarga o‘sha agent javob beradi. Meta tasdig‘ini kutmoqdamiz."
       },
       "bitrix24": {
         "name": "Bitrix24 CRM",
@@ -432,8 +437,12 @@
     "statusSubtitle": "Bugun nima ishlaydi va nima hali yo'q — bo'yamasdan.",
     "status": {
       "live": "Ishlayapti",
-      "review": "Facebook App kerak",
+      "review": "Meta tekshiruvida",
       "wip": "Ishlanmoqda"
+    },
+    "comingSoon": {
+      "badge": "Tez orada",
+      "note": "Meta tasdiqlashi bilan ulanish ochiladi. Telegramdagi bilan aynan shu agent javob beradi."
     }
   },
   "analyticsB": {
@@ -627,14 +636,14 @@
       "s2t": "Xarakterni sozlang",
       "s2d": "Ohang, tillar, operatorga o‘tkazish qoidalari. Bir qator kodsiz.",
       "s3t": "Kanallarni ulang",
-      "s3d": "Telegram, Instagram, sayt. Agent hamma joyda birdan javob beradi, 24/7."
+      "s3d": "Telegramni ulang — agent darhol, 24/7 javob beradi. Instagram va WhatsApp — tez orada."
     },
     "product": {
       "title": "Ichkarida: studiya, bilimlar, kanallar",
       "sub": "Agentni ishga tushirish va nazorat qilish uchun hamma narsa bitta interfeysda.",
       "studio": "Prompt Studio: agent xarakteri va qoidalari",
       "knowledge": "Bilimlar bazasi: hujjatlar va kataloglar",
-      "channels": "Kanallar: Telegram, Instagram, vidjet"
+      "channels": "Kanallar: Telegram — bugun, Instagram va WhatsApp — tez orada"
     },
     "metrics": {
       "m1v": "24/7",
