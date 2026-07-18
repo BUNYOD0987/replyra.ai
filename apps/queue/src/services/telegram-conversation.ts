@@ -66,13 +66,19 @@ function textFromParts(partsJson: string): string {
  * Persist a message and bump the conversation's lastMessageAt atomically.
  * `dedupeKey` (unique column) makes the write idempotent under BullMQ retries:
  * a duplicate insert is a no-op (ON CONFLICT DO NOTHING) and skips the bump.
+ *
+ * Returns the CANONICAL persisted text. On a duplicate it is the text stored the
+ * first time — not `text`, which for an assistant reply is regenerated at
+ * temperature>0 on a stall/retry and would otherwise let the delivered message
+ * diverge from the transcript. Callers that deliver a message must send the
+ * returned `text`, so the customer always receives exactly what was recorded.
  */
 export async function saveTelegramMessage(
   conversationId: string,
   role: string,
   text: string,
   opts: { tokensIn?: number; tokensOut?: number; dedupeKey?: string } = {},
-): Promise<{ inserted: boolean }> {
+): Promise<{ inserted: boolean; text: string }> {
   return db.transaction(async (tx) => {
     const rows = await tx
       .insert(schema.messages)
@@ -86,11 +92,23 @@ export async function saveTelegramMessage(
       })
       .onConflictDoNothing({ target: schema.messages.dedupeKey })
       .returning({ id: schema.messages.id })
-    if (rows.length === 0) return { inserted: false } // retry duplicate — already saved
+    if (rows.length === 0) {
+      // Retry duplicate — already saved. Return the text that was persisted the
+      // first time so delivery matches the transcript.
+      if (opts.dedupeKey) {
+        const [existing] = await tx
+          .select({ partsJson: schema.messages.partsJson })
+          .from(schema.messages)
+          .where(eq(schema.messages.dedupeKey, opts.dedupeKey))
+          .limit(1)
+        if (existing) return { inserted: false, text: textFromParts(existing.partsJson) }
+      }
+      return { inserted: false, text }
+    }
     await tx
       .update(schema.conversations)
       .set({ lastMessageAt: new Date() })
       .where(eq(schema.conversations.id, conversationId))
-    return { inserted: true }
+    return { inserted: true, text }
   })
 }
