@@ -16,7 +16,7 @@ export async function getWorkflow(workspaceId: string, agentId: string): Promise
 export async function saveWorkflow(
   workspaceId: string,
   agentId: string,
-  input: { nodesJson: string; edgesJson: string; name?: string },
+  input: { nodesJson: string; edgesJson: string; name?: string; enabled?: boolean },
 ): Promise<Workflow> {
   const existing = await getWorkflow(workspaceId, agentId)
   if (existing) {
@@ -26,6 +26,8 @@ export async function saveWorkflow(
         nodesJson: input.nodesJson,
         edgesJson: input.edgesJson,
         name: input.name,
+        // Omitted → keep the stored switch (autosave must not flip it).
+        ...(input.enabled !== undefined ? { enabled: input.enabled } : {}),
         version: existing.version + 1,
         updatedAt: new Date(),
       })
@@ -41,6 +43,7 @@ export async function saveWorkflow(
       name: input.name ?? "Main flow",
       nodesJson: input.nodesJson,
       edgesJson: input.edgesJson,
+      enabled: input.enabled ?? false,
     })
     .returning()
   return created

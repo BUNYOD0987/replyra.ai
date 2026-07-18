@@ -106,13 +106,28 @@ export async function assertPublicUrl(raw: string): Promise<void> {
 const MAX_BYTES = 10 * 1024 * 1024 // 10 MB
 const TIMEOUT_MS = 15_000
 
+/** Request shape for safeFetch — a deliberate subset of RequestInit: enough
+ *  for workflow action/webhook nodes (method + JSON body), nothing that could
+ *  bypass the SSRF pinning (no custom dispatcher/signal/redirect). */
+export type SafeFetchInit = {
+  method?: string
+  headers?: Record<string, string>
+  body?: string
+}
+
 /**
  * SSRF-safe fetch for user-supplied URLs. Pins the validated IP so a rebinding
  * attack can't swap in a private address between validation and connect,
  * re-validates each redirect hop, enforces a whole-call timeout, and caps the
  * streamed body size. Node-only (uses undici Agent).
+ *
+ * `init` is re-sent as-is on every redirect hop (each hop is re-validated).
  */
-export async function safeFetch(raw: string, maxHops = 3): Promise<Uint8Array> {
+export async function safeFetch(
+  raw: string,
+  maxHops = 3,
+  init: SafeFetchInit = {},
+): Promise<Uint8Array> {
   // Use undici's own fetch + Agent (same version) — passing a standalone-undici
   // Agent to Node's built-in fetch fails with UND_ERR_INVALID_ARG.
   const { Agent, fetch } = await import("undici")
@@ -136,6 +151,9 @@ export async function safeFetch(raw: string, maxHops = 3): Promise<Uint8Array> {
       })
 
       const res = await fetch(url, {
+        method: init.method ?? "GET",
+        headers: init.headers,
+        body: init.body,
         redirect: "manual",
         signal: ac.signal,
         dispatcher,

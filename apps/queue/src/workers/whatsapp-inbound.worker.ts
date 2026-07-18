@@ -3,6 +3,7 @@ import { db, schema } from "@replyra/db"
 import {
   QUEUE,
   type WhatsappOutboundPayload,
+  type WorkflowExecutePayload,
   getQueue,
   whatsappInboundPayload,
 } from "@replyra/queues"
@@ -15,6 +16,7 @@ import {
   loadWhatsappConversation,
   saveWhatsappMessage,
 } from "../services/whatsapp-conversation"
+import { getEnabledWorkflow } from "../services/workflows"
 
 /** Inbound WhatsApp message → agent reply → persist → enqueue outbound.
  *  Mirrors the telegram/instagram inbound workers; only the channel + id
@@ -30,6 +32,15 @@ export async function processWhatsappInbound(job: Job): Promise<{ ok: true }> {
   if (!agent) return { ok: true } // agent removed — drop the message
 
   const conv = await loadWhatsappConversation(d.workspaceId, d.agentId, d.fromPhone, d.contactName)
+
+  // A workflow handoff node parked this conversation with a human. Keep the
+  // transcript and CRM flowing, but send no auto-reply.
+  if (conv.status === "handoff") {
+    await saveWhatsappMessage(conv.id, "user", d.text)
+    await syncLeadIfNew(conv, d.text)
+    return { ok: true }
+  }
+
   await saveWhatsappMessage(conv.id, "user", d.text)
   // Best-effort CRM sync (idempotent — fires only on first message).
   await syncLeadIfNew(conv, d.text)
@@ -38,6 +49,25 @@ export async function processWhatsappInbound(job: Job): Promise<{ ok: true }> {
   // monthly allowance. The user message is already persisted — only the
   // auto-reply is skipped.
   if (!(await isWithinQuota(d.workspaceId))) return { ok: true }
+
+  // Workflow path: an enabled workflow intercepts the message and owns reply
+  // generation from here. Deterministic jobId — a retried inbound job can't
+  // start a second run.
+  const wf = await getEnabledWorkflow(d.workspaceId, d.agentId)
+  if (wf) {
+    const run: WorkflowExecutePayload = {
+      workflowId: wf.id,
+      workspaceId: d.workspaceId,
+      agentId: d.agentId,
+      conversationId: conv.id,
+      target: { channel: "whatsapp", accountId: d.accountId, toPhone: d.fromPhone },
+      text: d.text,
+      vars: {},
+      stepBase: 0,
+    }
+    await getQueue(QUEUE.workflow).add("execute", run, { jobId: `wf-${job.id}` })
+    return { ok: true }
+  }
 
   // Enable the knowledge tool only if the workspace has a ready source.
   const [kb] = await db

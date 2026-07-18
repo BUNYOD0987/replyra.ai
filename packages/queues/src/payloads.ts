@@ -73,6 +73,42 @@ export const whatsappOutboundPayload = z.object({
 })
 export type WhatsappOutboundPayload = z.infer<typeof whatsappOutboundPayload>
 
+// ── Workflow runtime ─────────────────────────────────────────────
+// Where the run's replies go — everything the matching outbound payload needs
+// besides conversationId/text. Built by the inbound worker (which has the
+// channel ids in hand) so the workflow engine stays channel-agnostic.
+export const workflowTarget = z.discriminatedUnion("channel", [
+  z.object({ channel: z.literal("telegram"), botId: z.string(), chatId: z.string() }),
+  z.object({ channel: z.literal("instagram"), accountId: z.string(), recipientId: z.string() }),
+  z.object({ channel: z.literal("whatsapp"), accountId: z.string(), toPhone: z.string() }),
+])
+export type WorkflowTarget = z.infer<typeof workflowTarget>
+
+/**
+ * One workflow job = one uninterrupted segment of a run. The trigger job
+ * starts at the graph's start node; a delay node re-enqueues this same
+ * payload as a BullMQ delayed job with `resumeNodeId`/`runId`/`stepBase`
+ * carrying the resume state — the run's memory lives in the payload, the DB
+ * only logs it.
+ */
+export const workflowExecutePayload = z.object({
+  workflowId: z.string(),
+  workspaceId: z.string(),
+  agentId: z.string(),
+  conversationId: z.string(),
+  target: workflowTarget,
+  /** Customer message that triggered the run. */
+  text: z.string(),
+  // ── continuation state (present only on post-delay resume jobs) ──
+  runId: z.string().optional(),
+  resumeNodeId: z.string().optional(),
+  /** Interpolation vars accumulated so far (aiText, apiResponse, …). */
+  vars: z.record(z.string(), z.string()).default({}),
+  /** Steps executed before this segment — continues the MAX_WORKFLOW_STEPS budget. */
+  stepBase: z.number().int().min(0).default(0),
+})
+export type WorkflowExecutePayload = z.infer<typeof workflowExecutePayload>
+
 // Ping-задача для e2e / health — Фаза 4.
 export const maintenancePayload = z.object({
   task: z.string(),

@@ -14,6 +14,10 @@ export {
   type WhatsappInboundPayload,
   whatsappOutboundPayload,
   type WhatsappOutboundPayload,
+  workflowTarget,
+  type WorkflowTarget,
+  workflowExecutePayload,
+  type WorkflowExecutePayload,
   maintenancePayload,
   type MaintenancePayload,
 } from "./payloads"

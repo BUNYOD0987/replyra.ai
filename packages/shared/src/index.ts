@@ -1,6 +1,6 @@
 export { chunkText, TELEGRAM_TEXT_LIMIT, META_TEXT_LIMIT } from "./chunk"
 export { encryptSecret, decryptSecret, generateWebhookSecret } from "./crypto"
-export { assertPublicUrl, safeFetch, isPrivateIp } from "./net"
+export { assertPublicUrl, safeFetch, isPrivateIp, type SafeFetchInit } from "./net"
 export {
   type PlanId,
   type LocalizedText,
@@ -22,3 +22,18 @@ export {
   createLead,
   listLeads,
 } from "./bitrix24"
+export {
+  type WorkflowNodeType,
+  type WorkflowNode,
+  type WorkflowGraph,
+  type ConditionContext,
+  type ParsedGraph,
+  WORKFLOW_NODE_TYPES,
+  MAX_WORKFLOW_STEPS,
+  MAX_DELAY_SECONDS,
+  parseWorkflowGraph,
+  nextNodeIds,
+  evaluateCondition,
+  interpolateTemplate,
+  clampDelaySeconds,
+} from "./workflow"

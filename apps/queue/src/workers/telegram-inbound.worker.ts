@@ -3,6 +3,7 @@ import { db, schema } from "@replyra/db"
 import {
   QUEUE,
   type TelegramOutboundPayload,
+  type WorkflowExecutePayload,
   getQueue,
   telegramInboundPayload,
 } from "@replyra/queues"
@@ -15,6 +16,7 @@ import {
   loadTelegramConversation,
   saveTelegramMessage,
 } from "../services/telegram-conversation"
+import { getEnabledWorkflow } from "../services/workflows"
 
 /** Sent when a customer messages with something the agent can't read yet
  *  (photo, voice, document, ...). Uzbek — matches the default agent language. */
@@ -36,6 +38,15 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   if (!agent) return { ok: true } // agent removed — drop the message
 
   const conv = await loadTelegramConversation(d.workspaceId, d.agentId, d.chatId, d.contactName)
+
+  // A workflow handoff node parked this conversation with a human. Keep the
+  // transcript and CRM flowing, but send no auto-reply of any kind.
+  if (conv.status === "handoff") {
+    const text = d.kind === "unsupported" ? `[${d.mediaKind ?? "unknown"}]` : d.text
+    await saveTelegramMessage(conv.id, "user", text, { dedupeKey: `${jobKey}:user` })
+    await syncLeadIfNew(conv, text)
+    return { ok: true }
+  }
 
   // Non-text message: the bot can't read it yet, but silence looks broken to
   // the customer. Record it in the transcript and answer with a fallback. No
@@ -71,6 +82,25 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   // monthly allowance. The user message is already persisted, so the lead and
   // history are not lost — only the auto-reply is skipped.
   if (!(await isWithinQuota(d.workspaceId))) return { ok: true }
+
+  // Workflow path: an enabled workflow intercepts the message and owns reply
+  // generation from here (AI/message/condition/... nodes). Deterministic jobId
+  // so a retried inbound job can't start a second run.
+  const wf = await getEnabledWorkflow(d.workspaceId, d.agentId)
+  if (wf) {
+    const run: WorkflowExecutePayload = {
+      workflowId: wf.id,
+      workspaceId: d.workspaceId,
+      agentId: d.agentId,
+      conversationId: conv.id,
+      target: { channel: "telegram", botId: d.botId, chatId: d.chatId },
+      text: d.text,
+      vars: {},
+      stepBase: 0,
+    }
+    await getQueue(QUEUE.workflow).add("execute", run, { jobId: `wf-${job.id}` })
+    return { ok: true }
+  }
 
   // Enable the knowledge tool only if the workspace has a ready source.
   const [kb] = await db

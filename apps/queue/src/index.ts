@@ -11,6 +11,7 @@ import { processTelegramInbound } from "./workers/telegram-inbound.worker"
 import { makeOutboundProcessor } from "./workers/telegram-outbound.worker"
 import { processWhatsappInbound } from "./workers/whatsapp-inbound.worker"
 import { makeWhatsappOutboundProcessor } from "./workers/whatsapp-outbound.worker"
+import { processWorkflow } from "./workers/workflow.worker"
 
 /**
  * Channel gate + Redis command budget.
@@ -41,6 +42,9 @@ const BASE = { connection, drainDelay: 30 } as const
 const workers: Worker[] = [
   new Worker(QUEUE.maintenance, processMaintenance, { ...BASE, concurrency: 4 }),
   new Worker(QUEUE.ingestion, processIngestion, { ...BASE, concurrency: 4 }),
+  // Workflow runtime serves every enabled channel, so it runs whenever any of
+  // them can enqueue into it (same always-on tier as maintenance/ingestion).
+  new Worker(QUEUE.workflow, processWorkflow, { ...BASE, concurrency: 4 }),
 ]
 
 if (ENABLED_CHANNELS.has("telegram")) {

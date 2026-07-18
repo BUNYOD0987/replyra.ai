@@ -37,8 +37,10 @@ const saveCalls: unknown[][] = []
 // When set, simulates a stall-retry: the assistant row already exists, so the
 // save is a no-op that returns the FIRST run's persisted text.
 let storedAssistantText: string | null = null
+// "handoff" parks the conversation with a human — no auto-reply of any kind.
+let convStatus = "active"
 mock.module("../src/services/telegram-conversation", () => ({
-  loadTelegramConversation: async () => ({ id: "conv1" }),
+  loadTelegramConversation: async () => ({ id: "conv1", status: convStatus }),
   loadHistory: async () => [{ role: "user", content: "salom" }],
   saveTelegramMessage: async (...args: unknown[]) => {
     saveCalls.push(args)
@@ -51,6 +53,12 @@ mock.module("../src/services/telegram-conversation", () => ({
 
 mock.module("../src/services/crm-sync", () => ({
   syncLeadIfNew: async () => undefined,
+}))
+
+// null → direct AI path (the default); a row → the workflow engine takes over.
+let enabledWorkflow: { id: string } | null = null
+mock.module("../src/services/workflows", () => ({
+  getEnabledWorkflow: async () => enabledWorkflow,
 }))
 
 mock.module("@replyra/ai", () => ({
@@ -78,6 +86,8 @@ beforeEach(() => {
   selectResults[0] = [{ id: "a1", name: "Agent", systemPrompt: null, model: null, temperature: 70 }]
   selectResults[1] = [{ id: "kb1" }]
   storedAssistantText = null
+  convStatus = "active"
+  enabledWorkflow = null
   saveCalls.length = 0
   addCalls.length = 0
   usageInserts.length = 0
@@ -165,6 +175,47 @@ test("defaults to the text path when kind is absent (jobs enqueued pre-upgrade)"
   await processTelegramInbound(job)
   expect(saveCalls[0]?.[2]).toBe("salom")
   expect((addCalls[0]?.data as { text: string }).text).toBe("javob")
+})
+
+test("enabled workflow intercepts: engine job enqueued, no direct AI reply", async () => {
+  enabledWorkflow = { id: "wf9" }
+  const job = {
+    id: "job-55",
+    data: { botId: "b1", workspaceId: "w1", agentId: "a1", chatId: "555", text: "salom" },
+  } as unknown as Job
+
+  const res = await processTelegramInbound(job)
+  expect(res).toEqual({ ok: true })
+
+  // user message persisted, then the workflow engine owns reply generation
+  expect(saveCalls).toHaveLength(1)
+  expect(saveCalls[0]?.[1]).toBe("user")
+  expect(usageInserts).toHaveLength(0) // no direct AI call → no quota burn here
+
+  expect(addCalls).toHaveLength(1)
+  expect(addCalls[0]?.name).toBe("execute")
+  const run = addCalls[0]?.data as Record<string, unknown>
+  expect(run.workflowId).toBe("wf9")
+  expect(run.conversationId).toBe("conv1")
+  expect(run.target).toEqual({ channel: "telegram", botId: "b1", chatId: "555" })
+  // deterministic jobId — a retried inbound job can't start a second run
+  expect(addCalls[0]?.opts).toEqual({ jobId: "wf-job-55" })
+})
+
+test("handoff conversation: transcript kept, but no auto-reply at all", async () => {
+  convStatus = "handoff"
+  const job = {
+    id: "job-66",
+    data: { botId: "b1", workspaceId: "w1", agentId: "a1", chatId: "555", text: "odam bormi?" },
+  } as unknown as Job
+
+  const res = await processTelegramInbound(job)
+  expect(res).toEqual({ ok: true })
+
+  expect(saveCalls).toHaveLength(1) // only the customer message
+  expect(saveCalls[0]).toEqual(["conv1", "user", "odam bormi?", { dedupeKey: "tg-in:job-66:user" }])
+  expect(addCalls).toHaveLength(0) // silence — a human owns the dialog
+  expect(usageInserts).toHaveLength(0)
 })
 
 test("stall-retry delivers the PERSISTED reply, not the regenerated one", async () => {

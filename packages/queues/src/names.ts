@@ -6,6 +6,7 @@ export const QUEUE = {
   instagramOutbound: "instagram-outbound",
   whatsappInbound: "whatsapp-inbound",
   whatsappOutbound: "whatsapp-outbound",
+  workflow: "workflow",
   maintenance: "maintenance",
 } as const
 

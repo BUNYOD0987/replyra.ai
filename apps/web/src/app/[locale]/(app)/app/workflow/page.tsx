@@ -92,7 +92,12 @@ export default async function WorkflowPage({
           />
         </div>
       )}
-      <FlowEditor agentId={agent.id} initialNodes={initialNodes} initialEdges={initialEdges} />
+      <FlowEditor
+        agentId={agent.id}
+        initialNodes={initialNodes}
+        initialEdges={initialEdges}
+        initialEnabled={Boolean(wf && "enabled" in wf && wf.enabled)}
+      />
     </div>
   )
 }
