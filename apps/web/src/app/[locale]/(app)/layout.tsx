@@ -1,5 +1,5 @@
 import AppShell from "@/components/app/AppShell"
-import { getUser } from "@/lib/auth-server"
+import { getUser, isAdminServer } from "@/lib/auth-server"
 import { setRequestLocale } from "next-intl/server"
 import { redirect } from "next/navigation"
 
@@ -16,9 +16,10 @@ export default async function AppLayout({ children, params }: Props) {
   if (!user) {
     redirect(`/${locale}/login`)
   }
+  const isAdmin = await isAdminServer()
 
   return (
-    <AppShell userName={user.name} userEmail={user.email}>
+    <AppShell userName={user.name} userEmail={user.email} isAdmin={isAdmin}>
       {children}
     </AppShell>
   )

@@ -24,6 +24,7 @@ import {
   Phone,
   Plug,
   Settings,
+  ShieldCheck,
   Users,
   Wallet,
   Workflow,
@@ -66,9 +67,11 @@ const NAV: NavGroup[] = [
 export default function AppSidebar({
   userName,
   userEmail,
+  isAdmin = false,
 }: {
   userName: string
   userEmail: string
+  isAdmin?: boolean
 }) {
   const t = useTranslations("sidebar")
   const tt = useTranslations("topbar")
@@ -104,11 +107,7 @@ export default function AppSidebar({
                 the wordmark. The wrapper keeps the mark out of reach of the
                 button's [&>svg]:size-4 rule, p-0 gives it the full 32px, and
                 the wordmark hides outright rather than truncating. */}
-            <SidebarMenuButton
-              size="lg"
-              asChild
-              className="group-data-[collapsible=icon]:!p-0"
-            >
+            <SidebarMenuButton size="lg" asChild className="group-data-[collapsible=icon]:!p-0">
               <Link href="/app/dashboard">
                 <div className="flex size-8 shrink-0 items-center justify-center">
                   <Logo className="h-6 w-auto text-[var(--color-gold)]" />
@@ -144,6 +143,28 @@ export default function AppSidebar({
             </SidebarMenu>
           </SidebarGroup>
         ))}
+
+        {/* Platform admin — only rendered for ADMIN_EMAILS accounts (the
+            server already resolved isAdmin; the API re-checks every call). */}
+        {isAdmin && (
+          <SidebarGroup>
+            <SidebarGroupLabel>{t("groupAdmin")}</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname.startsWith("/app/admin")}
+                  tooltip={t("admin")}
+                >
+                  <Link href="/app/admin">
+                    <ShieldCheck />
+                    <span>{t("admin")}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
       </SidebarContent>
 
       <SidebarFooter>

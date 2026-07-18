@@ -1,0 +1,196 @@
+"use client"
+
+import { cn } from "@/lib/utils"
+import { Activity, Building2, MessagesSquare, Users, Wallet } from "lucide-react"
+import { useTranslations } from "next-intl"
+import { useEffect, useState } from "react"
+
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
+
+// Order matches PlanId in @replyra/shared. Kept as a plain list so the select
+// never offers a value the API would reject.
+const PLAN_IDS = ["free", "start", "pro", "business", "enterprise"] as const
+type PlanId = (typeof PLAN_IDS)[number]
+
+type Overview = {
+  totals: { users: number; workspaces: number; conversations: number; messages: number }
+  byPlan: { plan: string; count: number }[]
+  mrrUZS: number
+}
+type Workspace = {
+  id: string
+  name: string
+  plan: string
+  createdAt: string
+  ownerEmail: string | null
+  ownerName: string | null
+  agents: number
+  conversations: number
+}
+
+async function getJSON<T>(path: string): Promise<T> {
+  const res = await fetch(`${API}${path}`, { credentials: "include" })
+  if (!res.ok) throw new Error(String(res.status))
+  return res.json()
+}
+
+const nf = new Intl.NumberFormat("ru-RU")
+
+function fmtDate(iso: string): string {
+  const d = new Date(iso)
+  return Number.isNaN(d.getTime())
+    ? "—"
+    : `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`
+}
+
+export default function AdminPanel() {
+  const t = useTranslations("adminB")
+  const [overview, setOverview] = useState<Overview | null>(null)
+  const [rows, setRows] = useState<Workspace[]>([])
+  const [loadError, setLoadError] = useState(false)
+  const [savingId, setSavingId] = useState<string | null>(null)
+  const [rowError, setRowError] = useState<string | null>(null)
+
+  useEffect(() => {
+    Promise.all([getJSON<Overview>("/admin/overview"), getJSON<Workspace[]>("/admin/workspaces")])
+      .then(([o, w]) => {
+        setOverview(o)
+        setRows(w)
+      })
+      .catch(() => setLoadError(true))
+  }, [])
+
+  async function changePlan(id: string, plan: PlanId) {
+    setSavingId(id)
+    setRowError(null)
+    const prev = rows
+    // Optimistic: reflect the change immediately, revert if the API rejects.
+    setRows((r) => r.map((w) => (w.id === id ? { ...w, plan } : w)))
+    try {
+      const res = await fetch(`${API}/admin/workspaces/${id}/plan`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan }),
+      })
+      if (!res.ok) throw new Error(String(res.status))
+    } catch {
+      setRows(prev)
+      setRowError(id)
+    } finally {
+      setSavingId(null)
+    }
+  }
+
+  if (loadError) {
+    return <p className="text-sm text-muted-foreground">{t("noAccess")}</p>
+  }
+
+  const cards = [
+    { key: "workspaces", icon: Building2, value: overview?.totals.workspaces },
+    { key: "users", icon: Users, value: overview?.totals.users },
+    { key: "conversations", icon: MessagesSquare, value: overview?.totals.conversations },
+    { key: "messages", icon: Activity, value: overview?.totals.messages },
+    { key: "mrr", icon: Wallet, value: overview ? `${nf.format(overview.mrrUZS)}` : undefined },
+  ] as const
+
+  return (
+    <div className="space-y-6">
+      {/* Global rollup */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+        {cards.map(({ key, icon: Icon, value }) => (
+          <div key={key} className="rounded-2xl border bg-card p-5 shadow-xs">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                {t(key)}
+              </span>
+              <Icon className="h-4 w-4 text-muted-foreground" />
+            </div>
+            <div className="mt-2 text-2xl font-bold tracking-tight text-foreground">
+              {value ?? "…"}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Clients */}
+      <div className="rounded-2xl border bg-card shadow-xs">
+        <div className="border-b px-6 py-4">
+          <h2 className="text-sm font-semibold text-foreground">{t("clients")}</h2>
+        </div>
+        {rows.length === 0 ? (
+          <p className="px-6 py-10 text-center text-sm text-muted-foreground">{t("empty")}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b text-left text-xs uppercase tracking-wider text-muted-foreground">
+                  <th className="px-6 py-3 font-medium">{t("owner")}</th>
+                  <th className="px-4 py-3 font-medium">{t("agents")}</th>
+                  <th className="px-4 py-3 font-medium">{t("conversations")}</th>
+                  <th className="px-4 py-3 font-medium">{t("created")}</th>
+                  <th className="px-4 py-3 font-medium">{t("plan")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((w) => (
+                  <tr key={w.id} className="border-b last:border-0 hover:bg-accent/40">
+                    <td className="px-6 py-3">
+                      <div className="font-medium text-foreground">{w.ownerName ?? w.name}</div>
+                      <div className="text-xs text-muted-foreground">{w.ownerEmail ?? "—"}</div>
+                    </td>
+                    <td className="px-4 py-3 tabular-nums text-muted-foreground">{w.agents}</td>
+                    <td className="px-4 py-3 tabular-nums text-muted-foreground">
+                      {w.conversations}
+                    </td>
+                    <td className="px-4 py-3 tabular-nums text-muted-foreground">
+                      {fmtDate(w.createdAt)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <select
+                        value={w.plan}
+                        disabled={savingId === w.id}
+                        onChange={(e) => changePlan(w.id, e.target.value as PlanId)}
+                        aria-label={t("changePlan")}
+                        className={cn(
+                          "h-8 rounded-lg border border-border bg-accent/50 px-2 text-sm capitalize outline-none transition-colors hover:border-primary/30 focus:border-primary/50",
+                          savingId === w.id && "opacity-50",
+                          rowError === w.id && "border-destructive",
+                        )}
+                      >
+                        {PLAN_IDS.map((p) => (
+                          <option key={p} value={p} className="capitalize">
+                            {p}
+                          </option>
+                        ))}
+                      </select>
+                      {rowError === w.id && (
+                        <span className="ml-2 text-[11px] text-destructive">{t("planErr")}</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* System health → Bull Board (separate admin surface, admin-gated on the API) */}
+      <div className="flex items-center justify-between rounded-2xl border bg-card p-6 shadow-xs">
+        <div>
+          <h2 className="text-sm font-semibold text-foreground">{t("health")}</h2>
+          <p className="mt-1 text-xs text-muted-foreground">{t("healthDesc")}</p>
+        </div>
+        <a
+          href={`${API}/admin/queues`}
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          {t("openQueues")}
+        </a>
+      </div>
+    </div>
+  )
+}
