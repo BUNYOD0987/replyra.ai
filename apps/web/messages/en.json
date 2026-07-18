@@ -599,7 +599,7 @@
     "hero": {
       "title1": "We answer customers",
       "title2": "in Uzbek. Instantly.",
-      "sub": "Replyra handles chat on Telegram — in Uzbek, Russian and English. Around the clock, from your business's knowledge base. Instagram and the site widget are coming soon.",
+      "sub": "Replyra answers your customers in Telegram — in Uzbek, Russian and English, around the clock, from your documents. Every conversation lands in Bitrix24 as a lead. Instagram and WhatsApp are on the way.",
       "ctaPrimary": "Start for free",
       "ctaSecondary": "See pricing",
       "chatUserMeta": "Customer · 21:47",
@@ -651,7 +651,9 @@
       "m2v": "Seconds",
       "m2k": "to a first reply, any time of day",
       "m3v": "3 languages",
-      "m3k": "Uzbek, Russian and English out of the box"
+      "m3k": "Uzbek, Russian and English out of the box",
+      "m4v": "Bitrix24",
+      "m4k": "every conversation automatically becomes a lead in your CRM"
     },
     "finalCta": {
       "title": "Your customers are already texting. Let Replyra answer",
