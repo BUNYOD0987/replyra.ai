@@ -17,7 +17,12 @@
         "name": "Start",
         "price": "0 UZS",
         "desc": "Try your first bot",
-        "features": ["1 agent", "500 messages/mo", "1 channel", "Basic analytics"]
+        "features": [
+          "1 agent",
+          "500 messages/mo",
+          "1 channel",
+          "Basic analytics"
+        ]
       },
       "pro": {
         "name": "Pro",
@@ -409,11 +414,11 @@
       },
       "whatsapp": {
         "name": "WhatsApp Business",
-        "desc": "Code ready. A Facebook App must be registered and pass Meta review."
+        "desc": "Same agent answering WhatsApp Business. Waiting on Meta approval."
       },
       "instagram": {
         "name": "Instagram Direct",
-        "desc": "Code ready. A Facebook App must be registered and pass Meta review."
+        "desc": "Same agent answering your DMs. Waiting on Meta approval."
       },
       "bitrix24": {
         "name": "Bitrix24 CRM",
@@ -432,8 +437,12 @@
     "statusSubtitle": "What works today and what doesn't — no dressing up.",
     "status": {
       "live": "Live",
-      "review": "Needs a Facebook App",
+      "review": "Under Meta review",
       "wip": "In development"
+    },
+    "comingSoon": {
+      "badge": "Coming soon",
+      "note": "Connection opens as soon as Meta approves our app. The same agent that answers Telegram will pick these up."
     }
   },
   "analyticsB": {
@@ -627,14 +636,14 @@
       "s2t": "Shape its character",
       "s2d": "Tone, languages, operator escalation rules. Not a single line of code.",
       "s3t": "Connect channels",
-      "s3d": "Telegram, Instagram, website. The agent replies everywhere at once, 24/7."
+      "s3d": "Connect Telegram — the agent replies right away, 24/7. Instagram and WhatsApp are on the way."
     },
     "product": {
       "title": "Inside: studio, knowledge, channels",
       "sub": "Everything you need to launch and control the agent, in one interface.",
       "studio": "Prompt Studio: the agent's character and rules",
       "knowledge": "Knowledge base: documents and catalogs",
-      "channels": "Channels: Telegram, Instagram, widget"
+      "channels": "Channels: Telegram today, Instagram and WhatsApp coming soon"
     },
     "metrics": {
       "m1v": "24/7",

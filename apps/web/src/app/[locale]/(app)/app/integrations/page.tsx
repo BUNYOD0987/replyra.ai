@@ -44,6 +44,39 @@ const STATUS_STYLE = {
   wip: { Icon: Hammer, className: "text-muted-foreground" },
 } as const
 
+/**
+ * IG/WhatsApp connect flows stay hidden until Meta App Review approves the
+ * Facebook App (NEXT_PUBLIC_META_CHANNELS_READY=true). Until then the OAuth
+ * buttons could only fail against a non-existent app — a dead-end for the
+ * customer — so we show an honest "coming soon" card instead.
+ */
+function GatedChannel({
+  Icon,
+  name,
+  badge,
+  note,
+}: {
+  Icon: typeof Instagram
+  name: string
+  badge: string
+  note: string
+}) {
+  return (
+    <div className="rounded-2xl border border-dashed bg-card/50 p-6">
+      <div className="mb-3 flex items-start justify-between">
+        <div className="grid h-11 w-11 place-items-center rounded-xl border border-border bg-accent/40 text-foreground/60">
+          <Icon className="h-5 w-5" strokeWidth={1.5} />
+        </div>
+        <span className="flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground">
+          <Clock className="h-3 w-3" /> {badge}
+        </span>
+      </div>
+      <h3 className="text-base font-semibold text-foreground/80">{name}</h3>
+      <p className="mt-1 text-xs text-muted-foreground">{note}</p>
+    </div>
+  )
+}
+
 export default async function IntegrationsPage({
   params,
 }: {
@@ -52,14 +85,34 @@ export default async function IntegrationsPage({
   const { locale } = await params
   setRequestLocale(locale)
   const t = await getTranslations("integrationsB")
+  const metaReady = process.env.NEXT_PUBLIC_META_CHANNELS_READY === "true"
 
   return (
     <div>
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
       <TelegramConnect />
-      <InstagramConnect />
-      <WhatsAppConnect />
+      {metaReady ? (
+        <>
+          <InstagramConnect />
+          <WhatsAppConnect />
+        </>
+      ) : (
+        <div className="mb-4 grid gap-4 sm:grid-cols-2">
+          <GatedChannel
+            Icon={Instagram}
+            name={t("channels.instagram.name")}
+            badge={t("comingSoon.badge")}
+            note={t("comingSoon.note")}
+          />
+          <GatedChannel
+            Icon={MessageCircle}
+            name={t("channels.whatsapp.name")}
+            badge={t("comingSoon.badge")}
+            note={t("comingSoon.note")}
+          />
+        </div>
+      )}
       <Bitrix24Connect />
 
       <h2 className="mb-1 mt-8 text-sm font-semibold text-foreground">{t("statusTitle")}</h2>
