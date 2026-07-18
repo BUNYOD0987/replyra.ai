@@ -25,6 +25,11 @@ export type Plan = {
   priceUZS: number
   /** Message quota per billing period (month). 0 = unlimited. */
   messageQuota: number
+  /** AI Gateway model id the plan's agents run on — the model ladder is the
+   *  headline upgrade: the higher the plan, the more capable the model. */
+  model: string
+  /** Human label for the model, shown on pricing/billing (e.g. "Gemini 3.1 Flash"). */
+  modelLabel: string
   features: {
     uz: string[]
     ru: string[]
@@ -42,6 +47,8 @@ export const PLANS: Record<PlanId, Plan> = {
     name: { uz: "Start", ru: "Start", en: "Start" },
     priceUZS: 0,
     messageQuota: 500,
+    model: "google/gemini-3.1-flash-lite",
+    modelLabel: "Gemini 3.1 Flash-Lite",
     features: {
       uz: ["1 ta agent", "500 xabar/oy", "1 kanal", "Asosiy tahlil"],
       ru: ["1 агент", "500 сообщений/мес", "1 канал", "Базовая аналитика"],
@@ -53,6 +60,8 @@ export const PLANS: Record<PlanId, Plan> = {
     name: { uz: "Pro", ru: "Pro", en: "Pro" },
     priceUZS: 790_000,
     messageQuota: 5_000,
+    model: "google/gemini-3.1-flash",
+    modelLabel: "Gemini 3.1 Flash",
     features: {
       uz: [
         "8 ta agent",
@@ -83,6 +92,8 @@ export const PLANS: Record<PlanId, Plan> = {
     priceUZS: 2_490_000,
     messageQuota: 15_000,
     popular: true,
+    model: "google/gemini-3.5-flash",
+    modelLabel: "Gemini 3.5 Flash",
     features: {
       uz: [
         "20 ta agent",
@@ -118,6 +129,8 @@ export const PLANS: Record<PlanId, Plan> = {
     name: { uz: "Enterprise", ru: "Enterprise", en: "Enterprise" },
     priceUZS: 0, // by quote
     messageQuota: 0, // unlimited
+    model: "google/gemini-3.1-pro",
+    modelLabel: "Gemini 3.1 Pro",
     features: {
       uz: [
         "Cheksiz agentlar",
@@ -152,6 +165,8 @@ export const PLANS: Record<PlanId, Plan> = {
     name: { uz: "Start", ru: "Start", en: "Start" },
     priceUZS: 0,
     messageQuota: 500,
+    model: "google/gemini-3.1-flash-lite",
+    modelLabel: "Gemini 3.1 Flash-Lite",
     features: {
       uz: ["1 ta agent", "500 xabar/oy", "1 kanal", "Asosiy tahlil"],
       ru: ["1 агент", "500 сообщений/мес", "1 канал", "Базовая аналитика"],
@@ -197,6 +212,17 @@ export const VOICE_PLANS: Array<{
 /** Resolve a plan by id. Returns undefined for unknown ids. */
 export function getPlan(id: string): Plan | undefined {
   return PLANS[id as PlanId]
+}
+
+/**
+ * The AI Gateway model id a workspace runs on, decided by its plan — the model
+ * ladder is the core upsell (higher plan → more capable model). Unknown or
+ * missing plan falls back to the free-tier model, so a reply is never blocked
+ * on a bad plan value. This is the single source of truth: change a plan's
+ * model here and every channel picks it up.
+ */
+export function getPlanModel(id: string): string {
+  return (PLANS[id as PlanId] ?? PLANS.free).model
 }
 
 /** Convert a UZS amount to tiyin (1 UZS = 100 tiyin). Payme/Click use tiyin. */

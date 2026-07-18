@@ -9,7 +9,7 @@ import {
 import type { Job } from "bullmq"
 import { and, eq } from "drizzle-orm"
 import { syncLeadIfNew } from "../services/crm-sync"
-import { isWithinQuota } from "../services/quota"
+import { getWorkspaceModel, isWithinQuota } from "../services/quota"
 import {
   loadHistory,
   loadTelegramConversation,
@@ -85,9 +85,13 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     .limit(1)
 
   const history = await loadHistory(conv.id)
+  // Model is decided by the workspace's PLAN, not the agent's stored choice:
+  // higher plan → more capable model. Resolved per message, so an upgrade (or
+  // an admin plan change) applies to the very next reply.
+  const model = await getWorkspaceModel(d.workspaceId)
   const reply = await generateAgentReply(
     {
-      model: agent.model ?? undefined,
+      model,
       systemPrompt:
         agent.systemPrompt ??
         `Siz "${agent.name}" — mijozlarga yordam beruvchi AI-agentsiz. O'zbek tilida javob bering.`,

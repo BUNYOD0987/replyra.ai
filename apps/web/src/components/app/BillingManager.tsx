@@ -2,7 +2,7 @@
 
 import { useRouter } from "@/i18n/routing"
 import { api } from "@/lib/api"
-import { Check, Loader2 } from "lucide-react"
+import { Check, Loader2, Sparkles } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useCallback, useEffect, useState } from "react"
 
@@ -11,6 +11,7 @@ type Plan = {
   name: { uz: string; ru: string; en: string }
   priceUZS: number
   messageQuota: number
+  modelLabel: string
   features: { uz: string[]; ru: string[]; en: string[] }
   popular?: boolean
 }
@@ -134,6 +135,9 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                 {plan.messageQuota === 0
                   ? t("unlimited")
                   : `${fmt(plan.messageQuota)} ${t("messagesUnit")}`}
+              </div>
+              <div className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2 py-1 text-[11px] font-medium text-primary">
+                <Sparkles className="h-3 w-3" /> {plan.modelLabel}
               </div>
 
               <ul className="mt-4 space-y-2 flex-1">

@@ -14,7 +14,7 @@ import {
   loadInstagramConversation,
   saveInstagramMessage,
 } from "../services/instagram-conversation"
-import { isWithinQuota } from "../services/quota"
+import { getWorkspaceModel, isWithinQuota } from "../services/quota"
 
 /** Inbound Instagram DM → agent reply → persist → enqueue outbound.
  *  Mirrors telegram-inbound.worker.ts; only the channel + id fields differ. */
@@ -53,7 +53,7 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   const history = await loadHistory(conv.id)
   const reply = await generateAgentReply(
     {
-      model: agent.model ?? undefined,
+      model: await getWorkspaceModel(d.workspaceId),
       systemPrompt:
         agent.systemPrompt ??
         `Siz "${agent.name}" — mijozlarga yordam beruvchi AI-agentsiz. O'zbek tilida javob bering.`,

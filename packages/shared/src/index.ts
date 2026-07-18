@@ -10,6 +10,7 @@ export {
   VOICE_PLANS,
   BILLING_PERIOD_DAYS,
   getPlan,
+  getPlanModel,
   toTiyin,
   fromTiyin,
   planPriceTiyin,
