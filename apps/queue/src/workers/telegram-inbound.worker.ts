@@ -99,7 +99,11 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     history,
   )
 
-  await saveTelegramMessage(conv.id, "assistant", reply.text, {
+  // Deliver exactly what was persisted. On a stall/retry the reply is
+  // regenerated (temperature>0), but the assistant row is already saved, so
+  // `saved.text` is the FIRST reply — enqueue that, not the fresh one, or the
+  // customer receives a different message than the transcript records.
+  const saved = await saveTelegramMessage(conv.id, "assistant", reply.text, {
     tokensIn: reply.usage.inputTokens,
     tokensOut: reply.usage.outputTokens,
     dedupeKey: `${jobKey}:assistant`,
@@ -121,7 +125,7 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     botId: d.botId,
     chatId: d.chatId,
     conversationId: conv.id,
-    text: reply.text,
+    text: saved.text,
   }
   // Deterministic jobId so a retried inbound job can't enqueue duplicate sends.
   await getQueue(QUEUE.telegramOutbound).add("outbound", out, {
