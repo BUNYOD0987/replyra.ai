@@ -12,11 +12,13 @@ import { Elysia } from "elysia"
  * issue on some runtimes), the API still starts and serves a 503 on the admin
  * path instead of crashing the whole server.
  */
-// Bull Board's registerPlugin() returns an Elysia plugin whose generic
-// params (path prefix, decorators) vary across @bull-board/elysia versions and
-// don't line up with the base Elysia type. `any` is intentional here.
-// biome-ignore lint/suspicious/noExplicitAny: cross-version plugin type mismatch
-let adminBoard: any = new Elysia()
+// Typed as a bare `Elysia` (no routes) on purpose. Bull Board's plugin generics
+// vary across @bull-board/elysia versions, and typing this `any` poisons the
+// whole `App` chain in src/index.ts — `.use(any)` collapses `typeof app`, and
+// every Eden treaty call in apps/web degrades to an untyped union (49 TS
+// errors). The board is a server-rendered dashboard; its routes must not be
+// part of the public App type at all, so the casts below erase them.
+let adminBoard: Elysia = new Elysia()
 
 try {
   const { createBullBoard } = await import("@bull-board/api")
@@ -38,7 +40,7 @@ try {
   })
 
   // registerPlugin() is async in @bull-board/elysia@8.
-  adminBoard = await serverAdapter.registerPlugin()
+  adminBoard = (await serverAdapter.registerPlugin()) as unknown as Elysia
   console.log("✅ Bull Board loaded at /admin/queues")
 } catch (err) {
   console.warn("⚠️  Bull Board disabled:", (err as Error).message)
@@ -46,7 +48,7 @@ try {
   adminBoard = new Elysia().get("/admin/queues", ({ set }) => {
     set.status = 503
     return { error: "Bull Board unavailable" }
-  })
+  }) as unknown as Elysia
 }
 
 export { adminBoard }
