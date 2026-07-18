@@ -1,3 +1,4 @@
+import { createServer } from "node:http"
 import { QUEUE } from "@replyra/queues"
 import { Worker } from "bullmq"
 import { connection } from "./redis"
@@ -58,11 +59,41 @@ for (const w of workers) {
   w.on("completed", (job) => console.log(`[queue] ${w.name} job ${job.id} done`))
 }
 
+/**
+ * Health endpoint.
+ *
+ * The worker needs no HTTP of its own — it pulls from Redis. This exists so a
+ * host can tell a live worker from a crashed one, and because Render only has a
+ * free tier for Web Services: a background worker there is paid-only, so on the
+ * free plan this process has to answer an HTTP port to be deployable at all.
+ *
+ * Reports the worker's own view of itself, not just "the process is up": a
+ * worker whose Redis connection has dropped is not healthy, however alive its
+ * event loop looks.
+ */
+const PORT = Number(process.env.PORT ?? 3020)
+const health = createServer((req, res) => {
+  const redisOk = connection.status === "ready"
+  const running = workers.filter((w) => w.isRunning()).length
+  const ok = redisOk && running === workers.length && !shuttingDown
+  res.writeHead(ok ? 200 : 503, { "Content-Type": "application/json" })
+  res.end(
+    JSON.stringify({
+      ok,
+      redis: connection.status,
+      workers: `${running}/${workers.length}`,
+      queues: workers.map((w) => w.name),
+    }),
+  )
+})
+health.listen(PORT, () => console.log(`[queue] health on :${PORT}/health`))
+
 let shuttingDown = false
 async function shutdown() {
   if (shuttingDown) return
   shuttingDown = true
   console.log("[queue] shutting down — waiting for active jobs…")
+  health.close()
   await Promise.all(workers.map((w) => w.close())) // waits for active jobs
   await connection.quit()
   process.exit(0)
