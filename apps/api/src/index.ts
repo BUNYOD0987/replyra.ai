@@ -2,8 +2,10 @@ import { cors } from "@elysiajs/cors"
 import { openapi } from "@elysiajs/openapi"
 import * as Sentry from "@sentry/bun"
 import { Elysia } from "elysia"
+import { isAdminEmail } from "./lib/admin"
 import { auth } from "./lib/auth"
 import { adminBoard } from "./modules/admin"
+import { adminDataModule } from "./modules/admin-data"
 import { agentsModule } from "./modules/agents"
 import { authPlugin } from "./modules/auth/plugin"
 import { billingModule } from "./modules/billing"
@@ -26,15 +28,6 @@ const PORT = Number(process.env.PORT ?? 3002)
 // capture below is a no-op — dev and CI run clean without an account.
 if (process.env.SENTRY_DSN) {
   Sentry.init({ dsn: process.env.SENTRY_DSN, environment: process.env.NODE_ENV })
-}
-
-function isAdminEmail(email: string | undefined): boolean {
-  if (!email) return false
-  const admins = (process.env.ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean)
-  return admins.includes(email.toLowerCase())
 }
 
 const app = new Elysia()
@@ -87,6 +80,7 @@ const app = new Elysia()
   .use(paymeModule)
   .use(clickModule)
   .use(voiceModule)
+  .use(adminDataModule)
   .use(adminBoard)
   .onError(({ code, error, set }) => {
     console.error(`[api] ${code}:`, error)

@@ -34,6 +34,28 @@ export async function getUser(): Promise<SessionUser | null> {
   }
 }
 
+/**
+ * Whether the signed-in user is a platform admin. Asks the API (which owns the
+ * ADMIN_EMAILS list) — the web never sees that env, so this is the one source
+ * of truth. Returns false when signed out or on any error.
+ */
+export async function isAdminServer(): Promise<boolean> {
+  const store = await cookies()
+  const cookie = store.get("replyra.session_token") ?? store.get("better-auth.session_token")
+  if (!cookie) return false
+  try {
+    const res = await fetch(`${API_URL}/admin/me`, {
+      headers: { cookie: `${cookie.name}=${cookie.value}` },
+      cache: "no-store",
+    })
+    if (!res.ok) return false
+    const data = await res.json()
+    return Boolean(data?.isAdmin)
+  } catch {
+    return false
+  }
+}
+
 /** Resolve current user, throwing a redirect target if not authenticated. */
 export async function requireUser(redirectTo?: string): Promise<SessionUser> {
   const user = await getUser()

@@ -17,7 +17,12 @@
         "name": "Start",
         "price": "0 UZS",
         "desc": "Try your first bot",
-        "features": ["1 agent", "500 messages/mo", "1 channel", "Basic analytics"]
+        "features": [
+          "1 agent",
+          "500 messages/mo",
+          "1 channel",
+          "Basic analytics"
+        ]
       },
       "pro": {
         "name": "Pro",
@@ -195,7 +200,9 @@
     "groupMain": "Main",
     "groupProduct": "Product",
     "groupAccount": "Account",
-    "calls": "Calls"
+    "calls": "Calls",
+    "groupAdmin": "Administration",
+    "admin": "Admin panel"
   },
   "topbar": {
     "search": "Search…",
@@ -657,5 +664,29 @@
       "err": "Could not connect. Check the inbound webhook URL.",
       "remove": "Remove"
     }
+  },
+  "adminB": {
+    "title": "Admin panel",
+    "subtitle": "Platform management",
+    "users": "Users",
+    "workspaces": "Clients",
+    "conversations": "Conversations",
+    "messages": "Messages",
+    "mrr": "MRR",
+    "clients": "Clients",
+    "owner": "Owner",
+    "plan": "Plan",
+    "agents": "Agents",
+    "created": "Signed up",
+    "actions": "Actions",
+    "changePlan": "Change plan",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "planErr": "Could not change plan",
+    "health": "System health",
+    "healthDesc": "Queues, workers, errors",
+    "openQueues": "Open queues",
+    "empty": "No clients yet",
+    "noAccess": "Administrators only"
   }
 }

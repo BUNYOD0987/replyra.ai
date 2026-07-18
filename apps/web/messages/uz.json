@@ -17,7 +17,12 @@
         "name": "Start",
         "price": "0 so'm",
         "desc": "Birinchi botingizni sinang",
-        "features": ["1 ta agent", "500 xabar/oy", "1 kanal", "Asosiy tahlil"]
+        "features": [
+          "1 ta agent",
+          "500 xabar/oy",
+          "1 kanal",
+          "Asosiy tahlil"
+        ]
       },
       "pro": {
         "name": "Pro",
@@ -195,7 +200,9 @@
     "groupMain": "Asosiy",
     "groupProduct": "Mahsulot",
     "groupAccount": "Hisob",
-    "calls": "Qo'ng'iroqlar"
+    "calls": "Qo'ng'iroqlar",
+    "groupAdmin": "Administratsiya",
+    "admin": "Admin-panel"
   },
   "topbar": {
     "search": "Qidirish…",
@@ -657,5 +664,29 @@
       "err": "Ulab bo'lmadi. Kiruvchi webhook manzilini tekshiring.",
       "remove": "O'chirish"
     }
+  },
+  "adminB": {
+    "title": "Admin-panel",
+    "subtitle": "Platformani boshqarish",
+    "users": "Foydalanuvchilar",
+    "workspaces": "Mijozlar",
+    "conversations": "Suhbatlar",
+    "messages": "Xabarlar",
+    "mrr": "Daromad/oy",
+    "clients": "Mijozlar",
+    "owner": "Egasi",
+    "plan": "Tarif",
+    "agents": "Agentlar",
+    "created": "Roʻyxatdan oʻtgan",
+    "actions": "Amallar",
+    "changePlan": "Tarifni oʻzgartirish",
+    "saving": "Saqlanmoqda…",
+    "saved": "Saqlandi",
+    "planErr": "Tarifni oʻzgartirib boʻlmadi",
+    "health": "Tizim holati",
+    "healthDesc": "Navbatlar, ishchilar, xatolar",
+    "openQueues": "Navbatlarni ochish",
+    "empty": "Hozircha mijozlar yoʻq",
+    "noAccess": "Faqat administratorlar uchun"
   }
 }
