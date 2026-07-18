@@ -1,0 +1,264 @@
+import { db, schema } from "@replyra/db"
+import type { TelegramAccount } from "@replyra/db/schema"
+import { producerConnection } from "@replyra/queues"
+import { encryptSecret } from "@replyra/shared"
+import { and, eq } from "drizzle-orm"
+import { Api, TelegramClient } from "telegram"
+import { StringSession } from "telegram/sessions"
+
+/**
+ * Connecting a customer's PERSONAL Telegram account over MTProto.
+ *
+ * Telegram's login is a conversation, not a request: phone → code → (2FA
+ * password) → session. Each step needs the same connected client and the
+ * `phoneCodeHash` from the previous one, so the half-finished login is parked
+ * in Redis between HTTP calls, keyed by an opaque id.
+ *
+ * What is deliberately NOT done here:
+ *
+ * - The 2FA cloud password is never written anywhere. It arrives, completes
+ *   `checkPassword`, and dies with the request. A stored session can be killed
+ *   by the account owner from Settings → Devices; a stored password cannot —
+ *   it IS the account.
+ * - Neither the password nor the session string is ever logged, including in
+ *   error paths. Errors are reduced to Telegram's own error code.
+ */
+
+const API_ID = Number(process.env.TELEGRAM_API_ID ?? 0)
+const API_HASH = process.env.TELEGRAM_API_HASH ?? ""
+
+export class TelegramAccountError extends Error {
+  constructor(public code: string) {
+    super(code)
+    this.name = "TelegramAccountError"
+  }
+}
+
+export function isMtprotoConfigured(): boolean {
+  return API_ID > 0 && API_HASH.length > 0
+}
+
+/* ── Pending login state (Redis, short-lived) ──────── */
+
+type PendingLogin = {
+  workspaceId: string
+  agentId: string | null
+  phone: string
+  phoneCodeHash: string
+  /** Session string from the client that requested the code — the same
+   *  connection has to finish the login, so its auth key travels with it. */
+  session: string
+}
+
+/** A login the user has to finish by hand; 10 minutes is generous. */
+const PENDING_TTL_SECONDS = 600
+const pendingKey = (id: string) => `tg:login:${id}`
+
+async function putPending(data: PendingLogin): Promise<string> {
+  const id = crypto.randomUUID()
+  await producerConnection.set(pendingKey(id), JSON.stringify(data), "EX", PENDING_TTL_SECONDS)
+  return id
+}
+
+async function takePending(id: string): Promise<PendingLogin | null> {
+  if (!id) return null
+  const raw = await producerConnection.get(pendingKey(id))
+  return raw ? (JSON.parse(raw) as PendingLogin) : null
+}
+
+async function dropPending(id: string): Promise<void> {
+  await producerConnection.del(pendingKey(id))
+}
+
+/* ── Login steps ───────────────────────────────────── */
+
+function newClient(session: string): TelegramClient {
+  return new TelegramClient(new StringSession(session), API_ID, API_HASH, {
+    connectionRetries: 3,
+    // The account owner sees this in Settings → Devices. Name it after us so a
+    // session they did not expect is identifiable rather than mysterious.
+    deviceModel: "Replyra",
+    appVersion: "1.0",
+  })
+}
+
+/** Telegram's own error string is safe to surface; anything else is not. */
+function telegramErrorCode(e: unknown): string {
+  const msg = e instanceof Error ? e.message : ""
+  if (/PHONE_NUMBER_INVALID/.test(msg)) return "phone_invalid"
+  if (/PHONE_NUMBER_BANNED/.test(msg)) return "phone_banned"
+  if (/PHONE_CODE_INVALID|PHONE_CODE_EMPTY/.test(msg)) return "code_invalid"
+  if (/PHONE_CODE_EXPIRED/.test(msg)) return "code_expired"
+  if (/PASSWORD_HASH_INVALID/.test(msg)) return "password_invalid"
+  if (/FLOOD_WAIT/.test(msg)) return "flood_wait"
+  return "login_failed"
+}
+
+/** Step 1 — ask Telegram to send the login code to `phone`. */
+export async function startLogin(
+  workspaceId: string,
+  agentId: string | null,
+  phone: string,
+): Promise<{ pendingId: string }> {
+  if (!isMtprotoConfigured()) throw new TelegramAccountError("mtproto_not_configured")
+
+  const client = newClient("")
+  try {
+    await client.connect()
+    const sent = await client.invoke(
+      new Api.auth.SendCode({
+        phoneNumber: phone,
+        apiId: API_ID,
+        apiHash: API_HASH,
+        settings: new Api.CodeSettings({}),
+      }),
+    )
+    const phoneCodeHash = (sent as { phoneCodeHash?: string }).phoneCodeHash
+    if (!phoneCodeHash) throw new TelegramAccountError("login_failed")
+
+    const pendingId = await putPending({
+      workspaceId,
+      agentId,
+      phone,
+      phoneCodeHash,
+      session: String(client.session.save()),
+    })
+    return { pendingId }
+  } catch (e) {
+    if (e instanceof TelegramAccountError) throw e
+    throw new TelegramAccountError(telegramErrorCode(e))
+  } finally {
+    await client.disconnect().catch(() => {})
+  }
+}
+
+/**
+ * Step 2 — submit the code, and the 2FA password if the account has one.
+ *
+ * `password` is used and discarded: it completes checkPassword and is never
+ * persisted, echoed, or logged. Returns `needsPassword` so the UI can ask for
+ * it only when Telegram actually demands it.
+ */
+export async function completeLogin(
+  pendingId: string,
+  code: string,
+  password?: string,
+): Promise<{ needsPassword: true } | { account: TelegramAccount }> {
+  if (!isMtprotoConfigured()) throw new TelegramAccountError("mtproto_not_configured")
+
+  const pending = await takePending(pendingId)
+  if (!pending) throw new TelegramAccountError("login_expired")
+
+  const client = newClient(pending.session)
+  try {
+    await client.connect()
+
+    try {
+      await client.invoke(
+        new Api.auth.SignIn({
+          phoneNumber: pending.phone,
+          phoneCodeHash: pending.phoneCodeHash,
+          phoneCode: code,
+        }),
+      )
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : ""
+      if (!/SESSION_PASSWORD_NEEDED/.test(msg)) throw e
+      // 2FA is on. Without the cloud password the login stops here — exactly
+      // what Telegram's "incomplete login" notice describes.
+      if (!password) return { needsPassword: true }
+      await client.signInWithPassword(
+        { apiId: API_ID, apiHash: API_HASH },
+        {
+          password: async () => password,
+          onError: (err) => {
+            throw err
+          },
+        },
+      )
+    }
+
+    const me = (await client.getMe()) as { id?: unknown; username?: string }
+    const sessionString = String(client.session.save())
+
+    const values = {
+      workspaceId: pending.workspaceId,
+      agentId: pending.agentId,
+      phone: pending.phone,
+      tgUserId: me?.id ? String(me.id) : null,
+      tgUsername: me?.username ?? null,
+      sessionEncrypted: encryptSecret(sessionString),
+      status: "active",
+      lastError: null,
+    }
+    // Reconnecting the same number replaces the old session rather than
+    // colliding on (workspaceId, phone).
+    const [row] = await db
+      .insert(schema.telegramAccounts)
+      .values(values)
+      .onConflictDoUpdate({
+        target: [schema.telegramAccounts.workspaceId, schema.telegramAccounts.phone],
+        set: values,
+      })
+      .returning()
+
+    await dropPending(pendingId)
+    return { account: row }
+  } catch (e) {
+    if (e instanceof TelegramAccountError) throw e
+    throw new TelegramAccountError(telegramErrorCode(e))
+  } finally {
+    await client.disconnect().catch(() => {})
+  }
+}
+
+/* ── CRUD ──────────────────────────────────────────── */
+
+export async function listAccounts(workspaceId: string): Promise<TelegramAccount[]> {
+  return db
+    .select()
+    .from(schema.telegramAccounts)
+    .where(eq(schema.telegramAccounts.workspaceId, workspaceId))
+}
+
+/**
+ * Disconnect and forget. Best-effort `auth.logOut` kills the session on
+ * Telegram's side too — dropping our row alone would leave a live session the
+ * owner can only find under Settings → Devices.
+ */
+export async function deleteAccount(workspaceId: string, accountId: string): Promise<void> {
+  const [row] = await db
+    .select()
+    .from(schema.telegramAccounts)
+    .where(
+      and(
+        eq(schema.telegramAccounts.id, accountId),
+        eq(schema.telegramAccounts.workspaceId, workspaceId),
+      ),
+    )
+    .limit(1)
+  if (!row) return
+
+  if (isMtprotoConfigured()) {
+    const { decryptSecret } = await import("@replyra/shared")
+    const client = newClient(decryptSecret(row.sessionEncrypted))
+    try {
+      await client.connect()
+      await client.invoke(new Api.auth.LogOut())
+    } catch {
+      // Session may already be dead; never log — the message can carry session data.
+      console.error("[telegram-account] logOut failed for account", accountId)
+    } finally {
+      await client.disconnect().catch(() => {})
+    }
+  }
+
+  await db
+    .delete(schema.telegramAccounts)
+    .where(
+      and(
+        eq(schema.telegramAccounts.id, accountId),
+        eq(schema.telegramAccounts.workspaceId, workspaceId),
+      ),
+    )
+}

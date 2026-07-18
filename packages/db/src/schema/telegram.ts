@@ -1,4 +1,4 @@
-import { index, pgTable, text, timestamp } from "drizzle-orm/pg-core"
+import { index, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core"
 import { agents } from "./agents"
 import { workspaces } from "./workspaces"
 
@@ -22,6 +22,55 @@ export const telegramBots = pgTable(
   (t) => [index("telegram_bots_workspace_idx").on(t.workspaceId)],
 )
 
+/* ── Channels: telegram user accounts (MTProto) ────── */
+
+/**
+ * A customer's PERSONAL Telegram account, driven over MTProto so the agent can
+ * answer from the number their customers already write to — businesses here
+ * sell from personal accounts, not from @bots.
+ *
+ * This is categorically more dangerous than `telegram_bots` and is modelled
+ * accordingly:
+ *
+ * - `sessionEncrypted` is a full account session. Whoever holds it can read
+ *   every chat the person has — family, banks, competitors — and send as them.
+ *   It is AES-256-GCM at rest, same as bot tokens, and must never be logged.
+ * - There is deliberately NO column for the 2FA cloud password. Completing a
+ *   login on a 2FA-protected account requires it, but only once, in memory,
+ *   to derive the session. Persisting it would hand over the account itself,
+ *   not just a revocable session.
+ * - `status` goes to "revoked" when Telegram kills the session (the user ends
+ *   it from Settings → Devices, which they can do at any time, or Telegram
+ *   bans the session). Reconnect loops must respect that and stop.
+ */
+export const telegramAccounts = pgTable(
+  "telegram_accounts",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    agentId: text("agent_id").references(() => agents.id, { onDelete: "set null" }),
+    /** E.164, as given at login. Shown in the UI so the owner knows what is connected. */
+    phone: text("phone").notNull(),
+    /** Telegram user id of the connected account. */
+    tgUserId: text("tg_user_id"),
+    tgUsername: text("tg_username"),
+    /** GramJS StringSession, AES-256-GCM. Full account access — never log. */
+    sessionEncrypted: text("session_encrypted").notNull(),
+    /** active | revoked | error */
+    status: text("status").default("active").notNull(),
+    lastError: text("last_error"),
+    connectedAt: timestamp("connected_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    index("telegram_accounts_workspace_idx").on(t.workspaceId),
+    uniqueIndex("telegram_accounts_ws_phone_unique").on(t.workspaceId, t.phone),
+  ],
+)
+
 /**
  * Outbound send ledger — one row per successfully delivered Telegram message,
  * keyed by the BullMQ job id (`tg-out:<jobId>`). A retry that finds its row
@@ -34,4 +83,5 @@ export const telegramOutboundSends = pgTable("telegram_outbound_sends", {
 })
 
 export type TelegramBot = typeof telegramBots.$inferSelect
+export type TelegramAccount = typeof telegramAccounts.$inferSelect
 export type TelegramOutboundSend = typeof telegramOutboundSends.$inferSelect
