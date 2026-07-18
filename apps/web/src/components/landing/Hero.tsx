@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl"
 import Image from "next/image"
 import LandingButton from "./LandingButton"
+import RagDemo from "./RagDemo"
 
 /**
  * Above-the-fold entrance. Deliberately NOT framer-motion.
@@ -74,31 +75,12 @@ export default function Hero() {
             </Rise>
           </div>
 
-          {/* Decorative transcript. It mirrors what the agent actually sends
-              today — plain text, no quick-reply chips, since no channel
-              implements them. Hidden from assistive tech; the copy above
-              already states the capability. */}
-          <div className="flex flex-col items-start gap-3.5 lg:items-end" aria-hidden="true">
+          {/* Live RAG demo — the moat, pokeable. Answers come from /demo/ask
+              grounded in the seeded demo documents; if the API is unreachable
+              it degrades to a canned answer labeled as an example. */}
+          <div className="flex flex-col items-start gap-3.5 lg:items-end">
             <Rise delay={0.7} className="w-full lg:w-auto">
-              <div className="rounded-3xl border border-white/14 bg-white/8 p-1.5 backdrop-blur-sm">
-                <div className="w-full max-w-[290px] rounded-[18px] bg-white/90 p-5 text-[#181512] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_30px_80px_-20px_rgba(0,0,0,0.45)]">
-                  <small className="mb-1.5 block text-[0.72rem] font-bold opacity-60">
-                    {t("chatUserMeta")}
-                  </small>
-                  <p className="text-[0.95rem] leading-normal">{t("chatUser")}</p>
-                </div>
-              </div>
-            </Rise>
-            <Rise delay={0.95} className="w-full lg:w-auto">
-              <div className="rounded-3xl border border-white/14 bg-white/8 p-1.5 backdrop-blur-sm">
-                <div className="w-full max-w-[330px] rounded-[18px] border border-white/14 bg-[var(--lp-glass)] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_30px_80px_-20px_rgba(0,0,0,0.45)] backdrop-blur-xl">
-                  <div className="mb-2.5 flex items-center gap-2.5 text-[0.9rem] font-bold">
-                    <span className="h-2 w-2 rounded-full bg-[#7ED09B]" />
-                    {t("agentName")}
-                  </div>
-                  <p className="text-[0.95rem] leading-normal">{t("chatAgent")}</p>
-                </div>
-              </div>
+              <RagDemo />
             </Rise>
           </div>
         </div>
