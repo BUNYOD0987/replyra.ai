@@ -39,7 +39,7 @@ export default function Hero() {
     <header className="relative isolate flex min-h-[100dvh] items-end overflow-hidden text-white">
       <div className="absolute inset-0 -z-20">
         <Image
-          src="/landing/hero.jpg"
+          src="/landing/hero.webp"
           alt={t("imageAlt")}
           fill
           priority
