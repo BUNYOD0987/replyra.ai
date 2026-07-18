@@ -27,6 +27,7 @@
     "drizzle-orm": "catalog:",
     "elysia": "^1.4.29",
     "grammy": "^1.44.0",
+    "telegram": "^2.26.22",
     "zod": "catalog:"
   },
   "devDependencies": {

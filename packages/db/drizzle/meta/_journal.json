@@ -50,6 +50,13 @@
       "when": 1784223117941,
       "tag": "0006_restore_dedupe_key",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1784292735089,
+      "tag": "0007_fearless_bloodstorm",
+      "breakpoints": true
     }
   ]
 }

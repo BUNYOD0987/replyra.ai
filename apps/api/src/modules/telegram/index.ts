@@ -10,6 +10,13 @@ import {
   getBotRecord,
   listBots,
 } from "../../services/telegram"
+import {
+  TelegramAccountError,
+  completeLogin,
+  deleteAccount,
+  listAccounts,
+  startLogin,
+} from "../../services/telegram-account"
 import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
 
@@ -72,6 +79,88 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
     async ({ user, params, set }) => {
       const ws = await requireUserWorkspace(user.id)
       await deleteBot(ws.id, params.id)
+      set.status = 204
+    },
+    { auth: true, params: t.Object({ id: t.String() }) },
+  )
+
+  /* ── Personal Telegram accounts (MTProto) ────────────────────────
+     Login is a conversation: phone → code → (2FA password) → session.
+     The half-finished login lives in Redis between these two calls; the
+     cloud password is used to complete it and never stored. ───────── */
+
+  .get(
+    "/accounts",
+    async ({ user }) => {
+      const ws = await requireUserWorkspace(user.id)
+      // Never expose sessionEncrypted — it is full account access.
+      const rows = await listAccounts(ws.id)
+      return rows.map((r) => ({
+        id: r.id,
+        phone: r.phone,
+        tgUsername: r.tgUsername,
+        agentId: r.agentId,
+        status: r.status,
+        connectedAt: r.connectedAt,
+      }))
+    },
+    { auth: true },
+  )
+
+  .post(
+    "/accounts/login",
+    async ({ user, body, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      try {
+        return await startLogin(ws.id, body.agentId ?? null, body.phone.trim())
+      } catch (e) {
+        set.status = 400
+        return { error: e instanceof TelegramAccountError ? e.code : "login_failed" }
+      }
+    },
+    {
+      auth: true,
+      body: t.Object({
+        phone: t.String(),
+        agentId: t.Optional(t.Union([t.String(), t.Null()])),
+      }),
+    },
+  )
+
+  .post(
+    "/accounts/verify",
+    async ({ user, body, set }) => {
+      await requireUserWorkspace(user.id)
+      try {
+        const res = await completeLogin(body.pendingId, body.code.trim(), body.password)
+        if ("needsPassword" in res) return { needsPassword: true }
+        return {
+          id: res.account.id,
+          phone: res.account.phone,
+          tgUsername: res.account.tgUsername,
+          status: res.account.status,
+        }
+      } catch (e) {
+        set.status = 400
+        return { error: e instanceof TelegramAccountError ? e.code : "login_failed" }
+      }
+    },
+    {
+      auth: true,
+      body: t.Object({
+        pendingId: t.String(),
+        code: t.String(),
+        // Present only when Telegram answered SESSION_PASSWORD_NEEDED.
+        password: t.Optional(t.String()),
+      }),
+    },
+  )
+
+  .delete(
+    "/accounts/:id",
+    async ({ user, params, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      await deleteAccount(ws.id, params.id)
       set.status = 204
     },
     { auth: true, params: t.Object({ id: t.String() }) },
