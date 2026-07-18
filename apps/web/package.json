@@ -13,7 +13,6 @@
     "@ai-sdk/react": "^4.0.16",
     "@base-ui-components/react": "^1.0.0-rc.0",
     "@elysiajs/eden": "^1.1.0",
-    "@next/swc-win32-x64-msvc": "16.2.10",
     "@replyra/ai": "workspace:*",
     "@replyra/api": "workspace:*",
     "@replyra/db": "workspace:*",

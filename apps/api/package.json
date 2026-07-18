@@ -24,10 +24,12 @@
     "@replyra/shared": "workspace:*",
     "ai": "catalog:",
     "better-auth": "^1.6.0",
+    "bufferutil": "^4.1.0",
     "drizzle-orm": "catalog:",
     "elysia": "^1.4.29",
     "grammy": "^1.44.0",
     "telegram": "^2.26.22",
+    "utf-8-validate": "^5.0.10",
     "zod": "catalog:"
   },
   "devDependencies": {

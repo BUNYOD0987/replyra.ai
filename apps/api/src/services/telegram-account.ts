@@ -3,8 +3,7 @@ import type { TelegramAccount } from "@replyra/db/schema"
 import { producerConnection } from "@replyra/queues"
 import { encryptSecret } from "@replyra/shared"
 import { and, eq } from "drizzle-orm"
-import { Api, TelegramClient } from "telegram"
-import { StringSession } from "telegram/sessions"
+import type { TelegramClient } from "telegram"
 
 /**
  * Connecting a customer's PERSONAL Telegram account over MTProto.
@@ -72,7 +71,23 @@ async function dropPending(id: string): Promise<void> {
 
 /* ── Login steps ───────────────────────────────────── */
 
-function newClient(session: string): TelegramClient {
+/**
+ * GramJS is imported lazily, not at module load. Its `websocket` dependency
+ * drags in optional native modules whose mere resolution has crashed the API
+ * at boot on Linux/Bun — and this channel is dormant until a workspace
+ * actually connects a personal account, so the API must not pay (or risk)
+ * anything for it on the startup path.
+ */
+async function gramjs() {
+  const [{ Api, TelegramClient }, { StringSession }] = await Promise.all([
+    import("telegram"),
+    import("telegram/sessions"),
+  ])
+  return { Api, TelegramClient, StringSession }
+}
+
+async function newClient(session: string): Promise<TelegramClient> {
+  const { TelegramClient, StringSession } = await gramjs()
   return new TelegramClient(new StringSession(session), API_ID, API_HASH, {
     connectionRetries: 3,
     // The account owner sees this in Settings → Devices. Name it after us so a
@@ -102,7 +117,8 @@ export async function startLogin(
 ): Promise<{ pendingId: string }> {
   if (!isMtprotoConfigured()) throw new TelegramAccountError("mtproto_not_configured")
 
-  const client = newClient("")
+  const { Api } = await gramjs()
+  const client = await newClient("")
   try {
     await client.connect()
     const sent = await client.invoke(
@@ -149,7 +165,8 @@ export async function completeLogin(
   const pending = await takePending(pendingId)
   if (!pending) throw new TelegramAccountError("login_expired")
 
-  const client = newClient(pending.session)
+  const { Api } = await gramjs()
+  const client = await newClient(pending.session)
   try {
     await client.connect()
 
@@ -241,7 +258,8 @@ export async function deleteAccount(workspaceId: string, accountId: string): Pro
 
   if (isMtprotoConfigured()) {
     const { decryptSecret } = await import("@replyra/shared")
-    const client = newClient(decryptSecret(row.sessionEncrypted))
+    const { Api } = await gramjs()
+    const client = await newClient(decryptSecret(row.sessionEncrypted))
     try {
       await client.connect()
       await client.invoke(new Api.auth.LogOut())
