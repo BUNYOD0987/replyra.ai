@@ -437,6 +437,21 @@ body {
   }
 }
 
+/* «Агент печатает…» в живом RAG-демо героя (RagDemo.tsx). Анимация только
+   при no-preference; при reduce точки статичны, ответ вставляется без
+   печатной машинки (ветка в компоненте). */
+@media (prefers-reduced-motion: no-preference) {
+  .lp-dot {
+    animation: lp-dot 1s ease-in-out infinite;
+  }
+  @keyframes lp-dot {
+    40% {
+      transform: translateY(-3px);
+      opacity: 0.55;
+    }
+  }
+}
+
 /* Появление секций при скролле (FadeIn.tsx).
    Скрытое состояние живёт ТОЛЬКО внутри no-preference, поэтому при
    prefers-reduced-motion контент просто виден — а не «скрыт навсегда», как

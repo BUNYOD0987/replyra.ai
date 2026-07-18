@@ -657,6 +657,16 @@
       "title": "Your customers are already texting. Let Replyra answer",
       "sub": "Launch in 15 minutes. No card needed, cancel anytime.",
       "button": "Start for free"
+    },
+    "ragDemo": {
+      "agentName": "Replyra agent",
+      "liveBadge": "Live demo",
+      "invite": "Ask away — I answer from the «Barakat» shop price list and FAQ. In Uzbek, Russian or English.",
+      "typing": "Agent is typing",
+      "sourceLabel": "Source:",
+      "exampleNote": "sample answer",
+      "busy": "Today’s demo is used up — try again later.",
+      "hint": "Tap a question — the agent answers from the shop’s documents, not a script."
     }
   },
   "connect": {

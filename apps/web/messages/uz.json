@@ -657,6 +657,16 @@
       "title": "Mijozlaringiz allaqachon yozmoqda. Replyra javob bersin",
       "sub": "15 daqiqada ishga tushirish. Karta kerak emas, istalgan payt bekor qilish.",
       "button": "Bepul boshlash"
+    },
+    "ragDemo": {
+      "agentName": "Replyra agenti",
+      "liveBadge": "Jonli demo",
+      "invite": "So‘rang — «Barakat» do‘konining narxlari va FAQ bo‘yicha javob beraman. O‘zbekcha, ruscha yoki inglizcha.",
+      "typing": "Agent javob yozmoqda",
+      "sourceLabel": "Manba:",
+      "exampleNote": "javob namunasi",
+      "busy": "Bugungi demo tugadi — keyinroq urinib ko‘ring.",
+      "hint": "Savolni bosing — agent ssenariy bo‘yicha emas, do‘kon hujjatlaridan javob beradi."
     }
   },
   "connect": {
