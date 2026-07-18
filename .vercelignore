@@ -1,0 +1,18 @@
+# CLI deploys upload the repo root (rootDirectory=apps/web builds there).
+# Without this file the CLI ships local build caches — .turbo tarballs and
+# apps/web/.next (1GB+) blow the 100MB per-file limit. Vercel builds from
+# source; none of these belong in the upload.
+**/node_modules
+**/.next
+**/dist
+.turbo
+.git
+*.log
+.env
+.env.*
+**/.env
+**/.env.*
+docs
+# stray local review screenshots (never a runtime asset)
+apps/web/analytics-dark-review.png
+apps/web/analytics-light-review.png
