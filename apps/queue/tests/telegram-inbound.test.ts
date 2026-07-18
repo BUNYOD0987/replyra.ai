@@ -34,12 +34,18 @@ mock.module("@replyra/db", () => ({
 }))
 
 const saveCalls: unknown[][] = []
+// When set, simulates a stall-retry: the assistant row already exists, so the
+// save is a no-op that returns the FIRST run's persisted text.
+let storedAssistantText: string | null = null
 mock.module("../src/services/telegram-conversation", () => ({
   loadTelegramConversation: async () => ({ id: "conv1" }),
   loadHistory: async () => [{ role: "user", content: "salom" }],
   saveTelegramMessage: async (...args: unknown[]) => {
     saveCalls.push(args)
-    return { inserted: true }
+    if (storedAssistantText !== null && args[1] === "assistant") {
+      return { inserted: false, text: storedAssistantText }
+    }
+    return { inserted: true, text: args[2] }
   },
 }))
 
@@ -71,6 +77,7 @@ beforeEach(() => {
   selectCall = 0
   selectResults[0] = [{ id: "a1", name: "Agent", systemPrompt: null, model: null, temperature: 70 }]
   selectResults[1] = [{ id: "kb1" }]
+  storedAssistantText = null
   saveCalls.length = 0
   addCalls.length = 0
   usageInserts.length = 0
@@ -158,4 +165,18 @@ test("defaults to the text path when kind is absent (jobs enqueued pre-upgrade)"
   await processTelegramInbound(job)
   expect(saveCalls[0]?.[2]).toBe("salom")
   expect((addCalls[0]?.data as { text: string }).text).toBe("javob")
+})
+
+test("stall-retry delivers the PERSISTED reply, not the regenerated one", async () => {
+  // Run 1 saved "birinchi javob" and crashed before the outbound enqueue.
+  // Run 2 regenerates a different text (temperature > 0) — the customer must
+  // still receive exactly what the transcript recorded.
+  storedAssistantText = "birinchi javob"
+  const job = {
+    id: "job-42",
+    data: { botId: "b1", workspaceId: "w1", agentId: "a1", chatId: "555", text: "salom" },
+  } as unknown as Job
+
+  await processTelegramInbound(job)
+  expect((addCalls[0]?.data as { text: string }).text).toBe("birinchi javob")
 })
