@@ -669,6 +669,26 @@
       "exampleNote": "sample answer",
       "busy": "Today’s demo is used up — try again later.",
       "hint": "Tap a question — the agent answers from the shop’s documents, not a script."
+    },
+    "rag": {
+      "eyebrow": "Why Replyra",
+      "title": "Answers from your documents, not a script",
+      "sub": "Upload a price list, FAQ or catalog — the agent answers from them like a salesperson who knows the stock. Scripted bots need a menu item; your customers need an answer.",
+      "question": "Shu ko‘ylakdan XL bormi? Qachon yetkazib berasiz?",
+      "scripted": {
+        "label": "A typical scripted bot",
+        "reply": "Sorry, I didn’t understand. Please pick a menu option:",
+        "m1": "1 · Prices",
+        "m2": "2 · Address",
+        "m3": "3 · Operator",
+        "verdict": "A free-form question is a dead end. The customer leaves or waits for a human."
+      },
+      "grounded": {
+        "label": "Replyra agent",
+        "reply": "Ha, XL o‘lchami bor! Toshkent bo‘ylab 1–2 kunda yetkazib beramiz, narxi 25 000 so‘m.",
+        "source": "Source: Narxlar — Barakat.pdf",
+        "verdict": "Answered from your price list — in the customer’s language, in seconds, with the source attached."
+      }
     }
   },
   "connect": {
