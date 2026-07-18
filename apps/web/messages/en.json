@@ -17,12 +17,7 @@
         "name": "Start",
         "price": "0 UZS",
         "desc": "Try your first bot",
-        "features": [
-          "1 agent",
-          "500 messages/mo",
-          "1 channel",
-          "Basic analytics"
-        ]
+        "features": ["1 agent", "500 messages/mo", "1 channel", "Basic analytics"]
       },
       "pro": {
         "name": "Pro",
@@ -305,7 +300,10 @@
     "title": "Prompt Studio",
     "subtitle": "Fine-tune the agent's character",
     "preview": "Live preview",
-    "test": "Test"
+    "test": "Test",
+    "inputPlaceholder": "Type a message…",
+    "stop": "Stop",
+    "send": "Send"
   },
   "knowledge": {
     "title": "Knowledge Base",
@@ -323,7 +321,12 @@
       "failed": "Failed"
     },
     "chunks": "chunks",
-    "empty": "No documents — upload some and the agent gets smarter"
+    "empty": "No documents — upload some and the agent gets smarter",
+    "namePlaceholder": "Name (optional)",
+    "textPlaceholder": "Paste text into the knowledge base…",
+    "remove": "Remove",
+    "close": "Close",
+    "addText": "Add text"
   },
   "workflowB": {
     "title": "Workflow Builder",
@@ -547,7 +550,10 @@
     "noCallsDesc": "Enable voice AI for an agent to start receiving calls",
     "duration": "Duration",
     "transcript": "Transcript",
-    "recording": "Recording"
+    "recording": "Recording",
+    "idle": "Voice AI ready",
+    "ended": "Call ended",
+    "startHint": "Press the button to start a voice call with the AI agent"
   },
   "landing": {
     "nav": {

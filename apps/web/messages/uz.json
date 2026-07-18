@@ -17,12 +17,7 @@
         "name": "Start",
         "price": "0 so'm",
         "desc": "Birinchi botingizni sinang",
-        "features": [
-          "1 ta agent",
-          "500 xabar/oy",
-          "1 kanal",
-          "Asosiy tahlil"
-        ]
+        "features": ["1 ta agent", "500 xabar/oy", "1 kanal", "Asosiy tahlil"]
       },
       "pro": {
         "name": "Pro",
@@ -305,7 +300,10 @@
     "title": "Prompt Studio",
     "subtitle": "Agent xarakterini aniqlik bilan sozlang",
     "preview": "Jonli ko'rish",
-    "test": "Sinash"
+    "test": "Sinash",
+    "inputPlaceholder": "Xabar yozing…",
+    "stop": "To‘xtatish",
+    "send": "Yuborish"
   },
   "knowledge": {
     "title": "Knowledge Base",
@@ -323,7 +321,12 @@
       "failed": "Xatolik"
     },
     "chunks": "bo'lak",
-    "empty": "Hujjatlar yo'q — yuklang va agent aqlli bo'ladi"
+    "empty": "Hujjatlar yo'q — yuklang va agent aqlli bo'ladi",
+    "namePlaceholder": "Nomi (ixtiyoriy)",
+    "textPlaceholder": "Bilim bazasiga matn joylashtiring…",
+    "remove": "O‘chirish",
+    "close": "Yopish",
+    "addText": "Matn qo‘shish"
   },
   "workflowB": {
     "title": "Workflow Builder",
@@ -547,7 +550,10 @@
     "noCallsDesc": "Agent uchun ovozli AI ni yoqing",
     "duration": "Davomiyligi",
     "transcript": "Stenogramma",
-    "recording": "Yozuv"
+    "recording": "Yozuv",
+    "idle": "Voice AI tayyor",
+    "ended": "Qo‘ng‘iroq tugadi",
+    "startHint": "AI-agent bilan ovozli qo‘ng‘iroqni boshlash uchun tugmani bosing"
   },
   "landing": {
     "nav": {

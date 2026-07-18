@@ -17,6 +17,7 @@ type Chunk = { chunkIndex: number; content: string }
 
 export default function KnowledgeManager() {
   const tc = useTranslations("common")
+  const t = useTranslations("knowledge")
   const router = useRouter()
   const [sources, setSources] = useState<Source[]>([])
   const [loadError, setLoadError] = useState(false)
@@ -133,13 +134,13 @@ export default function KnowledgeManager() {
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Nomi (ixtiyoriy)"
+            placeholder={t("namePlaceholder")}
             className="w-full mb-2 rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/60"
           />
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Bilim bazasiga matn joylashtiring…"
+            placeholder={t("textPlaceholder")}
             rows={4}
             className="w-full rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/60 resize-none"
           />
@@ -236,7 +237,7 @@ export default function KnowledgeManager() {
                 type="button"
                 onClick={() => remove(s.id)}
                 className="text-muted-foreground hover:text-red-400"
-                aria-label="O'chirish"
+                aria-label={t("remove")}
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -251,7 +252,7 @@ export default function KnowledgeManager() {
           <div className="rounded-2xl border bg-card shadow-xs max-w-2xl w-full max-h-[80vh] overflow-hidden flex flex-col">
             <div className="flex items-center justify-between px-5 py-4 border-b border-border">
               <span className="text-sm font-medium text-foreground">{openChunks.length} chunk</span>
-              <button type="button" onClick={() => setOpenChunks(null)} aria-label="Yopish">
+              <button type="button" onClick={() => setOpenChunks(null)} aria-label={t("close")}>
                 <X className="h-5 w-5 text-muted-foreground" />
               </button>
             </div>

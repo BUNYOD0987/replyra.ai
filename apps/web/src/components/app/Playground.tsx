@@ -5,6 +5,7 @@ import { useChat } from "@ai-sdk/react"
 import type { AgentUIMessage } from "@replyra/ai"
 import { DefaultChatTransport } from "ai"
 import { AlertCircle, Loader2, Send, Sparkles, Square } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
@@ -16,6 +17,7 @@ export default function Playground({
   agentId: string
   agentName: string
 }) {
+  const t = useTranslations("promptStudio")
   const [input, setInput] = useState("")
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -111,7 +113,7 @@ export default function Playground({
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Xabar yozing…"
+          placeholder={t("inputPlaceholder")}
           className="flex-1 rounded-full bg-accent/50 border border-border px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/60"
         />
         {busy ? (
@@ -119,7 +121,7 @@ export default function Playground({
             type="button"
             onClick={() => stop()}
             className="h-9 w-9 rounded-full bg-accent grid place-items-center text-foreground hover:bg-accent/80 transition-colors"
-            aria-label="To'xtatish"
+            aria-label={t("stop")}
           >
             <Square className="h-3.5 w-3.5" />
           </button>
@@ -128,7 +130,7 @@ export default function Playground({
             type="submit"
             disabled={!input.trim()}
             className="h-9 w-9 rounded-full bg-primary grid place-items-center text-primary-foreground hover:bg-primary/90 disabled:opacity-40 transition-colors"
-            aria-label="Yuborish"
+            aria-label={t("send")}
           >
             <Send className="h-4 w-4" />
           </button>

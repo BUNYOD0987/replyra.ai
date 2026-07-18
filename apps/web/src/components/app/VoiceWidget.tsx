@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils"
 import { Loader2, Mic, Phone, PhoneOff, Volume2 } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
 
 /**
@@ -25,6 +26,7 @@ export default function VoiceWidget({
   assistantId?: string
   compact?: boolean
 }) {
+  const t = useTranslations("callsB")
   const [state, setState] = useState<CallState>("idle")
   const [duration, setDuration] = useState(0)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -103,17 +105,19 @@ export default function VoiceWidget({
     <div className="rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] p-6 flex flex-col items-center gap-4">
       {/* Status indicator */}
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        {state === "idle" && <span>Voice AI готов</span>}
+        {state === "idle" && <span>{t("idle")}</span>}
         {state === "connecting" && (
           <>
             <Loader2 className="size-4 animate-spin" />
-            Подключение...
+            {t("connecting")}
           </>
         )}
         {state === "active" && (
-          <span className="text-success font-medium">● В эфире · {fmtTime(duration)}</span>
+          <span className="text-success font-medium">
+            ● {t("live")} · {fmtTime(duration)}
+          </span>
         )}
-        {state === "ended" && <span>Звонок завершён</span>}
+        {state === "ended" && <span>{t("ended")}</span>}
       </div>
 
       {/* Call button */}
@@ -159,9 +163,7 @@ export default function VoiceWidget({
         </div>
       )}
 
-      <p className="text-xs text-muted-foreground text-center max-w-xs">
-        Нажмите кнопку чтобы начать голосовой звонок с AI-агентом
-      </p>
+      <p className="text-xs text-muted-foreground text-center max-w-xs">{t("startHint")}</p>
     </div>
   )
 }
