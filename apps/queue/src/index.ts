@@ -1,5 +1,6 @@
 import { createServer } from "node:http"
 import { QUEUE } from "@replyra/queues"
+import * as Sentry from "@sentry/node"
 import { Worker } from "bullmq"
 import { connection } from "./redis"
 import { processIngestion } from "./workers/ingestion.worker"
@@ -78,10 +79,17 @@ if (ENABLED_CHANNELS.has("whatsapp")) {
   )
 }
 
+// Error monitoring. Without SENTRY_DSN this never initializes and
+// captureException is a no-op — dev and CI run clean without an account.
+if (process.env.SENTRY_DSN) {
+  Sentry.init({ dsn: process.env.SENTRY_DSN, environment: process.env.NODE_ENV })
+}
+
 for (const w of workers) {
-  w.on("failed", (job, err) =>
-    console.error(`[queue] ${w.name} job ${job?.id} failed:`, err.message),
-  )
+  w.on("failed", (job, err) => {
+    console.error(`[queue] ${w.name} job ${job?.id} failed:`, err.message)
+    Sentry.captureException(err, { tags: { queue: w.name, jobId: job?.id } })
+  })
   w.on("completed", (job) => console.log(`[queue] ${w.name} job ${job.id} done`))
 }
 

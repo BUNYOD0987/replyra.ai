@@ -3,7 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "node --env-file-if-exists=.env --watch --watch-path=src --import tsx src/index.ts",
     "start": "node dist/index.js",
@@ -16,6 +18,7 @@
     "@replyra/db": "workspace:*",
     "@replyra/queues": "workspace:*",
     "@replyra/shared": "workspace:*",
+    "@sentry/node": "^10.66.0",
     "ai": "catalog:",
     "bullmq": "^5.79.2",
     "drizzle-orm": "catalog:",

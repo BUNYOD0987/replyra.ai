@@ -22,6 +22,8 @@ envVarGroups:
         sync: false
       - key: AI_GATEWAY_API_KEY
         sync: false
+      - key: SENTRY_DSN # optional — error capture is a no-op while unset
+        sync: false
 
 services:
   - type: web
