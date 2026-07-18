@@ -71,10 +71,12 @@
   --input: #e5e5e5;
   --ring: #c9962e;
   --radius: 0.625rem;
-  --chart-1: #c9962e;
-  --chart-2: #2d7dd2;
-  --chart-3: #4ba3ff;
-  --chart-4: #a3a3a3;
+  --chart-1: #c9962e; /* brand gold — single-series magnitude */
+  /* Channels — validated categorical trio (dataviz skill, light surface #fff):
+     worst adjacent CVD ΔE 17.6, normal-vision 29.0. Never cycled. */
+  --chart-2: #2a78d6; /* Telegram (blue) */
+  --chart-3: #008300; /* WhatsApp (green) */
+  --chart-4: #e87ba4; /* Website (magenta) — <3:1 on white, always direct-labeled */
   --chart-5: #737373;
   --sidebar: #fafafa;
   --sidebar-foreground: #0a0a0a;
@@ -145,10 +147,12 @@
   --border: rgba(255, 255, 255, 0.1);
   --input: rgba(255, 255, 255, 0.12);
   --ring: #e8b14c;
-  --chart-1: #e8b14c;
-  --chart-2: #4ba3ff;
-  --chart-3: #2d7dd2;
-  --chart-4: #737373;
+  --chart-1: #e8b14c; /* brand gold — single-series magnitude */
+  /* Channels — validated categorical trio (dataviz skill, dark surface #161616):
+     worst adjacent CVD ΔE 13.0, normal-vision 29.9, all >=3:1. Never cycled. */
+  --chart-2: #3987e5; /* Telegram (blue) */
+  --chart-3: #008300; /* WhatsApp (green) */
+  --chart-4: #d55181; /* Website (magenta) */
   --chart-5: #a3a3a3;
   --sidebar: #111111;
   --sidebar-foreground: #fafafa;
