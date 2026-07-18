@@ -418,7 +418,12 @@
     "leads": "Leads",
     "conversion": "Conversion",
     "cost": "AI cost",
-    "byChannel": "By channel"
+    "byChannel": "By channel",
+    "trend": "Chats over time",
+    "total": "Total",
+    "d7": "7 days",
+    "d30": "30 days",
+    "d90": "90 days"
   },
   "billingB": {
     "title": "Billing",

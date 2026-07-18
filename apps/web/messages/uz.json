@@ -418,7 +418,12 @@
     "leads": "Leadlar",
     "conversion": "Konversiya",
     "cost": "AI xarajati",
-    "byChannel": "Kanallar bo'yicha"
+    "byChannel": "Kanallar bo'yicha",
+    "trend": "Chatlar dinamikasi",
+    "total": "Jami",
+    "d7": "7 kun",
+    "d30": "30 kun",
+    "d90": "90 kun"
   },
   "billingB": {
     "title": "To'lovlar",
