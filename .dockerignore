@@ -1,13 +1,19 @@
-node_modules
-.next
-dist
+# Dependencies are installed INSIDE the image (bun install --frozen-lockfile).
+# Host node_modules must never be copied in: bun's store uses symlinks and
+# platform-specific binaries (macOS arm64 on dev machines), and `COPY . .`
+# overlaying them on the container's Linux install breaks module resolution
+# (ENOENT on native deps like bufferutil). `**/` also covers every nested
+# workspace dir — a bare `node_modules` only matches the repo root.
+**/node_modules
+**/.next
+**/dist
+**/.turbo
 .git
 .vercel
-.turbo
-apps/web/.next
-apps/queue/dist
 *.log
+
+# Secrets must never enter image layers.
 .env
-.env.local
-apps/*/.env
-packages/*/.env
+.env.*
+**/.env
+**/.env.*

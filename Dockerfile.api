@@ -8,6 +8,14 @@
 FROM oven/bun:1.3 AS base
 WORKDIR /app
 
+# Toolchain for native install scripts (bufferutil / utf-8-validate via
+# node-gyp): their npm prebuilds don't cover every platform (none for
+# linux-arm64), and without python3 + a compiler `bun install` hard-fails
+# building them from source.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends python3 make g++ \
+  && rm -rf /var/lib/apt/lists/*
+
 # ── 1. Install deps (cached layer) ──
 # Copy lockfile + workspace manifests first for better layer caching.
 COPY bun.lock package.json turbo.json ./
