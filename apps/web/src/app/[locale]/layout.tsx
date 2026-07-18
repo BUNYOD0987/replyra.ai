@@ -14,13 +14,14 @@ const display = Space_Grotesk({
 })
 
 const body = Inter({
-  subsets: ["latin"],
+  // cyrillic: без него русский/узб-кириллица падали в system-ui.
+  subsets: ["latin", "cyrillic"],
   variable: "--font-body",
   display: "swap",
 })
 
 const mono = JetBrains_Mono({
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
   variable: "--font-mono",
   display: "swap",
 })
