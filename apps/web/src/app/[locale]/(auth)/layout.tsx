@@ -13,7 +13,7 @@ export default function AuthLayout({
   return (
     <div className="landing relative isolate flex min-h-[100dvh] flex-col overflow-hidden">
       <Image
-        src="/landing/hero.jpg"
+        src="/landing/hero.webp"
         alt=""
         fill
         priority
