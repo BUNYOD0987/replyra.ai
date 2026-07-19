@@ -31,6 +31,7 @@ services:
     runtime: docker
     dockerfilePath: ./Dockerfile.api
     plan: starter
+    region: frankfurt # ближайший к УЗ; Neon и Upstash — тоже eu-central-1
     healthCheckPath: /health
     autoDeploy: true
     envVars:
@@ -73,6 +74,7 @@ services:
     # Same image, different entrypoint: run the BullMQ worker instead of the API.
     dockerCommand: bun run /app/apps/queue/src/index.ts
     plan: starter
+    region: frankfurt
     autoDeploy: true
     envVars:
       - fromGroup: replyra-shared
