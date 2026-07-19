@@ -478,6 +478,18 @@ body {
   }
 }
 
+/* Печать не скроллит — IntersectionObserver не сработает. Без этого
+   Ctrl+P отдаёт пустые секции ниже первого экрана (найдено скрин-аудитом). */
+@media print {
+  .lp-fade,
+  .lp-rise {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* Типографика статей блога и легал-страниц */
 .prose-landing {
   font-size: 1.02rem;
