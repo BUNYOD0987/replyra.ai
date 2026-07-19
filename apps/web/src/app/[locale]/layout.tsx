@@ -15,7 +15,11 @@ const landing = Manrope({
   // cyrillic: без него русский/узб-кириллица падали в system-ui.
   subsets: ["latin", "cyrillic"],
   variable: "--font-landing",
-  display: "swap",
+  // optional: swap перезаписывает LCP героя моментом прихода woff2 (~3s на
+  // Slow 4G). С optional LCP = первый пейнт fallback-шрифта (метрически
+  // подогнан next/font'ом, CLS 0); Manrope включается из кэша со второго
+  // просмотра. Замеры: docs/plans §Д7#1, порог LCP < 2.5s.
+  display: "optional",
 })
 
 type Props = {
