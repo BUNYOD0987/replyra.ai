@@ -454,18 +454,19 @@
   },
   "analyticsB": {
     "title": "Tahlil",
-    "subtitle": "Real vaqtda ko'rsatkichlar",
+    "subtitle": "Vorkspeysingizning haqiqiy ko'rsatkichlari",
     "range": "Davr",
     "chats": "Chatlar",
-    "leads": "Leadlar",
-    "conversion": "Konversiya",
-    "cost": "AI xarajati",
     "byChannel": "Kanallar bo'yicha",
     "trend": "Chatlar dinamikasi",
     "total": "Jami",
     "d7": "7 kun",
     "d30": "30 kun",
-    "d90": "90 kun"
+    "d90": "90 kun",
+    "contacts": "Kontaktlar",
+    "activeAgents": "Faol agentlar",
+    "avgLatency": "Javob tezligi",
+    "noChannelData": "Hozircha suhbatlar yo'q — kanal ulang, bu yerda taqsimot paydo bo'ladi."
   },
   "billingB": {
     "title": "To'lovlar",

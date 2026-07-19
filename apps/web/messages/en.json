@@ -454,18 +454,19 @@
   },
   "analyticsB": {
     "title": "Analytics",
-    "subtitle": "Real-time metrics",
+    "subtitle": "Real metrics from your workspace",
     "range": "Range",
     "chats": "Chats",
-    "leads": "Leads",
-    "conversion": "Conversion",
-    "cost": "AI cost",
     "byChannel": "By channel",
     "trend": "Chats over time",
     "total": "Total",
     "d7": "7 days",
     "d30": "30 days",
-    "d90": "90 days"
+    "d90": "90 days",
+    "contacts": "Contacts",
+    "activeAgents": "Active agents",
+    "avgLatency": "Response speed",
+    "noChannelData": "No conversations yet — connect a channel and the split will appear here."
   },
   "billingB": {
     "title": "Billing",
