@@ -37,4 +37,16 @@ export const instagramAccounts = pgTable(
   ],
 )
 
+/**
+ * Outbound send ledger — one row per successfully delivered Instagram message
+ * chunk, keyed by the BullMQ job id (`ig-out:<jobId>[:<chunk>]`). A retry that
+ * finds its row here must NOT resend (instagram-outbound.worker.ts).
+ */
+export const instagramOutboundSends = pgTable("instagram_outbound_sends", {
+  jobId: text("job_id").primaryKey(),
+  conversationId: text("conversation_id"),
+  sentAt: timestamp("sent_at", { withTimezone: true }).defaultNow().notNull(),
+})
+
 export type InstagramAccount = typeof instagramAccounts.$inferSelect
+export type InstagramOutboundSend = typeof instagramOutboundSends.$inferSelect

@@ -114,6 +114,9 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
     conversationId: conv.id,
     text: reply.text,
   }
-  await getQueue(QUEUE.instagramOutbound).add("outbound", out)
+  // Deterministic jobId so a retried inbound job can't enqueue duplicate sends.
+  await getQueue(QUEUE.instagramOutbound).add("outbound", out, {
+    jobId: `in-${job.id}`,
+  })
   return { ok: true }
 }

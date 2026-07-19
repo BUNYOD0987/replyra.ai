@@ -130,9 +130,9 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
   .post(
     "/accounts/verify",
     async ({ user, body, set }) => {
-      await requireUserWorkspace(user.id)
+      const ws = await requireUserWorkspace(user.id)
       try {
-        const res = await completeLogin(body.pendingId, body.code.trim(), body.password)
+        const res = await completeLogin(ws.id, body.pendingId, body.code.trim(), body.password)
         if ("needsPassword" in res) return { needsPassword: true }
         return {
           id: res.account.id,
