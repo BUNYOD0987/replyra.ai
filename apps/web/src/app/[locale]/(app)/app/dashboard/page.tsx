@@ -5,8 +5,10 @@ import EmptyState from "@/components/app/EmptyState"
 import KpiCard from "@/components/app/KpiCard"
 import PageHeader from "@/components/app/PageHeader"
 import RecentConversations from "@/components/app/RecentConversations"
+import RetryButton from "@/components/app/RetryButton"
 import { serverApi } from "@/lib/api-server"
 import { getUser } from "@/lib/auth-server"
+import { AlertCircle } from "lucide-react"
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server"
 import { redirect } from "next/navigation"
 
@@ -37,7 +39,11 @@ export default async function DashboardPage({
     return (
       <div className="space-y-6">
         <PageHeader title={t("welcome", { name: user.name ?? "" })} subtitle={t("subtitle")} />
-        <EmptyState title={tc("loadError")} />
+        <EmptyState
+          icon={<AlertCircle className="h-6 w-6" />}
+          title={tc("loadError")}
+          action={<RetryButton />}
+        />
       </div>
     )
   }

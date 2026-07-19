@@ -205,7 +205,13 @@ export default function KnowledgeManager() {
         <h3 className="text-base font-semibold text-foreground mb-3">{t("sources")}</h3>
         <div className="rounded-2xl border bg-card shadow-xs overflow-hidden">
           {sources.length === 0 && (
-            <div className="px-5 py-8 text-center text-sm text-muted-foreground">{t("empty")}</div>
+            <div className="flex flex-col items-center px-5 py-10 text-center">
+              <div className="mb-3 grid h-12 w-12 place-items-center rounded-xl border border-border bg-accent/50 text-muted-foreground">
+                <FileText className="h-5 w-5" strokeWidth={1.5} />
+              </div>
+              <div className="text-sm font-medium text-foreground">{t("empty")}</div>
+              <p className="mt-1 max-w-sm text-xs text-muted-foreground">{t("emptyHint")}</p>
+            </div>
           )}
           {sources.map((s, i) => (
             <div

@@ -346,7 +346,8 @@
     "error": "Error",
     "processing": "Processing",
     "textSourceName": "Text source",
-    "viewChunks": "Chunks"
+    "viewChunks": "Chunks",
+    "emptyHint": "Upload a PDF, paste text or a link — your agent starts answering from them in seconds."
   },
   "workflowB": {
     "title": "Workflow Builder",
