@@ -11,7 +11,7 @@ const LOCALES = ["ru", "uz", "en"]
 function flatten(obj, prefix = "", out = new Set()) {
   for (const [k, v] of Object.entries(obj)) {
     const path = prefix ? `${prefix}.${k}` : k
-    if (v !== null && typeof v === "object" && !Array.isArray(v)) flatten(v, path, out)
+    if (v !== null && typeof v === "object") flatten(v, path, out)
     else out.add(path)
   }
   return out

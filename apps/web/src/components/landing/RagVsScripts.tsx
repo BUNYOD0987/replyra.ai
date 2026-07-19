@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl"
 import FadeIn from "./FadeIn"
+import SectionHeading from "./SectionHeading"
 
 /**
  * The anti-scripted-bot wedge (Д4#2): the same customer question side by side —
@@ -14,15 +15,7 @@ export default function RagVsScripts() {
   return (
     <section className="border-t border-[var(--lp-line)] py-28">
       <div className="mx-auto w-full max-w-[1240px] px-5 md:px-10">
-        <FadeIn className="mb-14 max-w-[640px]">
-          <p className="mb-3 text-[0.8rem] font-extrabold uppercase tracking-[0.14em] text-[var(--lp-mark)]">
-            {t("eyebrow")}
-          </p>
-          <h2 className="text-[clamp(2.1rem,3.4vw,3.1rem)] font-extrabold leading-[1.08] tracking-[-0.025em]">
-            {t("title")}
-          </h2>
-          <p className="mt-4 text-[1.08rem] text-[var(--lp-muted)]">{t("sub")}</p>
-        </FadeIn>
+        <SectionHeading eyebrow={t("eyebrow")} title={t("title")} sub={t("sub")} />
 
         <div className="grid gap-5 lg:grid-cols-2">
           {/* Сценарный бот: тупик */}

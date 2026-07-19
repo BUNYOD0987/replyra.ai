@@ -1,6 +1,7 @@
 "use client"
 
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -24,21 +25,37 @@ export default function AgentCard({ agent }: { agent: Agent }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [deleteFailed, setDeleteFailed] = useState(false)
 
   async function toggleStatus() {
     setBusy(true)
-    const next = agent.status === "active" ? "paused" : "active"
-    await api.agents({ id: agent.id }).status.patch({ status: next })
-    router.refresh()
-    setBusy(false)
+    try {
+      const next = agent.status === "active" ? "paused" : "active"
+      await api.agents({ id: agent.id }).status.patch({ status: next })
+      router.refresh()
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function onDelete() {
     setBusy(true)
-    await api.agents({ id: agent.id }).delete()
-    setConfirmOpen(false)
-    router.refresh()
-    setBusy(false)
+    setDeleteFailed(false)
+    try {
+      // Eden кладёт HTTP-ошибку в {error}, не бросает — проверяем явно, иначе
+      // упавшее удаление молча «успевало» (диалог закрывался, агент оставался).
+      const { error } = await api.agents({ id: agent.id }).delete()
+      if (error) {
+        setDeleteFailed(true)
+        return
+      }
+      setConfirmOpen(false)
+      router.refresh()
+    } catch {
+      setDeleteFailed(true)
+    } finally {
+      setBusy(false)
+    }
   }
 
   const isActive = agent.status === "active"
@@ -102,23 +119,18 @@ export default function AgentCard({ agent }: { agent: Agent }) {
             <DialogTitle>{t("confirmDelete")}</DialogTitle>
             <DialogDescription>{t("confirmDeleteDesc", { name: agent.name })}</DialogDescription>
           </DialogHeader>
+          {deleteFailed && (
+            <p role="alert" className="text-sm text-destructive">
+              {tc("loadError")}
+            </p>
+          )}
           <DialogFooter>
-            <button
-              type="button"
-              onClick={() => setConfirmOpen(false)}
-              disabled={busy}
-              className="rounded-lg border border-border px-4 py-2 text-sm text-foreground transition-colors hover:bg-accent"
-            >
+            <Button variant="outline" onClick={() => setConfirmOpen(false)} disabled={busy}>
               {tc("cancel")}
-            </button>
-            <button
-              type="button"
-              onClick={onDelete}
-              disabled={busy}
-              className="rounded-lg bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground transition-colors hover:bg-destructive/90 disabled:opacity-50"
-            >
+            </Button>
+            <Button variant="destructive" onClick={onDelete} disabled={busy}>
               {t("delete")}
-            </button>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

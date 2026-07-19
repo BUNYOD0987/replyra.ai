@@ -62,6 +62,7 @@ mock.module("@replyra/shared", () => ({
 }))
 
 const { makeOutboundProcessor } = await import("../src/workers/telegram-outbound.worker")
+const { ledgerKey } = await import("../src/services/send-ledger")
 
 const jobData = { botId: "b1", chatId: "555", conversationId: "conv1", text: "javob" }
 const getWorker = () => {
@@ -75,23 +76,33 @@ beforeEach(() => {
   sendInserts.length = 0
 })
 
-test("first delivery: sends, then records send state keyed to job.id", async () => {
+test("first delivery: sends, then records send state keyed to job.id + content hash", async () => {
   const process = makeOutboundProcessor(getWorker as unknown as () => Worker)
   const res = await process({ id: "in-42", data: jobData } as unknown as Job)
   expect(res).toEqual({ ok: true })
   expect(sent).toEqual([{ chatId: "555", text: "javob" }])
   expect(sendInserts).toHaveLength(1)
-  expect(sendInserts[0]?.jobId).toBe("tg-out:in-42")
+  expect(sendInserts[0]?.jobId).toBe(ledgerKey("tg-out", "in-42", ["javob"], 0))
   expect(sendInserts[0]?.conversationId).toBe("conv1")
 })
 
 test("retry after a recorded send: returns ok without resending", async () => {
-  sendStateRows = [{ jobId: "tg-out:in-42" }]
+  sendStateRows = [{ jobId: ledgerKey("tg-out", "in-42", ["javob"], 0) }]
   const process = makeOutboundProcessor(getWorker as unknown as () => Worker)
   const res = await process({ id: "in-42", data: jobData } as unknown as Job)
   expect(res).toEqual({ ok: true })
   expect(sent).toEqual([])
   expect(sendInserts).toEqual([])
+})
+
+test("recycled job id with DIFFERENT text does not false-skip (content hash in key)", async () => {
+  // Redis flush recycles auto-increment ids; the old Postgres ledger row must
+  // not swallow a brand-new reply. Different text → different hash → sends.
+  sendStateRows = [{ jobId: ledgerKey("tg-out", "in-42", ["eski javob"], 0) }]
+  const process = makeOutboundProcessor(getWorker as unknown as () => Worker)
+  const res = await process({ id: "in-42", data: jobData } as unknown as Job)
+  expect(res).toEqual({ ok: true })
+  expect(sent).toEqual([{ chatId: "555", text: "javob" }])
 })
 
 test("over-limit reply: sends ordered chunks, each with its own ledger key", async () => {
@@ -105,20 +116,23 @@ test("over-limit reply: sends ordered chunks, each with its own ledger key", asy
   expect(sent[0]?.text).toBe("a".repeat(TELEGRAM_TEXT_LIMIT))
   expect(sent[1]?.text).toBe("b".repeat(200))
   for (const s of sent) expect(s.text.length).toBeLessThanOrEqual(TELEGRAM_TEXT_LIMIT)
-  // Chunk 0 keeps the historical un-suffixed key so jobs enqueued before
-  // chunking shipped stay deduped.
-  expect(sendInserts.map((i) => i.jobId)).toEqual(["tg-out:in-44", "tg-out:in-44:1"])
+  const expChunks = ["a".repeat(TELEGRAM_TEXT_LIMIT), "b".repeat(200)]
+  expect(sendInserts.map((i) => i.jobId)).toEqual([
+    ledgerKey("tg-out", "in-44", expChunks, 0),
+    ledgerKey("tg-out", "in-44", expChunks, 1),
+  ])
 })
 
 test("retry mid-way through a chunked reply resumes at the first unsent chunk", async () => {
   const long = `${"a".repeat(TELEGRAM_TEXT_LIMIT)} ${"b".repeat(200)}`
-  sendStateRows = [{ jobId: "tg-out:in-44" }] // chunk 0 already delivered
+  const expChunks = ["a".repeat(TELEGRAM_TEXT_LIMIT), "b".repeat(200)]
+  sendStateRows = [{ jobId: ledgerKey("tg-out", "in-44", expChunks, 0) }] // chunk 0 delivered
   const process = makeOutboundProcessor(getWorker as unknown as () => Worker)
   const res = await process({ id: "in-44", data: { ...jobData, text: long } } as unknown as Job)
 
   expect(res).toEqual({ ok: true })
   expect(sent).toEqual([{ chatId: "555", text: "b".repeat(200) }])
-  expect(sendInserts.map((i) => i.jobId)).toEqual(["tg-out:in-44:1"])
+  expect(sendInserts.map((i) => i.jobId)).toEqual([ledgerKey("tg-out", "in-44", expChunks, 1)])
 })
 
 test("missing bot record: drops the job without sending or recording", async () => {

@@ -1,10 +1,11 @@
 "use client"
 
 import { api } from "@/lib/api"
+import { type TrendPoint, dayLabel } from "@/lib/trend"
 import { cn } from "@/lib/utils"
 import { TrendingDown, TrendingUp } from "lucide-react"
-import { useLocale, useTranslations } from "next-intl"
-import { useState } from "react"
+import { useFormatter, useTranslations } from "next-intl"
+import { useRef, useState, useTransition } from "react"
 import {
   Area,
   AreaChart,
@@ -17,15 +18,18 @@ import {
   YAxis,
 } from "recharts"
 
-/* Реальная аналитика (Д6#2): серия приходит из /metrics/trend, KPI и каналы —
-   из /metrics/overview. Никаких сгенерированных чисел; дельта считается из
-   самой серии (вторая половина окна против первой), поэтому она честная для
-   любого range. Цвета — валидированные chart-токены из globals.css. */
+/* Реальная аналитика (Д6#2): серия из /metrics/trend, KPI и каналы — из
+   /metrics/overview. Дельта — по средним за день (вторая половина окна против
+   первой), поэтому нечётное окно 7 дней не «инфлирует» рост. Активный range
+   меняется ТОЛЬКО когда его данные пришли: пока фетч в полёте (или упал),
+   подсвечен и отрисован прежний период — цифры никогда не живут под чужим
+   ярлыком. 30 дней всегда берутся из серверного initialTrend, так что
+   router.refresh() честно освежает и график. */
 
 const RANGES = [7, 30, 90] as const
 type Range = (typeof RANGES)[number]
 
-export type TrendPoint = { day: string; count: number }
+export type { TrendPoint }
 export type ChannelSlice = { channel: string; count: number }
 export type AnalyticsKpis = {
   chats: number
@@ -35,17 +39,14 @@ export type AnalyticsKpis = {
   deltas: { chats: number }
 }
 
-const KNOWN_CHANNELS = new Set(["web", "telegram", "instagram", "whatsapp"])
-const CHANNEL_COLORS = ["var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-1)"]
-
-/** Дельта окна: сумма второй половины против первой. null, когда сравнивать не с чем. */
-function halfDelta(series: TrendPoint[]): number | null {
+/** Дельта окна по средним за день. null — сравнивать не с чем. */
+function windowDeltaPct(series: TrendPoint[]): number | null {
   if (series.length < 2) return null
   const mid = Math.floor(series.length / 2)
-  const first = series.slice(0, mid).reduce((s, p) => s + p.count, 0)
-  const second = series.slice(mid).reduce((s, p) => s + p.count, 0)
-  if (first === 0) return null
-  return Math.round(((second - first) / first) * 100)
+  const avgFirst = series.slice(0, mid).reduce((s, p) => s + p.count, 0) / mid
+  const avgSecond = series.slice(mid).reduce((s, p) => s + p.count, 0) / (series.length - mid)
+  if (avgFirst === 0) return null
+  return Math.round(((avgSecond - avgFirst) / avgFirst) * 100)
 }
 
 const tooltipStyle = {
@@ -138,48 +139,68 @@ export default function AnalyticsCharts({
   const t = useTranslations("analyticsB")
   const td = useTranslations("dashboard")
   const tc = useTranslations("common")
-  const locale = useLocale()
-  const fmt = (n: number) => new Intl.NumberFormat(locale).format(n)
+  const format = useFormatter()
+  const fmt = (n: number) => format.number(n)
 
-  const [range, setRange] = useState<Range>(30)
-  const [trendByRange, setTrendByRange] = useState<Partial<Record<Range, TrendPoint[]>>>({
-    30: initialTrend,
+  // Активный период и ЕГО серия меняются одним setState — рассинхрон
+  // «ярлык 7 дней, данные 30» невозможен по построению.
+  const [view, setView] = useState<{ range: Range; series: TrendPoint[] | null }>({
+    range: 30,
+    series: null, // null ⇒ серверный initialTrend (свежий после refresh)
   })
-  const [busy, setBusy] = useState(false)
+  const [pendingRange, setPendingRange] = useState<Range | null>(null)
   const [fetchError, setFetchError] = useState(false)
+  const [isPending, startTransition] = useTransition()
+  const requestIdRef = useRef(0)
 
-  const series = trendByRange[range] ?? initialTrend
+  const series = view.series ?? initialTrend
   const windowChats = series.reduce((s, p) => s + p.count, 0)
-  const windowDelta = halfDelta(series)
+  const delta = windowDeltaPct(series)
 
-  async function switchRange(r: Range) {
-    setRange(r)
-    if (trendByRange[r]) return
-    setBusy(true)
-    try {
-      const { data, error } = await api.metrics.trend.get({ query: { days: String(r) } })
-      if (error || !data) {
-        setFetchError(true)
-        return
-      }
-      setFetchError(false)
-      setTrendByRange((prev) => ({ ...prev, [r]: data.trend }))
-    } catch {
-      setFetchError(true)
-    } finally {
-      setBusy(false)
+  function selectRange(r: Range) {
+    const requestId = ++requestIdRef.current
+    setFetchError(false)
+    if (r === 30) {
+      setPendingRange(null)
+      setView({ range: 30, series: null })
+      return
     }
+    setPendingRange(r)
+    startTransition(async () => {
+      try {
+        const { data, error } = await api.metrics.trend.get({ query: { days: String(r) } })
+        if (requestIdRef.current !== requestId) return
+        if (error || !data) {
+          setFetchError(true)
+          return
+        }
+        setView({ range: r, series: data.trend })
+      } catch {
+        if (requestIdRef.current === requestId) setFetchError(true)
+      } finally {
+        if (requestIdRef.current === requestId) setPendingRange(null)
+      }
+    })
   }
 
+  /* Идентичность канала фиксирована токенами (globals.css: chart-2 = Telegram,
+     chart-3 = WhatsApp, chart-4 = Website — «Never cycled»), а не позицией. */
+  const CHANNEL_META: Record<string, { label: string; color: string }> = {
+    web: { label: td("channels.web"), color: "var(--chart-4)" },
+    telegram: { label: td("channels.telegram"), color: "var(--chart-2)" },
+    instagram: { label: td("channels.instagram"), color: "var(--chart-1)" },
+    whatsapp: { label: td("channels.whatsapp"), color: "var(--chart-3)" },
+  }
   const totalByChannel = channels.reduce((s, c) => s + c.count, 0)
   const donut = channels
     .filter((c) => c.count > 0)
-    .map((c, i) => ({
-      name: KNOWN_CHANNELS.has(c.channel) ? td(`channels.${c.channel}` as never) : c.channel,
+    .map((c) => ({
+      name: CHANNEL_META[c.channel]?.label ?? c.channel,
       value: c.count,
-      color: CHANNEL_COLORS[i % CHANNEL_COLORS.length],
+      color: CHANNEL_META[c.channel]?.color ?? "var(--muted-foreground)",
     }))
 
+  const chartData = series.map((p) => ({ ...p, label: dayLabel(p.day) }))
   const rangeLabel: Record<Range, string> = { 7: t("d7"), 30: t("d30"), 90: t("d90") }
 
   return (
@@ -189,7 +210,7 @@ export default function AnalyticsCharts({
         <KpiTile
           label={t("chats")}
           value={fmt(windowChats)}
-          delta={windowDelta}
+          delta={delta}
           series={series}
           id="spChats"
         />
@@ -211,12 +232,13 @@ export default function AnalyticsCharts({
                 <button
                   key={r}
                   type="button"
-                  onClick={() => switchRange(r)}
+                  onClick={() => selectRange(r)}
                   className={cn(
                     "rounded-md px-2.5 py-1 text-xs transition-colors",
-                    r === range
+                    r === view.range
                       ? "bg-accent text-accent-foreground"
                       : "text-muted-foreground hover:text-foreground",
+                    r === pendingRange && "animate-pulse text-foreground",
                   )}
                 >
                   {rangeLabel[r]}
@@ -229,9 +251,9 @@ export default function AnalyticsCharts({
               {tc("loadError")}
             </p>
           )}
-          <div className={cn("h-64 w-full transition-opacity", busy && "opacity-50")}>
+          <div className={cn("h-64 w-full transition-opacity", isPending && "opacity-60")}>
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={series} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+              <AreaChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
                 <defs>
                   <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.32} />
@@ -239,7 +261,7 @@ export default function AnalyticsCharts({
                   </linearGradient>
                 </defs>
                 <XAxis
-                  dataKey="day"
+                  dataKey="label"
                   tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
@@ -271,9 +293,13 @@ export default function AnalyticsCharts({
           </div>
         </div>
 
-        {/* Channel split */}
+        {/* Channel split — всегда за 30 дней (overview), период подписан явно,
+            чтобы не спорил с range-скоупнутым KPI слева. */}
         <div className="rounded-2xl border bg-card shadow-xs p-6">
-          <span className="text-sm font-medium text-foreground">{t("byChannel")}</span>
+          <div className="flex items-baseline justify-between">
+            <span className="text-sm font-medium text-foreground">{t("byChannel")}</span>
+            <span className="text-[11px] text-muted-foreground">{t("d30")}</span>
+          </div>
           {donut.length === 0 ? (
             <p className="mt-6 text-sm text-muted-foreground">{t("noChannelData")}</p>
           ) : (

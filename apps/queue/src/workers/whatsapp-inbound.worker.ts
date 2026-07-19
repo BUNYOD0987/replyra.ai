@@ -23,6 +23,8 @@ import { getEnabledWorkflow } from "../services/workflows"
  *  fields differ. */
 export async function processWhatsappInbound(job: Job): Promise<{ ok: true }> {
   const d = whatsappInboundPayload.parse(job.data)
+  // Dedupe-ключи per-job: stall-retry не создаёт вторые строки/списания.
+  const jobKey = `wa-in:${job.id}`
 
   const [agent] = await db
     .select()
@@ -36,12 +38,12 @@ export async function processWhatsappInbound(job: Job): Promise<{ ok: true }> {
   // A workflow handoff node parked this conversation with a human. Keep the
   // transcript and CRM flowing, but send no auto-reply.
   if (conv.status === "handoff") {
-    await saveWhatsappMessage(conv.id, "user", d.text)
+    await saveWhatsappMessage(conv.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
     await syncLeadIfNew(conv, d.text)
     return { ok: true }
   }
 
-  await saveWhatsappMessage(conv.id, "user", d.text)
+  await saveWhatsappMessage(conv.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
   // Best-effort CRM sync (idempotent — fires only on first message).
   await syncLeadIfNew(conv, d.text)
 
@@ -96,24 +98,32 @@ export async function processWhatsappInbound(job: Job): Promise<{ ok: true }> {
     history,
   )
 
-  await saveWhatsappMessage(conv.id, "assistant", reply.text, {
+  // Deliver exactly what was persisted: on a stall/retry the reply is
+  // regenerated (temperature>0), but `saved.text` is the FIRST one — mirror of
+  // the telegram worker's canonical-text discipline.
+  const saved = await saveWhatsappMessage(conv.id, "assistant", reply.text, {
     tokensIn: reply.usage.inputTokens,
     tokensOut: reply.usage.outputTokens,
+    dedupeKey: `${jobKey}:assistant`,
   })
-  await db.insert(schema.usageEvents).values({
-    workspaceId: d.workspaceId,
-    kind: "message",
-    // Quota meters by AI reply (1 per message), matching the plan copy
-    // ("xabar/oy"). Token totals are kept in messages.tokensIn/tokensOut
-    // for cost analytics and are NOT counted against the quota.
-    qty: 1,
-  })
+  await db
+    .insert(schema.usageEvents)
+    .values({
+      workspaceId: d.workspaceId,
+      kind: "message",
+      // Quota meters by AI reply (1 per message), matching the plan copy
+      // ("xabar/oy"). Token totals are kept in messages.tokensIn/tokensOut
+      // for cost analytics and are NOT counted against the quota.
+      qty: 1,
+      dedupeKey: jobKey,
+    })
+    .onConflictDoNothing({ target: schema.usageEvents.dedupeKey })
 
   const out: WhatsappOutboundPayload = {
     accountId: d.accountId,
     toPhone: d.fromPhone,
     conversationId: conv.id,
-    text: reply.text,
+    text: saved.text,
   }
   // Deterministic jobId so a retried inbound job can't enqueue duplicate sends.
   await getQueue(QUEUE.whatsappOutbound).add("outbound", out, {

@@ -347,7 +347,8 @@
     "processing": "Ishlanmoqda",
     "textSourceName": "Matn manba",
     "viewChunks": "Bo'laklar",
-    "emptyHint": "PDF yuklang, matn yoki havola qo'shing — agent ular asosida soniyalarda javob bera boshlaydi."
+    "emptyHint": "PDF yuklang, matn yoki havola qo'shing — agent ular asosida soniyalarda javob bera boshlaydi.",
+    "chunksCount": "{count} bo'lak"
   },
   "workflowB": {
     "title": "Workflow Builder",
@@ -455,7 +456,6 @@
   "analyticsB": {
     "title": "Tahlil",
     "subtitle": "Vorkspeysingizning haqiqiy ko'rsatkichlari",
-    "range": "Davr",
     "chats": "Chatlar",
     "byChannel": "Kanallar bo'yicha",
     "trend": "Chatlar dinamikasi",
@@ -729,7 +729,8 @@
         "r6": {
           "label": "Zudlik bilan javob beradi, 24/7"
         }
-      }
+      },
+      "colFeature": "Imkoniyat"
     }
   },
   "connect": {

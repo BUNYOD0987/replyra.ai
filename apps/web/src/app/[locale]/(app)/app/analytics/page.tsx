@@ -3,11 +3,11 @@ import EmptyState from "@/components/app/EmptyState"
 import PageHeader from "@/components/app/PageHeader"
 import RetryButton from "@/components/app/RetryButton"
 import { serverApi } from "@/lib/api-server"
-import { getUser } from "@/lib/auth-server"
 import { AlertCircle } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { redirect } from "next/navigation"
 
+// Auth-гард уже в (app)/layout.tsx; ветка ошибки ниже ловит 401/403 сама.
 export default async function AnalyticsPage({
   params,
 }: {
@@ -15,8 +15,6 @@ export default async function AnalyticsPage({
 }) {
   const { locale } = await params
   setRequestLocale(locale)
-  const user = await getUser()
-  if (!user) redirect(`/${locale}/login`)
   const t = await getTranslations("analyticsB")
   const tc = await getTranslations("common")
 

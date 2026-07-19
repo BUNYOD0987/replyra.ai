@@ -22,6 +22,8 @@ import { getEnabledWorkflow } from "../services/workflows"
  *  Mirrors telegram-inbound.worker.ts; only the channel + id fields differ. */
 export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   const d = instagramInboundPayload.parse(job.data)
+  // Dedupe-ключи per-job: stall-retry не создаёт вторые строки/списания.
+  const jobKey = `ig-in:${job.id}`
 
   const [agent] = await db
     .select()
@@ -35,12 +37,12 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   // A workflow handoff node parked this conversation with a human. Keep the
   // transcript and CRM flowing, but send no auto-reply.
   if (conv.status === "handoff") {
-    await saveInstagramMessage(conv.id, "user", d.text)
+    await saveInstagramMessage(conv.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
     await syncLeadIfNew(conv, d.text)
     return { ok: true }
   }
 
-  await saveInstagramMessage(conv.id, "user", d.text)
+  await saveInstagramMessage(conv.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
   // Best-effort CRM sync (idempotent — fires only on first message).
   await syncLeadIfNew(conv, d.text)
 
@@ -95,24 +97,32 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
     history,
   )
 
-  await saveInstagramMessage(conv.id, "assistant", reply.text, {
+  // Deliver exactly what was persisted: on a stall/retry the reply is
+  // regenerated (temperature>0), but `saved.text` is the FIRST one — mirror of
+  // the telegram worker's canonical-text discipline.
+  const saved = await saveInstagramMessage(conv.id, "assistant", reply.text, {
     tokensIn: reply.usage.inputTokens,
     tokensOut: reply.usage.outputTokens,
+    dedupeKey: `${jobKey}:assistant`,
   })
-  await db.insert(schema.usageEvents).values({
-    workspaceId: d.workspaceId,
-    kind: "message",
-    // Quota meters by AI reply (1 per message), matching the plan copy
-    // ("xabar/oy"). Token totals are kept in messages.tokensIn/tokensOut
-    // for cost analytics and are NOT counted against the quota.
-    qty: 1,
-  })
+  await db
+    .insert(schema.usageEvents)
+    .values({
+      workspaceId: d.workspaceId,
+      kind: "message",
+      // Quota meters by AI reply (1 per message), matching the plan copy
+      // ("xabar/oy"). Token totals are kept in messages.tokensIn/tokensOut
+      // for cost analytics and are NOT counted against the quota.
+      qty: 1,
+      dedupeKey: jobKey,
+    })
+    .onConflictDoNothing({ target: schema.usageEvents.dedupeKey })
 
   const out: InstagramOutboundPayload = {
     accountId: d.accountId,
     recipientId: d.senderId,
     conversationId: conv.id,
-    text: reply.text,
+    text: saved.text,
   }
   // Deterministic jobId so a retried inbound job can't enqueue duplicate sends.
   await getQueue(QUEUE.instagramOutbound).add("outbound", out, {
