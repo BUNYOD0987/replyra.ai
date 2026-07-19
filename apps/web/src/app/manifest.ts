@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Replyra.AI — AI chatbot platform",
     short_name: "Replyra.AI",
     description: "Build, test, and launch AI agents for your business. Built for Uzbekistan.",
-    start_url: "/uz",
+    start_url: "/",
     display: "standalone",
     background_color: "#FDFCFA",
     theme_color: "#FDFCFA",

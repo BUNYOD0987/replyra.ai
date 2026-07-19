@@ -115,6 +115,9 @@ export async function processWhatsappInbound(job: Job): Promise<{ ok: true }> {
     conversationId: conv.id,
     text: reply.text,
   }
-  await getQueue(QUEUE.whatsappOutbound).add("outbound", out)
+  // Deterministic jobId so a retried inbound job can't enqueue duplicate sends.
+  await getQueue(QUEUE.whatsappOutbound).add("outbound", out, {
+    jobId: `in-${job.id}`,
+  })
   return { ok: true }
 }

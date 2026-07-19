@@ -156,6 +156,7 @@ export async function startLogin(
  * it only when Telegram actually demands it.
  */
 export async function completeLogin(
+  workspaceId: string,
   pendingId: string,
   code: string,
   password?: string,
@@ -164,6 +165,9 @@ export async function completeLogin(
 
   const pending = await takePending(pendingId)
   if (!pending) throw new TelegramAccountError("login_expired")
+  // A pending login can only be completed from the workspace that started it.
+  // Same error as an expired id — existence must not leak across workspaces.
+  if (pending.workspaceId !== workspaceId) throw new TelegramAccountError("login_expired")
 
   const { Api } = await gramjs()
   const client = await newClient(pending.session)

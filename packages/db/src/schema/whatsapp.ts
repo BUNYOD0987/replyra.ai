@@ -38,4 +38,16 @@ export const whatsappAccounts = pgTable(
   ],
 )
 
+/**
+ * Outbound send ledger — one row per successfully delivered WhatsApp message
+ * chunk, keyed by the BullMQ job id (`wa-out:<jobId>[:<chunk>]`). A retry that
+ * finds its row here must NOT resend (whatsapp-outbound.worker.ts).
+ */
+export const whatsappOutboundSends = pgTable("whatsapp_outbound_sends", {
+  jobId: text("job_id").primaryKey(),
+  conversationId: text("conversation_id"),
+  sentAt: timestamp("sent_at", { withTimezone: true }).defaultNow().notNull(),
+})
+
 export type WhatsappAccount = typeof whatsappAccounts.$inferSelect
+export type WhatsappOutboundSend = typeof whatsappOutboundSends.$inferSelect

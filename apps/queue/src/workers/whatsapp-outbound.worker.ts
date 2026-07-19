@@ -2,7 +2,7 @@ import { db, schema } from "@replyra/db"
 import { whatsappOutboundPayload } from "@replyra/queues"
 import { META_TEXT_LIMIT, chunkText, decryptSecret } from "@replyra/shared"
 import { type Job, Worker } from "bullmq"
-import { eq } from "drizzle-orm"
+import { eq, inArray } from "drizzle-orm"
 
 const META_GRAPH = "https://graph.facebook.com/v21.0"
 
@@ -17,6 +17,23 @@ export function makeWhatsappOutboundProcessor(getWorker: () => Worker) {
   return async function processWhatsappOutbound(job: Job): Promise<{ ok: true }> {
     const d = whatsappOutboundPayload.parse(job.data)
 
+    // A reply over Meta's text limit is rejected outright, so it goes out as
+    // several messages, sequentially to preserve order.
+    const chunks = chunkText(d.text, META_TEXT_LIMIT)
+    const sendKey = (i: number) => (i === 0 ? `wa-out:${job.id}` : `wa-out:${job.id}:${i}`)
+
+    const sent = await db
+      .select({ jobId: schema.whatsappOutboundSends.jobId })
+      .from(schema.whatsappOutboundSends)
+      .where(
+        inArray(
+          schema.whatsappOutboundSends.jobId,
+          chunks.map((_, i) => sendKey(i)),
+        ),
+      )
+    const sentKeys = new Set(sent.map((r) => r.jobId))
+    if (sentKeys.size === chunks.length) return { ok: true }
+
     const [rec] = await db
       .select()
       .from(schema.whatsappAccounts)
@@ -26,14 +43,13 @@ export function makeWhatsappOutboundProcessor(getWorker: () => Worker) {
 
     const accessToken = decryptSecret(rec.accessTokenEncrypted)
 
-    // A reply over Meta's text limit is rejected outright, so it goes out as
-    // several messages, sequentially to preserve order.
-    //
-    // Unlike the Telegram worker there is no send ledger for WhatsApp, so a
-    // retry after a partial failure re-sends the earlier chunks. That is the
-    // same duplicate exposure a single un-chunked send already has here;
-    // closing it needs a `whatsapp_outbound_sends` table, tracked separately.
-    for (const chunk of chunkText(d.text, META_TEXT_LIMIT)) {
+    for (const [i, chunk] of chunks.entries()) {
+      // The Send API is not idempotent. The ledger row written after each
+      // successful send makes a retried job (crash or 429 partway through a
+      // multi-chunk reply) resume at the first unsent chunk instead of
+      // repeating the ones already delivered. Residual window: a crash between
+      // Meta's ack and the insert below can still resend one chunk.
+      if (sentKeys.has(sendKey(i))) continue
       const res = await fetch(`${META_GRAPH}/${rec.wabaPhoneNumberId}/messages`, {
         method: "POST",
         headers: {
@@ -58,6 +74,10 @@ export function makeWhatsappOutboundProcessor(getWorker: () => Worker) {
         const body = await res.text().catch(() => "")
         throw new Error(`whatsapp send failed (${res.status}): ${body}`)
       }
+      await db
+        .insert(schema.whatsappOutboundSends)
+        .values({ jobId: sendKey(i), conversationId: d.conversationId })
+        .onConflictDoNothing()
     }
     return { ok: true }
   }

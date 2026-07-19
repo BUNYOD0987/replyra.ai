@@ -73,7 +73,7 @@
 
 Осталось открытым:
 
-- Нет send-ledger для IG/WA → ретрай после частичной отправки повторит ранние чанки (нужны таблицы `instagram_outbound_sends` / `whatsapp_outbound_sends`).
+- ~~Нет send-ledger для IG/WA~~ — закрыто 2026-07-19: таблицы `instagram_outbound_sends` / `whatsapp_outbound_sends` (миграция 0009) + резюм с первого неотправленного чанка; inbound→outbound теперь с детерминированным jobId; `/accounts/verify` привязан к workspace вызывающего.
 - Нет `expiresAt` и refresh-джобы для IG-токенов (~60 дней) → аккаунт тихо отваливается.
 - Не реализовано: кнопки/inline-клавиатуры, команды, typing, `parse_mode`, группы, сторис/комментарии→DM, 24h-окно и WA-шаблоны.
 - 1С / МойСклад / Billz — интеграций нет (у Zowy заявлены).
