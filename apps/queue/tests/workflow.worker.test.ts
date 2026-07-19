@@ -282,7 +282,9 @@ test("delay: schedules continuation with state, parks the run as waiting", async
   expect(saveCalls).toHaveLength(0)
   expect(addCalls).toHaveLength(1)
   expect(addCalls[0]?.queue).toBe(queuesActual.QUEUE.workflow)
-  expect(addCalls[0]?.opts).toEqual({ delay: 60_000, jobId: "wf:job-6:delay:d" })
+  // delay-<node>, не delay:<node>: BullMQ пропускает кастомные jobId с ':'
+  // только при ровно трёх сегментах (см. workflow.worker.ts).
+  expect(addCalls[0]?.opts).toEqual({ delay: 60_000, jobId: "wf:job-6:delay-d" })
   const cont = addCalls[0]?.data as Record<string, unknown>
   expect(cont.runId).toBe("wfrun:job-6")
   expect(cont.resumeNodeId).toBe("m")
