@@ -1,7 +1,22 @@
 import AppShell from "@/components/app/AppShell"
 import { getUser, isAdminServer } from "@/lib/auth-server"
 import { setRequestLocale } from "next-intl/server"
+import { JetBrains_Mono, Space_Grotesk } from "next/font/google"
 import { redirect } from "next/navigation"
+
+// App-шрифты живут здесь, а не в корневом layout: лендинг их не использует,
+// а их preload-файлы отъедали полосу у LCP-текста героя (замер Lighthouse).
+const display = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+})
+
+const mono = JetBrains_Mono({
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-mono",
+  display: "swap",
+})
 
 type Props = {
   children: React.ReactNode
@@ -19,8 +34,10 @@ export default async function AppLayout({ children, params }: Props) {
   const isAdmin = await isAdminServer()
 
   return (
-    <AppShell userName={user.name} userEmail={user.email} isAdmin={isAdmin}>
-      {children}
-    </AppShell>
+    <div className={`${display.variable} ${mono.variable} contents`}>
+      <AppShell userName={user.name} userEmail={user.email} isAdmin={isAdmin}>
+        {children}
+      </AppShell>
+    </div>
   )
 }

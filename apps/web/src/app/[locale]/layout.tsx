@@ -3,26 +3,17 @@ import { routing } from "@/i18n/routing"
 import type { Metadata, Viewport } from "next"
 import { NextIntlClientProvider, hasLocale } from "next-intl"
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server"
-import { Inter, JetBrains_Mono, Manrope, Space_Grotesk } from "next/font/google"
+import { Inter, Manrope } from "next/font/google"
 import { notFound } from "next/navigation"
 import "../globals.css"
 
-const display = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-})
-
+// Только шрифты, нужные лендингу/маркетингу: каждый preload-файл конкурирует
+// с LCP-текстом героя на Slow 4G. Display/mono-шрифты app-части объявлены в
+// (app)/layout.tsx и не грузятся на публичных страницах.
 const body = Inter({
   // cyrillic: без него русский/узб-кириллица падали в system-ui.
   subsets: ["latin", "cyrillic"],
   variable: "--font-body",
-  display: "swap",
-})
-
-const mono = JetBrains_Mono({
-  subsets: ["latin", "cyrillic"],
-  variable: "--font-mono",
   display: "swap",
 })
 
@@ -69,7 +60,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   return (
     <html lang={locale} suppressHydrationWarning>
-      <body className={`${display.variable} ${body.variable} ${mono.variable} ${landing.variable}`}>
+      <body className={`${body.variable} ${landing.variable}`}>
         <ThemeProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>
             {children}
