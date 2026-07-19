@@ -9,6 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Link } from "@/i18n/routing"
+import { ArrowRight } from "lucide-react"
 
 type Item = {
   id: string
@@ -40,9 +41,9 @@ export default function RecentConversations({
         <CardTitle className="text-base">{title}</CardTitle>
         <Link
           href="/app/conversations"
-          className="text-xs text-muted-foreground hover:text-foreground"
+          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
         >
-          {viewAllLabel} →
+          {viewAllLabel} <ArrowRight className="size-3" />
         </Link>
       </CardHeader>
       <CardContent>
