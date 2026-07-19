@@ -695,6 +695,39 @@
         "source": "Source: Narxlar — Barakat.pdf",
         "verdict": "Answered from your price list — in the customer’s language, in seconds, with the source attached."
       }
+    },
+    "compare": {
+      "eyebrow": "Comparison",
+      "title": "How Replyra differs from a typical bot",
+      "sub": "An honest, capability-by-capability comparison with a typical scripted bot.",
+      "colUs": "Replyra",
+      "colBot": "Scripted bot",
+      "yes": "Yes",
+      "no": "No",
+      "rows": {
+        "r1": {
+          "label": "Answers from your documents — price lists, FAQs, PDFs",
+          "bot": "only pre-written scripts"
+        },
+        "r2": {
+          "label": "Understands free-form questions in Uzbek and Russian",
+          "bot": "buttons and menus"
+        },
+        "r3": {
+          "label": "Every conversation becomes a Bitrix24 lead automatically",
+          "bot": "manual export"
+        },
+        "r4": {
+          "label": "Shows the source behind every answer"
+        },
+        "r5": {
+          "label": "Official Telegram Bot API — you never hand over a personal account",
+          "bot": "often asks for your phone and login code"
+        },
+        "r6": {
+          "label": "Replies instantly, 24/7"
+        }
+      }
     }
   },
   "connect": {

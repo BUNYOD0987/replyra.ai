@@ -12,6 +12,7 @@ import { setRequestLocale } from "next-intl/server"
 import { getTranslations } from "next-intl/server"
 import { notFound } from "next/navigation"
 
+import CompareTable from "@/components/landing/CompareTable"
 import FaqSection from "@/components/landing/FaqSection"
 import FinalCta from "@/components/landing/FinalCta"
 import Hero from "@/components/landing/Hero"
@@ -67,6 +68,7 @@ export default async function HomePage({ params }: Props) {
         <RagVsScripts />
         {/* TODO: ProductShots после съёмки скриншотов */}
         <MetricsBand />
+        <CompareTable />
         <PricingSection />
         <FaqSection />
         <FinalCta />

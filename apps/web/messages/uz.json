@@ -695,6 +695,39 @@
         "source": "Manba: Narxlar — Barakat.pdf",
         "verdict": "Javob — sizning narxnomangizdan: mijoz tilida, soniyalarda, manba bilan."
       }
+    },
+    "compare": {
+      "eyebrow": "Taqqoslash",
+      "title": "Replyra oddiy botdan nimasi bilan farq qiladi",
+      "sub": "Oddiy skriptli bot bilan halol taqqoslash — imkoniyatlar bo'yicha, sehrsiz.",
+      "colUs": "Replyra",
+      "colBot": "Skriptli bot",
+      "yes": "Ha",
+      "no": "Yo'q",
+      "rows": {
+        "r1": {
+          "label": "Hujjatlaringiz asosida javob beradi — narxlar, FAQ, PDF",
+          "bot": "faqat oldindan yozilgan ssenariylar"
+        },
+        "r2": {
+          "label": "O'zbek va rus tilidagi erkin savollarni tushunadi",
+          "bot": "tugmalar va menyu"
+        },
+        "r3": {
+          "label": "Har bir suhbat — Bitrix24da avtomatik lid",
+          "bot": "qo'lda eksport"
+        },
+        "r4": {
+          "label": "Har bir javobning manbasini ko'rsatadi"
+        },
+        "r5": {
+          "label": "Rasmiy Telegram Bot API — shaxsiy akkauntni berish shart emas",
+          "bot": "ko'pincha telefon va kodni so'raydi"
+        },
+        "r6": {
+          "label": "Zudlik bilan javob beradi, 24/7"
+        }
+      }
     }
   },
   "connect": {
