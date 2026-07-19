@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/routing"
 import { cn } from "@/lib/utils"
+import { ArrowRight } from "lucide-react"
 
 const VARIANTS = {
   white: "bg-white text-[#181512] hover:shadow-[0_10px_30px_rgba(0,0,0,0.28)]",
@@ -51,7 +52,7 @@ export default function LandingButton({
             ICON_BG[variant],
           )}
         >
-          →
+          <ArrowRight className="h-4 w-4" />
         </span>
       )}
     </Link>

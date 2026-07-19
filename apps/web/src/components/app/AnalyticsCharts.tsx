@@ -1,6 +1,7 @@
 "use client"
 
 import { cn } from "@/lib/utils"
+import { TrendingDown, TrendingUp } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useMemo, useState } from "react"
 import {
@@ -128,6 +129,7 @@ function KpiTile({
   id: string
 }) {
   const down = direction === "down"
+  const TrendIcon = down ? TrendingDown : TrendingUp
   return (
     <div className="rounded-2xl border bg-card shadow-xs p-5 transition-transform duration-300 hover:-translate-y-0.5">
       <span className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</span>
@@ -138,11 +140,11 @@ function KpiTile({
           </div>
           <div
             className={cn(
-              "mt-1 flex items-center gap-1 text-xs",
+              "mt-1 flex items-center gap-1 text-xs tabular-nums",
               positive ? "text-success" : "text-destructive",
             )}
           >
-            {down ? "▼" : "▲"} {delta}
+            <TrendIcon className="size-3" /> {delta}
           </div>
         </div>
         <div className="w-24 shrink-0">
