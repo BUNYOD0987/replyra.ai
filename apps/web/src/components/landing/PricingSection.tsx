@@ -41,7 +41,7 @@ export default function PricingSection() {
                       </span>
                     )}
                   </div>
-                  <div className="mt-4 text-[1.9rem] font-extrabold tracking-[-0.03em] xl:text-[1.4rem]">
+                  <div className="mt-4 text-[1.9rem] font-extrabold tracking-[-0.03em]">
                     {t(`plans.${p}.price`)}
                     <span
                       className={`ml-1 text-[0.85rem] font-semibold ${popular ? "text-[var(--lp-pop-fg)]/55" : "text-[var(--lp-muted)]"}`}
