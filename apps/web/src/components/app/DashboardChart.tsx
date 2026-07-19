@@ -2,6 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { api } from "@/lib/api"
+import { dayLabel } from "@/lib/trend"
 import { cn } from "@/lib/utils"
 import { useTranslations } from "next-intl"
 import { useRef, useState, useTransition } from "react"
@@ -17,16 +18,6 @@ import {
 
 const RANGES = [7, 30, 90] as const
 type Range = (typeof RANGES)[number]
-
-// Eden Treaty auto-revives date-like strings ("2026-07-11") into Date objects,
-// so `day` may arrive as either a string or a Date. Normalize to "MM-DD".
-function dayLabel(day: string | Date): string {
-  const d = day instanceof Date ? day : new Date(day)
-  if (Number.isNaN(d.getTime())) return String(day).slice(5, 10)
-  const mm = String(d.getMonth() + 1).padStart(2, "0")
-  const dd = String(d.getDate()).padStart(2, "0")
-  return `${mm}-${dd}`
-}
 
 export default function DashboardChart({
   initialData,

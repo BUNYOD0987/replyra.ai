@@ -105,7 +105,12 @@ const defaultPrompt = (agentName: string) =>
 export async function processWorkflow(job: Job): Promise<{ ok: true }> {
   const d = workflowExecutePayload.parse(job.data)
   // Node-scoped dedupe keys make every send idempotent under BullMQ retries.
-  const jobKey = `wf:${job.id}`
+  // Колоны из webhook-производных id (`wf-tg:<uuid>:<upd>`) заменяются: BullMQ
+  // валидирует кастомные jobId — двоеточия разрешены только при РОВНО трёх
+  // сегментах, а `wf:wf-tg:<uuid>:<upd>:<node>` кидал бы «Custom Id cannot
+  // contain :» на каждом вебхучном запуске. Замена детерминирована, so retry
+  // dedupe survives.
+  const jobKey = `wf:${String(job.id).replaceAll(":", "_")}`
   const runId = d.runId ?? `wfrun:${job.id}`
 
   const [wf] = await db
@@ -303,7 +308,8 @@ export async function processWorkflow(job: Job): Promise<{ ok: true }> {
           // continuation.
           await getQueue(QUEUE.workflow).add("resume", continuation, {
             delay: seconds * 1000,
-            jobId: `${jobKey}:delay:${node.id}`,
+            // delay-<node>, не delay:<node> — четвёртый сегмент валидацию не пройдёт.
+            jobId: `${jobKey}:delay-${node.id}`,
           })
           await db
             .update(schema.workflowRuns)

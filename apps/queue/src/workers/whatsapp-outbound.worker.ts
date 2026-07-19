@@ -2,7 +2,8 @@ import { db, schema } from "@replyra/db"
 import { whatsappOutboundPayload } from "@replyra/queues"
 import { META_TEXT_LIMIT, chunkText, decryptSecret } from "@replyra/shared"
 import { type Job, Worker } from "bullmq"
-import { eq, inArray } from "drizzle-orm"
+import { eq } from "drizzle-orm"
+import { parseRetryAfterMs, sendChunksWithLedger } from "../services/send-ledger"
 
 const META_GRAPH = "https://graph.facebook.com/v21.0"
 
@@ -20,19 +21,6 @@ export function makeWhatsappOutboundProcessor(getWorker: () => Worker) {
     // A reply over Meta's text limit is rejected outright, so it goes out as
     // several messages, sequentially to preserve order.
     const chunks = chunkText(d.text, META_TEXT_LIMIT)
-    const sendKey = (i: number) => (i === 0 ? `wa-out:${job.id}` : `wa-out:${job.id}:${i}`)
-
-    const sent = await db
-      .select({ jobId: schema.whatsappOutboundSends.jobId })
-      .from(schema.whatsappOutboundSends)
-      .where(
-        inArray(
-          schema.whatsappOutboundSends.jobId,
-          chunks.map((_, i) => sendKey(i)),
-        ),
-      )
-    const sentKeys = new Set(sent.map((r) => r.jobId))
-    if (sentKeys.size === chunks.length) return { ok: true }
 
     const [rec] = await db
       .select()
@@ -43,42 +31,39 @@ export function makeWhatsappOutboundProcessor(getWorker: () => Worker) {
 
     const accessToken = decryptSecret(rec.accessTokenEncrypted)
 
-    for (const [i, chunk] of chunks.entries()) {
-      // The Send API is not idempotent. The ledger row written after each
-      // successful send makes a retried job (crash or 429 partway through a
-      // multi-chunk reply) resume at the first unsent chunk instead of
-      // repeating the ones already delivered. Residual window: a crash between
-      // Meta's ack and the insert below can still resend one chunk.
-      if (sentKeys.has(sendKey(i))) continue
-      const res = await fetch(`${META_GRAPH}/${rec.wabaPhoneNumberId}/messages`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${accessToken}`,
-        },
-        body: JSON.stringify({
-          messaging_product: "whatsapp",
-          recipient_type: "individual",
-          to: d.toPhone,
-          type: "text",
-          text: { body: chunk, preview_url: false },
-        }),
-      })
+    await sendChunksWithLedger({
+      table: schema.whatsappOutboundSends,
+      prefix: "wa-out",
+      jobId: String(job.id),
+      conversationId: d.conversationId,
+      chunks,
+      send: async (chunk) => {
+        const res = await fetch(`${META_GRAPH}/${rec.wabaPhoneNumberId}/messages`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${accessToken}`,
+          },
+          body: JSON.stringify({
+            messaging_product: "whatsapp",
+            recipient_type: "individual",
+            to: d.toPhone,
+            type: "text",
+            text: { body: chunk, preview_url: false },
+          }),
+        })
 
-      if (res.status === 429) {
-        const retryAfter = Number(res.headers.get("retry-after") ?? 2)
-        await getWorker().rateLimit(retryAfter * 1000)
-        throw Worker.RateLimitError()
-      }
-      if (!res.ok) {
-        const body = await res.text().catch(() => "")
-        throw new Error(`whatsapp send failed (${res.status}): ${body}`)
-      }
-      await db
-        .insert(schema.whatsappOutboundSends)
-        .values({ jobId: sendKey(i), conversationId: d.conversationId })
-        .onConflictDoNothing()
-    }
+        if (res.status === 429) {
+          // Honor Meta's retry-after hint (seconds OR http-date); short backoff otherwise.
+          await getWorker().rateLimit(parseRetryAfterMs(res.headers.get("retry-after")))
+          throw Worker.RateLimitError()
+        }
+        if (!res.ok) {
+          const body = await res.text().catch(() => "")
+          throw new Error(`whatsapp send failed (${res.status}): ${body}`)
+        }
+      },
+    })
     return { ok: true }
   }
 }

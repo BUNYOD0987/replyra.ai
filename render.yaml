@@ -34,6 +34,10 @@ services:
     region: frankfurt # ближайший к УЗ; Neon и Upstash — тоже eu-central-1
     healthCheckPath: /health
     autoDeploy: true
+    # Миграции — часть деплоя, не ручной шаг: воркеры зависят от таблиц
+    # (напр. *_outbound_sends из 0009). Только на api-сервисе — оба контейнера
+    # из одного образа, и второй мигратор устроил бы гонку на каждом буте.
+    preDeployCommand: cd /app && bun run db:migrate
     envVars:
       - fromGroup: replyra-shared
       - key: BETTER_AUTH_SECRET # openssl rand -base64 32

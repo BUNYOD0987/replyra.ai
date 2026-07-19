@@ -62,21 +62,45 @@ function textFromParts(partsJson: string): string {
   }
 }
 
+/**
+ * Возвращает КАНОНИЧЕСКИЙ сохранённый текст (зеркало saveTelegramMessage).
+ * На stall/retry ответ регенерируется (temperature>0); доставлять надо то,
+ * что записано первым, иначе клиент получит не то, что в транскрипте.
+ */
 export async function saveWhatsappMessage(
   conversationId: string,
   role: string,
   text: string,
-  tokens: { tokensIn: number; tokensOut: number } = { tokensIn: 0, tokensOut: 0 },
-) {
-  await db.insert(schema.messages).values({
-    conversationId,
-    role,
-    partsJson: JSON.stringify([{ type: "text", text }]),
-    tokensIn: tokens.tokensIn,
-    tokensOut: tokens.tokensOut,
+  opts: { tokensIn?: number; tokensOut?: number; dedupeKey?: string } = {},
+): Promise<{ inserted: boolean; text: string }> {
+  return db.transaction(async (tx) => {
+    const rows = await tx
+      .insert(schema.messages)
+      .values({
+        conversationId,
+        role,
+        partsJson: JSON.stringify([{ type: "text", text }]),
+        tokensIn: opts.tokensIn ?? 0,
+        tokensOut: opts.tokensOut ?? 0,
+        dedupeKey: opts.dedupeKey,
+      })
+      .onConflictDoNothing({ target: schema.messages.dedupeKey })
+      .returning({ id: schema.messages.id })
+    if (rows.length === 0) {
+      if (opts.dedupeKey) {
+        const [existing] = await tx
+          .select({ partsJson: schema.messages.partsJson })
+          .from(schema.messages)
+          .where(eq(schema.messages.dedupeKey, opts.dedupeKey))
+          .limit(1)
+        if (existing) return { inserted: false, text: textFromParts(existing.partsJson) }
+      }
+      return { inserted: false, text }
+    }
+    await tx
+      .update(schema.conversations)
+      .set({ lastMessageAt: new Date() })
+      .where(eq(schema.conversations.id, conversationId))
+    return { inserted: true, text }
   })
-  await db
-    .update(schema.conversations)
-    .set({ lastMessageAt: new Date() })
-    .where(eq(schema.conversations.id, conversationId))
 }

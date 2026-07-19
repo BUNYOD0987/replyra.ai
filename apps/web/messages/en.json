@@ -347,7 +347,8 @@
     "processing": "Processing",
     "textSourceName": "Text source",
     "viewChunks": "Chunks",
-    "emptyHint": "Upload a PDF, paste text or a link — your agent starts answering from them in seconds."
+    "emptyHint": "Upload a PDF, paste text or a link — your agent starts answering from them in seconds.",
+    "chunksCount": "{count, plural, one {# chunk} other {# chunks}}"
   },
   "workflowB": {
     "title": "Workflow Builder",
@@ -455,7 +456,6 @@
   "analyticsB": {
     "title": "Analytics",
     "subtitle": "Real metrics from your workspace",
-    "range": "Range",
     "chats": "Chats",
     "byChannel": "By channel",
     "trend": "Chats over time",
@@ -729,7 +729,8 @@
         "r6": {
           "label": "Replies instantly, 24/7"
         }
-      }
+      },
+      "colFeature": "Capability"
     }
   },
   "connect": {
