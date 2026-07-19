@@ -59,6 +59,9 @@ jobs:
       - name: Lint
         run: bun run lint
 
+      - name: i18n key parity (ru = uz = en)
+        run: node scripts/check-i18n-parity.mjs
+
       # Hermetic suites only. apps/api tests are E2E against a running API and
       # need live Postgres/Redis — they stay a local pre-deploy step for now.
       # apps/queue files run one process each: bun's mock.module registry is

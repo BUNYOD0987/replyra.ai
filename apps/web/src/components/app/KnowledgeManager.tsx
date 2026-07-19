@@ -67,7 +67,7 @@ export default function KnowledgeManager() {
     setBusy(true)
     try {
       await api.knowledge.sources.text.post({
-        name: name.trim() || "Matn manba",
+        name: name.trim() || t("textSourceName"),
         text: text.trim(),
       })
       setText("")
@@ -228,7 +228,7 @@ export default function KnowledgeManager() {
                   onClick={() => viewChunks(s.id)}
                   className="text-xs text-muted-foreground hover:text-primary"
                 >
-                  Chunklar
+                  {t("viewChunks")}
                 </button>
               )}
               <button
@@ -249,7 +249,9 @@ export default function KnowledgeManager() {
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4">
           <div className="rounded-2xl border bg-card shadow-xs max-w-2xl w-full max-h-[80vh] overflow-hidden flex flex-col">
             <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-              <span className="text-sm font-medium text-foreground">{openChunks.length} chunk</span>
+              <span className="text-sm font-medium text-foreground">
+                {openChunks.length} {t("chunks")}
+              </span>
               <button type="button" onClick={() => setOpenChunks(null)} aria-label={t("close")}>
                 <X className="h-5 w-5 text-muted-foreground" />
               </button>

@@ -87,7 +87,7 @@ export default function VoiceWidget({
             ? "bg-destructive text-destructive-foreground animate-pulse"
             : "bg-primary text-primary-foreground hover:shadow-[0_0_30px_-8px_var(--primary)]",
         )}
-        aria-label={state === "active" ? "End call" : "Start voice call"}
+        aria-label={state === "active" ? t("endCall") : t("startCall")}
       >
         {state === "connecting" ? (
           <Loader2 className="size-6 animate-spin" />

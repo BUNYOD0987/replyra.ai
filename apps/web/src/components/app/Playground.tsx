@@ -65,7 +65,7 @@ export default function Playground({
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground">
             <Sparkles className="h-8 w-8 mb-3 opacity-50" />
-            <p className="text-sm">Agent bilan suhbatni boshlang — xabar yozing.</p>
+            <p className="text-sm">{t("emptyHint")}</p>
           </div>
         )}
         {messages.map((m) => {
