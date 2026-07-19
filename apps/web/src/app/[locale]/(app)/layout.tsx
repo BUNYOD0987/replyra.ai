@@ -1,11 +1,17 @@
 import AppShell from "@/components/app/AppShell"
 import { getUser, isAdminServer } from "@/lib/auth-server"
 import { setRequestLocale } from "next-intl/server"
-import { JetBrains_Mono, Space_Grotesk } from "next/font/google"
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google"
 import { redirect } from "next/navigation"
 
 // App-шрифты живут здесь, а не в корневом layout: лендинг их не использует,
 // а их preload-файлы отъедали полосу у LCP-текста героя (замер Lighthouse).
+const body = Inter({
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-body",
+  display: "swap",
+})
+
 const display = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-display",
@@ -34,7 +40,7 @@ export default async function AppLayout({ children, params }: Props) {
   const isAdmin = await isAdminServer()
 
   return (
-    <div className={`${display.variable} ${mono.variable} contents`}>
+    <div className={`${body.variable} ${display.variable} ${mono.variable} contents`}>
       <AppShell userName={user.name} userEmail={user.email} isAdmin={isAdmin}>
         {children}
       </AppShell>

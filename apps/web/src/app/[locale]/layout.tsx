@@ -3,21 +3,16 @@ import { routing } from "@/i18n/routing"
 import type { Metadata, Viewport } from "next"
 import { NextIntlClientProvider, hasLocale } from "next-intl"
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server"
-import { Inter, Manrope } from "next/font/google"
+import { Manrope } from "next/font/google"
 import { notFound } from "next/navigation"
 import "../globals.css"
 
-// Только шрифты, нужные лендингу/маркетингу: каждый preload-файл конкурирует
-// с LCP-текстом героя на Slow 4G. Display/mono-шрифты app-части объявлены в
-// (app)/layout.tsx и не грузятся на публичных страницах.
-const body = Inter({
-  // cyrillic: без него русский/узб-кириллица падали в system-ui.
-  subsets: ["latin", "cyrillic"],
-  variable: "--font-body",
-  display: "swap",
-})
-
+// Единственный шрифт публичных страниц: каждый preload-файл конкурирует с
+// LCP-текстом героя на Slow 4G. Всё публичное (лендинг, маркетинг, blog, auth)
+// рендерится внутри `.landing` → Manrope; Inter/display/mono нужны только
+// app-части и объявлены в (app)/layout.tsx.
 const landing = Manrope({
+  // cyrillic: без него русский/узб-кириллица падали в system-ui.
   subsets: ["latin", "cyrillic"],
   variable: "--font-landing",
   display: "swap",
@@ -60,7 +55,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   return (
     <html lang={locale} suppressHydrationWarning>
-      <body className={`${body.variable} ${landing.variable}`}>
+      <body className={landing.variable}>
         <ThemeProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>
             {children}
