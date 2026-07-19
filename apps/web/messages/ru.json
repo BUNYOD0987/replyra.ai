@@ -299,7 +299,10 @@
       "paused": "Остановлен"
     },
     "delete": "Удалить",
-    "confirmDelete": "Удалить агента?"
+    "confirmDelete": "Удалить агента?",
+    "pause": "Приостановить",
+    "activate": "Активировать",
+    "confirmDeleteDesc": "«{name}» будет удалён вместе с настройками. Это действие нельзя отменить."
   },
   "promptStudio": {
     "title": "Prompt Studio",
@@ -310,7 +313,8 @@
     "stop": "Остановить",
     "send": "Отправить",
     "testMode": "тестовый режим",
-    "error": "Произошла ошибка. Попробуйте ещё раз."
+    "error": "Произошла ошибка. Попробуйте ещё раз.",
+    "emptyHint": "Начните диалог с агентом — напишите сообщение."
   },
   "knowledge": {
     "title": "База знаний",
@@ -340,7 +344,9 @@
     "sources": "Источники",
     "ready": "Готов",
     "error": "Ошибка",
-    "processing": "Обработка"
+    "processing": "Обработка",
+    "textSourceName": "Текстовый источник",
+    "viewChunks": "Фрагменты"
   },
   "workflowB": {
     "title": "Workflow Builder",

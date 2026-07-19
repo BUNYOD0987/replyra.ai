@@ -299,7 +299,10 @@
       "paused": "To'xtatilgan"
     },
     "delete": "O'chirish",
-    "confirmDelete": "Agentni o'chirish?"
+    "confirmDelete": "Agentni o'chirish?",
+    "pause": "To'xtatib turish",
+    "activate": "Faollashtirish",
+    "confirmDeleteDesc": "«{name}» sozlamalari bilan birga o'chiriladi. Bu amalni bekor qilib bo'lmaydi."
   },
   "promptStudio": {
     "title": "Prompt Studio",
@@ -310,7 +313,8 @@
     "stop": "To‘xtatish",
     "send": "Yuborish",
     "testMode": "test rejimi",
-    "error": "Xatolik yuz berdi. Qayta urinib ko‘ring."
+    "error": "Xatolik yuz berdi. Qayta urinib ko‘ring.",
+    "emptyHint": "Agent bilan suhbatni boshlang — xabar yozing."
   },
   "knowledge": {
     "title": "Knowledge Base",
@@ -340,7 +344,9 @@
     "sources": "Manbalar",
     "ready": "Tayyor",
     "error": "Xato",
-    "processing": "Ishlanmoqda"
+    "processing": "Ishlanmoqda",
+    "textSourceName": "Matn manba",
+    "viewChunks": "Bo'laklar"
   },
   "workflowB": {
     "title": "Workflow Builder",

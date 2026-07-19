@@ -299,7 +299,10 @@
       "paused": "Paused"
     },
     "delete": "Delete",
-    "confirmDelete": "Delete agent?"
+    "confirmDelete": "Delete agent?",
+    "pause": "Pause",
+    "activate": "Activate",
+    "confirmDeleteDesc": "“{name}” will be deleted along with its settings. This cannot be undone."
   },
   "promptStudio": {
     "title": "Prompt Studio",
@@ -310,7 +313,8 @@
     "stop": "Stop",
     "send": "Send",
     "testMode": "test mode",
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "emptyHint": "Start a conversation with your agent — type a message."
   },
   "knowledge": {
     "title": "Knowledge Base",
@@ -340,7 +344,9 @@
     "sources": "Sources",
     "ready": "Ready",
     "error": "Error",
-    "processing": "Processing"
+    "processing": "Processing",
+    "textSourceName": "Text source",
+    "viewChunks": "Chunks"
   },
   "workflowB": {
     "title": "Workflow Builder",

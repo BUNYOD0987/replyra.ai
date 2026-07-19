@@ -1,6 +1,14 @@
 "use client"
 
 import { Badge } from "@/components/ui/badge"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { useRouter } from "@/i18n/routing"
 import { Link } from "@/i18n/routing"
 import { api } from "@/lib/api"
@@ -12,8 +20,10 @@ import { useState } from "react"
 
 export default function AgentCard({ agent }: { agent: Agent }) {
   const t = useTranslations("agents")
+  const tc = useTranslations("common")
   const router = useRouter()
   const [busy, setBusy] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   async function toggleStatus() {
     setBusy(true)
@@ -24,9 +34,9 @@ export default function AgentCard({ agent }: { agent: Agent }) {
   }
 
   async function onDelete() {
-    if (!confirm(`${agent.name} — o'chirilsinmi?`)) return
     setBusy(true)
     await api.agents({ id: agent.id }).delete()
+    setConfirmOpen(false)
     router.refresh()
     setBusy(false)
   }
@@ -70,21 +80,48 @@ export default function AgentCard({ agent }: { agent: Agent }) {
           type="button"
           onClick={toggleStatus}
           disabled={busy}
-          title={isActive ? "Pause" : "Activate"}
+          title={isActive ? t("pause") : t("activate")}
           className="inline-flex items-center justify-center rounded-lg border border-border px-2.5 py-2 text-muted-foreground transition-all duration-300 hover:text-primary hover:border-primary/20 disabled:opacity-50"
         >
           {isActive ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
         </button>
         <button
           type="button"
-          onClick={onDelete}
+          onClick={() => setConfirmOpen(true)}
           disabled={busy}
-          title={t("delete" as never) || "Delete"}
+          title={t("delete")}
           className="inline-flex items-center justify-center rounded-lg border border-border px-2.5 py-2 text-muted-foreground transition-all duration-300 hover:text-destructive hover:border-destructive/20 disabled:opacity-50"
         >
           <Trash2 className="h-3.5 w-3.5" />
         </button>
       </div>
+
+      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{t("confirmDelete")}</DialogTitle>
+            <DialogDescription>{t("confirmDeleteDesc", { name: agent.name })}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button
+              type="button"
+              onClick={() => setConfirmOpen(false)}
+              disabled={busy}
+              className="rounded-lg border border-border px-4 py-2 text-sm text-foreground transition-colors hover:bg-accent"
+            >
+              {tc("cancel")}
+            </button>
+            <button
+              type="button"
+              onClick={onDelete}
+              disabled={busy}
+              className="rounded-lg bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground transition-colors hover:bg-destructive/90 disabled:opacity-50"
+            >
+              {t("delete")}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
