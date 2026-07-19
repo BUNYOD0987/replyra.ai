@@ -35,7 +35,9 @@ export default function FadeIn({ children, delay = 0, className }: Props) {
         el.classList.add("lp-fade-in")
         io.disconnect() // once: true
       },
-      { threshold: 0.25 },
+      // Низкий порог: у блока выше ~8 вьюпортов 25% не покажутся НИКОГДА —
+      // секция осталась бы невидимой. 3% пересечения достаточно для реплея.
+      { threshold: 0.03 },
     )
     io.observe(el)
     return () => io.disconnect()
