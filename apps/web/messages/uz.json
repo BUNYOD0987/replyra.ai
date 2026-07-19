@@ -346,7 +346,8 @@
     "error": "Xato",
     "processing": "Ishlanmoqda",
     "textSourceName": "Matn manba",
-    "viewChunks": "Bo'laklar"
+    "viewChunks": "Bo'laklar",
+    "emptyHint": "PDF yuklang, matn yoki havola qo'shing — agent ular asosida soniyalarda javob bera boshlaydi."
   },
   "workflowB": {
     "title": "Workflow Builder",

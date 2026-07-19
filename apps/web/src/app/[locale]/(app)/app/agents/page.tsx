@@ -2,6 +2,7 @@ import AgentCard from "@/components/app/AgentCard"
 import EmptyState from "@/components/app/EmptyState"
 import NewAgentSheet from "@/components/app/NewAgentSheet"
 import PageHeader from "@/components/app/PageHeader"
+import RetryButton from "@/components/app/RetryButton"
 import { serverApi } from "@/lib/api-server"
 import { getUser } from "@/lib/auth-server"
 import { Bot } from "lucide-react"
@@ -31,7 +32,11 @@ export default async function AgentsPage({
     return (
       <div>
         <PageHeader title={t("title")} subtitle={t("subtitle")} />
-        <EmptyState icon={<Bot className="h-6 w-6" />} title={tc("loadError")} />
+        <EmptyState
+          icon={<Bot className="h-6 w-6" />}
+          title={tc("loadError")}
+          action={<RetryButton />}
+        />
       </div>
     )
   }

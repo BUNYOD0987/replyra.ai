@@ -346,7 +346,8 @@
     "error": "Ошибка",
     "processing": "Обработка",
     "textSourceName": "Текстовый источник",
-    "viewChunks": "Фрагменты"
+    "viewChunks": "Фрагменты",
+    "emptyHint": "Загрузите PDF, вставьте текст или ссылку — агент начнёт отвечать по ним за секунды."
   },
   "workflowB": {
     "title": "Workflow Builder",
