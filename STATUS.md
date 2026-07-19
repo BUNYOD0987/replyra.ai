@@ -25,6 +25,21 @@
 
 Все фазы 0–7 запушены в `origin/main` (`BUNYOD0987/better-than-zowy-ai`).
 
+## План «обогнать Zowy» — прогресс (2026-07-19): ВЕБ ЗАДЕПЛОЕН + Д5/Д6
+
+**Веб в проде: https://replyra-app.vercel.app** (Vercel-проект `replyra.ai` уже существовал; деплои блокировал git-автор `bunyod@Mac.bbrouter` → `COMMIT_AUTHOR_REQUIRED`; починено repo-локальным `git config` на GitHub-noreply). Функции в `fra1` (`1c3dd00`), Neon-проект `replyra` (Франкфурт, pg17) создан, миграции + `vector`/`pg_trgm` накатаны через `neonctl`. `AI_GATEWAY_API_KEY` уже был в Vercel-проекте — вытянут в `.env.deploy` (гитигнорен) для Render. `NEXT_PUBLIC_API_URL` перезаписан на `https://api.replyra.ai`. Регион Render запинен `frankfurt` (`e7c85da`) — ДО создания Blueprint.
+
+Код (запушено, CI зелёный):
+
+- **Д5#2–3** (`6cfb972`): 0 хардкод-строк вне локалей (Playground/KnowledgeManager/VoiceWidget/AgentCard; native `confirm()` → Dialog) + `scripts/check-i18n-parity.mjs` (ru=uz=en, 567 ключей) в CI. BillingManager/crm оказались уже локализованы.
+- **Д6#1** (`19898e7`): lucide-иконки тренда везде (▲/▼/→ убраны), мёртвый StatCard удалён.
+- **Д6#3 частично** (`a3add84`): comparison-таблица «Replyra vs сценарный бот» на лендинге (6 честных строк, r6 — намеренная ничья). Testimonials ждут реальных цитат владельца.
+- **Д6#4** (`e0d6197`): RetryButton (router.refresh) на error-состояниях dashboard/agents; KB-empty с иконкой и подсказкой к ingest.
+- **Д6#2** (`542f789`): аналитика на РЕАЛЬНЫХ данных — `/metrics/overview` + `/metrics/trend` по range 7/30/90, дельта из самой серии (2-я половина vs 1-я), донат каналов из реальной разбивки, демо-бейдж снят. Ключи `analyticsB.leads/conversion/cost` удалены.
+- **Д6#5 частично** (`53d70a4`-ish): убран xl-даунскейл цены; stagger в Industries/Pricing уже был; каунт-ап отрезан (P2, значения нечисловые).
+
+**Блокер — руки владельца:** Render Blueprint (New+ → Blueprint → репо → Apply, поля пустыми — env заполню через API из `.env.deploy`), Upstash Redis URL, DNS `replyra.ai` (где куплен — неизвестно). Обсуждался Hetzner: решение — запуск на Render, Hetzner как пост-запусковая миграция api+worker+Redis (CX33). Старый free-сервис `better-than-zowy-ai` на Render надо удалить. Демо-KB сеять ПОСЛЕ регистрации владельца в проде (сидеру нужен существующий user).
+
 ## План «обогнать Zowy» — прогресс (2026-07-18, вечер)
 
 План: `docs/plans/2026-07-18-beat-zowy.md`. Сделано сегодня (запушено, CI **впервые зелёный**):
