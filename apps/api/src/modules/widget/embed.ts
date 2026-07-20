@@ -1,0 +1,180 @@
+/**
+ * The embeddable widget script.
+ *
+ * Served as JavaScript from the API so the customer pastes exactly one line
+ * into their site and never has to host, update, or version anything.
+ *
+ * Written against the DOM directly, with no framework and no build step: it
+ * runs inside someone else's page, and every kilobyte and every global we add
+ * is a kilobyte and a global their site has to live with. The whole UI lives
+ * in a shadow root so their CSS cannot bleed into ours and — more importantly —
+ * ours cannot break their layout.
+ */
+export function widgetScript(apiUrl: string): string {
+  return `(function () {
+  var s = document.currentScript
+  var key = s && s.getAttribute("data-key")
+  if (!key) return console.error("[replyra] data-key is missing on the script tag")
+  var API = ${JSON.stringify(apiUrl)}
+
+  var sid = null
+  try {
+    sid = localStorage.getItem("replyra_sid")
+    if (!sid) {
+      sid = "w" + Math.random().toString(36).slice(2) + Date.now().toString(36)
+      localStorage.setItem("replyra_sid", sid)
+    }
+  } catch (e) {
+    // Private mode / blocked storage: fall back to a per-page session rather
+    // than refusing to run.
+    sid = "w" + Math.random().toString(36).slice(2) + Date.now().toString(36)
+  }
+
+  var host = document.createElement("div")
+  host.style.cssText = "position:fixed;bottom:0;right:0;z-index:2147483000"
+  var root = host.attachShadow ? host.attachShadow({ mode: "open" }) : host
+  document.body.appendChild(host)
+
+  var cfg = { accent: "#d8a13a", title: "Chat", greeting: "" }
+
+  var style = document.createElement("style")
+  root.appendChild(style)
+  var wrap = document.createElement("div")
+  root.appendChild(wrap)
+
+  function css() {
+    style.textContent = [
+      ":host,*{box-sizing:border-box}",
+      ".btn{position:fixed;right:20px;bottom:20px;width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;",
+      "background:" + cfg.accent + ";color:#fff;font-size:24px;line-height:1;box-shadow:0 8px 24px rgba(0,0,0,.18);",
+      "display:grid;place-items:center;transition:transform .2s}",
+      ".btn:hover{transform:scale(1.06)}",
+      ".panel{position:fixed;right:20px;bottom:88px;width:360px;max-width:calc(100vw - 32px);height:520px;",
+      "max-height:calc(100vh - 120px);background:#fff;border-radius:16px;overflow:hidden;display:none;flex-direction:column;",
+      "box-shadow:0 16px 48px rgba(0,0,0,.22);font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#111}",
+      ".panel.open{display:flex}",
+      ".hd{padding:14px 16px;background:" + cfg.accent + ";color:#fff;font-weight:600;display:flex;justify-content:space-between;align-items:center}",
+      ".hd button{background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer;line-height:1}",
+      ".log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#fafafa}",
+      ".m{max-width:85%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}",
+      ".u{align-self:flex-end;background:" + cfg.accent + ";color:#fff;border-bottom-right-radius:4px}",
+      ".a{align-self:flex-start;background:#fff;border:1px solid #e9e9e9;border-bottom-left-radius:4px}",
+      ".src{align-self:flex-start;font-size:11px;color:#888;padding:0 4px}",
+      ".ft{display:flex;gap:8px;padding:10px;border-top:1px solid #eee;background:#fff}",
+      ".ft input{flex:1;border:1px solid #ddd;border-radius:10px;padding:9px 12px;font:inherit;outline:0}",
+      ".ft input:focus{border-color:" + cfg.accent + "}",
+      ".ft button{border:0;border-radius:10px;padding:0 14px;background:" + cfg.accent + ";color:#fff;cursor:pointer;font:inherit}",
+      ".ft button:disabled{opacity:.5;cursor:default}",
+      "@media (prefers-color-scheme:dark){.panel{background:#161616;color:#eee}.log{background:#101010}",
+      ".a{background:#1e1e1e;border-color:#2a2a2a}.ft{background:#161616;border-color:#262626}",
+      ".ft input{background:#1e1e1e;border-color:#2f2f2f;color:#eee}}",
+    ].join("")
+  }
+
+  wrap.innerHTML =
+    '<button class="btn" aria-label="Chat">&#128172;</button>' +
+    '<div class="panel" role="dialog"><div class="hd"><span class="ttl"></span>' +
+    '<button class="x" aria-label="Close">&times;</button></div>' +
+    '<div class="log"></div><form class="ft"><input placeholder="..." /><button type="submit">&#10148;</button></form></div>'
+
+  var btn = wrap.querySelector(".btn")
+  var panel = wrap.querySelector(".panel")
+  var log = wrap.querySelector(".log")
+  var form = wrap.querySelector(".ft")
+  var input = wrap.querySelector("input")
+  var send = form.querySelector("button")
+
+  function add(cls, text) {
+    var el = document.createElement("div")
+    el.className = "m " + cls
+    el.textContent = text
+    log.appendChild(el)
+    log.scrollTop = log.scrollHeight
+    return el
+  }
+
+  btn.addEventListener("click", function () {
+    panel.classList.toggle("open")
+    if (panel.classList.contains("open")) input.focus()
+  })
+  wrap.querySelector(".x").addEventListener("click", function () {
+    panel.classList.remove("open")
+  })
+
+  css()
+  fetch(API + "/widget/" + encodeURIComponent(key) + "/config")
+    .then(function (r) { return r.ok ? r.json() : null })
+    .then(function (c) {
+      if (!c) return
+      cfg.accent = c.accentColor || cfg.accent
+      cfg.title = c.title || cfg.title
+      css()
+      wrap.querySelector(".ttl").textContent = cfg.title
+      input.placeholder = c.inputPlaceholder || "..."
+      if (c.greeting) add("a", c.greeting)
+    })
+    .catch(function () {})
+
+  var busy = false
+  form.addEventListener("submit", function (e) {
+    e.preventDefault()
+    var text = input.value.trim()
+    if (!text || busy) return
+    input.value = ""
+    add("u", text)
+    busy = true
+    send.disabled = true
+    var bubble = add("a", "…")
+    var acc = ""
+
+    fetch(API + "/widget/" + encodeURIComponent(key) + "/message", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId: sid, text: text }),
+    })
+      .then(function (res) {
+        if (!res.ok || !res.body) throw new Error("http " + res.status)
+        var reader = res.body.getReader()
+        var dec = new TextDecoder()
+        var buf = ""
+        function pump() {
+          return reader.read().then(function (r) {
+            if (r.done) return
+            buf += dec.decode(r.value, { stream: true })
+            var lines = buf.split("\\n")
+            buf = lines.pop() || ""
+            for (var i = 0; i < lines.length; i++) {
+              var ln = lines[i]
+              if (ln.indexOf("data: ") !== 0) continue
+              try {
+                var ev = JSON.parse(ln.slice(6))
+                if (ev.delta) {
+                  acc += ev.delta
+                  bubble.textContent = acc
+                  log.scrollTop = log.scrollHeight
+                } else if (ev.sources && ev.sources.length) {
+                  var s = document.createElement("div")
+                  s.className = "src"
+                  s.textContent = ev.sourcesLabel + ": " + ev.sources.join(", ")
+                  log.appendChild(s)
+                } else if (ev.error) {
+                  bubble.textContent = ev.error
+                }
+              } catch (err) {}
+            }
+            return pump()
+          })
+        }
+        return pump()
+      })
+      .catch(function () {
+        if (!acc) bubble.textContent = "\\u26a0"
+      })
+      .finally(function () {
+        busy = false
+        send.disabled = false
+        input.focus()
+      })
+  })
+})();`
+}

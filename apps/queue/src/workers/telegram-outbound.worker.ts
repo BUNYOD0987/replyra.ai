@@ -43,7 +43,14 @@ export function makeOutboundProcessor(getWorker: () => Worker) {
       .from(schema.telegramBots)
       .where(eq(schema.telegramBots.id, d.botId ?? ""))
       .limit(1)
-    if (!rec) return { ok: true }
+    if (!rec) {
+      // The bot row is gone but a reply for it was already queued — the
+      // customer waits for an answer that will never arrive, silently.
+      console.warn(
+        `[queue] telegram bot row missing — reply dropped. bot=${d.botId} conversation=${d.conversationId}`,
+      )
+      return { ok: true }
+    }
 
     const bot = new Bot(decryptSecret(rec.botTokenEncrypted))
 

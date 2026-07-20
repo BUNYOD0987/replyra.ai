@@ -1,0 +1,340 @@
+import { buildAgent } from "@replyra/ai"
+import { db, schema } from "@replyra/db"
+import { and, asc, eq } from "drizzle-orm"
+import { Elysia, t } from "elysia"
+import { createDailyLimiter } from "../../lib/daily-limiter"
+import { getAgent } from "../../services/agents"
+import { persistMessage } from "../../services/chat"
+import { syncLeadIfNew } from "../../services/crm-sync"
+import { checkQuota, getWorkspaceModel } from "../../services/quota"
+import {
+  createWidget,
+  deleteWidget,
+  getWidgetByKey,
+  listWidgets,
+  originAllowed,
+  updateWidget,
+} from "../../services/widget"
+import { requireUserWorkspace } from "../../services/workspace"
+import { authPlugin } from "../auth/plugin"
+import { widgetScript } from "./embed"
+
+const API_PUBLIC_URL = process.env.API_PUBLIC_URL ?? "http://localhost:3002"
+
+/**
+ * A stranger's browser can call these routes, so they carry their own limits
+ * rather than borrowing a session's. Per-visitor caps the obvious abuse; the
+ * global one is the backstop that keeps a single hostile site from spending
+ * the whole platform's model budget in an afternoon. The owner's own monthly
+ * quota is checked on top of both.
+ */
+const visitorLimiter = createDailyLimiter({ perKey: 60, global: 5000 })
+
+function visitorKey(request: Request, sessionId: string): string {
+  // Rightmost XFF entry: the left end is client-supplied and forgeable.
+  const chain = (request.headers.get("x-forwarded-for") ?? "")
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean)
+  const ip = chain[chain.length - 1] ?? request.headers.get("x-real-ip") ?? "unknown"
+  return `${ip}:${sessionId.slice(0, 24)}`
+}
+
+/** CORS for the public pair — the caller is the customer's own website. */
+function corsHeaders(origin: string | null): Record<string, string> {
+  return {
+    "Access-Control-Allow-Origin": origin ?? "*",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+    Vary: "Origin",
+  }
+}
+
+const GREETING_FALLBACK = {
+  ru: "Здравствуйте! Чем могу помочь?",
+  uz: "Assalomu alaykum! Qanday yordam bera olaman?",
+  en: "Hello! How can I help?",
+} as const
+
+export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
+  /* ── Public: the script the customer pastes ─────────────────── */
+  .get(
+    "/embed.js",
+    ({ set }) => {
+      set.headers["content-type"] = "application/javascript; charset=utf-8"
+      // Short cache: the script rarely changes, but a stale copy on a
+      // customer's CDN would be very hard for them to flush.
+      set.headers["cache-control"] = "public, max-age=600"
+      set.headers["access-control-allow-origin"] = "*"
+      return widgetScript(API_PUBLIC_URL)
+    },
+    { detail: { summary: "Embeddable widget script", tags: ["widget"] } },
+  )
+
+  /* ── Public: appearance ─────────────────────────────────────── */
+  .options("/:key/config", ({ request, set }) => {
+    Object.assign(set.headers, corsHeaders(request.headers.get("origin")))
+    return ""
+  })
+  .get("/:key/config", async ({ params, request, set }) => {
+    Object.assign(set.headers, corsHeaders(request.headers.get("origin")))
+    const w = await getWidgetByKey(params.key)
+    if (!w || w.status !== "active") {
+      set.status = 404
+      return { error: "widget_not_found" }
+    }
+    if (!originAllowed(w, request.headers.get("origin"))) {
+      set.status = 403
+      return { error: "origin_not_allowed" }
+    }
+    const agent = await getAgent(w.workspaceId, w.agentId)
+    const lang = (agent?.language ?? "uz") as keyof typeof GREETING_FALLBACK
+    return {
+      title: w.title || agent?.name || "Replyra",
+      accentColor: w.accentColor,
+      greeting: w.greeting || GREETING_FALLBACK[lang] || GREETING_FALLBACK.en,
+      inputPlaceholder:
+        lang === "ru" ? "Напишите сообщение…" : lang === "en" ? "Type a message…" : "Xabar yozing…",
+    }
+  })
+
+  /* ── Public: one visitor message → streamed answer ──────────── */
+  .options("/:key/message", ({ request, set }) => {
+    Object.assign(set.headers, corsHeaders(request.headers.get("origin")))
+    return ""
+  })
+  .post(
+    "/:key/message",
+    async ({ params, body, request, set }) => {
+      const origin = request.headers.get("origin")
+      const cors = corsHeaders(origin)
+      const fail = (status: number, error: string) => {
+        set.status = status
+        Object.assign(set.headers, cors)
+        return { error }
+      }
+
+      const w = await getWidgetByKey(params.key)
+      if (!w || w.status !== "active") return fail(404, "widget_not_found")
+      if (!originAllowed(w, origin)) return fail(403, "origin_not_allowed")
+      if (!visitorLimiter.allowKey(visitorKey(request, body.sessionId)))
+        return fail(429, "too_many_messages")
+      if (!visitorLimiter.allowGlobal()) return fail(429, "busy")
+
+      const agent = await getAgent(w.workspaceId, w.agentId)
+      if (!agent) return fail(404, "agent_not_found")
+
+      // The owner's plan is what pays for this, so it gates the widget exactly
+      // as it gates every other channel.
+      const quota = await checkQuota(w.workspaceId)
+      if (!quota.allowed) return fail(402, "quota_exceeded")
+
+      // One conversation per visitor session, so the owner reads a coherent
+      // thread in the inbox instead of a pile of one-line chats.
+      const [existing] = await db
+        .select()
+        .from(schema.conversations)
+        .where(
+          and(
+            eq(schema.conversations.workspaceId, w.workspaceId),
+            eq(schema.conversations.agentId, w.agentId),
+            eq(schema.conversations.channel, "widget"),
+            eq(schema.conversations.externalChatId, body.sessionId),
+          ),
+        )
+        .limit(1)
+      const conversation =
+        existing ??
+        (
+          await db
+            .insert(schema.conversations)
+            .values({
+              workspaceId: w.workspaceId,
+              agentId: w.agentId,
+              channel: "widget",
+              externalChatId: body.sessionId,
+            })
+            .returning()
+        )[0]
+
+      const text = body.text.slice(0, 2000)
+      await persistMessage(conversation.id, "user", [{ type: "text", text }])
+      void syncLeadIfNew(conversation, text).catch(() => {})
+
+      // Prior turns, so the visitor can say "and how much is delivery?".
+      const history = await db
+        .select()
+        .from(schema.messages)
+        .where(eq(schema.messages.conversationId, conversation.id))
+        .orderBy(asc(schema.messages.createdAt))
+        .limit(20)
+
+      const [kb] = await db
+        .select({ id: schema.knowledgeSources.id })
+        .from(schema.knowledgeSources)
+        .where(
+          and(
+            eq(schema.knowledgeSources.workspaceId, w.workspaceId),
+            eq(schema.knowledgeSources.status, "ready"),
+          ),
+        )
+        .limit(1)
+
+      const model = await getWorkspaceModel(w.workspaceId)
+      const result = await buildAgent({
+        model,
+        systemPrompt:
+          agent.systemPrompt ??
+          `Siz "${agent.name}" — mijozlarga yordam beruvchi AI-agentsiz. Faqat bilimlar bazasidagi ma'lumotga tayaning.`,
+        temperature: agent.temperature / 100,
+        workspaceId: w.workspaceId,
+        agentId: w.agentId,
+        ragEnabled: Boolean(kb),
+      }).stream({
+        messages: history.map((m) => ({
+          role: m.role === "assistant" ? ("assistant" as const) : ("user" as const),
+          content: textFromParts(m.partsJson),
+        })),
+        abortSignal: request.signal,
+      })
+
+      const encoder = new TextEncoder()
+      const stream = new ReadableStream({
+        async start(controller) {
+          let full = ""
+          try {
+            for await (const delta of result.textStream) {
+              full += delta
+              controller.enqueue(encoder.encode(`data: ${JSON.stringify({ delta })}\n\n`))
+            }
+          } catch {
+            controller.enqueue(
+              encoder.encode(`data: ${JSON.stringify({ error: "generation_failed" })}\n\n`),
+            )
+          }
+          // Persist AFTER the stream so the transcript matches what was shown,
+          // and record usage so widget traffic counts against the plan like
+          // every other channel.
+          if (full) {
+            const usage = await Promise.resolve(result.usage).catch(() => null)
+            await persistMessage(conversation.id, "assistant", [{ type: "text", text: full }], {
+              tokensIn: usage?.inputTokens ?? 0,
+              tokensOut: usage?.outputTokens ?? 0,
+            }).catch(() => {})
+            await db
+              .insert(schema.usageEvents)
+              .values({ workspaceId: w.workspaceId, kind: "message", qty: 1 })
+              .catch(() => {})
+          }
+          controller.close()
+        },
+      })
+
+      return new Response(stream, {
+        headers: {
+          ...cors,
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache, no-transform",
+          connection: "keep-alive",
+        },
+      })
+    },
+    {
+      params: t.Object({ key: t.String() }),
+      body: t.Object({
+        sessionId: t.String({ minLength: 4, maxLength: 64 }),
+        text: t.String({ minLength: 1, maxLength: 2000 }),
+      }),
+    },
+  )
+
+/**
+ * Owner-facing CRUD lives on its own prefix.
+ *
+ * `/widget/:key/...` is public and keyed by the widget's public key, while
+ * these are session-scoped and keyed by row id. Sharing one prefix made the
+ * two dynamic segments collide — every generated client then demanded both an
+ * `id` and a `key` for a single call.
+ */
+export const widgetAdminModule = new Elysia({ prefix: "/widgets", tags: ["widget"] })
+  .use(authPlugin)
+  .get(
+    "/",
+    async ({ user }) => {
+      const ws = await requireUserWorkspace(user.id)
+      return { widgets: await listWidgets(ws.id), embedUrl: `${API_PUBLIC_URL}/widget/embed.js` }
+    },
+    { auth: true },
+  )
+  .post(
+    "/",
+    async ({ user, body, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      const agent = await getAgent(ws.id, body.agentId)
+      if (!agent) {
+        set.status = 404
+        return { error: "agent_not_found" }
+      }
+      set.status = 201
+      return createWidget(ws.id, body.agentId, {
+        title: body.title ?? "",
+        greeting: body.greeting ?? "",
+        allowedOrigins: body.allowedOrigins ?? "",
+        accentColor: body.accentColor ?? "#d8a13a",
+      })
+    },
+    {
+      auth: true,
+      body: t.Object({
+        agentId: t.String(),
+        title: t.Optional(t.String()),
+        greeting: t.Optional(t.String()),
+        allowedOrigins: t.Optional(t.String()),
+        accentColor: t.Optional(t.String()),
+      }),
+    },
+  )
+  .patch(
+    "/:id",
+    async ({ user, params, body, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      const row = await updateWidget(ws.id, params.id, body)
+      if (!row) {
+        set.status = 404
+        return { error: "widget_not_found" }
+      }
+      return row
+    },
+    {
+      auth: true,
+      params: t.Object({ id: t.String() }),
+      body: t.Object({
+        title: t.Optional(t.String()),
+        greeting: t.Optional(t.String()),
+        allowedOrigins: t.Optional(t.String()),
+        accentColor: t.Optional(t.String()),
+        status: t.Optional(t.Union([t.Literal("active"), t.Literal("paused")])),
+      }),
+    },
+  )
+  .delete(
+    "/:id",
+    async ({ user, params, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      await deleteWidget(ws.id, params.id)
+      set.status = 204
+    },
+    { auth: true, params: t.Object({ id: t.String() }) },
+  )
+
+function textFromParts(partsJson: string): string {
+  try {
+    const parts = JSON.parse(partsJson) as Array<{ type: string; text?: string }>
+    return parts
+      .filter((p) => p.type === "text")
+      .map((p) => p.text ?? "")
+      .join("")
+  } catch {
+    return partsJson
+  }
+}

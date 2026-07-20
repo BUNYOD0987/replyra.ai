@@ -435,7 +435,7 @@
       },
       "widget": {
         "name": "Sayt vidjeti",
-        "desc": "Saytingizdagi chat. Hali amalga oshirilmagan."
+        "desc": "Saytingizdagi chat, hujjatlar asosida javob beradi."
       },
       "api": {
         "name": "REST API",
@@ -810,6 +810,25 @@
       "errNotConfigured": "Shaxsiy akkauntlarni ulash serverda hali sozlanmagan — my.telegram.org'dan TELEGRAM_API_ID va TELEGRAM_API_HASH kalitlari kerak.",
       "errGeneric": "Akkauntni ulab bo'lmadi. Qayta urinib ko'ring.",
       "errDelete": "Akkauntni o'chirib bo'lmadi. Qayta urinib ko'ring."
+    },
+    "widget": {
+      "title": "Saytingiz uchun vidjet",
+      "desc": "Bitta qator kod — va saytda hujjatlaringiz asosida javob beradigan chat paydo bo'ladi.",
+      "agentPh": "Agentni tanlang…",
+      "create": "Vidjet yaratish",
+      "snippetLabel": "</body> dan oldin joylashtiring",
+      "snippetHint": "Har qanday saytda ishlaydi: WordPress, Tilda yoki o'zingiz yozgani — kod bitta.",
+      "copy": "Nusxalash",
+      "copied": "Nusxalandi",
+      "remove": "Vidjetni o'chirish",
+      "originsLabel": "Ruxsat etilgan domenlar (vergul bilan)",
+      "originsWarning": "Ro'yxat bo'sh ekan, vidjet istalgan saytdan javob beradi. Ishga tushirishdan oldin domeningizni kiriting.",
+      "save": "Saqlash",
+      "saved": "Saqlandi",
+      "errCreate": "Vidjet yaratib bo'lmadi. Qayta urinib ko'ring.",
+      "errSave": "Domenlarni saqlab bo'lmadi.",
+      "errDelete": "Vidjetni o'chirib bo'lmadi.",
+      "errCopy": "Nusxalab bo'lmadi. Kodni qo'lda belgilang."
     }
   },
   "adminB": {

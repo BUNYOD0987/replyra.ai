@@ -20,6 +20,7 @@ import { knowledgeModule } from "./modules/knowledge"
 import { metricsModule } from "./modules/metrics"
 import { telegramModule } from "./modules/telegram"
 import { voiceModule } from "./modules/voice"
+import { widgetAdminModule, widgetModule } from "./modules/widget"
 import { whatsappModule } from "./modules/whatsapp"
 import { workflowsModule } from "./modules/workflows"
 
@@ -120,6 +121,8 @@ const app = new Elysia()
   .use(paymeModule)
   .use(clickModule)
   .use(voiceModule)
+  .use(widgetModule)
+  .use(widgetAdminModule)
   .use(adminDataModule)
   .use(adminBoard)
   .listen(PORT)

@@ -39,7 +39,14 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     .from(schema.agents)
     .where(and(eq(schema.agents.id, d.agentId), eq(schema.agents.workspaceId, d.workspaceId)))
     .limit(1)
-  if (!agent) return { ok: true } // agent removed — drop the message
+  if (!agent) {
+    // Same class of silence: the bot is still connected but its agent is gone,
+    // so every customer message vanishes. Say so.
+    console.warn(
+      `[queue] agent missing — message dropped. workspace=${d.workspaceId} agent=${d.agentId} channel=telegram`,
+    )
+    return { ok: true }
+  }
 
   const conv = await loadTelegramConversation(d.workspaceId, d.agentId, d.chatId, d.contactName)
 
@@ -85,7 +92,16 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   // Quota gate: stop before the costly AI call if the workspace is over its
   // monthly allowance. The user message is already persisted, so the lead and
   // history are not lost — only the auto-reply is skipped.
-  if (!(await isWithinQuota(d.workspaceId))) return { ok: true }
+  if (!(await isWithinQuota(d.workspaceId))) {
+    // Going quiet used to leave no trace at all: no log, no metric, no event.
+    // On message 501 of a free plan the bot simply stopped answering, the
+    // owner was never told, and support had nothing to look at. The customer
+    // message is already saved, so only the auto-reply is skipped.
+    console.warn(
+      `[queue] quota exceeded — no reply sent. workspace=${d.workspaceId} conversation=${conv.id} channel=telegram`,
+    )
+    return { ok: true }
+  }
 
   // Workflow path: an enabled workflow intercepts the message and owns reply
   // generation from here (AI/message/condition/... nodes). Deterministic jobId
