@@ -3,6 +3,8 @@ import { type PlanId, getPlan, planPriceTiyin } from "@replyra/shared"
 import { Elysia, t } from "elysia"
 import {
   activateSubscription,
+  confirmPayment,
+  revokeSubscriptionAfterRefund,
   consumeCheckoutSession,
   createPayment,
   findPayment,
@@ -152,6 +154,10 @@ export const clickModule = new Elysia({ prefix: "/billing/click", tags: ["billin
             if (payment.status === "performed") {
               // Refund: performed → cancelled is a legal direct transition.
               await transitionPayment(payment.id, "cancelled")
+              // …and the access it bought goes with it. Without this the
+              // refunded customer kept the plan and its quota until the period
+              // ran out, on the platform's money.
+              await revokeSubscriptionAfterRefund(payment.workspaceId)
             } else {
               await transitionPayment(payment.id, "cancelling")
               await transitionPayment(payment.id, "cancelled")
@@ -174,16 +180,14 @@ export const clickModule = new Elysia({ prefix: "/billing/click", tags: ["billin
         return clickResponse(set, body, -9, "Transaction cancelled", { confirmId: payment.id })
       }
 
-      // Confirm payment
+      // Confirm payment. Access is granted before the payment is marked paid:
+      // activation is idempotent so a retry is free, while a payment recorded
+      // as paid with no plan behind it is not recoverable by any retry — and
+      // the replay branch above would answer "Success" forever without ever
+      // activating it.
       try {
-        const performing = await transitionPayment(payment.id, "performing")
-        await transitionPayment(performing.id, "performed")
-
-        // Activate subscription
         const meta = JSON.parse(payment.metaJson ?? "{}")
-        if (meta.planId) {
-          await activateSubscription(payment.workspaceId, meta.planId as PlanId)
-        }
+        await confirmPayment(payment.id, (meta.planId as PlanId | undefined) ?? null)
         return clickResponse(set, body, 0, "Success", { confirmId: payment.id })
       } catch (err) {
         // Never swallow: surface the failure so Click retries the complete.

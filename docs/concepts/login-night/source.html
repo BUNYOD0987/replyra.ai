@@ -1,0 +1,770 @@
+<title>Replyra — вход · три макета</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#0b1220" />
+<style>
+/* cyrillic */
+@font-face { font-family: 'Unbounded'; font-style: normal; font-weight: 500; font-display: swap; src: url({{ASSET_01}}) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+/* latin */
+@font-face { font-family: 'Unbounded'; font-style: normal; font-weight: 500; font-display: swap; src: url({{ASSET_02}}) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* cyrillic */
+@font-face { font-family: 'Unbounded'; font-style: normal; font-weight: 800; font-display: swap; src: url({{ASSET_03}}) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+/* latin */
+@font-face { font-family: 'Unbounded'; font-style: normal; font-weight: 800; font-display: swap; src: url({{ASSET_04}}) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* cyrillic */
+@font-face { font-family: 'Golos Text'; font-style: normal; font-weight: 400; font-display: swap; src: url({{ASSET_05}}) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+/* latin */
+@font-face { font-family: 'Golos Text'; font-style: normal; font-weight: 400; font-display: swap; src: url({{ASSET_06}}) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* cyrillic */
+@font-face { font-family: 'Golos Text'; font-style: normal; font-weight: 600; font-display: swap; src: url({{ASSET_07}}) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+/* latin */
+@font-face { font-family: 'Golos Text'; font-style: normal; font-weight: 600; font-display: swap; src: url({{ASSET_08}}) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  --ink: #eef2fa;
+  --ink-2: #dbe3f2;
+  --ink-3: #c0cce3;
+  --muted: #a3b2d0;
+  --gold: #f6b75c;
+  --gold-hi: #ffca79;
+  --online: #58d398;
+  --bg: #0b1220;
+  --panel: rgba(18, 28, 49, 0.72);
+  --line: rgba(233, 238, 248, 0.1);
+  --line-2: rgba(233, 238, 248, 0.22);
+  --gold-line: rgba(246, 183, 92, 0.3);
+  --gold-line-strong: rgba(246, 183, 92, 0.55);
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --spring: cubic-bezier(0.34, 1.4, 0.44, 1);
+  --display: "Unbounded", system-ui, sans-serif;
+  --body: "Golos Text", system-ui, sans-serif;
+  --e-2: 0 20px 50px -20px rgba(2, 5, 12, 0.75);
+  --e-3: 0 46px 110px -40px rgba(2, 5, 12, 0.85);
+  --caps: 0.12em;
+  --r-lg: 24px;
+  --r-md: 14px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { color-scheme: dark; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body);
+  font-size: 17px; line-height: 1.5; overflow: hidden;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; }
+p { text-wrap: pretty; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+::selection { background: rgba(246, 183, 92, 0.35); color: #fff; }
+
+/* небо за всеми макетами */
+#sky { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; }
+.vignette { position: fixed; inset: 0; z-index: 6; pointer-events: none; background: radial-gradient(120% 95% at 50% 45%, transparent 56%, rgba(2, 5, 12, 0.5) 100%); }
+
+/* ---------- превью-переключатель макетов ---------- */
+.preview {
+  position: fixed; z-index: 40; right: 18px; bottom: 18px;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 8px 7px 14px; border-radius: 999px;
+  background: rgba(9, 14, 26, 0.72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border: 1px dashed rgba(233, 238, 248, 0.28);
+}
+.preview b { font-size: 0.72rem; font-weight: 700; letter-spacing: var(--caps); text-transform: uppercase; color: var(--muted); }
+.pv {
+  font: inherit; font-size: 0.8rem; font-weight: 700; color: var(--ink-3);
+  width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line);
+  background: rgba(233, 238, 248, 0.05); cursor: pointer; line-height: 1;
+  transition: color 0.25s, background 0.25s, border-color 0.25s;
+}
+.pv:hover { color: var(--ink); border-color: var(--gold-line); }
+.pv.on { color: #1c1405; background: linear-gradient(150deg, var(--gold-hi), var(--gold)); border-color: transparent; }
+.preview small { font-size: 0.68rem; color: var(--muted); padding-right: 6px; }
+@media (max-width: 560px) { .preview small { display: none; } .preview { bottom: 12px; right: 12px; } }
+
+/* ---------- общая рамка макета ---------- */
+.stage { position: relative; z-index: 1; height: 100%; }
+.v { position: absolute; inset: 0; display: none; }
+.v.on { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .v.on { animation: vIn 0.5s var(--ease) both; }
+  @keyframes vIn { from { opacity: 0; transform: scale(0.985); } }
+}
+.topbar {
+  position: absolute; z-index: 5; top: 0; left: 0; right: 0; height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 clamp(20px, 3vw, 34px); gap: 14px;
+}
+.logo { font-family: var(--display); font-weight: 800; font-size: 1rem; text-decoration: none; white-space: nowrap; }
+.logo em { font-style: normal; color: var(--gold); }
+.lang { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line); background: rgba(18, 28, 49, 0.5); border-radius: 999px; padding: 3px; }
+.lang-btn {
+  font: inherit; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: var(--muted);
+  background: none; border: 0; border-radius: 999px; padding: 6px 10px; cursor: pointer; line-height: 1;
+  transition: color 0.25s, background 0.25s;
+}
+.lang-btn:hover { color: var(--ink); }
+.lang-btn.on { color: #1c1405; background: linear-gradient(150deg, var(--gold-hi), var(--gold)); }
+@media (max-width: 479px) { .lang-btn:not(.on) { display: none; } }
+
+/* ---------- карточка формы ---------- */
+.card { width: min(100%, 400px); }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 22px;
+  font-size: 0.76rem; font-weight: 600; letter-spacing: var(--caps); text-transform: uppercase;
+  color: var(--ink-2); border: 1px solid var(--line); background: rgba(18, 28, 49, 0.5);
+  border-radius: 999px; padding: 7px 14px;
+}
+.chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--online); box-shadow: 0 0 10px var(--online); }
+@media (prefers-reduced-motion: no-preference) {
+  .chip i { animation: dot 2.4s ease-in-out infinite; }
+  @keyframes dot { 50% { opacity: 0.35; transform: scale(0.8); } }
+}
+.card h1 {
+  font-family: var(--display); font-weight: 800; letter-spacing: -0.015em;
+  font-size: clamp(1.6rem, 2.9vw, 2.1rem); line-height: 1.12; margin: 0 0 10px; text-wrap: pretty;
+}
+.card .sub { margin: 0 0 26px; color: var(--ink-3); font-size: 1rem; }
+.form { display: grid; gap: 16px; }
+.field { display: grid; gap: 7px; }
+.field > span {
+  font-size: 0.72rem; font-weight: 700; letter-spacing: var(--caps); text-transform: uppercase; color: var(--muted);
+}
+.field input {
+  font: inherit; font-size: 0.98rem; color: var(--ink); width: 100%;
+  background: rgba(233, 238, 248, 0.05); border: 1px solid var(--line-2);
+  border-radius: var(--r-md); padding: 13px 15px;
+  transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+}
+.field input::placeholder { color: rgba(163, 178, 208, 0.6); }
+.field input:hover { border-color: rgba(233, 238, 248, 0.34); }
+.field input:focus {
+  outline: none; border-color: var(--gold-line-strong); background: rgba(246, 183, 92, 0.06);
+  box-shadow: 0 0 0 3px rgba(246, 183, 92, 0.14);
+}
+.field.bad input { border-color: rgba(255, 128, 118, 0.6); background: rgba(255, 128, 118, 0.07); }
+.pw { position: relative; display: block; }
+.pw input { padding-right: 48px; }
+.eye {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border-radius: 10px; border: 0; background: none;
+  color: var(--muted); display: grid; place-items: center; cursor: pointer; transition: color 0.2s;
+}
+.eye:hover { color: var(--ink); }
+.eye svg { width: 19px; height: 19px; display: block; }
+.eye .off { display: none; }
+.eye.shown .on { display: none; }
+.eye.shown .off { display: block; }
+.hint { font-size: 0.8rem; color: var(--muted); }
+.err {
+  margin: 0; font-size: 0.9rem; font-weight: 600; color: #ffb3ac;
+  background: rgba(255, 106, 94, 0.1); border: 1px solid rgba(255, 106, 94, 0.32);
+  border-radius: var(--r-md); padding: 11px 14px;
+}
+.note {
+  margin: 0; font-size: 0.9rem; color: var(--ink-2);
+  background: rgba(246, 183, 92, 0.1); border: 1px solid var(--gold-line);
+  border-radius: var(--r-md); padding: 11px 14px;
+}
+.submit {
+  position: relative; overflow: hidden; font: inherit; font-size: 1rem; font-weight: 700; color: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+  padding: 15px 24px; border-radius: 999px; cursor: pointer; margin-top: 4px;
+  background: linear-gradient(180deg, #1e2534 0%, #0d1119 55%, #04060b 100%);
+  border: 1px solid var(--line-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 44px -14px rgba(0, 0, 0, 0.85);
+  transition: border-color 0.25s, box-shadow 0.3s, transform 0.15s ease-out;
+}
+.submit .arr { color: var(--gold); font-style: normal; transition: transform 0.28s var(--spring); }
+.submit:hover { border-color: var(--gold-line-strong); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 18px 52px -14px rgba(246, 183, 92, 0.4); }
+.submit:hover .arr { transform: translateX(5px); }
+.submit:active { transform: scale(0.99); }
+.submit:disabled { opacity: 0.7; cursor: default; }
+.submit::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -70%; width: 46%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  transform: skewX(-20deg); opacity: 0; pointer-events: none;
+}
+.submit:hover::before { opacity: 1; left: 130%; transition: left 0.65s var(--ease), opacity 0.2s; }
+.spin { width: 17px; height: 17px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); border-top-color: #fff; }
+@media (prefers-reduced-motion: no-preference) { .spin { animation: spin 0.7s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } } }
+.alt { margin: 6px 0 0; font-size: 0.92rem; color: var(--muted); text-align: center; }
+.link {
+  font: inherit; font-size: inherit; font-weight: 600; color: var(--gold); background: none; border: 0;
+  padding: 0; cursor: pointer; border-bottom: 1px solid var(--gold-line); transition: border-color 0.2s;
+}
+.link:hover { border-bottom-color: var(--gold); }
+.agree { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); text-align: center; }
+
+/* появление карточки по элементам */
+@media (prefers-reduced-motion: no-preference) {
+  .card > *, .form > * { animation: rise 0.6s var(--ease) both; }
+  .card > *:nth-child(1) { animation-delay: 0.05s; }
+  .card > *:nth-child(2) { animation-delay: 0.11s; }
+  .card > *:nth-child(3) { animation-delay: 0.16s; }
+  .form > *:nth-child(1) { animation-delay: 0.21s; }
+  .form > *:nth-child(2) { animation-delay: 0.26s; }
+  .form > *:nth-child(3) { animation-delay: 0.31s; }
+  .form > *:nth-child(4) { animation-delay: 0.36s; }
+  .form > *:nth-child(5) { animation-delay: 0.41s; }
+  .form > *:nth-child(6) { animation-delay: 0.46s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+}
+
+/* живые часы и статус ночи */
+.clock {
+  font-family: var(--display); font-weight: 800; color: var(--gold);
+  font-variant-numeric: tabular-nums; letter-spacing: 0.02em; line-height: 1;
+  text-shadow: 0 0 48px rgba(246, 183, 92, 0.22);
+}
+.clock i { font-style: normal; }
+@media (prefers-reduced-motion: no-preference) { .clock i { animation: blink 1.6s steps(1) infinite; } @keyframes blink { 50% { opacity: 0.25; } } }
+.shift-line { display: flex; align-items: center; gap: 10px; color: var(--ink-2); font-size: 1rem; }
+.shift-line b { width: 8px; height: 8px; border-radius: 50%; background: var(--online); box-shadow: 0 0 12px var(--online); flex: none; }
+@media (prefers-reduced-motion: no-preference) { .shift-line b { animation: dot 2.4s ease-in-out infinite; } }
+.channel {
+  display: inline-flex; align-items: center; gap: 9px; margin-top: 18px;
+  font-size: 0.78rem; font-weight: 600; letter-spacing: var(--caps); text-transform: uppercase; color: var(--ink-3);
+  border: 1px solid var(--line); background: rgba(18, 28, 49, 0.55); border-radius: 999px; padding: 8px 15px;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.channel span[data-channel] { display: inline-block; min-width: 11ch; transition: opacity 0.22s var(--ease); }
+.channel span.fade { opacity: 0; }
+.foot { color: var(--muted); font-size: 0.9rem; margin: 0; }
+
+/* ---------- МАКЕТ 1: сплит ---------- */
+.v1 { display: none; }
+.v1.on { display: grid; grid-template-rows: 100%; }
+@media (min-width: 900px) { .v1.on { grid-template-columns: 46% 54%; } }
+.v1 .night { position: relative; overflow: hidden; display: grid; align-content: center; padding: 88px clamp(24px, 3.4vw, 46px) 34px; }
+.v1 .photo {
+  position: absolute; inset: -4%; z-index: 0;
+  background: url({{ASSET_09}}) center 42% / cover no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .v1 .photo { animation: kenburns 26s ease-in-out infinite alternate; }
+  @keyframes kenburns { from { transform: scale(1.1); } to { transform: scale(1); } }
+}
+.v1 .scrim {
+  position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(180deg, rgba(11, 18, 32, 0.72) 0%, rgba(11, 18, 32, 0.35) 40%, rgba(11, 18, 32, 0.86) 100%);
+}
+@media (min-width: 900px) {
+  .v1 .scrim { background: linear-gradient(105deg, rgba(11, 18, 32, 0.55) 0%, rgba(11, 18, 32, 0.32) 45%, rgba(11, 18, 32, 0.95) 100%); }
+}
+.v1 .night > *:not(.photo):not(.scrim) { position: relative; z-index: 2; justify-self: start; }
+.v1 .clock { font-size: clamp(3.4rem, 7vw, 6rem); margin-bottom: 14px; }
+.v1 .night .foot { margin-top: auto; padding-top: 34px; max-width: 30ch; }
+.v1 .card .chip { display: none; }
+.v1 .pane { display: grid; place-items: center; padding: 88px clamp(20px, 3vw, 44px) 74px; }
+@media (max-width: 899px) {
+  .v1.on { grid-template-rows: auto 1fr; }
+  .v1 .night { padding: 78px 22px 22px; align-content: end; }
+  .v1 .clock { font-size: clamp(2.6rem, 13vw, 3.6rem); margin-bottom: 8px; }
+  .v1 .night .foot { display: none; }
+  .v1 .channel { margin-top: 12px; }
+  .v1 .pane { padding: 26px 22px 76px; align-items: start; }
+}
+
+/* ---------- МАКЕТ 2: фото на весь экран, карточка по центру ---------- */
+.v2.on { display: grid; place-items: center; padding: 84px 22px 80px; }
+.v2 .photo {
+  position: absolute; inset: -4%; z-index: 0;
+  background: url({{ASSET_09}}) center 38% / cover no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .v2 .photo { animation: kenburns 30s ease-in-out infinite alternate; }
+}
+.v2 .scrim {
+  position: absolute; inset: 0; z-index: 1;
+  background: radial-gradient(ellipse 90% 90% at 50% 46%, rgba(6, 10, 19, 0.62), rgba(6, 10, 19, 0.88));
+}
+.v2 .glow {
+  position: absolute; left: 44%; top: 40%; z-index: 1; width: 26vmax; height: 26vmax;
+  border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(255, 186, 92, 0.32), transparent 68%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .v2 .glow { animation: breathe 5.5s ease-in-out infinite; }
+  @keyframes breathe { 44% { opacity: 0.92; } 50% { opacity: 0.5; transform: scale(0.93); } 53% { opacity: 0.8; } 56% { opacity: 0.6; } }
+}
+.v2 .shell {
+  position: relative; z-index: 2; width: min(100%, 452px); padding: 30px clamp(22px, 3.4vw, 34px);
+  border-radius: var(--r-lg); border: 1px solid rgba(233, 238, 248, 0.16);
+  background: rgba(15, 23, 40, 0.88); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  box-shadow: var(--e-3), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  will-change: transform;
+}
+.v2 .card { width: 100%; }
+.v2 .foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 34px; text-align: center; padding: 0 22px; }
+@media (max-width: 560px) { .v2 .foot { display: none; } .v2.on { padding-bottom: 66px; } }
+
+/* ---------- МАКЕТ 3: звёздное небо ---------- */
+.v3.on { display: grid; place-items: center; padding: 84px 22px 80px; }
+.v3 .dawn {
+  position: absolute; inset: auto 0 0 0; height: 46%; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 70% 100% at 50% 120%, rgba(246, 160, 80, 0.28), transparent 70%);
+}
+.v3 .shell {
+  position: relative; z-index: 2; width: min(100%, 430px); padding: 30px clamp(22px, 3.4vw, 32px);
+  border-radius: var(--r-lg); border: 1px solid var(--line);
+  background: rgba(13, 20, 36, 0.78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: var(--e-2);
+}
+.v3 .head { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+.v3 .clock { font-size: 1.9rem; }
+.v3 .head .shift-line { font-size: 0.86rem; color: var(--muted); }
+.v3 .card { width: 100%; }
+.v3 .card .chip { display: none; }
+.v3 .foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 34px; text-align: center; padding: 0 22px; }
+@media (max-width: 560px) { .v3 .foot { display: none; } .v3.on { padding-bottom: 66px; } }
+
+/* самые узкие экраны: карточке нужно меньше внутренних полей */
+@media (max-width: 400px) {
+  .v2.on, .v3.on { padding-left: 14px; padding-right: 14px; }
+  .v2 .shell, .v3 .shell { padding: 24px 18px; }
+  .chip { font-size: 0.69rem; letter-spacing: 0.08em; padding: 6px 11px; }
+  .v3 .head { gap: 10px; }
+  .v3 .clock { font-size: 1.6rem; }
+  .v3 .head .shift-line { font-size: 0.8rem; }
+}
+
+@media print {
+  #sky, .vignette, .preview, .v1 .photo, .v2 .photo, .v2 .glow { display: none !important; }
+  body { overflow: visible; background: #fff; color: #10151f; }
+}
+</style>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<main class="stage">
+  <!-- МАКЕТ 1 -->
+  <section class="v v1 on" id="v1">
+    <div class="night">
+      <div class="photo" aria-hidden="true"></div>
+      <div class="scrim" aria-hidden="true"></div>
+      <div class="clock" data-clock>00<i>:</i>00</div>
+      <p class="shift-line"><b aria-hidden="true"></b><span data-i18n>Агент на смене прямо сейчас</span></p>
+      <span class="channel"><b aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block"></b><span data-channel>Telegram</span></span>
+      <p class="foot" data-i18n>Replyra отвечает вашим клиентам, пока вы входите в аккаунт</p>
+    </div>
+    <div class="pane"><div class="slot"></div></div>
+    <div class="topbar">
+      <a class="logo" href="#">replyra<em>.</em>ai</a>
+      <div class="lang" data-lang-group></div>
+    </div>
+  </section>
+
+  <!-- МАКЕТ 2 -->
+  <section class="v v2" id="v2">
+    <div class="photo" aria-hidden="true"></div>
+    <div class="scrim" aria-hidden="true"></div>
+    <div class="glow" aria-hidden="true"></div>
+    <div class="shell" data-tilt><div class="slot"></div></div>
+    <p class="foot" data-i18n>Replyra отвечает вашим клиентам, пока вы входите в аккаунт</p>
+    <div class="topbar">
+      <a class="logo" href="#">replyra<em>.</em>ai</a>
+      <div class="lang" data-lang-group></div>
+    </div>
+  </section>
+
+  <!-- МАКЕТ 3 -->
+  <section class="v v3" id="v3">
+    <div class="dawn" aria-hidden="true"></div>
+    <div class="shell">
+      <div class="head">
+        <div class="clock" data-clock>00<i>:</i>00</div>
+        <p class="shift-line"><b aria-hidden="true"></b><span data-i18n>Агент на смене прямо сейчас</span></p>
+      </div>
+      <div class="slot"></div>
+    </div>
+    <p class="foot" data-i18n>Replyra отвечает вашим клиентам, пока вы входите в аккаунт</p>
+    <div class="topbar">
+      <a class="logo" href="#">replyra<em>.</em>ai</a>
+      <div class="lang" data-lang-group></div>
+    </div>
+  </section>
+</main>
+
+<div class="preview" role="group" aria-label="Выбор макета">
+  <b>Макет</b>
+  <button class="pv on" type="button" data-v="1">1</button>
+  <button class="pv" type="button" data-v="2">2</button>
+  <button class="pv" type="button" data-v="3">3</button>
+  <small>клавиши 1 · 2 · 3</small>
+</div>
+
+<template id="cardTpl">
+  <div class="card">
+    <span class="chip"><i aria-hidden="true"></i><span data-i18n>Агент онлайн · 24/7</span></span>
+    <h1 data-i18n>С возвращением</h1>
+    <p class="sub" data-i18n>Войдите, чтобы продолжить в Replyra.AI</p>
+    <form class="form" novalidate>
+      <label class="field f-name" hidden>
+        <span data-i18n>Имя</span>
+        <input type="text" name="name" autocomplete="name" placeholder="Дильноза Каримова" />
+      </label>
+      <label class="field">
+        <span data-i18n>Email</span>
+        <input type="email" name="email" autocomplete="email" placeholder="вы@компания.uz" />
+      </label>
+      <label class="field">
+        <span data-i18n>Пароль</span>
+        <span class="pw">
+          <input type="password" name="password" autocomplete="current-password" placeholder="••••••••" />
+          <button type="button" class="eye" aria-label="Показать пароль">
+            <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+            <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16" /><path d="M9.9 5.7A9.9 9.9 0 0 1 12 5.5c6.2 0 10 6.5 10 6.5a17 17 0 0 1-3.3 4M6.6 7.9A17 17 0 0 0 2 12s3.8 6.5 10 6.5c1.3 0 2.5-.2 3.5-.6" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg>
+          </button>
+        </span>
+        <small class="hint" hidden data-i18n>Минимум 8 символов</small>
+      </label>
+      <p class="err" role="alert" hidden></p>
+      <p class="note" hidden></p>
+      <button class="submit" type="submit"><span data-i18n>Войти</span><i class="arr">→</i></button>
+      <p class="alt"><span data-i18n>Нет аккаунта?</span> <button type="button" class="link" data-i18n>Зарегистрироваться</button></p>
+      <p class="agree" hidden data-i18n>Продолжая, вы соглашаетесь с условиями использования</p>
+    </form>
+  </div>
+</template>
+
+<script>
+(function () {
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fine = matchMedia("(pointer: fine)").matches;
+
+  /* ---------- словарь: ключ — русская строка ---------- */
+  var I18N = {
+    uz: {
+      "Агент онлайн · 24/7": "Agent onlayn · 24/7",
+      "Агент готов к работе": "Agent ishga tayyor",
+      "С возвращением": "Xush kelibsiz",
+      "Войдите, чтобы продолжить в Replyra.AI": "Replyra.AI'ga kirishingiz bilan davom eting",
+      "Создайте аккаунт": "Hisob yarating",
+      "Соберите первого ИИ-агента за 15 минут": "Birinchi AI agentingizni 15 daqiqada quring",
+      "Имя": "Ism",
+      "Пароль": "Parol",
+      "Войти": "Kirish",
+      "Зарегистрироваться": "Ro'yxatdan o'tish",
+      "Нет аккаунта?": "Hisobingiz yo'qmi?",
+      "Уже есть аккаунт?": "Hisobingiz bormi?",
+      "Минимум 8 символов": "Kamida 8 ta belgi",
+      "Продолжая, вы соглашаетесь с условиями использования": "Davom etib, foydalanish shartlariga rozilik bildirasiz",
+      "Агент на смене прямо сейчас": "Agent hozir navbatchilikda",
+      "Replyra отвечает вашим клиентам, пока вы входите в аккаунт": "Siz kirayotganingizda Replyra mijozlaringizga javob beradi",
+      "Неверные данные. Проверьте и попробуйте снова.": "Ma'lumotlar noto'g'ri. Tekshirib qayta urinib ko'ring.",
+      "Неверный email или пароль.": "Email yoki parol noto'g'ri.",
+      "Это макет — вход отключён. Дизайн можно смотреть, форма ничего не отправляет.": "Bu maket — kirish o'chirilgan. Dizaynni ko'rish mumkin, forma hech narsa yubormaydi.",
+      "Показать пароль": "Parolni ko'rsatish",
+      "Скрыть пароль": "Parolni yashirish",
+      "вы@компания.uz": "siz@kompaniya.uz",
+      "Дильноза Каримова": "Dilnoza Karimova"
+    },
+    en: {
+      "Агент онлайн · 24/7": "Agent online · 24/7",
+      "Агент готов к работе": "Agent ready to work",
+      "С возвращением": "Welcome back",
+      "Войдите, чтобы продолжить в Replyra.AI": "Sign in to continue to Replyra.AI",
+      "Создайте аккаунт": "Create your account",
+      "Соберите первого ИИ-агента за 15 минут": "Build your first AI agent in 15 minutes",
+      "Имя": "Name",
+      "Пароль": "Password",
+      "Войти": "Sign in",
+      "Зарегистрироваться": "Sign up",
+      "Нет аккаунта?": "Don’t have an account?",
+      "Уже есть аккаунт?": "Already have an account?",
+      "Минимум 8 символов": "At least 8 characters",
+      "Продолжая, вы соглашаетесь с условиями использования": "By continuing, you agree to the terms of use",
+      "Агент на смене прямо сейчас": "The agent is on shift right now",
+      "Replyra отвечает вашим клиентам, пока вы входите в аккаунт": "Replyra answers your customers while you sign in",
+      "Неверные данные. Проверьте и попробуйте снова.": "Invalid details. Check and try again.",
+      "Неверный email или пароль.": "Wrong email or password.",
+      "Это макет — вход отключён. Дизайн можно смотреть, форма ничего не отправляет.": "This is a mockup — sign-in is disabled. Look around; the form sends nothing.",
+      "Показать пароль": "Show password",
+      "Скрыть пароль": "Hide password",
+      "вы@компания.uz": "you@company.uz",
+      "Дильноза Каримова": "Dilnoza Karimova"
+    }
+  };
+  var LANG = "ru";
+  function t(ru) {
+    var d = I18N[LANG];
+    return (d && d[ru]) || ru;
+  }
+
+  /* ---------- карточка формы ---------- */
+  var tpl = document.getElementById("cardTpl");
+  var mode = "login";
+  var card = null;
+
+  function localize(root) {
+    root.querySelectorAll("[data-i18n]").forEach(function (el) {
+      if (!el.__ru) el.__ru = el.textContent.trim();
+      el.textContent = t(el.__ru);
+    });
+    root.querySelectorAll("input[placeholder]").forEach(function (el) {
+      if (!el.__ru) el.__ru = el.getAttribute("placeholder");
+      el.setAttribute("placeholder", t(el.__ru));
+    });
+    var eye = root.querySelector(".eye");
+    if (eye) eye.setAttribute("aria-label", t(eye.classList.contains("shown") ? "Скрыть пароль" : "Показать пароль"));
+  }
+
+  function setMode(next, animate) {
+    mode = next;
+    var signup = mode === "signup";
+    var q = function (s) { return card.querySelector(s); };
+    var texts = [
+      [q(".chip span"), signup ? "Агент готов к работе" : "Агент онлайн · 24/7"],
+      [q("h1"), signup ? "Создайте аккаунт" : "С возвращением"],
+      [q(".sub"), signup ? "Соберите первого ИИ-агента за 15 минут" : "Войдите, чтобы продолжить в Replyra.AI"],
+      [q(".submit span"), signup ? "Зарегистрироваться" : "Войти"],
+      [q(".alt span"), signup ? "Уже есть аккаунт?" : "Нет аккаунта?"],
+      [q(".link"), signup ? "Войти" : "Зарегистрироваться"]
+    ];
+    texts.forEach(function (pair) {
+      pair[0].__ru = pair[1];
+      pair[0].textContent = t(pair[1]);
+    });
+    q(".f-name").hidden = !signup;
+    q(".hint").hidden = !signup;
+    q(".agree").hidden = !signup;
+    q("input[name=password]").setAttribute("autocomplete", signup ? "new-password" : "current-password");
+    hideMessages();
+    if (animate && !reduced) {
+      card.style.animation = "none";
+      void card.offsetWidth;
+      card.style.animation = "rise 0.45s var(--ease) both";
+    }
+  }
+
+  function hideMessages() {
+    if (!card) return;
+    card.querySelector(".err").hidden = true;
+    card.querySelector(".note").hidden = true;
+    card.querySelectorAll(".field").forEach(function (f) { f.classList.remove("bad"); });
+  }
+
+  function buildCard() {
+    var node = tpl.content.cloneNode(true).firstElementChild;
+    card = node;
+    localize(node);
+
+    node.querySelector(".eye").addEventListener("click", function () {
+      var input = node.querySelector("input[name=password]");
+      var shown = input.type === "text";
+      input.type = shown ? "password" : "text";
+      this.classList.toggle("shown", !shown);
+      this.setAttribute("aria-label", t(!shown ? "Скрыть пароль" : "Показать пароль"));
+      input.focus();
+    });
+
+    node.querySelector(".link").addEventListener("click", function () {
+      setMode(mode === "login" ? "signup" : "login", true);
+    });
+
+    node.querySelectorAll("input").forEach(function (input) {
+      input.addEventListener("input", hideMessages);
+    });
+
+    node.querySelector("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      hideMessages();
+      var email = node.querySelector("input[name=email]");
+      var pass = node.querySelector("input[name=password]");
+      var okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
+      var okPass = mode === "signup" ? pass.value.length >= 8 : pass.value.length > 0;
+      if (!okEmail || !okPass) {
+        if (!okEmail) email.closest(".field").classList.add("bad");
+        if (!okPass) pass.closest(".field").classList.add("bad");
+        var err = node.querySelector(".err");
+        err.textContent = t("Неверные данные. Проверьте и попробуйте снова.");
+        err.hidden = false;
+        (okEmail ? pass : email).focus();
+        return;
+      }
+      var btn = node.querySelector(".submit");
+      var label = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spin" aria-hidden="true"></span>';
+      setTimeout(function () {
+        btn.disabled = false;
+        btn.innerHTML = label;
+        var note = node.querySelector(".note");
+        note.textContent = t("Это макет — вход отключён. Дизайн можно смотреть, форма ничего не отправляет.");
+        note.hidden = false;
+      }, reduced ? 200 : 1200);
+    });
+
+    setMode(mode, false);
+    return node;
+  }
+
+  /* ---------- макеты ---------- */
+  var views = [document.getElementById("v1"), document.getElementById("v2"), document.getElementById("v3")];
+  var pvBtns = Array.prototype.slice.call(document.querySelectorAll(".pv"));
+  var current = 1;
+
+  function showView(n) {
+    current = n;
+    views.forEach(function (v, i) { v.classList.toggle("on", i === n - 1); });
+    pvBtns.forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === String(n)); });
+    document.querySelectorAll(".slot").forEach(function (s) { s.innerHTML = ""; });
+    views[n - 1].querySelector(".slot").appendChild(buildCard());
+    try { sessionStorage.rplLoginView = String(n); } catch (e) {}
+  }
+  pvBtns.forEach(function (b) {
+    b.addEventListener("click", function () { showView(+b.getAttribute("data-v")); });
+  });
+  addEventListener("keydown", function (e) {
+    if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (e.key === "1" || e.key === "2" || e.key === "3") showView(+e.key);
+  });
+
+  /* ---------- переключатель языка ---------- */
+  var LANGS = ["uz", "ru", "en"];
+  document.querySelectorAll("[data-lang-group]").forEach(function (box) {
+    LANGS.forEach(function (l) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "lang-btn" + (l === LANG ? " on" : "");
+      b.textContent = l.toUpperCase();
+      b.setAttribute("data-lang", l);
+      if (l !== "ru") b.setAttribute("lang", l);
+      b.addEventListener("click", function () {
+        var next = l === LANG ? LANGS[(LANGS.indexOf(LANG) + 1) % LANGS.length] : l;
+        setLang(next);
+      });
+      box.appendChild(b);
+    });
+  });
+  function setLang(l) {
+    LANG = l;
+    document.documentElement.lang = l;
+    document.querySelectorAll(".lang-btn").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-lang") === l);
+    });
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      if (el.closest(".card")) return;
+      if (!el.__ru) el.__ru = el.textContent.trim();
+      el.textContent = t(el.__ru);
+    });
+    if (card) { localize(card); setMode(mode, false); }
+    try { sessionStorage.rplLoginLang = l; } catch (e) {}
+  }
+  document.documentElement.lang = "ru";
+
+  /* ---------- живые часы ---------- */
+  function tick() {
+    var d = new Date();
+    var hh = String(d.getHours()).padStart(2, "0");
+    var mm = String(d.getMinutes()).padStart(2, "0");
+    document.querySelectorAll("[data-clock]").forEach(function (el) {
+      el.innerHTML = hh + '<i>:</i>' + mm;
+    });
+  }
+  tick();
+  setInterval(tick, 15000);
+
+  /* ---------- канал в первом макете ---------- */
+  var CHANNELS = ["Telegram", "Instagram Direct", "WhatsApp", "Виджет сайта"];
+  var ci = 0;
+  if (!reduced) {
+    setInterval(function () {
+      var el = document.querySelector("[data-channel]");
+      if (!el || !views[0].classList.contains("on")) return;
+      el.classList.add("fade");
+      setTimeout(function () {
+        ci = (ci + 1) % CHANNELS.length;
+        el.textContent = ci === 3 ? t("Виджет сайта") : CHANNELS[ci];
+        el.classList.remove("fade");
+      }, 240);
+    }, 3600);
+  }
+  I18N.uz["Виджет сайта"] = "Sayt vidjeti";
+  I18N.en["Виджет сайта"] = "Website widget";
+
+  /* ---------- наклон карточки во втором макете ---------- */
+  if (fine && !reduced) {
+    addEventListener("mousemove", function (e) {
+      var shell = document.querySelector(".v2.on [data-tilt]");
+      if (!shell) return;
+      var px = e.clientX / innerWidth - 0.5, py = e.clientY / innerHeight - 0.5;
+      shell.style.transform = "perspective(1200px) rotateX(" + (-py * 4).toFixed(2) + "deg) rotateY(" + (px * 5).toFixed(2) + "deg)";
+    }, { passive: true });
+  }
+
+  /* ---------- ночное небо ---------- */
+  var sky = document.getElementById("sky");
+  var ctx = sky.getContext("2d");
+  var W, H, dpr = 1, stars = [], meteors = [];
+  function resize() {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = sky.width = innerWidth * dpr;
+    H = sky.height = innerHeight * dpr;
+  }
+  resize();
+  addEventListener("resize", function () { resize(); if (reduced) draw(0); });
+  for (var i = 0; i < 120; i++) stars.push({ x: Math.random(), y: Math.random(), r: 0.5 + Math.random() * 1.3, tw: Math.random() * 6.28 });
+  function draw(time) {
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#080d17");
+    g.addColorStop(1, "#101a2e");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    for (var s = 0; s < stars.length; s++) {
+      var st = stars[s];
+      var tw = reduced ? 0.75 : 0.55 + 0.45 * Math.sin(time / 900 + st.tw);
+      ctx.globalAlpha = tw * 0.85;
+      ctx.fillStyle = "#cdd9f2";
+      ctx.beginPath();
+      ctx.arc(st.x * W, st.y * H, st.r * dpr, 0, 6.28);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // луна — высоко и мелко, чтобы не спорить с текстом
+    var mr = 13 * dpr, mx = W * 0.82, my = H * 0.13;
+    var mg = ctx.createRadialGradient(mx - mr * 0.35, my - mr * 0.35, mr * 0.15, mx, my, mr);
+    mg.addColorStop(0, "#f6f9ff");
+    mg.addColorStop(0.72, "#dde5f6");
+    mg.addColorStop(1, "#aebbd6");
+    ctx.save();
+    ctx.globalAlpha = 0.7;
+    ctx.shadowColor = "rgba(206, 222, 255, 0.5)";
+    ctx.shadowBlur = 20 * dpr;
+    ctx.fillStyle = mg;
+    ctx.beginPath(); ctx.arc(mx, my, mr, 0, 6.28); ctx.fill();
+    ctx.restore();
+    if (reduced) return;
+    if (Math.random() < 0.004 && meteors.length < 2) {
+      meteors.push({ x: Math.random() * W * 0.8 + W * 0.1, y: Math.random() * H * 0.35, vx: (3 + Math.random() * 3) * dpr, vy: (1.6 + Math.random() * 1.4) * dpr, life: 1 });
+    }
+    for (var m = meteors.length - 1; m >= 0; m--) {
+      var mt = meteors[m];
+      mt.x += mt.vx * 4; mt.y += mt.vy * 4; mt.life -= 0.022;
+      if (mt.life <= 0) { meteors.splice(m, 1); continue; }
+      var grd = ctx.createLinearGradient(mt.x, mt.y, mt.x - mt.vx * 16, mt.y - mt.vy * 16);
+      grd.addColorStop(0, "rgba(233, 238, 248," + 0.75 * mt.life + ")");
+      grd.addColorStop(1, "rgba(233, 238, 248, 0)");
+      ctx.strokeStyle = grd;
+      ctx.lineWidth = 1.5 * dpr;
+      ctx.beginPath();
+      ctx.moveTo(mt.x, mt.y);
+      ctx.lineTo(mt.x - mt.vx * 16, mt.y - mt.vy * 16);
+      ctx.stroke();
+    }
+  }
+  if (reduced) draw(0);
+  else (function frame(time) { requestAnimationFrame(frame); draw(time); })(0);
+
+  /* ---------- восстановление выбора в рамках сессии ---------- */
+  try {
+    if (sessionStorage.rplLoginLang && sessionStorage.rplLoginLang !== "ru") setLang(sessionStorage.rplLoginLang);
+  } catch (e) {}
+  showView(1);
+  try {
+    var saved = +sessionStorage.rplLoginView;
+    if (saved >= 1 && saved <= 3) showView(saved);
+  } catch (e) {}
+})();
+</script>

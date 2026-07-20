@@ -4,6 +4,8 @@ import { eq } from "drizzle-orm"
 import { Elysia } from "elysia"
 import {
   activateSubscription,
+  confirmPayment,
+  revokeSubscriptionAfterRefund,
   consumeCheckoutSession,
   createPayment,
   findPayment,
@@ -189,8 +191,15 @@ async function handlePerform(params: PaymeParams, id: string) {
 
   if (!target) return paymeError(id, -31003, "Transaction not found.")
 
-  // Idempotent: if already performed, return existing result
+  const planId = parsePlanFromMeta(target.metaJson)
+
+  // Idempotent: if already performed, answer with the existing result. The
+  // confirm call is still made — it re-activates the subscription, so a
+  // payment left "paid but not provisioned" heals on the provider's retry.
   if (target.status === "performed") {
+    await confirmPayment(target.id, planId).catch((e) => {
+      console.error("[payme] re-activation on replay failed", target.id, e)
+    })
     return {
       jsonrpc: "2.0",
       id,
@@ -202,12 +211,14 @@ async function handlePerform(params: PaymeParams, id: string) {
     }
   }
 
-  const updated = await transitionPayment(target.id, "performing")
-  await transitionPayment(updated.id, "performed")
-
-  // Activate the subscription
-  const planId = parsePlanFromMeta(target.metaJson)
-  if (planId) await activateSubscription(target.workspaceId, planId)
+  // Access first, "paid" second: a failure here leaves the payment unconfirmed
+  // and Payme retries. The old order captured the money and lost the plan.
+  try {
+    await confirmPayment(target.id, planId)
+  } catch (e) {
+    console.error("[payme] confirm failed", target.id, e)
+    return paymeError(id, -31008, "Could not perform transaction.")
+  }
 
   return {
     jsonrpc: "2.0",
@@ -233,8 +244,18 @@ async function handleCancel(params: PaymeParams, id: string) {
     }
   }
 
-  const updated = await transitionPayment(target.id, "cancelling")
-  await transitionPayment(updated.id, "cancelled")
+  // A performed payment goes straight to cancelled (that is the refund path);
+  // anything earlier passes through cancelling.
+  const wasPerformed = target.status === "performed"
+  if (wasPerformed) {
+    await transitionPayment(target.id, "cancelled")
+  } else {
+    const updated = await transitionPayment(target.id, "cancelling")
+    await transitionPayment(updated.id, "cancelled")
+  }
+  // Refunding the money must also take back what it bought. Without this the
+  // customer kept the plan and its quota until the period ended.
+  if (wasPerformed) await revokeSubscriptionAfterRefund(target.workspaceId)
 
   return {
     jsonrpc: "2.0",
