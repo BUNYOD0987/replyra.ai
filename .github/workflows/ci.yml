@@ -58,6 +58,16 @@ jobs:
       # voice.test.ts drives the Vapi webhook, whose signature check fails
       # closed when this is unset — the suite would test nothing.
       VAPI_WEBHOOK_SECRET: test-vapi-secret
+      # Both payment webhooks also fail closed without their secret, which is
+      # correct behaviour and exactly why the suites need these: without them
+      # every Payme call answers -32504 "authorization failed" and the state
+      # machine is never exercised. These are the placeholder values the tests
+      # default to — not credentials, and no provider would ever match them.
+      CLICK_SECRET_KEY: test_click_secret
+      CLICK_SERVICE_ID: test_service
+      CLICK_MERCHANT_USER_ID: test_merchant_user
+      PAYME_KEY: test_payme_key
+      PAYME_MERCHANT_ID: test_merchant
 
     steps:
       - name: Checkout
