@@ -363,6 +363,17 @@
       "seconds": "Kechikish (soniya)",
       "url": "URL",
       "method": "HTTP metod"
+    },
+    "runs": {
+      "title": "Ishga tushirishlar",
+      "subtitle": "Kiruvchi xabarlarda workflow bajarilish jurnali",
+      "empty": "Hozircha ishga tushirishlar yo'q — workflow'ni yoqing, jurnal shu yerda paydo bo'ladi",
+      "status": {
+        "running": "Bajarilmoqda",
+        "waiting": "Kutilmoqda",
+        "completed": "Yakunlandi",
+        "failed": "Xato"
+      }
     }
   },
   "crmB": {

@@ -1,6 +1,6 @@
 import { db, schema } from "@replyra/db"
-import type { Workflow } from "@replyra/db/schema"
-import { and, eq } from "drizzle-orm"
+import type { Workflow, WorkflowRun, WorkflowRunStep } from "@replyra/db/schema"
+import { and, asc, desc, eq } from "drizzle-orm"
 
 export async function getWorkflow(workspaceId: string, agentId: string): Promise<Workflow | null> {
   const rows = await db
@@ -47,4 +47,47 @@ export async function saveWorkflow(
     })
     .returning()
   return created
+}
+
+/* ── Run log (observability) ──────────────────────────────────────
+ * The runtime has been writing workflow_runs/workflow_run_steps since it
+ * shipped, but nothing read them back — enabling a workflow meant flying
+ * blind on live customer messages. These are the read paths for the UI. */
+
+export async function listRuns(
+  workspaceId: string,
+  agentId: string,
+  limit = 20,
+): Promise<WorkflowRun[]> {
+  const wf = await getWorkflow(workspaceId, agentId)
+  if (!wf) return []
+  return db
+    .select()
+    .from(schema.workflowRuns)
+    .where(
+      and(
+        eq(schema.workflowRuns.workflowId, wf.id),
+        eq(schema.workflowRuns.workspaceId, workspaceId),
+      ),
+    )
+    .orderBy(desc(schema.workflowRuns.startedAt))
+    .limit(Math.min(limit, 100))
+}
+
+export async function getRunWithSteps(
+  workspaceId: string,
+  runId: string,
+): Promise<{ run: WorkflowRun; steps: WorkflowRunStep[] } | null> {
+  const [run] = await db
+    .select()
+    .from(schema.workflowRuns)
+    .where(and(eq(schema.workflowRuns.id, runId), eq(schema.workflowRuns.workspaceId, workspaceId)))
+    .limit(1)
+  if (!run) return null
+  const steps = await db
+    .select()
+    .from(schema.workflowRunSteps)
+    .where(eq(schema.workflowRunSteps.runId, runId))
+    .orderBy(asc(schema.workflowRunSteps.seq))
+  return { run, steps }
 }

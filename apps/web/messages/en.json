@@ -363,6 +363,17 @@
       "seconds": "Delay (seconds)",
       "url": "URL",
       "method": "HTTP method"
+    },
+    "runs": {
+      "title": "Runs",
+      "subtitle": "Execution log of the workflow on inbound messages",
+      "empty": "No runs yet — enable the workflow and the log will appear here",
+      "status": {
+        "running": "Running",
+        "waiting": "Waiting",
+        "completed": "Completed",
+        "failed": "Failed"
+      }
     }
   },
   "crmB": {
