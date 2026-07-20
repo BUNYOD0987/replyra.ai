@@ -3,6 +3,7 @@ import { QUEUE } from "@replyra/queues"
 import * as Sentry from "@sentry/node"
 import { Worker } from "bullmq"
 import { connection } from "./redis"
+import { startUserbots, stopUserbots } from "./services/telegram-userbot"
 import { processIngestion } from "./workers/ingestion.worker"
 import { processInstagramInbound } from "./workers/instagram-inbound.worker"
 import { makeInstagramOutboundProcessor } from "./workers/instagram-outbound.worker"
@@ -140,6 +141,9 @@ async function shutdown() {
   shuttingDown = true
   console.log("[queue] shutting down — waiting for active jobs…")
   health.close()
+  // Drop the MTProto sockets first: a client still receiving updates would
+  // enqueue work into queues that are closing underneath it.
+  await stopUserbots().catch(() => {})
   await Promise.all(workers.map((w) => w.close())) // waits for active jobs
   await connection.quit()
   process.exit(0)
@@ -148,3 +152,12 @@ process.on("SIGTERM", shutdown)
 process.on("SIGINT", shutdown)
 
 console.log(`🛠  Replyra queue worker up — queues: ${workers.map((w) => w.name).join(", ")}`)
+
+// Personal Telegram accounts have no webhook — they need a live MTProto
+// connection per account, so they are held open by this process rather than
+// driven by a queue. Started last: a failure here must not stop the queues.
+if (ENABLED_CHANNELS.has("telegram")) {
+  startUserbots().catch((e) =>
+    console.error("[userbot] start failed:", e instanceof Error ? e.name : "unknown"),
+  )
+}

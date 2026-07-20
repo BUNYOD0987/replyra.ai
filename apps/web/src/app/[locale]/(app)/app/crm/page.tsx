@@ -1,9 +1,8 @@
-import DemoBadge from "@/components/app/DemoBadge"
 import PageHeader from "@/components/app/PageHeader"
 import { Link } from "@/i18n/routing"
 import { serverApi } from "@/lib/api-server"
 import { getUser } from "@/lib/auth-server"
-import { Link2, Plus } from "lucide-react"
+import { Link2 } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { redirect } from "next/navigation"
 
@@ -75,15 +74,9 @@ export default async function CrmPage({
       <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
-        action={
-          <button
-            type="button"
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
-          >
-            <Plus className="h-4 w-4" />
-            {t("newLead")}
-          </button>
-        }
+        // "New lead" was a button with no handler and no endpoint behind it.
+        // Leads are created automatically from every channel; a control that
+        // does nothing on click is worse than no control.
       />
 
       {!connected ? (
@@ -106,7 +99,10 @@ export default async function CrmPage({
         </div>
       ) : (
         <>
-          <DemoBadge />
+          {/* No demo badge here: this branch renders leads fetched live from
+              the customer's own Bitrix24 portal. Labelling real CRM data as
+              "sample data" told the one page with genuine records not to be
+              trusted. */}
           {/* Kanban */}
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
             {STAGES.map((stage) => {

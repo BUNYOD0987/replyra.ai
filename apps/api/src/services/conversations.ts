@@ -1,0 +1,160 @@
+import { db, schema } from "@replyra/db"
+import { and, desc, eq, inArray, sql } from "drizzle-orm"
+
+/**
+ * The inbox: every conversation the workspace has had, newest first, each with
+ * the last thing said in it.
+ *
+ * The preview is fetched with one grouped query over the whole page of
+ * conversations rather than a query per row — an inbox is the page most likely
+ * to be opened with hundreds of rows behind it, and N+1 there is how a list
+ * view becomes a timeout.
+ */
+
+export type ConversationListItem = {
+  id: string
+  contactName: string | null
+  channel: string
+  agentName: string
+  status: string
+  lastMessageAt: string
+  lastMessage: string
+  lastRole: string | null
+  messageCount: number
+}
+
+/** Messages are stored as AI-SDK parts; the inbox needs plain text. */
+function textFromParts(partsJson: string): string {
+  try {
+    const parts = JSON.parse(partsJson) as Array<{ type: string; text?: string }>
+    return parts
+      .filter((p) => p.type === "text")
+      .map((p) => p.text ?? "")
+      .join("")
+  } catch {
+    return partsJson
+  }
+}
+
+export async function listConversations(
+  workspaceId: string,
+  limit = 50,
+): Promise<ConversationListItem[]> {
+  const rows = await db
+    .select({
+      id: schema.conversations.id,
+      contactName: schema.conversations.contactName,
+      channel: schema.conversations.channel,
+      agentName: schema.agents.name,
+      status: schema.conversations.status,
+      lastMessageAt: schema.conversations.lastMessageAt,
+    })
+    .from(schema.conversations)
+    .innerJoin(schema.agents, eq(schema.agents.id, schema.conversations.agentId))
+    .where(eq(schema.conversations.workspaceId, workspaceId))
+    .orderBy(desc(schema.conversations.lastMessageAt))
+    .limit(limit)
+
+  if (rows.length === 0) return []
+
+  const ids = rows.map((r) => r.id)
+  const counts = await db
+    .select({
+      conversationId: schema.messages.conversationId,
+      n: sql<number>`count(*)::int`,
+    })
+    .from(schema.messages)
+    .where(inArray(schema.messages.conversationId, ids))
+    .groupBy(schema.messages.conversationId)
+  const countBy = new Map(counts.map((c) => [c.conversationId, c.n]))
+
+  // Last message per conversation: DISTINCT ON is the one index-friendly way to
+  // do this in Postgres without a window-function subquery per row.
+  const lastRows = await db.execute(sql`
+    select distinct on (conversation_id) conversation_id, parts_json, role
+    from messages
+    where ${inArray(schema.messages.conversationId, ids)}
+    order by conversation_id, created_at desc
+  `)
+  const lastBy = new Map(
+    (
+      lastRows as unknown as Array<{ conversation_id: string; parts_json: string; role: string }>
+    ).map((r) => [r.conversation_id, r]),
+  )
+
+  return rows.map((r) => {
+    const last = lastBy.get(r.id)
+    return {
+      ...r,
+      lastMessageAt: r.lastMessageAt.toISOString(),
+      lastMessage: last ? textFromParts(last.parts_json) : "",
+      lastRole: last?.role ?? null,
+      messageCount: countBy.get(r.id) ?? 0,
+    }
+  })
+}
+
+export type TranscriptMessage = {
+  id: string
+  role: string
+  text: string
+  createdAt: string
+}
+
+/**
+ * One conversation's transcript. Scoped by workspace in the same query as the
+ * lookup — an id from another workspace must read as "not found", never as an
+ * empty transcript, which would confirm the id exists.
+ */
+export async function getConversation(
+  workspaceId: string,
+  conversationId: string,
+): Promise<{
+  conversation: ConversationListItem
+  messages: TranscriptMessage[]
+} | null> {
+  const [conv] = await db
+    .select({
+      id: schema.conversations.id,
+      contactName: schema.conversations.contactName,
+      channel: schema.conversations.channel,
+      agentName: schema.agents.name,
+      status: schema.conversations.status,
+      lastMessageAt: schema.conversations.lastMessageAt,
+    })
+    .from(schema.conversations)
+    .innerJoin(schema.agents, eq(schema.agents.id, schema.conversations.agentId))
+    .where(
+      and(
+        eq(schema.conversations.id, conversationId),
+        eq(schema.conversations.workspaceId, workspaceId),
+      ),
+    )
+    .limit(1)
+  if (!conv) return null
+
+  const rows = await db
+    .select()
+    .from(schema.messages)
+    .where(eq(schema.messages.conversationId, conversationId))
+    .orderBy(schema.messages.createdAt)
+    .limit(500)
+
+  const messages = rows.map((m) => ({
+    id: m.id,
+    role: m.role,
+    text: textFromParts(m.partsJson),
+    createdAt: m.createdAt.toISOString(),
+  }))
+
+  return {
+    conversation: {
+      ...conv,
+      lastMessageAt: conv.lastMessageAt.toISOString(),
+      lastMessage: messages.at(-1)?.text ?? "",
+      lastRole: messages.at(-1)?.role ?? null,
+      messageCount: messages.length,
+    },
+    messages,
+  }
+}

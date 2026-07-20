@@ -6,16 +6,38 @@ export const ingestionPayload = z.object({
 })
 export type IngestionPayload = z.infer<typeof ingestionPayload>
 
-export const telegramOutboundPayload = z.object({
-  botId: z.string(),
-  chatId: z.string(),
-  conversationId: z.string(),
-  text: z.string(),
-})
+/**
+ * Telegram has two carriers, and a job must name exactly one.
+ *
+ * `botId` — a @BotFather bot (webhook, grammy). `accountId` — the owner's
+ * PERSONAL account over MTProto, which answers from the number their customers
+ * already write to. Both land in the same conversation channel ("telegram")
+ * and share the whole inbound pipeline; only delivery differs.
+ *
+ * The exclusivity is enforced here rather than by convention: a payload
+ * carrying both would be ambiguous at the send step, and one carrying neither
+ * would be undeliverable — both fail loudly at enqueue instead of silently at
+ * 3 a.m.
+ */
+const exactlyOneCarrier = (d: { botId?: string; accountId?: string }) =>
+  Boolean(d.botId) !== Boolean(d.accountId)
+const carrierError = { message: "telegram payload needs exactly one of botId / accountId" }
+
+export const telegramOutboundPayload = z
+  .object({
+    botId: z.string().optional(),
+    accountId: z.string().optional(),
+    chatId: z.string(),
+    conversationId: z.string(),
+    text: z.string(),
+  })
+  .refine(exactlyOneCarrier, carrierError)
 export type TelegramOutboundPayload = z.infer<typeof telegramOutboundPayload>
 
-export const telegramInboundPayload = z.object({
-  botId: z.string(),
+export const telegramInboundPayload = z
+  .object({
+  botId: z.string().optional(),
+  accountId: z.string().optional(),
   workspaceId: z.string(),
   agentId: z.string(),
   chatId: z.string(),
@@ -28,7 +50,8 @@ export const telegramInboundPayload = z.object({
   // existed.
   kind: z.enum(["text", "unsupported"]).default("text"),
   mediaKind: z.string().optional(),
-})
+  })
+  .refine(exactlyOneCarrier, carrierError)
 export type TelegramInboundPayload = z.infer<typeof telegramInboundPayload>
 
 // ── Instagram (Meta Graph API) ───────────────────────────────────
@@ -78,7 +101,16 @@ export type WhatsappOutboundPayload = z.infer<typeof whatsappOutboundPayload>
 // besides conversationId/text. Built by the inbound worker (which has the
 // channel ids in hand) so the workflow engine stays channel-agnostic.
 export const workflowTarget = z.discriminatedUnion("channel", [
-  z.object({ channel: z.literal("telegram"), botId: z.string(), chatId: z.string() }),
+  // Telegram carries either a bot or a personal account — same rule as the
+  // inbound/outbound payloads. Not re-refined here: the target is built by the
+  // inbound worker from an already-validated payload, and a refinement inside a
+  // discriminated-union member would defeat the discriminator.
+  z.object({
+    channel: z.literal("telegram"),
+    botId: z.string().optional(),
+    accountId: z.string().optional(),
+    chatId: z.string(),
+  }),
   z.object({ channel: z.literal("instagram"), accountId: z.string(), recipientId: z.string() }),
   z.object({ channel: z.literal("whatsapp"), accountId: z.string(), toPhone: z.string() }),
 ])

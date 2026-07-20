@@ -69,6 +69,19 @@ async function dropPending(id: string): Promise<void> {
   await producerConnection.del(pendingKey(id))
 }
 
+/**
+ * Nudge the queue process to reconcile its live MTProto connections now.
+ *
+ * The worker also re-reads the account list on a timer, so this is an
+ * optimisation, not a requirement — a lost notification costs at most one sync
+ * interval, never a connection. Failure is therefore swallowed: a Redis blip
+ * must not fail a login the user just completed successfully.
+ */
+const ACCOUNTS_EVENT_CHANNEL = "replyra:tg-accounts"
+async function announceAccountsChanged(): Promise<void> {
+  await producerConnection.publish(ACCOUNTS_EVENT_CHANNEL, "changed").catch(() => {})
+}
+
 /* ── Login steps ───────────────────────────────────── */
 
 /**
@@ -224,6 +237,7 @@ export async function completeLogin(
       .returning()
 
     await dropPending(pendingId)
+    await announceAccountsChanged()
     return { account: row }
   } catch (e) {
     if (e instanceof TelegramAccountError) throw e
@@ -283,4 +297,5 @@ export async function deleteAccount(workspaceId: string, accountId: string): Pro
         eq(schema.telegramAccounts.workspaceId, workspaceId),
       ),
     )
+  await announceAccountsChanged()
 }

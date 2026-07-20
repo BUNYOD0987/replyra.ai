@@ -49,7 +49,15 @@ function outboundPayloadFor(d: WorkflowExecutePayload, text: string) {
   const t = d.target
   switch (t.channel) {
     case "telegram":
-      return { botId: t.botId, chatId: t.chatId, conversationId: d.conversationId, text }
+      // Carry the carrier through unchanged — a run triggered from the owner's
+      // personal account must answer from it, not fall back to a bot.
+      return {
+        botId: t.botId,
+        accountId: t.accountId,
+        chatId: t.chatId,
+        conversationId: d.conversationId,
+        text,
+      }
     case "instagram":
       return {
         accountId: t.accountId,

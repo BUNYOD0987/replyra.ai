@@ -202,7 +202,8 @@
     "groupAccount": "Account",
     "calls": "Calls",
     "groupAdmin": "Administration",
-    "admin": "Admin panel"
+    "admin": "Admin panel",
+    "conversations": "Conversations"
   },
   "topbar": {
     "search": "Search…",
@@ -439,6 +440,10 @@
       "api": {
         "name": "REST API",
         "desc": "Keys and webhooks for your own integration. Not built yet."
+      },
+      "telegramAccount": {
+        "name": "Personal Telegram account",
+        "desc": "Replies from your own number over MTProto. Pauses when you answer yourself."
       }
     },
     "statusTitle": "Channel status",
@@ -507,7 +512,12 @@
     "name": "Name",
     "email": "Email",
     "role": "Role",
-    "language": "Language"
+    "language": "Language",
+    "save": "Save",
+    "saved": "Saved",
+    "saveError": "Couldn't save. Please try again.",
+    "teamSoon": "Collaboration is on the way",
+    "teamSoonDesc": "Inviting colleagues to a workspace isn't built yet. For now only the owner has access."
   },
   "footer": {
     "tagline": "The AI platform for Uzbekistan.",
@@ -591,7 +601,9 @@
     "recording": "Recording",
     "idle": "Voice AI ready",
     "ended": "Call ended",
-    "startHint": "Press the button to start a voice call with the AI agent"
+    "startHint": "Press the button to start a voice call with the AI agent",
+    "historyError": "Couldn't load call history.",
+    "demoNotice": "The voice channel isn't connected yet: it needs a Vapi.ai account and a phone number. The call button appears once the channel works."
   },
   "landing": {
     "nav": {
@@ -773,6 +785,31 @@
       "empty": "Bitrix24 is not connected.",
       "err": "Could not connect. Check the inbound webhook URL.",
       "remove": "Remove"
+    },
+    "telegramAccount": {
+      "title": "Personal Telegram account",
+      "desc": "The agent answers from your own number — customers write where they already do.",
+      "warning": "This is full account access, not a bot: the session can read and write in all your chats. We never store your cloud password, and you can end the session at any time here or in Telegram → Settings → Devices.",
+      "phonePh": "Phone number (+998…)",
+      "agentPh": "Choose an agent…",
+      "sendCode": "Send code",
+      "codePh": "Code from Telegram",
+      "passwordPh": "Cloud password",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "codeHint": "The code arrives as a Telegram message, not by SMS.",
+      "passwordHint": "This account has two-step verification. The password is needed once to finish the login and is not stored.",
+      "empty": "No accounts connected.",
+      "remove": "Disconnect",
+      "errPhone": "That number didn't work. Use the international format, e.g. +998901234567.",
+      "errBanned": "Telegram has banned this number. It cannot be connected.",
+      "errCode": "Wrong code. Check the latest message from Telegram.",
+      "errExpired": "The code expired. Request a new one and enter it within a few minutes.",
+      "errPassword": "Wrong cloud password.",
+      "errFlood": "Telegram is rate-limiting login attempts. Wait a while and try again.",
+      "errNotConfigured": "Personal accounts aren't configured on the server yet — it needs TELEGRAM_API_ID and TELEGRAM_API_HASH from my.telegram.org.",
+      "errGeneric": "Couldn't connect the account. Please try again.",
+      "errDelete": "Couldn't disconnect the account. Please try again."
     }
   },
   "adminB": {
@@ -798,5 +835,20 @@
     "openQueues": "Open queues",
     "empty": "No clients yet",
     "noAccess": "Administrators only"
+  },
+  "conversationsB": {
+    "title": "Conversations",
+    "subtitle": "Every exchange your agents have had with customers",
+    "empty": "No conversations yet",
+    "emptyDesc": "As soon as a customer writes to a connected channel, the whole exchange shows up here.",
+    "error": "Couldn't load conversations.",
+    "backToList": "All conversations",
+    "messages": "{count, plural, one {# message} other {# messages}}",
+    "you": "Agent",
+    "contact": "Customer",
+    "unknownContact": "No name",
+    "statusHandoff": "handed to a human",
+    "openTranscript": "Open transcript",
+    "notFound": "Conversation not found."
   }
 }

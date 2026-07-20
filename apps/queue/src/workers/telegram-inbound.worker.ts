@@ -29,6 +29,10 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   const d = telegramInboundPayload.parse(job.data)
   // Job-scoped dedupe keys make every write idempotent under BullMQ retries.
   const jobKey = `tg-in:${job.id}`
+  // Which carrier answers — a @BotFather bot or the owner's personal account.
+  // Validated as exactly-one upstream, so it is copied verbatim into every
+  // reply this job produces.
+  const carrier = { botId: d.botId, accountId: d.accountId }
 
   const [agent] = await db
     .select()
@@ -61,7 +65,7 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
       dedupeKey: `${jobKey}:assistant`,
     })
     const fallback: TelegramOutboundPayload = {
-      botId: d.botId,
+      ...carrier,
       chatId: d.chatId,
       conversationId: conv.id,
       text: UNSUPPORTED_REPLY,
@@ -93,7 +97,7 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
       workspaceId: d.workspaceId,
       agentId: d.agentId,
       conversationId: conv.id,
-      target: { channel: "telegram", botId: d.botId, chatId: d.chatId },
+      target: { channel: "telegram", ...carrier, chatId: d.chatId },
       text: d.text,
       vars: {},
       stepBase: 0,

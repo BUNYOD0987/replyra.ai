@@ -13,6 +13,7 @@ import { clickModule } from "./modules/billing/click"
 import { paymeModule } from "./modules/billing/payme"
 import { bitrix24Module } from "./modules/bitrix24"
 import { chatModule } from "./modules/chat"
+import { conversationsModule } from "./modules/conversations"
 import { demoModule } from "./modules/demo"
 import { instagramModule } from "./modules/instagram"
 import { knowledgeModule } from "./modules/knowledge"
@@ -106,6 +107,7 @@ const app = new Elysia()
   .use(metricsModule)
   .use(workflowsModule)
   .use(chatModule)
+  .use(conversationsModule)
   .use(demoModule)
   .use(telegramModule)
   .use(instagramModule)

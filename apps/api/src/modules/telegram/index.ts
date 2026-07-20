@@ -14,6 +14,7 @@ import {
   TelegramAccountError,
   completeLogin,
   deleteAccount,
+  isMtprotoConfigured,
   listAccounts,
   startLogin,
 } from "../../services/telegram-account"
@@ -95,14 +96,21 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
       const ws = await requireUserWorkspace(user.id)
       // Never expose sessionEncrypted — it is full account access.
       const rows = await listAccounts(ws.id)
-      return rows.map((r) => ({
-        id: r.id,
-        phone: r.phone,
-        tgUsername: r.tgUsername,
-        agentId: r.agentId,
-        status: r.status,
-        connectedAt: r.connectedAt,
-      }))
+      return {
+        // Without TELEGRAM_API_ID/HASH the login can only ever fail. The UI
+        // needs to say so up front instead of offering a form that dead-ends
+        // after the customer has already typed their phone number.
+        configured: isMtprotoConfigured(),
+        accounts: rows.map((r) => ({
+          id: r.id,
+          phone: r.phone,
+          tgUsername: r.tgUsername,
+          agentId: r.agentId,
+          status: r.status,
+          lastError: r.lastError,
+          connectedAt: r.connectedAt,
+        })),
+      }
     },
     { auth: true },
   )

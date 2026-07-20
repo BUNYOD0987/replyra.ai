@@ -41,7 +41,9 @@ const NAV: NavGroup[] = [
     items: [
       { href: "/app/dashboard", icon: LayoutDashboard, labelKey: "dashboard" },
       { href: "/app/agents", icon: Bot, labelKey: "agents" },
-      { href: "/app/conversations", icon: MessageSquareText, labelKey: "promptStudio" },
+      // Was labelled "Prompt Studio" while pointing at the dialog list — the
+      // actual prompt studio is the agent playground, reached from an agent.
+      { href: "/app/conversations", icon: MessageSquareText, labelKey: "conversations" },
     ],
   },
   {

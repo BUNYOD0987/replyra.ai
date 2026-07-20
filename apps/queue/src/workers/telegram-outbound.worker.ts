@@ -5,6 +5,7 @@ import { type Job, Worker } from "bullmq"
 import { eq } from "drizzle-orm"
 import { Bot, GrammyError } from "grammy"
 import { sendChunksWithLedger } from "../services/send-ledger"
+import { sendAsAccount } from "../services/telegram-userbot"
 
 /**
  * Outbound processor factory. Needs a reference to its own Worker to call
@@ -21,10 +22,26 @@ export function makeOutboundProcessor(getWorker: () => Worker) {
     // concurrency deliver them out of order.
     const chunks = chunkText(d.text, TELEGRAM_TEXT_LIMIT)
 
+    // Personal account (MTProto): delivered by the long-lived client the queue
+    // process holds. Its own ledger prefix keeps the idempotency keys of the
+    // two carriers from ever colliding on a shared job id.
+    if (d.accountId) {
+      const accountId = d.accountId
+      await sendChunksWithLedger({
+        table: schema.telegramOutboundSends,
+        prefix: "tg-acc-out",
+        jobId: String(job.id),
+        conversationId: d.conversationId,
+        chunks,
+        send: (chunk) => sendAsAccount(accountId, d.chatId, chunk),
+      })
+      return { ok: true }
+    }
+
     const [rec] = await db
       .select()
       .from(schema.telegramBots)
-      .where(eq(schema.telegramBots.id, d.botId))
+      .where(eq(schema.telegramBots.id, d.botId ?? ""))
       .limit(1)
     if (!rec) return { ok: true }
 

@@ -4,6 +4,7 @@ import {
   ingestionPayload,
   maintenancePayload,
   telegramInboundPayload,
+  telegramOutboundPayload,
   workflowExecutePayload,
 } from "../src"
 
@@ -71,4 +72,23 @@ test("workflowExecutePayload: target union + continuation defaults", () => {
 
 test("QUEUE.workflow is registered", () => {
   expect(QUEUE.workflow).toBe("workflow")
+})
+
+test("telegram payload demands exactly one carrier (bot XOR personal account)", () => {
+  const base = { workspaceId: "w1", agentId: "a1", chatId: "555", text: "salom" }
+  // A bot job and an account job are both legitimate…
+  expect(telegramInboundPayload.safeParse({ ...base, botId: "b1" }).success).toBe(true)
+  expect(telegramInboundPayload.safeParse({ ...base, accountId: "acc1" }).success).toBe(true)
+  // …but a job naming both is ambiguous at the send step, and one naming
+  // neither is undeliverable. Both must fail at enqueue, not at delivery.
+  expect(
+    telegramInboundPayload.safeParse({ ...base, botId: "b1", accountId: "acc1" }).success,
+  ).toBe(false)
+  expect(telegramInboundPayload.safeParse(base).success).toBe(false)
+})
+
+test("telegram outbound carries the carrier through", () => {
+  const base = { chatId: "555", conversationId: "c1", text: "javob" }
+  expect(telegramOutboundPayload.safeParse({ ...base, accountId: "acc1" }).success).toBe(true)
+  expect(telegramOutboundPayload.safeParse(base).success).toBe(false)
 })
