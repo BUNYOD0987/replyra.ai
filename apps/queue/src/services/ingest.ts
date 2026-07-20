@@ -1,16 +1,27 @@
-import { readFile } from "node:fs/promises"
 import { safeFetch } from "@replyra/shared"
 import { extractText, getDocumentProxy } from "unpdf"
 
 type SourceMeta = {
   text?: string
   url?: string
+  /** Legacy: files used to be written to the API container's local disk. */
   path?: string
   mime?: string
+  name?: string
 }
 
-/** Resolve raw text for a source from its meta (text | url | file path). */
-export async function extractSourceText(type: string, meta: SourceMeta): Promise<string> {
+/**
+ * Resolve raw text for a source.
+ *
+ * Uploaded files arrive as `blobBase64` on the row rather than a path: the API
+ * and this worker are separate containers in production, so a path written by
+ * one was never readable by the other and every file upload failed with ENOENT.
+ */
+export async function extractSourceText(
+  type: string,
+  meta: SourceMeta,
+  blobBase64?: string | null,
+): Promise<string> {
   if (type === "text") return meta.text ?? ""
 
   if (type === "url") {
@@ -23,10 +34,11 @@ export async function extractSourceText(type: string, meta: SourceMeta): Promise
   }
 
   if (type === "file") {
-    const buf = await readFile(meta.path ?? "")
-    if ((meta.mime ?? "").includes("pdf") || (meta.path ?? "").endsWith(".pdf")) {
-      return pdfToText(new Uint8Array(buf))
-    }
+    if (!blobBase64) throw new Error("file_missing")
+    const buf = Buffer.from(blobBase64, "base64")
+    const isPdf =
+      (meta.mime ?? "").includes("pdf") || (meta.name ?? "").toLowerCase().endsWith(".pdf")
+    if (isPdf) return pdfToText(new Uint8Array(buf))
     return buf.toString("utf8")
   }
 

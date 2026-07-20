@@ -16,6 +16,18 @@ export const knowledgeSources = pgTable(
     name: text("name").notNull(),
     status: text("status").default("pending").notNull(), // pending | processing | ready | error
     metaJson: text("meta_json"),
+    /**
+     * An uploaded file's bytes, base64, until the worker has read them.
+     *
+     * Uploads used to be written to `process.cwd()/.data/knowledge/` by the
+     * API and read back by the worker — two different containers in
+     * production, so every single file upload failed with ENOENT while text
+     * and URL sources worked. Nothing in the UI or the logs explained why.
+     *
+     * The blob lives here only between upload and ingestion; the worker clears
+     * it once the text is extracted, so this column does not accumulate.
+     */
+    blobBase64: text("blob_base64"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [index("ks_workspace_idx").on(t.workspaceId)],

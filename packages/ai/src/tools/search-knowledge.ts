@@ -1,4 +1,6 @@
+import { db, schema } from "@replyra/db"
 import { tool } from "ai"
+import { inArray } from "drizzle-orm"
 import { z } from "zod"
 import { retrieveChunks } from "../rag"
 
@@ -7,14 +9,24 @@ import { retrieveChunks } from "../rag"
  * workspace's ingested sources (pgvector cosine similarity + keyword fallback,
  * workspace-scoped).
  *
- * v2: the tool now encourages the LLM to try multiple query phrasings
- * (including English) if the first search returns nothing — this helps with
- * cross-language knowledge bases (Uzbek query → English source).
+ * v2: the tool encourages the LLM to try multiple query phrasings (including
+ * English) if the first search returns nothing — this helps with cross-language
+ * knowledge bases (Uzbek query → English source).
+ *
+ * v3: every result now names the DOCUMENT it came from.
+ *
+ * That is the whole difference between this product and a scripted bot, and it
+ * was being thrown away one line before the model saw it: `retrieveChunks`
+ * returns `sourceId`, and the tool dropped it. The model could state a price
+ * with total confidence and neither it nor the owner could say where the price
+ * came from — which is exactly the question a business owner asks first when an
+ * answer is wrong. With the name attached, the agent can cite it, the owner can
+ * check it, and a wrong answer points straight at the document to fix.
  */
 export const searchKnowledge = (workspaceId: string) =>
   tool({
     description:
-      "Search the workspace knowledge base for information relevant to the user's question. ALWAYS try this tool first before answering factual questions about the business, products, prices, policies, hours, or location. If the first search returns no results, try rephrasing the query in English or Russian.",
+      "Search the workspace knowledge base for information relevant to the user's question. ALWAYS try this tool first before answering factual questions about the business, products, prices, policies, hours, or location. If the first search returns no results, try rephrasing the query in English or Russian. Each result names the document it came from — mention that document when the answer depends on it.",
     inputSchema: z.object({
       query: z
         .string()
@@ -35,9 +47,24 @@ export const searchKnowledge = (workspaceId: string) =>
           note: "No relevant information found. Try rephrasing the query in English or Russian.",
         }
       }
+
+      // One extra query for the whole batch, not one per chunk.
+      const ids = [...new Set(chunks.map((c) => c.sourceId))]
+      const names = new Map<string, string>()
+      try {
+        const rows = await db
+          .select({ id: schema.knowledgeSources.id, name: schema.knowledgeSources.name })
+          .from(schema.knowledgeSources)
+          .where(inArray(schema.knowledgeSources.id, ids))
+        for (const r of rows) names.set(r.id, r.name)
+      } catch {
+        // A missing title must never cost the customer their answer.
+      }
+
       return {
         results: chunks.map((c) => ({
           text: c.content,
+          source: names.get(c.sourceId) ?? "",
           similarity: Number(c.similarity.toFixed(3)),
         })),
       }

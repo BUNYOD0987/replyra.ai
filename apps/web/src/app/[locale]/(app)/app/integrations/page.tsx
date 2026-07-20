@@ -3,6 +3,7 @@ import InstagramConnect from "@/components/app/InstagramConnect"
 import PageHeader from "@/components/app/PageHeader"
 import TelegramAccountConnect from "@/components/app/TelegramAccountConnect"
 import TelegramConnect from "@/components/app/TelegramConnect"
+import WidgetConnect from "@/components/app/WidgetConnect"
 import WhatsAppConnect from "@/components/app/WhatsAppConnect"
 import {
   Check,
@@ -37,7 +38,7 @@ const CHANNELS = [
   { key: "bitrix24", Icon: Link2, status: "live" },
   { key: "instagram", Icon: Instagram, status: "review" },
   { key: "whatsapp", Icon: MessageCircle, status: "review" },
-  { key: "widget", Icon: Globe, status: "wip" },
+  { key: "widget", Icon: Globe, status: "live" },
   { key: "api", Icon: Code, status: "wip" },
 ] as const
 
@@ -117,6 +118,7 @@ export default async function IntegrationsPage({
           />
         </div>
       )}
+      <WidgetConnect />
       <Bitrix24Connect />
 
       <h2 className="mb-1 mt-8 text-sm font-semibold text-foreground">{t("statusTitle")}</h2>

@@ -24,7 +24,7 @@ export async function processIngestion(job: Job): Promise<{ ok: true; chunks: nu
     await job.updateProgress(10)
 
     const meta = src.metaJson ? JSON.parse(src.metaJson) : {}
-    const text = await extractSourceText(src.type, meta)
+    const text = await extractSourceText(src.type, { ...meta, name: src.name }, src.blobBase64)
     const chunks = chunkText(text)
     await job.updateProgress(40)
     if (chunks.length === 0) throw new Error("no_text_extracted")
@@ -54,7 +54,10 @@ export async function processIngestion(job: Job): Promise<{ ok: true; chunks: nu
 
     await db
       .update(schema.knowledgeSources)
-      .set({ status: "ready" })
+      // Clear the upload blob: it exists only to carry the bytes from the API
+      // container to this one, and keeping it would grow the table by the size
+      // of every file ever uploaded.
+      .set({ status: "ready", blobBase64: null })
       .where(eq(schema.knowledgeSources.id, sourceId))
     await job.updateProgress(100)
     return { ok: true, chunks: chunks.length }

@@ -1,10 +1,6 @@
-import { mkdir, writeFile } from "node:fs/promises"
-import { join } from "node:path"
 import { db, schema } from "@replyra/db"
 import { type IngestionPayload, QUEUE, getQueue } from "@replyra/queues"
 import { and, asc, desc, eq } from "drizzle-orm"
-
-const DATA_DIR = process.env.KNOWLEDGE_DIR ?? join(process.cwd(), ".data", "knowledge")
 
 async function enqueue(sourceId: string, workspaceId: string) {
   const payload: IngestionPayload = { sourceId, workspaceId }
@@ -47,20 +43,37 @@ export async function createFileSource(
   mime: string,
   bytes: Uint8Array,
 ) {
+  // The bytes travel through the database, not the local filesystem: the API
+  // and the worker are separate containers in production, so a file written
+  // here was never visible there — every upload failed with ENOENT while text
+  // and URL sources worked, and nothing said why.
+  if (bytes.byteLength > MAX_UPLOAD_BYTES) throw new KnowledgeError("file_too_large")
+
   const [src] = await db
     .insert(schema.knowledgeSources)
-    .values({ workspaceId, type: "file", name, status: "pending", metaJson: "{}" })
+    .values({
+      workspaceId,
+      type: "file",
+      name,
+      status: "pending",
+      metaJson: JSON.stringify({ mime }),
+      blobBase64: Buffer.from(bytes).toString("base64"),
+    })
     .returning()
-  await mkdir(DATA_DIR, { recursive: true })
-  const path = join(DATA_DIR, src.id)
-  await writeFile(path, bytes)
-  await db
-    .update(schema.knowledgeSources)
-    .set({ metaJson: JSON.stringify({ path, mime }) })
-    .where(eq(schema.knowledgeSources.id, src.id))
   await enqueue(src.id, workspaceId)
   return src
 }
+
+export class KnowledgeError extends Error {
+  constructor(public code: string) {
+    super(code)
+    this.name = "KnowledgeError"
+  }
+}
+
+/** Upload cap. Without one, `t.File()` accepted any size and wrote it
+ *  straight through — an unauthenticated-adjacent way to fill the disk. */
+export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
 export async function listSources(workspaceId: string) {
   return db

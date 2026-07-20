@@ -4,6 +4,7 @@ import {
   createFileSource,
   createTextSource,
   createUrlSource,
+  MAX_UPLOAD_BYTES,
   deleteSource,
   getChunks,
   listSources,
@@ -58,6 +59,12 @@ export const knowledgeModule = new Elysia({
       const ws = await requireUserWorkspace(user.id)
       const file = body.file
       const bytes = new Uint8Array(await file.arrayBuffer())
+      // The cap lives here as well as in the service: refusing early means an
+      // oversized upload is rejected before it is copied anywhere.
+      if (bytes.byteLength > MAX_UPLOAD_BYTES) {
+        set.status = 413
+        return { error: "file_too_large", maxBytes: MAX_UPLOAD_BYTES }
+      }
       set.status = 201
       return createFileSource(ws.id, file.name, file.type, bytes)
     },
