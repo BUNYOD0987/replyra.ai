@@ -26,6 +26,28 @@ const nextConfig: NextConfig = {
           serverFunctions: false,
           browserToTerminal: "error",
         },
+  // Baseline security headers. The app had none: it could be framed by any
+  // site (clickjacking a logged-in owner into clicking "delete bot"), sent a
+  // full referrer including path to third parties, and had no MIME-sniffing
+  // or HSTS protection. No CSP yet — Next's inline bootstrap needs nonces to
+  // do that without breaking hydration, and a half-CSP is worse than none.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains; preload",
+          },
+        ],
+      },
+    ]
+  },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
     // AVIF первым — заметно легче WebP на фотографиях, а лендинг целиком

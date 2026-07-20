@@ -90,9 +90,27 @@ export async function connectBot(
   return row
 }
 
-export async function listBots(workspaceId: string): Promise<TelegramBot[]> {
+/**
+ * Bots of a workspace, as the UI is allowed to see them.
+ *
+ * Deliberately NOT `select()`. The row carries `botTokenEncrypted` and, worse,
+ * `webhookSecret` in plaintext — and both used to travel to the browser on
+ * every page load of the integrations screen. Whoever holds that secret can
+ * forge unlimited "customer messages" into this workspace's agent: burning its
+ * quota, poisoning transcripts, and triggering its workflow HTTP nodes. The
+ * ciphertext leaking alongside it turns any future key compromise into
+ * recoverable bot tokens sitting in browser caches and proxy logs.
+ */
+export type TelegramBotPublic = Pick<TelegramBot, "id" | "botUsername" | "agentId" | "status">
+
+export async function listBots(workspaceId: string): Promise<TelegramBotPublic[]> {
   return db
-    .select()
+    .select({
+      id: schema.telegramBots.id,
+      botUsername: schema.telegramBots.botUsername,
+      agentId: schema.telegramBots.agentId,
+      status: schema.telegramBots.status,
+    })
     .from(schema.telegramBots)
     .where(eq(schema.telegramBots.workspaceId, workspaceId))
 }

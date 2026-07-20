@@ -12,9 +12,13 @@ export const auth = betterAuth({
   }),
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.API_URL ?? "http://localhost:3002",
+  // localhost is a DEV-only trusted origin. Trusting it in production means
+  // any page served from a developer's machine — a stray dev server, a
+  // malicious package that listens on :3000 — can drive credentialed requests
+  // against the live API and read the answers. It buys nothing in production.
   trustedOrigins: [
     process.env.WEB_URL ?? "http://localhost:3000",
-    "http://localhost:3000",
+    ...(process.env.NODE_ENV === "production" ? [] : ["http://localhost:3000"]),
     "https://replyra.ai",
     "https://www.replyra.ai",
     "https://replyra-app.vercel.app",
@@ -35,19 +39,20 @@ export const auth = betterAuth({
     // *.onrender.com never reaches the replyra.ai server) and where
     // Safari/iOS — which block third-party cookies outright — can log in.
     //
-    // COOKIE_DOMAIN unset + production: legacy cross-site fallback
-    // (vercel.app ↔ onrender.com). SameSite=None+Secure lets Chrome send the
-    // cookie on cross-origin fetches, but SSR can't see the session and
-    // Safari blocks it — do not ship this on purpose.
+    // COOKIE_DOMAIN unset + production used to fall back to SameSite=None,
+    // which was the only cross-site option — and also removed the entire CSRF
+    // defence, because there is no CSRF token anywhere in these routes. One
+    // deleted env var and every mutating endpoint became one-click forgeable
+    // from any origin. The branch is gone: production without COOKIE_DOMAIN
+    // now fails to log in (loudly, and only for the operator's own setup)
+    // instead of silently shipping an insecure cookie.
     //
     // Locally (http) browsers reject SameSite=None without Secure entirely,
     // and Secure cookies never survive http — so use Lax: web (:3000) and
     // api (:3011) are both localhost, which browsers treat as same-site.
     defaultCookieAttributes: process.env.COOKIE_DOMAIN
       ? { sameSite: "lax", secure: true, httpOnly: true }
-      : process.env.NODE_ENV === "production"
-        ? { sameSite: "none", secure: true, httpOnly: true }
-        : { sameSite: "lax", secure: false, httpOnly: true },
+      : { sameSite: "lax", secure: process.env.NODE_ENV === "production", httpOnly: true },
     crossSubDomainCookies: process.env.COOKIE_DOMAIN
       ? { enabled: true, domain: process.env.COOKIE_DOMAIN }
       : { enabled: false },

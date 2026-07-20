@@ -32,9 +32,30 @@ const limiter = createDailyLimiter({ perKey: 10, global: 200 })
 const cache = new Map<string, { text: string; sources: string[]; at: number }>()
 const CACHE_TTL_MS = 60 * 60 * 1000
 
+/**
+ * The per-IP key for the demo limiter.
+ *
+ * Takes the RIGHTMOST X-Forwarded-For entry, not the leftmost. The header is a
+ * chain that each proxy appends to, so the left end is whatever the client
+ * typed — a fresh fake IP per request defeated the 10/day limit entirely. The
+ * right end is what our own edge observed, which the client cannot forge.
+ *
+ * TRUSTED_PROXY_HOPS accounts for proxies we control in front of the API
+ * (Cloudflare, a load balancer): each one appends an entry, so the address we
+ * want sits that many places from the end.
+ */
+const TRUSTED_PROXY_HOPS = Number(process.env.TRUSTED_PROXY_HOPS ?? 0)
+
 function clientIp(request: Request): string {
   const fwd = request.headers.get("x-forwarded-for")
-  if (fwd) return fwd.split(",")[0]?.trim() ?? "unknown"
+  if (fwd) {
+    const chain = fwd
+      .split(",")
+      .map((p) => p.trim())
+      .filter(Boolean)
+    const ip = chain[chain.length - 1 - TRUSTED_PROXY_HOPS]
+    if (ip) return ip
+  }
   return request.headers.get("x-real-ip") ?? "unknown"
 }
 

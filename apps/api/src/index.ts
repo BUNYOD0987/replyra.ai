@@ -35,7 +35,9 @@ if (process.env.SENTRY_DSN) {
 const app = new Elysia()
   .use(
     cors({
-      origin: [WEB_URL, "http://localhost:3000"],
+      // Same reasoning as trustedOrigins in lib/auth.ts: a credentialed CORS
+      // allowance for localhost is a free hole in production with no upside.
+      origin: [WEB_URL, ...(process.env.NODE_ENV === "production" ? [] : ["http://localhost:3000"])],
       credentials: true,
       allowedHeaders: ["Content-Type", "Authorization"],
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],

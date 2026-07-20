@@ -1,3 +1,4 @@
+import { telegramOutboundPayload } from "@replyra/queues"
 import { beforeEach, expect, mock, test } from "bun:test"
 import * as schema from "@replyra/db/schema"
 import * as queuesActual from "@replyra/queues"
@@ -125,6 +126,7 @@ test("inbound writes and outbound enqueue are idempotent per job.id", async () =
   expect(addCalls[0]?.name).toBe("outbound")
   expect(addCalls[0]?.data).toEqual({
     botId: "b1",
+    accountId: undefined,
     chatId: "555",
     conversationId: "conv1",
     text: "javob",
@@ -230,4 +232,37 @@ test("stall-retry delivers the PERSISTED reply, not the regenerated one", async 
 
   await processTelegramInbound(job)
   expect((addCalls[0]?.data as { text: string }).text).toBe("birinchi javob")
+})
+
+test("personal-account message keeps its carrier all the way to the outbound job", async () => {
+  // Regression: the main AI path built the outbound payload with a literal
+  // `botId: d.botId` while the media and workflow branches spread the carrier.
+  // For a userbot message that produced a payload with NEITHER carrier, which
+  // the outbound schema rejects — so every reply from a connected personal
+  // account died in the failed set instead of reaching the customer.
+  // TypeScript could not catch it: a zod .refine() does not narrow the type,
+  // so both fields stay `string | undefined`.
+  const job = {
+    id: "job-55",
+    data: {
+      accountId: "acc1",
+      workspaceId: "w1",
+      agentId: "a1",
+      chatId: "555",
+      text: "salom",
+    },
+  } as unknown as Job
+
+  await processTelegramInbound(job)
+
+  expect(addCalls).toHaveLength(1)
+  expect(addCalls[0]?.data).toEqual({
+    botId: undefined,
+    accountId: "acc1",
+    chatId: "555",
+    conversationId: "conv1",
+    text: "javob",
+  })
+  // And the payload must survive the schema that guards the send step.
+  expect(telegramOutboundPayload.safeParse(addCalls[0]?.data).success).toBe(true)
 })
