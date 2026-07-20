@@ -160,7 +160,7 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     .onConflictDoNothing({ target: schema.usageEvents.dedupeKey })
 
   const out: TelegramOutboundPayload = {
-    botId: d.botId,
+    ...carrier,
     chatId: d.chatId,
     conversationId: conv.id,
     text: saved.text,

@@ -157,9 +157,23 @@ export async function connectAccount(
   return row
 }
 
-export async function listAccounts(workspaceId: string): Promise<WhatsappAccount[]> {
+/** Field-mapped on purpose: the row carries `accessTokenEncrypted` and the
+ *  plaintext `verifyToken`, and `select()` sent both to the browser. */
+export type WhatsappAccountPublic = Pick<
+  WhatsappAccount,
+  "id" | "wabaPhoneNumberId" | "displayPhoneNumber" | "agentId" | "status" | "createdAt"
+>
+
+export async function listAccounts(workspaceId: string): Promise<WhatsappAccountPublic[]> {
   return db
-    .select()
+    .select({
+      id: schema.whatsappAccounts.id,
+      wabaPhoneNumberId: schema.whatsappAccounts.wabaPhoneNumberId,
+      displayPhoneNumber: schema.whatsappAccounts.displayPhoneNumber,
+      agentId: schema.whatsappAccounts.agentId,
+      status: schema.whatsappAccounts.status,
+      createdAt: schema.whatsappAccounts.createdAt,
+    })
     .from(schema.whatsappAccounts)
     .where(eq(schema.whatsappAccounts.workspaceId, workspaceId))
 }

@@ -149,9 +149,23 @@ export async function connectAccount(
   return row
 }
 
-export async function listAccounts(workspaceId: string): Promise<InstagramAccount[]> {
+/** Field-mapped on purpose: the row carries `accessTokenEncrypted` and the
+ *  plaintext `verifyToken`, and `select()` sent both to the browser. */
+export type InstagramAccountPublic = Pick<
+  InstagramAccount,
+  "id" | "igUserId" | "igUsername" | "agentId" | "status" | "createdAt"
+>
+
+export async function listAccounts(workspaceId: string): Promise<InstagramAccountPublic[]> {
   return db
-    .select()
+    .select({
+      id: schema.instagramAccounts.id,
+      igUserId: schema.instagramAccounts.igUserId,
+      igUsername: schema.instagramAccounts.igUsername,
+      agentId: schema.instagramAccounts.agentId,
+      status: schema.instagramAccounts.status,
+      createdAt: schema.instagramAccounts.createdAt,
+    })
     .from(schema.instagramAccounts)
     .where(eq(schema.instagramAccounts.workspaceId, workspaceId))
 }

@@ -8,6 +8,8 @@
  * IS the credential, so callers must keep it encrypted at rest.
  */
 
+import { safeFetch } from "./net"
+
 export type B24LeadFields = {
   name: string
   phone?: string
@@ -39,16 +41,26 @@ async function b24Call<T>(
 ): Promise<T> {
   const base = normalizeUrl(webhookUrl)
   const url = `${base}${method}.json`
-  const res = await fetch(url, {
+  // safeFetch, not fetch. This URL is typed in by the customer, so a bare
+  // fetch pointed our own servers at whatever they chose — including
+  // 169.254.169.254 and anything on the internal network — and followed
+  // redirects without re-checking a single hop. safeFetch validates the
+  // RESOLVED address, pins it against DNS rebinding, and re-validates every
+  // redirect. It was already used for knowledge ingestion and workflow HTTP
+  // nodes; this was the one user-supplied URL that slipped past it.
+  const bytes = await safeFetch(url, 3, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: params ? JSON.stringify(params) : undefined,
   })
-  if (!res.ok) {
-    const body = await res.text().catch(() => "")
-    throw new Error(`bitrix24 ${method} failed (${res.status}): ${body}`)
+  let json: { result?: T; error?: string; error_description?: string }
+  try {
+    json = JSON.parse(new TextDecoder().decode(bytes))
+  } catch {
+    // Never echo the body: it is whatever the customer's URL returned, and it
+    // used to travel back to them verbatim inside the error message.
+    throw new Error(`bitrix24 ${method} failed: invalid response`)
   }
-  const json = (await res.json()) as { result?: T; error?: string; error_description?: string }
   if (json.error) {
     throw new Error(`bitrix24 ${method} error: ${json.error} — ${json.error_description ?? ""}`)
   }
@@ -96,6 +108,18 @@ export async function listLeads(webhookUrl: string, limit = 50): Promise<B24Lead
     order: { DATE_MODIFY: "DESC" },
     start: 0,
   })
+  return parseLeads(result, limit)
+}
+
+/**
+ * Shape Bitrix24's answer into our lead type. Split out from the network call
+ * so it can be tested directly: the request now goes through `safeFetch`, which
+ * deliberately refuses loopback addresses, so a test server is not reachable —
+ * and stubbing the guard away in a shared test process would weaken the very
+ * thing it protects. The transport is covered by net.test.ts; this is the part
+ * that was actually broken.
+ */
+export function parseLeads(result: unknown, limit = 50): B24Lead[] {
   const rows = (Array.isArray(result) ? result : []) as Array<Record<string, unknown>>
   return rows.slice(0, limit).map((r) => ({
     id: String(r.ID ?? ""),
