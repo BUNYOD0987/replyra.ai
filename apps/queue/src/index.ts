@@ -1,9 +1,12 @@
+// MUST stay first: Sentry instruments bullmq/ioredis/postgres/undici at
+// import time, so it has to initialise before any of them are loaded.
+import "./instrument"
 import { createServer } from "node:http"
 import { QUEUE } from "@replyra/queues"
 import * as Sentry from "@sentry/node"
 import { Worker } from "bullmq"
 import { connection } from "./redis"
-import { startUserbots, stopUserbots } from "./services/telegram-userbot"
+import { pauseUserbotIntake, startUserbots, stopUserbots } from "./services/telegram-userbot"
 import { processIngestion } from "./workers/ingestion.worker"
 import { processInstagramInbound } from "./workers/instagram-inbound.worker"
 import { makeInstagramOutboundProcessor } from "./workers/instagram-outbound.worker"
@@ -84,12 +87,6 @@ if (ENABLED_CHANNELS.has("whatsapp")) {
   )
 }
 
-// Error monitoring. Without SENTRY_DSN this never initializes and
-// captureException is a no-op — dev and CI run clean without an account.
-if (process.env.SENTRY_DSN) {
-  Sentry.init({ dsn: process.env.SENTRY_DSN, environment: process.env.NODE_ENV })
-}
-
 // Успешные задания печатались по строке каждое. При живом трафике это сотни
 // строк в минуту, среди которых теряется единственное, что нужно видеть —
 // упавшее задание. Провалы логируются всегда; хронику успехов включает
@@ -141,10 +138,13 @@ async function shutdown() {
   shuttingDown = true
   console.log("[queue] shutting down — waiting for active jobs…")
   health.close()
-  // Drop the MTProto sockets first: a client still receiving updates would
-  // enqueue work into queues that are closing underneath it.
-  await stopUserbots().catch(() => {})
+  // Order matters. Stop READING new Telegram messages first, so nothing new is
+  // enqueued into queues that are closing — but keep the MTProto connections
+  // open, because the outbound worker still needs them to deliver the replies
+  // it is holding. Only once the workers have drained do the sockets go.
+  pauseUserbotIntake()
   await Promise.all(workers.map((w) => w.close())) // waits for active jobs
+  await stopUserbots().catch(() => {})
   await connection.quit()
   process.exit(0)
 }

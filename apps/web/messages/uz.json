@@ -890,5 +890,11 @@
     "errUnreachable": "Bu kanalga paneldan yozib bo'lmaydi: sayt mehmoni faqat sahifa ochiq turganda javob oladi.",
     "channel_web": "Panelda",
     "channel_widget": "Sayt"
+  },
+  "errorPage": {
+    "title": "Nimadir noto'g'ri ketdi",
+    "desc": "Sahifa ochilmadi. Odatda yangilash yordam beradi — agar yo'q bo'lsa, bizga yozing, hal qilamiz.",
+    "retry": "Yangilash",
+    "code": "Xato kodi"
   }
 }

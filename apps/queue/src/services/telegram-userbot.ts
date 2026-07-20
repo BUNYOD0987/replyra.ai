@@ -68,6 +68,8 @@ const sessions = new Map<string, Session>()
 let syncTimer: ReturnType<typeof setInterval> | null = null
 let subscriber: ReturnType<typeof connection.duplicate> | null = null
 let stopping = false
+/** Set during shutdown: stop taking NEW messages while replies still drain. */
+let intakePaused = false
 
 /* ── GramJS, imported lazily ─────────────────────────────────────
    Its `websocket` dependency pulls optional native modules whose mere
@@ -143,6 +145,10 @@ async function handleIncoming(accountId: string, session: Session, event: unknow
   }
   const msg = e.message
   if (!msg || msg.out) return
+  // Shutting down: the queues are closing, so enqueuing here would drop the
+  // message. Telegram redelivers on reconnect, so declining to read it now
+  // loses nothing — accepting it would.
+  if (intakePaused) return
   // Private one-to-one only. A group the owner happens to be in is not a
   // customer conversation, and answering there would be a public accident.
   if (!e.isPrivate) return
@@ -323,8 +329,24 @@ export async function startUserbots(): Promise<void> {
   })
 }
 
+/**
+ * Phase one of shutdown: stop reading new messages, keep the connections open.
+ *
+ * Dropping the MTProto sockets before the outbound worker had drained sent
+ * every in-flight reply down the cold path — a throwaway client opened during
+ * shutdown, likely to time out and fail the job. So the customer's last answer
+ * was the one most likely to be lost. Intake stops first; the sockets stay up
+ * until the replies are out.
+ */
+export function pauseUserbotIntake(): void {
+  intakePaused = true
+  if (syncTimer) clearInterval(syncTimer)
+  syncTimer = null
+}
+
 export async function stopUserbots(): Promise<void> {
   stopping = true
+  intakePaused = true
   if (syncTimer) clearInterval(syncTimer)
   syncTimer = null
   if (subscriber) {

@@ -890,5 +890,11 @@
     "errUnreachable": "This channel can't be written to from the panel: a website visitor only receives answers while the page is open.",
     "channel_web": "In-app",
     "channel_widget": "Website"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "desc": "The page didn't load. Refreshing usually helps — if it doesn't, tell us and we'll look into it.",
+    "retry": "Retry",
+    "code": "Error code"
   }
 }
