@@ -99,6 +99,13 @@
       "when": 1784540257007,
       "tag": "0013_knowledge_blob",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1784541008950,
+      "tag": "0014_knowledge_gaps",
+      "breakpoints": true
     }
   ]
 }

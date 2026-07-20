@@ -99,6 +99,20 @@ export type TranscriptMessage = {
   role: string
   text: string
   createdAt: string
+  /** True when a human typed this, not the agent — the inbox labels it. */
+  operator: boolean
+}
+
+/** Manual replies are stored as assistant turns with an `operator` marker in
+ *  the parts, so the customer-facing transcript stays in order while the inbox
+ *  can still show who actually spoke. */
+function isOperatorMessage(partsJson: string): boolean {
+  try {
+    const parts = JSON.parse(partsJson) as Array<{ operator?: boolean }>
+    return parts.some((p) => p.operator === true)
+  } catch {
+    return false
+  }
 }
 
 /**
@@ -145,6 +159,7 @@ export async function getConversation(
     role: m.role,
     text: textFromParts(m.partsJson),
     createdAt: m.createdAt.toISOString(),
+    operator: isOperatorMessage(m.partsJson),
   }))
 
   return {

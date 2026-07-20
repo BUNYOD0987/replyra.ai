@@ -1,6 +1,6 @@
 import { db, schema } from "@replyra/db"
 import { type IngestionPayload, QUEUE, getQueue } from "@replyra/queues"
-import { and, asc, desc, eq } from "drizzle-orm"
+import { and, asc, desc, eq, isNull } from "drizzle-orm"
 
 async function enqueue(sourceId: string, workspaceId: string) {
   const payload: IngestionPayload = { sourceId, workspaceId }
@@ -130,4 +130,37 @@ export async function hasKnowledge(workspaceId: string): Promise<boolean> {
     )
     .limit(1)
   return rows.length > 0
+}
+
+/* ── Knowledge gaps ──────────────────────────────────────────── */
+
+/**
+ * What customers asked that the knowledge base could not answer, most-asked
+ * first. Resolved rows drop out, so the list is a to-do rather than a log.
+ */
+export async function listKnowledgeGaps(workspaceId: string, limit = 20) {
+  return db
+    .select({
+      id: schema.knowledgeGaps.id,
+      query: schema.knowledgeGaps.query,
+      askedCount: schema.knowledgeGaps.askedCount,
+      lastAskedAt: schema.knowledgeGaps.lastAskedAt,
+    })
+    .from(schema.knowledgeGaps)
+    .where(
+      and(
+        eq(schema.knowledgeGaps.workspaceId, workspaceId),
+        isNull(schema.knowledgeGaps.resolvedAt),
+      ),
+    )
+    .orderBy(desc(schema.knowledgeGaps.askedCount), desc(schema.knowledgeGaps.lastAskedAt))
+    .limit(limit)
+}
+
+/** Mark a gap handled. It reappears if a customer asks it again. */
+export async function resolveKnowledgeGap(workspaceId: string, id: string): Promise<void> {
+  await db
+    .update(schema.knowledgeGaps)
+    .set({ resolvedAt: new Date() })
+    .where(and(eq(schema.knowledgeGaps.id, id), eq(schema.knowledgeGaps.workspaceId, workspaceId)))
 }

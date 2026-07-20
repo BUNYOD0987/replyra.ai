@@ -1,6 +1,6 @@
 import { db, schema } from "@replyra/db"
 import { tool } from "ai"
-import { inArray } from "drizzle-orm"
+import { inArray, sql } from "drizzle-orm"
 import { z } from "zod"
 import { retrieveChunks } from "../rag"
 
@@ -42,6 +42,12 @@ export const searchKnowledge = (workspaceId: string) =>
         minSimilarity: 0.15,
       })
       if (chunks.length === 0) {
+        // Record the miss. A question the knowledge base could not answer is
+        // the single most useful thing the owner can learn from their bot, and
+        // it was being thrown away — the agent said "I don't know" and nobody
+        // ever found out what about. Best-effort: a failure here must never
+        // cost the customer their reply.
+        void recordGap(workspaceId, query).catch(() => {})
         return {
           results: [],
           note: "No relevant information found. Try rephrasing the query in English or Russian.",
@@ -70,3 +76,35 @@ export const searchKnowledge = (workspaceId: string) =>
       }
     },
   })
+
+/**
+ * Merge repeats so the owner reads one line per real gap, not one per phrasing.
+ * Deliberately crude: lowercase, strip punctuation, collapse whitespace. A
+ * smarter clustering would be nicer and would also make the list unpredictable
+ * — the owner should recognise their customers' own words.
+ */
+function normalizeQuery(q: string): string {
+  return q
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 200)
+}
+
+async function recordGap(workspaceId: string, query: string): Promise<void> {
+  const normalized = normalizeQuery(query)
+  if (normalized.length < 3) return
+  await db
+    .insert(schema.knowledgeGaps)
+    .values({ workspaceId, query: query.slice(0, 500), normalized })
+    .onConflictDoUpdate({
+      target: [schema.knowledgeGaps.workspaceId, schema.knowledgeGaps.normalized],
+      set: {
+        askedCount: sql`${schema.knowledgeGaps.askedCount} + 1`,
+        lastAskedAt: new Date(),
+        // Asked again after being marked handled → it is not handled.
+        resolvedAt: null,
+      },
+    })
+}
