@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { AmoError, baseUrl, parseAccount } from "../src/amocrm"
+import { AmoError, baseUrl, mainContactId, mergeLeadContacts, parseAccount } from "../src/amocrm"
 
 test("accepts what a customer will actually paste", () => {
   // Three shapes, one account. Anything stricter turns a working token into a
@@ -49,6 +49,44 @@ test("refuses anything that isn't a plain subdomain", () => {
   ]) {
     expect(() => parseAccount(bad)).toThrow(AmoError)
   }
+})
+
+test("embedded contacts carry no name — it comes from the /contacts join", () => {
+  // The shape below is exactly what `/leads?with=contacts` answers on a real
+  // account: contacts as `{id, is_main}`, nothing else. The old code read
+  // `contacts[0].name` and every lead on the board showed a blank contact.
+  const leads = [
+    {
+      id: 43751209,
+      name: "telegram — Проверка Replyra",
+      price: null,
+      status_id: 87322002,
+      _embedded: { contacts: [{ id: 65180295, is_main: true }] },
+    },
+    { id: 1, name: "Без контакта", price: 500, status_id: 87322002 },
+  ]
+  const merged = mergeLeadContacts(leads, new Map([[65180295, "Проверка Replyra"]]))
+  expect(merged[0].contactName).toBe("Проверка Replyra")
+  expect(merged[0].statusId).toBe("87322002")
+  expect(merged[1].contactName).toBeNull()
+})
+
+test("the main contact wins over the merely first", () => {
+  const lead = {
+    id: 2,
+    name: "Два контакта",
+    price: null,
+    status_id: 1,
+    _embedded: {
+      contacts: [
+        { id: 10, is_main: false },
+        { id: 11, is_main: true },
+      ],
+    },
+  }
+  expect(mainContactId(lead)).toBe(11)
+  // A name lookup that came back empty must read as "no name", not "".
+  expect(mergeLeadContacts([lead], new Map([[11, ""]]))[0].contactName).toBeNull()
 })
 
 test("the assembled URL is always an amoCRM host", () => {
