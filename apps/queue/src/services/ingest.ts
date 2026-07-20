@@ -1,4 +1,5 @@
 import { safeFetch } from "@replyra/shared"
+import { crawlSite, htmlToText } from "./crawl"
 import { extractText, getDocumentProxy } from "unpdf"
 
 type SourceMeta = {
@@ -29,8 +30,15 @@ export async function extractSourceText(
     // redirects, caps body size.
     const buf = await safeFetch(meta.url ?? "")
     if ((meta.url ?? "").toLowerCase().endsWith(".pdf")) return pdfToText(buf)
-    // Strip tags for HTML-ish content.
-    return new TextDecoder().decode(buf).replace(/<[^>]+>/g, " ")
+    return htmlToText(new TextDecoder().decode(buf))
+  }
+
+  // A whole website from one link — the fastest path a customer has from
+  // signing up to a bot that knows their business.
+  if (type === "site") {
+    const res = await crawlSite(meta.url ?? "")
+    if (res.pages === 0) throw new Error("no_pages_read")
+    return res.text
   }
 
   if (type === "file") {

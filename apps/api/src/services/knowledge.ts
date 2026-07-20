@@ -75,6 +75,35 @@ export class KnowledgeError extends Error {
  *  straight through — an unauthenticated-adjacent way to fill the disk. */
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
+/**
+ * Import a whole website. Same guard as a single URL — the worker crawls
+ * same-origin pages within hard caps and every request still goes through the
+ * SSRF-safe fetch.
+ */
+export async function createSiteSource(workspaceId: string, url: string) {
+  const [src] = await db
+    .insert(schema.knowledgeSources)
+    .values({
+      workspaceId,
+      type: "site",
+      name: hostOf(url),
+      status: "pending",
+      metaJson: JSON.stringify({ url }),
+    })
+    .returning()
+  await enqueue(src.id, workspaceId)
+  return src
+}
+
+/** The domain reads better in the sources list than the full URL. */
+function hostOf(url: string): string {
+  try {
+    return new URL(url).host
+  } catch {
+    return url.slice(0, 80)
+  }
+}
+
 export async function listSources(workspaceId: string) {
   return db
     .select({

@@ -355,7 +355,10 @@
     "gapsEmpty": "Hozircha bunday savollar yo'q — bot hammasiga javob topdi.",
     "gapsCount": "{count, plural, other {# marta so'ralgan}}",
     "gapsResolve": "Qo'shdim",
-    "gapsError": "Ro'yxatni yuklab bo'lmadi."
+    "gapsError": "Ro'yxatni yuklab bo'lmadi.",
+    "importSite": "Butun saytni import qilish",
+    "addUrlOnly": "Faqat shu sahifa",
+    "importSiteHint": "Shu saytning sahifalarini (30 tagacha) o'qib, ulardan bilimlar bazasini yig'amiz. Odatda bir daqiqa oladi."
   },
   "workflowB": {
     "title": "Workflow Builder",

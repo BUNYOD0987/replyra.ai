@@ -2,6 +2,7 @@ import { assertPublicUrl } from "@replyra/shared"
 import { Elysia, t } from "elysia"
 import {
   createFileSource,
+  createSiteSource,
   createTextSource,
   createUrlSource,
   MAX_UPLOAD_BYTES,
@@ -52,6 +53,23 @@ export const knowledgeModule = new Elysia({
       }
       set.status = 201
       return createUrlSource(ws.id, body.url)
+    },
+    { auth: true, body: t.Object({ url: t.String() }) },
+  )
+  .post(
+    "/sources/site",
+    async ({ user, body, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      // Rejected here as well as per-page in the crawler: a private target
+      // should never even become a pending source row.
+      try {
+        await assertPublicUrl(body.url)
+      } catch {
+        set.status = 400
+        return { error: "invalid_url" }
+      }
+      set.status = 201
+      return createSiteSource(ws.id, body.url)
     },
     { auth: true, body: t.Object({ url: t.String() }) },
   )
