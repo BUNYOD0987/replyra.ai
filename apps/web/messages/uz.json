@@ -420,7 +420,10 @@
     "empty": "Leadlar yo'q",
     "notConnectedTitle": "Bitrix24 CRM ulanmagan",
     "notConnectedDesc": "Mijozlar avtomatik CRM ga qo‘shilishi uchun Bitrix24 webhook URL ni ulang. Har bir yangi suhbat lider sifatida yaratiladi.",
-    "connect": "Ulash"
+    "connect": "Ulash",
+    "amoConnectedTitle": "amoCRM ulangan",
+    "amoConnectedDesc": "Chatdagi har bir yangi mijoz avtomatik bitimga aylanadi. Voronka va bosqichlar sizning amoCRM'ingizda — ularni o'sha yerda ko'ring.",
+    "amoOpen": "amoCRM'da voronkani ochish"
   },
   "integrationsB": {
     "title": "Integratsiyalar",
@@ -453,6 +456,10 @@
       "telegramAccount": {
         "name": "Shaxsiy Telegram akkaunt",
         "desc": "MTProto orqali sizning raqamingizdan javoblar. O'zingiz javob bersangiz — pauza."
+      },
+      "amocrm": {
+        "name": "amoCRM",
+        "desc": "Barcha kanallardan bitimlarni avtomatik yaratish."
       }
     },
     "statusTitle": "Kanallar holati",
@@ -838,6 +845,22 @@
       "errSave": "Domenlarni saqlab bo'lmadi.",
       "errDelete": "Vidjetni o'chirib bo'lmadi.",
       "errCopy": "Nusxalab bo'lmadi. Kodni qo'lda belgilang."
+    },
+    "amocrm": {
+      "title": "amoCRM",
+      "desc": "Chatdagi har bir yangi mijoz avtomatik ravishda amoCRM'da bitimga aylanadi.",
+      "accountPh": "Sizning manzilingiz (masalan mycompany)",
+      "tokenPh": "Uzoq muddatli token",
+      "submit": "Ulash",
+      "remove": "O'chirish",
+      "hint": "Token amoCRM'da yaratiladi: Sozlamalar → Integratsiyalar → Kalitlar → Token yaratish. Muddatni 5 yilgacha tanlash mumkin.",
+      "errAccount": "Bunday akkaunt topilmadi. Manzilni tekshiring — faqat subdomen kerak, masalan mycompany.",
+      "errToken": "Token to'g'ri kelmadi. «Kalitlar» bo'limida yangisini yarating va to'liq joylashtiring.",
+      "errForbidden": "Tokenda bitim va kontaktlarga ruxsat yo'q. Token yaratishda ularni bering.",
+      "errSubscription": "amoCRM obunasi tugagan — u yangilanmaguncha API yopiq.",
+      "errUnreachable": "amoCRM javob bermayapti. Bir daqiqadan so'ng qayta urinib ko'ring.",
+      "errGeneric": "Ulab bo'lmadi. Manzil va tokenni tekshiring.",
+      "errDelete": "O'chirib bo'lmadi. Qayta urinib ko'ring."
     }
   },
   "adminB": {

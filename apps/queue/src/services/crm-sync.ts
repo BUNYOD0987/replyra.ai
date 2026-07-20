@@ -1,6 +1,6 @@
 import { db, schema } from "@replyra/db"
 import type { Conversation } from "@replyra/db/schema"
-import { createLead, decryptSecret } from "@replyra/shared"
+import { createAmoLead, createLead, decryptSecret } from "@replyra/shared"
 import { eq } from "drizzle-orm"
 
 /**
@@ -18,23 +18,40 @@ export async function syncLeadIfNew(
 ): Promise<void> {
   if (conversation.crmLeadId) return
 
-  // Look up the workspace's B24 connection + decrypt the webhook URL.
-  const [conn] = await db
+  const fields = {
+    name: conversation.contactName ?? "Foydalanuvchi",
+    comment: firstMessageText.slice(0, 1000),
+    title: `${conversation.channel} — ${conversation.contactName ?? "suhbat"}`,
+    source: conversation.channel,
+  }
+
+  // Whichever CRM the workspace connected. Bitrix24 is checked first only
+  // because it came first; the UI cannot produce a workspace with both.
+  const [b24] = await db
     .select()
     .from(schema.bitrix24Connections)
     .where(eq(schema.bitrix24Connections.workspaceId, conversation.workspaceId))
     .limit(1)
-  if (!conn) return // no B24 connection — nothing to do
 
-  const webhookUrl = decryptSecret(conn.webhookUrlEncrypted)
+  const [amo] = b24
+    ? []
+    : await db
+        .select()
+        .from(schema.amocrmConnections)
+        .where(eq(schema.amocrmConnections.workspaceId, conversation.workspaceId))
+        .limit(1)
+
+  if (!b24 && (!amo || amo.status !== "active")) return // no CRM — nothing to do
 
   try {
-    const leadId = await createLead(webhookUrl, {
-      name: conversation.contactName ?? "Foydalanuvchi",
-      comment: firstMessageText.slice(0, 1000),
-      title: `${conversation.channel} — ${conversation.contactName ?? "suhbat"}`,
-      source: conversation.channel,
-    })
+    const leadId = b24
+      ? await createLead(decryptSecret(b24.webhookUrlEncrypted), fields)
+      : await createAmoLead(
+          amo.subdomain,
+          amo.domain,
+          decryptSecret(amo.accessTokenEncrypted),
+          fields,
+        )
     await db
       .update(schema.conversations)
       .set({ crmLeadId: leadId })

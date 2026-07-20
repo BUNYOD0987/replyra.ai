@@ -30,9 +30,10 @@ export default async function CrmPage({
   if (!user) redirect(`/${locale}/login`)
   const t = await getTranslations("crmB")
 
-  // Check if a Bitrix24 connection exists.
+  // Which CRM, if any, this workspace connected.
   const api = await serverApi()
   const { data: conn } = await api.bitrix24.connection.get()
+  const { data: amo } = conn ? { data: null } : await api.amocrm.connection.get()
 
   const leadsByStage: Record<
     string,
@@ -79,8 +80,32 @@ export default async function CrmPage({
         // does nothing on click is worse than no control.
       />
 
-      {!connected ? (
-        // No B24 connection — prompt to connect.
+      {amo ? (
+        /* amoCRM keeps its own pipeline stages, and they are the customer's to
+           configure — mapping them onto our five fixed columns would invent a
+           structure their team does not use. So deals are created here and read
+           there, and the page says exactly that instead of claiming no CRM is
+           connected. */
+        <div className="rounded-2xl border bg-card shadow-xs p-8 text-center">
+          <div className="h-12 w-12 rounded-xl bg-[#2ea3f2]/15 grid place-items-center text-[#2ea3f2] mx-auto mb-4">
+            <Link2 className="h-6 w-6" strokeWidth={1.5} />
+          </div>
+          <h3 className="font-semibold text-foreground mb-2">{t("amoConnectedTitle")}</h3>
+          <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
+            {t("amoConnectedDesc")}
+          </p>
+          <a
+            href={`https://${(amo as { subdomain: string }).subdomain}.${(amo as { domain: string }).domain}/leads/pipeline`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          >
+            <Link2 className="h-4 w-4" />
+            {t("amoOpen")}
+          </a>
+        </div>
+      ) : !connected ? (
+        // No CRM connection — prompt to connect.
         <div className="rounded-2xl border bg-card shadow-xs p-8 text-center">
           <div className="h-12 w-12 rounded-xl bg-[#2fc7f7]/15 grid place-items-center text-[#2fc7f7] mx-auto mb-4">
             <Link2 className="h-6 w-6" strokeWidth={1.5} />
