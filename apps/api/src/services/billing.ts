@@ -143,12 +143,51 @@ export async function transitionPayment(paymentId: string, newState: PaymentStat
     throw new Error(`INVALID_TRANSITION:${from}:${newState}`)
   }
 
+  // The UPDATE re-states the expected `from` status, so two concurrent
+  // callbacks for the same payment cannot both win: the loser matches no row.
+  // Read-then-write without this guard advertised a state machine it did not
+  // actually enforce.
   const [updated] = await db
     .update(schema.payments)
     .set({ status: newState, externalTime: new Date() })
-    .where(eq(schema.payments.id, paymentId))
+    .where(and(eq(schema.payments.id, paymentId), eq(schema.payments.status, from)))
     .returning()
+  if (!updated) throw new Error(`CONCURRENT_TRANSITION:${from}:${newState}`)
   return updated
+}
+
+/**
+ * Confirm a payment and grant what was bought.
+ *
+ * ORDER MATTERS, and it used to be the wrong way round in both providers: the
+ * payment was marked `performed` first and the subscription activated after,
+ * in separate transactions. If activation threw — a database blip, a cold
+ * start — the customer's money was captured and the plan was never granted,
+ * and the provider's retry hit the "already performed" early return and
+ * answered success without ever activating. Silent, permanent, and invisible
+ * except for one console line.
+ *
+ * Access is granted first because `activateSubscription` is idempotent, so a
+ * retry costs nothing; a payment marked paid without access is not recoverable
+ * by any retry. The already-performed path re-activates too, so a workspace
+ * left in that state by the old code heals on the next callback.
+ */
+export async function confirmPayment(paymentId: string, planId: PlanId | null): Promise<void> {
+  const [payment] = await db
+    .select()
+    .from(schema.payments)
+    .where(eq(schema.payments.id, paymentId))
+    .limit(1)
+  if (!payment) throw new Error("PAYMENT_NOT_FOUND")
+
+  if (payment.status === "performed") {
+    if (planId) await activateSubscription(payment.workspaceId, planId)
+    return
+  }
+
+  if (payment.status === "created") await transitionPayment(payment.id, "performing")
+  if (planId) await activateSubscription(payment.workspaceId, planId)
+  await transitionPayment(payment.id, "performed")
 }
 
 /** Check whether a state transition is legal per the state machine. */
@@ -245,4 +284,29 @@ export async function getWorkspaceSubscription(workspaceId: string) {
     messageQuota: getPlan("free")?.messageQuota ?? 500,
     periodEnd: null,
   }
+}
+
+/**
+ * Revoke access after a refund.
+ *
+ * Cancelling a payment used to move the payment row to "cancelled" and touch
+ * nothing else, so a refunded customer kept the plan and its quota until the
+ * period ran out — the platform paid for a month of model calls it had been
+ * paid back for.
+ *
+ * Downgrades to free rather than deleting the subscription: the workspace must
+ * keep working, just on the plan it is actually entitled to.
+ */
+export async function revokeSubscriptionAfterRefund(workspaceId: string): Promise<void> {
+  const free = getPlan("free")
+  await db.transaction(async (tx) => {
+    await tx
+      .update(schema.subscriptions)
+      .set({ plan: "free", messageQuota: free?.messageQuota ?? 0, status: "active" })
+      .where(eq(schema.subscriptions.workspaceId, workspaceId))
+    await tx
+      .update(schema.workspaces)
+      .set({ plan: "free" })
+      .where(eq(schema.workspaces.id, workspaceId))
+  })
 }

@@ -12,7 +12,11 @@ jobs:
     runs-on: ubuntu-latest
 
     # packages/queues has a real integration test (closeQueues quits the shared
-    # BullMQ connection) — it needs an actual Redis, not a mock.
+    # BullMQ connection) — it needs an actual Redis, not a mock. Postgres is
+    # here so the API suites can run too: they cover the money path (Payme and
+    # Click state machines, checkout sessions), auth, quota and the webhook
+    # signatures, and until now CI ran none of them — a change could break
+    # payments and the build stayed green.
     services:
       redis:
         image: redis:7-alpine
@@ -23,16 +27,37 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: replyra
+          POSTGRES_PASSWORD: replyra
+          POSTGRES_DB: replyra_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
 
     env:
-      # Dummy values — Next.js needs these present at build time to collect
-      # page data for API routes that read process.env at module load. Real
-      # secrets are injected at deploy time, not in CI builds.
-      DATABASE_URL: postgresql://dummy:dummy@localhost:5432/dummy
-      DIRECT_URL: postgresql://dummy:dummy@localhost:5432/dummy
+      # A real (throwaway) database, so the API suites can run against it.
+      # These are CI-only values for a container that is destroyed with the
+      # job; real secrets are injected at deploy time.
+      DATABASE_URL: postgresql://replyra:replyra@localhost:5432/replyra_test
+      DIRECT_URL: postgresql://replyra:replyra@localhost:5432/replyra_test
       SESSION_COOKIE_NAME: replyra_session
       SESSION_MAX_AGE_DAYS: "30"
       REDIS_URL: redis://localhost:6379
+      BETTER_AUTH_SECRET: ci-only-not-a-real-secret-0123456789
+      ENCRYPTION_KEY: ci0123456789abcdef0123456789abcd
+      API_URL: http://localhost:3002
+      WEB_URL: http://localhost:3000
+      ADMIN_EMAILS: ci-admin@replyra.test
+      # voice.test.ts drives the Vapi webhook, whose signature check fails
+      # closed when this is unset — the suite would test nothing.
+      VAPI_WEBHOOK_SECRET: test-vapi-secret
 
     steps:
       - name: Checkout
@@ -62,18 +87,59 @@ jobs:
       - name: i18n key parity (ru = uz = en)
         run: node scripts/check-i18n-parity.mjs
 
-      # Hermetic suites only. apps/api tests are E2E against a running API and
-      # need live Postgres/Redis — they stay a local pre-deploy step for now.
       # apps/queue files run one process each: bun's mock.module registry is
       # global per process, so a file that mocks a module under test in another
       # file breaks it when they share a run.
-      - name: Test
+      - name: Test (hermetic suites)
         run: |
           (cd packages/shared && bun test)
           (cd packages/queues && bun test)
+          (cd packages/db && bun test)
+          (cd packages/ai && bun test)
           for f in apps/queue/tests/*.test.ts; do
             (cd apps/queue && bun test "tests/$(basename "$f")") || exit 1
           done
+
+      # The API suites are end-to-end: they sign up real users and drive the
+      # real Payme/Click state machines against a real database. That is why
+      # they need the API running, and why they were worth wiring into CI —
+      # they are the only coverage the money path has.
+      - name: Migrate test database
+        run: bun run db:migrate
+
+      - name: Start API
+        run: |
+          (cd apps/api && bun run src/index.ts > /tmp/api.log 2>&1 &)
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:3002/health > /dev/null; then
+              echo "API up after ${i}s"; exit 0
+            fi
+            sleep 1
+          done
+          echo "API failed to start"; cat /tmp/api.log; exit 1
+
+      # Everything except the two suites that need paid model calls:
+      # chat.test.ts streams a completion and knowledge.test.ts waits for
+      # embeddings from a running worker. Both need AI_GATEWAY_API_KEY, which
+      # CI deliberately does not have. Naming them here keeps the gap visible
+      # instead of quietly dropping the whole directory, which is how the money
+      # path ended up with no CI coverage in the first place.
+      # The timeout is raised because these are real round-trips to Postgres,
+      # not unit tests — several of them exceed bun's 5s default.
+      - name: Test (API end-to-end)
+        run: |
+          cd apps/api
+          for f in tests/*.test.ts; do
+            name=$(basename "$f")
+            case "$name" in
+              chat.test.ts|knowledge.test.ts) echo "skip $name (needs AI gateway key)"; continue ;;
+            esac
+            bun test "$f" --timeout 30000 || exit 1
+          done
+
+      - name: API log on failure
+        if: failure()
+        run: cat /tmp/api.log || true
 
       - name: Build
         run: bunx turbo build
