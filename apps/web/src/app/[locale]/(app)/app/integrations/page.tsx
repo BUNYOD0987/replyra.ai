@@ -1,3 +1,4 @@
+import AmoCrmConnect from "@/components/app/AmoCrmConnect"
 import Bitrix24Connect from "@/components/app/Bitrix24Connect"
 import InstagramConnect from "@/components/app/InstagramConnect"
 import PageHeader from "@/components/app/PageHeader"
@@ -12,6 +13,7 @@ import {
   Globe,
   Hammer,
   Instagram,
+  KeyRound,
   Link2,
   MessageCircle,
   Send,
@@ -36,6 +38,7 @@ const CHANNELS = [
   { key: "telegram", Icon: Send, status: "live" },
   { key: "telegramAccount", Icon: UserRound, status: "live" },
   { key: "bitrix24", Icon: Link2, status: "live" },
+  { key: "amocrm", Icon: KeyRound, status: "live" },
   { key: "instagram", Icon: Instagram, status: "review" },
   { key: "whatsapp", Icon: MessageCircle, status: "review" },
   { key: "widget", Icon: Globe, status: "live" },
@@ -120,6 +123,7 @@ export default async function IntegrationsPage({
       )}
       <WidgetConnect />
       <Bitrix24Connect />
+      <AmoCrmConnect />
 
       <h2 className="mb-1 mt-8 text-sm font-semibold text-foreground">{t("statusTitle")}</h2>
       <p className="mb-4 text-xs text-muted-foreground">{t("statusSubtitle")}</p>

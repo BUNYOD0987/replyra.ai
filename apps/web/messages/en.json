@@ -420,7 +420,10 @@
     "empty": "No leads",
     "notConnectedTitle": "Bitrix24 CRM not connected",
     "notConnectedDesc": "Connect your Bitrix24 webhook URL so customers land in your CRM automatically. Every new conversation is created as a lead.",
-    "connect": "Connect"
+    "connect": "Connect",
+    "amoConnectedTitle": "amoCRM connected",
+    "amoConnectedDesc": "Every new chat customer becomes a deal automatically. The pipeline and its stages live in your amoCRM — view them there.",
+    "amoOpen": "Open the pipeline in amoCRM"
   },
   "integrationsB": {
     "title": "Integrations",
@@ -453,6 +456,10 @@
       "telegramAccount": {
         "name": "Personal Telegram account",
         "desc": "Replies from your own number over MTProto. Pauses when you answer yourself."
+      },
+      "amocrm": {
+        "name": "amoCRM",
+        "desc": "Deals created automatically from every channel."
       }
     },
     "statusTitle": "Channel status",
@@ -838,6 +845,22 @@
       "errSave": "Couldn't save the domains.",
       "errDelete": "Couldn't delete the widget.",
       "errCopy": "Couldn't copy. Select the code manually."
+    },
+    "amocrm": {
+      "title": "amoCRM",
+      "desc": "Every new chat customer becomes a deal in amoCRM automatically.",
+      "accountPh": "Your address (e.g. mycompany)",
+      "tokenPh": "Long-lived token",
+      "submit": "Connect",
+      "remove": "Disconnect",
+      "hint": "Create the token in amoCRM: Settings → Integrations → Keys → Generate token. You can set it to last up to 5 years.",
+      "errAccount": "No such account. Check the address — only the subdomain is needed, e.g. mycompany.",
+      "errToken": "That token didn't work. Generate a new one under Keys and paste it whole.",
+      "errForbidden": "The token lacks access to leads and contacts. Grant it when creating the token.",
+      "errSubscription": "The amoCRM subscription has ended — the API is closed until it's renewed.",
+      "errUnreachable": "amoCRM isn't responding. Try again in a minute.",
+      "errGeneric": "Couldn't connect. Check the address and the token.",
+      "errDelete": "Couldn't disconnect. Please try again."
     }
   },
   "adminB": {

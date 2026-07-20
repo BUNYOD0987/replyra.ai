@@ -1,7 +1,8 @@
 import { db, schema } from "@replyra/db"
 import type { Conversation } from "@replyra/db/schema"
-import { createLead } from "@replyra/shared"
+import { createAmoLead, createLead } from "@replyra/shared"
 import { eq } from "drizzle-orm"
+import { getCredentials as getAmoCredentials } from "./amocrm"
 import { getWebhookUrl } from "./bitrix24"
 
 /**
@@ -22,16 +23,28 @@ export async function syncLeadIfNew(
   // Already synced — skip.
   if (conversation.crmLeadId) return
 
+  // Whichever CRM the workspace connected. Bitrix24 first only because it
+  // came first; a workspace with both connected is not a state the UI can
+  // produce, and if it ever is, one lead in one CRM beats two half-leads.
+  const fields = {
+    name: conversation.contactName ?? "Foydalanuvchi",
+    comment: firstMessageText.slice(0, 1000),
+    title: `${conversation.channel} — ${conversation.contactName ?? "suhbat"}`,
+    source: conversation.channel,
+  }
+
   const webhookUrl = await getWebhookUrl(conversation.workspaceId)
-  if (!webhookUrl) return // no B24 connection — nothing to do
+  const amo = webhookUrl ? null : await getAmoCredentials(conversation.workspaceId)
 
   try {
-    const leadId = await createLead(webhookUrl, {
-      name: conversation.contactName ?? "Foydalanuvchi",
-      comment: firstMessageText.slice(0, 1000),
-      title: `${conversation.channel} — ${conversation.contactName ?? "suhbat"}`,
-      source: conversation.channel,
-    })
+    let leadId: string
+    if (webhookUrl) {
+      leadId = await createLead(webhookUrl, fields)
+    } else if (amo) {
+      leadId = await createAmoLead(amo.subdomain, amo.domain, amo.token, fields)
+    } else {
+      return // no CRM connected — nothing to do
+    }
     // Persist the lead id so we never re-sync this conversation.
     await db
       .update(schema.conversations)

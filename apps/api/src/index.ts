@@ -10,6 +10,7 @@ import { auth } from "./lib/auth"
 import { adminBoard } from "./modules/admin"
 import { adminDataModule } from "./modules/admin-data"
 import { agentsModule } from "./modules/agents"
+import { amocrmModule } from "./modules/amocrm"
 import { authPlugin } from "./modules/auth/plugin"
 import { billingModule } from "./modules/billing"
 import { clickModule } from "./modules/billing/click"
@@ -138,6 +139,7 @@ const app = new Elysia()
   .use(instagramModule)
   .use(whatsappModule)
   .use(bitrix24Module)
+  .use(amocrmModule)
   .use(knowledgeModule)
   .use(billingModule)
   .use(paymeModule)
