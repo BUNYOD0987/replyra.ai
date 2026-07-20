@@ -13,6 +13,19 @@ const nextConfig: NextConfig = {
   // Monorepo root (where the root bun.lock lives) — tells Next.js where the
   // workspace root is so file tracing & lockfile detection are unambiguous.
   outputFileTracingRoot: path.join(__dirname, "../.."),
+  // Дев-режим Next печатает КАЖДЫЙ запрос с разбивкой по фазам — включая
+  // /manifest.webmanifest и долёты HMR — и дублирует в терминал каждое
+  // предупреждение из консоли браузера. На этом фоне настоящая ошибка тонет.
+  // По умолчанию держим тишину: видно только ошибки. Полный вывод возвращает
+  // NEXT_VERBOSE_LOGS=1 на время отладки.
+  logging:
+    process.env.NEXT_VERBOSE_LOGS === "1"
+      ? { fetches: { fullUrl: true }, browserToTerminal: true }
+      : {
+          incomingRequests: false,
+          serverFunctions: false,
+          browserToTerminal: "error",
+        },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
     // AVIF первым — заметно легче WebP на фотографиях, а лендинг целиком
