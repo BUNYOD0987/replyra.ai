@@ -7,7 +7,9 @@ import {
   MAX_UPLOAD_BYTES,
   deleteSource,
   getChunks,
+  listKnowledgeGaps,
   listSources,
+  resolveKnowledgeGap,
 } from "../../services/knowledge"
 import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
@@ -75,6 +77,23 @@ export const knowledgeModule = new Elysia({
     async ({ user, params }) => {
       const ws = await requireUserWorkspace(user.id)
       return getChunks(ws.id, params.id)
+    },
+    { auth: true, params: t.Object({ id: t.String() }) },
+  )
+  .get(
+    "/gaps",
+    async ({ user }) => {
+      const ws = await requireUserWorkspace(user.id)
+      return listKnowledgeGaps(ws.id)
+    },
+    { auth: true },
+  )
+  .post(
+    "/gaps/:id/resolve",
+    async ({ user, params, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      await resolveKnowledgeGap(ws.id, params.id)
+      set.status = 204
     },
     { auth: true, params: t.Object({ id: t.String() }) },
   )

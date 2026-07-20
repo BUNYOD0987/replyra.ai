@@ -1,5 +1,11 @@
 import { Elysia, t } from "elysia"
 import { getConversation, listConversations } from "../../services/conversations"
+import {
+  OperatorError,
+  pauseAgent,
+  resumeAgent,
+  sendOperatorReply,
+} from "../../services/operator"
 import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
 
@@ -33,4 +39,40 @@ export const conversationsModule = new Elysia({ prefix: "/conversations", tags: 
       return found
     },
     { auth: true, params: t.Object({ id: t.String() }) },
+  )
+
+  /* ── Operator takeover ──────────────────────────────────────── */
+  .post(
+    "/:id/reply",
+    async ({ user, params, body, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      try {
+        return await sendOperatorReply(ws.id, params.id, body.text.trim())
+      } catch (e) {
+        set.status = e instanceof OperatorError && e.code === "conversation_not_found" ? 404 : 400
+        return { error: e instanceof OperatorError ? e.code : "reply_failed" }
+      }
+    },
+    {
+      auth: true,
+      params: t.Object({ id: t.String() }),
+      body: t.Object({ text: t.String({ minLength: 1, maxLength: 4000 }) }),
+    },
+  )
+  .post(
+    "/:id/agent",
+    async ({ user, params, body, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      try {
+        return body.enabled ? resumeAgent(ws.id, params.id) : pauseAgent(ws.id, params.id)
+      } catch (e) {
+        set.status = 404
+        return { error: e instanceof OperatorError ? e.code : "not_found" }
+      }
+    },
+    {
+      auth: true,
+      params: t.Object({ id: t.String() }),
+      body: t.Object({ enabled: t.Boolean() }),
+    },
   )

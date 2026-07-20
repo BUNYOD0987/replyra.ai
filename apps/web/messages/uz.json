@@ -349,7 +349,13 @@
     "textSourceName": "Matn manba",
     "viewChunks": "Bo'laklar",
     "emptyHint": "PDF yuklang, matn yoki havola qo'shing — agent ular asosida soniyalarda javob bera boshlaydi.",
-    "chunksCount": "{count} bo'lak"
+    "chunksCount": "{count} bo'lak",
+    "gapsTitle": "Nima so'rashadi, javob esa yo'q",
+    "gapsDesc": "Bot hujjatlaringizdan javob topa olmagan mijoz savollari. Yetishmayotganini qo'shing — va u javob bera boshlaydi.",
+    "gapsEmpty": "Hozircha bunday savollar yo'q — bot hammasiga javob topdi.",
+    "gapsCount": "{count, plural, other {# marta so'ralgan}}",
+    "gapsResolve": "Qo'shdim",
+    "gapsError": "Ro'yxatni yuklab bo'lmadi."
   },
   "workflowB": {
     "title": "Workflow Builder",
@@ -868,6 +874,16 @@
     "unknownContact": "Nomsiz",
     "statusHandoff": "odamga topshirilgan",
     "openTranscript": "Yozishmani ochish",
-    "notFound": "Suhbat topilmadi."
+    "notFound": "Suhbat topilmadi.",
+    "operator": "Siz",
+    "replyPh": "Mijozga o'zingiz javob bering…",
+    "sendReply": "Yuborish",
+    "aiOn": "Bot javob beradi",
+    "aiOff": "Siz javob berasiz",
+    "resumeAi": "Botga qaytarish",
+    "takeOver": "O'zim javob beraman",
+    "handoffHint": "Siz suhbatni olib borayotganingizda bot jim turadi.",
+    "errReply": "Yuborib bo'lmadi. Qayta urinib ko'ring.",
+    "errUnreachable": "Bu kanalga paneldan yozib bo'lmaydi: sayt mehmoni faqat sahifa ochiq turganda javob oladi."
   }
 }

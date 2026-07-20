@@ -349,7 +349,13 @@
     "textSourceName": "Text source",
     "viewChunks": "Chunks",
     "emptyHint": "Upload a PDF, paste text or a link — your agent starts answering from them in seconds.",
-    "chunksCount": "{count, plural, one {# chunk} other {# chunks}}"
+    "chunksCount": "{count, plural, one {# chunk} other {# chunks}}",
+    "gapsTitle": "Asked, but no answer",
+    "gapsDesc": "Customer questions your documents couldn't answer. Add what's missing and the bot starts answering them.",
+    "gapsEmpty": "Nothing here yet — the bot found an answer for everything.",
+    "gapsCount": "{count, plural, one {asked # time} other {asked # times}}",
+    "gapsResolve": "Added",
+    "gapsError": "Couldn't load the list."
   },
   "workflowB": {
     "title": "Workflow Builder",
@@ -868,6 +874,16 @@
     "unknownContact": "No name",
     "statusHandoff": "handed to a human",
     "openTranscript": "Open transcript",
-    "notFound": "Conversation not found."
+    "notFound": "Conversation not found.",
+    "operator": "You",
+    "replyPh": "Reply to the customer yourself…",
+    "sendReply": "Send",
+    "aiOn": "Bot is answering",
+    "aiOff": "You are answering",
+    "resumeAi": "Hand back to the bot",
+    "takeOver": "Take over",
+    "handoffHint": "While you handle this conversation the bot stays quiet.",
+    "errReply": "Couldn't send. Please try again.",
+    "errUnreachable": "This channel can't be written to from the panel: a website visitor only receives answers while the page is open."
   }
 }
