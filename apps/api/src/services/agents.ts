@@ -1,6 +1,6 @@
 import { db, schema } from "@replyra/db"
 import type { Agent } from "@replyra/db/schema"
-import { and, desc, eq } from "drizzle-orm"
+import { and, desc, eq, sql } from "drizzle-orm"
 
 export type AgentInput = {
   name: string
@@ -73,7 +73,40 @@ export async function updateAgentStatus(
   return agent ?? null
 }
 
+/**
+ * Deleting an agent cascades: every conversation it ever had, and every
+ * message in them, goes with it — irrecoverably, and the CRM linkage
+ * (`crmLeadId`) with it, while the billing rows survive because they are
+ * workspace-scoped. A routine click in the UI could therefore wipe a
+ * business's entire customer history and silently desynchronise it from
+ * billing.
+ *
+ * The count is returned so the caller can say exactly what is about to be
+ * destroyed instead of asking "are you sure?" about an unknown quantity.
+ */
+export async function countAgentConversations(
+  workspaceId: string,
+  agentId: string,
+): Promise<number> {
+  const [row] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(schema.conversations)
+    .where(
+      and(
+        eq(schema.conversations.agentId, agentId),
+        eq(schema.conversations.workspaceId, workspaceId),
+      ),
+    )
+  return row?.n ?? 0
+}
+
 export async function deleteAgent(workspaceId: string, agentId: string): Promise<void> {
+  const n = await countAgentConversations(workspaceId, agentId)
+  if (n > 0) {
+    console.warn(
+      `[api] agent deleted with history. workspace=${workspaceId} agent=${agentId} conversations=${n}`,
+    )
+  }
   await db
     .delete(schema.agents)
     .where(and(eq(schema.agents.id, agentId), eq(schema.agents.workspaceId, workspaceId)))

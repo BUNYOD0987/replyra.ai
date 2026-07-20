@@ -25,8 +25,9 @@ type TranscriptMessage = {
   operator?: boolean
 }
 
+/** Platform names stay untranslated (they are brands); the two web-ish
+ *  channels need a word, so they come from the locale. */
 const CHANNEL_LABEL: Record<string, string> = {
-  web: "Web",
   telegram: "Telegram",
   instagram: "Instagram",
   whatsapp: "WhatsApp",
@@ -125,7 +126,7 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
                   {c.contactName ?? t("unknownContact")}
                 </span>
                 <span className="rounded bg-accent px-1.5 py-0.5 text-[10px] text-muted-foreground">
-                  {CHANNEL_LABEL[c.channel] ?? c.channel}
+                  {CHANNEL_LABEL[c.channel] ?? t(`channel_${c.channel}`)}
                 </span>
                 {c.status === "handoff" && (
                   <span className="rounded bg-warning/15 px-1.5 py-0.5 text-[10px] text-warning">
@@ -157,7 +158,7 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
                 {active.contactName ?? t("unknownContact")}
               </h3>
               <p className="text-xs text-muted-foreground">
-                {CHANNEL_LABEL[active.channel] ?? active.channel} · {active.agentName} ·{" "}
+                {CHANNEL_LABEL[active.channel] ?? t(`channel_${active.channel}`)} · {active.agentName} ·{" "}
                 {t("messages", { count: active.messageCount })}
               </p>
               <div className="mt-2 flex items-center gap-2">

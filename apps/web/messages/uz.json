@@ -884,6 +884,8 @@
     "takeOver": "O'zim javob beraman",
     "handoffHint": "Siz suhbatni olib borayotganingizda bot jim turadi.",
     "errReply": "Yuborib bo'lmadi. Qayta urinib ko'ring.",
-    "errUnreachable": "Bu kanalga paneldan yozib bo'lmaydi: sayt mehmoni faqat sahifa ochiq turganda javob oladi."
+    "errUnreachable": "Bu kanalga paneldan yozib bo'lmaydi: sayt mehmoni faqat sahifa ochiq turganda javob oladi.",
+    "channel_web": "Panelda",
+    "channel_widget": "Sayt"
   }
 }

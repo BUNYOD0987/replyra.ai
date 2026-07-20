@@ -884,6 +884,8 @@
     "takeOver": "Take over",
     "handoffHint": "While you handle this conversation the bot stays quiet.",
     "errReply": "Couldn't send. Please try again.",
-    "errUnreachable": "This channel can't be written to from the panel: a website visitor only receives answers while the page is open."
+    "errUnreachable": "This channel can't be written to from the panel: a website visitor only receives answers while the page is open.",
+    "channel_web": "In-app",
+    "channel_widget": "Website"
   }
 }

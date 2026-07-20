@@ -31,11 +31,12 @@ try {
     basePath: "/admin/queues",
   })
 
+  // EVERY queue, not just the two housekeeping ones. This board is the
+  // documented answer to "the bot didn't answer" — and it did not contain a
+  // single queue that carries a customer message, so the one question it
+  // exists to answer was the one it could not.
   createBullBoard({
-    queues: [
-      new BullMQAdapter(getQueue(QUEUE.maintenance)),
-      new BullMQAdapter(getQueue(QUEUE.ingestion)),
-    ],
+    queues: Object.values(QUEUE).map((name) => new BullMQAdapter(getQueue(name))),
     serverAdapter,
   })
 
