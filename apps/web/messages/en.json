@@ -355,7 +355,10 @@
     "gapsEmpty": "Nothing here yet — the bot found an answer for everything.",
     "gapsCount": "{count, plural, one {asked # time} other {asked # times}}",
     "gapsResolve": "Added",
-    "gapsError": "Couldn't load the list."
+    "gapsError": "Couldn't load the list.",
+    "importSite": "Import the whole site",
+    "addUrlOnly": "This page only",
+    "importSiteHint": "We read this site's pages (up to 30) and build a knowledge base from them. Usually takes a minute."
   },
   "workflowB": {
     "title": "Workflow Builder",

@@ -90,6 +90,19 @@ export default function KnowledgeManager() {
     }
   }
 
+  /** Import the whole site, not just the page that was typed. */
+  async function addSite() {
+    if (!url.trim()) return
+    setBusy(true)
+    try {
+      await api.knowledge.sources.site.post({ url: url.trim() })
+      setUrl("")
+      await refresh()
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function addFile(file: File) {
     setBusy(true)
     try {
@@ -166,14 +179,25 @@ export default function KnowledgeManager() {
               placeholder="https://…"
               className="w-full mb-2 rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/60"
             />
-            <button
-              type="button"
-              onClick={addUrl}
-              disabled={busy || !url.trim()}
-              className="rounded-lg bg-accent/50 border border-border px-4 py-2 text-sm text-foreground hover:bg-accent disabled:opacity-40"
-            >
-              {t("add")}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={addSite}
+                disabled={busy || !url.trim()}
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
+              >
+                {t("importSite")}
+              </button>
+              <button
+                type="button"
+                onClick={addUrl}
+                disabled={busy || !url.trim()}
+                className="rounded-lg bg-accent/50 border border-border px-4 py-2 text-sm text-foreground hover:bg-accent disabled:opacity-40"
+              >
+                {t("addUrlOnly")}
+              </button>
+            </div>
+            <p className="mt-2 text-[11px] text-muted-foreground">{t("importSiteHint")}</p>
           </div>
 
           <button
