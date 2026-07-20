@@ -1,6 +1,18 @@
 import { type ModelMessage, generateText } from "ai"
 import { type AgentConfig, buildAgent } from "./agents"
-import { DEFAULT_MODEL } from "./models"
+import { DEFAULT_MODEL, FALLBACK_MODEL } from "./models"
+
+/**
+ * How long one reply may take before the channel gives up on it.
+ *
+ * There was no deadline at all. The inbound worker runs four jobs at a time,
+ * BullMQ renews a job's lock while its promise is pending, and a hung gateway
+ * connection therefore never times out and never gets redelivered — four stuck
+ * calls silently froze the whole Telegram channel for every tenant, with no
+ * failure anywhere to notice. 90s is far above a normal reply (a few seconds)
+ * and far below "forever".
+ */
+const REPLY_TIMEOUT_MS = 90_000
 
 /** Non-streaming agent reply — used by background channels (e.g. Telegram). */
 export async function generateAgentReply(
@@ -10,7 +22,27 @@ export async function generateAgentReply(
   text: string
   usage: { inputTokens: number; outputTokens: number }
 }> {
-  const result = await buildAgent(cfg).generate({ messages })
+  const run = (model: string | null | undefined) =>
+    buildAgent({ ...cfg, model }).generate({
+      messages,
+      abortSignal: AbortSignal.timeout(REPLY_TIMEOUT_MS),
+    })
+
+  let result: Awaited<ReturnType<typeof run>>
+  try {
+    result = await run(cfg.model)
+  } catch (e) {
+    // FALLBACK_MODEL existed, was exported, and was used by nothing — so a
+    // single bad model or a provider incident took the whole product down.
+    // Retry once on a different provider before failing the customer.
+    if (cfg.model === FALLBACK_MODEL) throw e
+    console.warn(
+      "[ai] primary model failed, retrying on fallback:",
+      e instanceof Error ? e.name : "unknown",
+    )
+    result = await run(FALLBACK_MODEL)
+  }
+
   return {
     text: result.text,
     usage: {

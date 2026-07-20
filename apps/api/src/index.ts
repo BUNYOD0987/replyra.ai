@@ -1,6 +1,9 @@
 import { cors } from "@elysiajs/cors"
 import { openapi } from "@elysiajs/openapi"
+import { db } from "@replyra/db"
+import { closeQueues } from "@replyra/queues"
 import * as Sentry from "@sentry/bun"
+import { sql } from "drizzle-orm"
 import { Elysia } from "elysia"
 import { isAdminEmail } from "./lib/admin"
 import { auth } from "./lib/auth"
@@ -85,9 +88,28 @@ const app = new Elysia()
     set.status = 500
     return { error: "internal" }
   })
-  .get("/health", () => ({ status: "ok", ts: Date.now() }), {
-    detail: { summary: "Health check", tags: ["system"] },
-  })
+  /**
+   * Health check that can actually fail.
+   *
+   * This used to return `{status:"ok"}` unconditionally while being the
+   * platform's healthCheckPath — so with Postgres unreachable the API kept
+   * passing health checks, kept receiving traffic, and 500'd every request.
+   * A liveness probe that cannot report illness is worse than none: it
+   * suppresses the restart that would have fixed it.
+   */
+  .get(
+    "/health",
+    async ({ set }) => {
+      try {
+        await db.execute(sql`select 1`)
+      } catch {
+        set.status = 503
+        return { status: "degraded", db: "unreachable", ts: Date.now() }
+      }
+      return { status: "ok", db: "ok", ts: Date.now() }
+    },
+    { detail: { summary: "Health check", tags: ["system"] } },
+  )
   // Global guard for the Bull Board dashboard: gate the /admin/queues prefix by
   // ADMIN_EMAILS. onRequest runs before routing, so it covers Bull Board's own
   // scoped routes reliably.
@@ -128,6 +150,24 @@ const app = new Elysia()
   .listen(PORT)
 
 export type App = typeof app
+
+/**
+ * Graceful shutdown. Without this the API was SIGTERM'd and SIGKILL'd 30s
+ * later on every deploy, dropping in-flight payment webhooks, Telegram
+ * enqueues and streaming chat responses mid-sentence. The queue worker already
+ * drained properly; the API did not stop at all.
+ */
+let shuttingDown = false
+async function shutdown() {
+  if (shuttingDown) return
+  shuttingDown = true
+  console.log("[api] shutting down — draining in-flight requests…")
+  await app.stop().catch(() => {})
+  await closeQueues().catch(() => {})
+  process.exit(0)
+}
+process.on("SIGTERM", shutdown)
+process.on("SIGINT", shutdown)
 
 console.log(`🚀 Replyra API on http://localhost:${app.server?.port}`)
 console.log(`   OpenAPI: http://localhost:${app.server?.port}/openapi`)
