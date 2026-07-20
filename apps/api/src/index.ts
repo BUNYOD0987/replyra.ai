@@ -47,6 +47,40 @@ const app = new Elysia()
       },
     }),
   )
+  // Обработчик ошибок объявлен ДО маршрутов и плагинов, и это обязательно.
+  // Elysia отдаёт обработчик только тому, что зарегистрировано после него, а
+  // плагин Bull Board ставит собственный onError и перехватывал разбор ошибок
+  // у всего приложения. Пока этот блок стоял в конце цепочки, он не выполнялся
+  // НИ РАЗУ: любое исключение уходило клиенту дефолтным ответом Elysia — с
+  // текстом внутренней ошибки наружу, без строки в логе и без события в Sentry
+  // (проверено запросом к заведомо падающему маршруту).
+  .onError(({ code, error, set }) => {
+    // NO_WORKSPACE — ожидаемый ответ (403), а не сбой. Логировать его стеком
+    // до разбора кода значило печатать «ошибку» на каждый заход пользователя
+    // без воркспейса и слать то же самое в Sentry. Сначала разбираем
+    // ожидаемое, шумим только на действительно неожиданном.
+    if (error instanceof Error && error.message === "NO_WORKSPACE") {
+      set.status = 403
+      return { error: "no_workspace" }
+    }
+    // Ожидаемые исходы, у которых Elysia уже формирует правильный ответ:
+    // 422 с разбором невалидных полей, 404, 400 на битом теле. Возврат
+    // undefined отдаёт их дефолтной обработке. Без этой ветки обработчик
+    // подменял их на 500 — клиент переставал понимать, что именно не так,
+    // а лог заполняли чужие сканеры, стучащиеся в несуществующие пути.
+    if (
+      code === "VALIDATION" ||
+      code === "NOT_FOUND" ||
+      code === "PARSE" ||
+      code === "INVALID_COOKIE_SIGNATURE"
+    ) {
+      return
+    }
+    console.error(`[api] ${code}:`, error)
+    Sentry.captureException(error)
+    set.status = 500
+    return { error: "internal" }
+  })
   .get("/health", () => ({ status: "ok", ts: Date.now() }), {
     detail: { summary: "Health check", tags: ["system"] },
   })
@@ -84,16 +118,6 @@ const app = new Elysia()
   .use(voiceModule)
   .use(adminDataModule)
   .use(adminBoard)
-  .onError(({ code, error, set }) => {
-    console.error(`[api] ${code}:`, error)
-    if (error instanceof Error && error.message === "NO_WORKSPACE") {
-      set.status = 403
-      return { error: "no_workspace" }
-    }
-    Sentry.captureException(error)
-    set.status = 500
-    return { error: "internal" }
-  })
   .listen(PORT)
 
 export type App = typeof app

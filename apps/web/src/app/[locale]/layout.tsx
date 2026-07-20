@@ -58,7 +58,12 @@ export default async function LocaleLayout({ children, params }: Props) {
   const messages = await getMessages()
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    // data-scroll-behavior: у <html> стоит scroll-behavior: smooth. Без этого
+    // атрибута Next не знает, что плавность намеренная, и при переходе между
+    // страницами прокрутка наверх анимируется — вместо мгновенной подаётся
+    // «уезжающая» страница. Атрибут отключает плавность только на время
+    // навигации, внутристраничные якоря остаются плавными.
+    <html lang={locale} suppressHydrationWarning data-scroll-behavior="smooth">
       <body className={landing.variable}>
         <ThemeProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>

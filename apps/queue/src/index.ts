@@ -89,12 +89,20 @@ if (process.env.SENTRY_DSN) {
   Sentry.init({ dsn: process.env.SENTRY_DSN, environment: process.env.NODE_ENV })
 }
 
+// Успешные задания печатались по строке каждое. При живом трафике это сотни
+// строк в минуту, среди которых теряется единственное, что нужно видеть —
+// упавшее задание. Провалы логируются всегда; хронику успехов включает
+// QUEUE_VERBOSE=1, а полная история и так лежит в Bull Board (/admin/queues).
+const verbose = process.env.QUEUE_VERBOSE === "1"
+
 for (const w of workers) {
   w.on("failed", (job, err) => {
     console.error(`[queue] ${w.name} job ${job?.id} failed:`, err.message)
     Sentry.captureException(err, { tags: { queue: w.name, jobId: job?.id } })
   })
-  w.on("completed", (job) => console.log(`[queue] ${w.name} job ${job.id} done`))
+  if (verbose) {
+    w.on("completed", (job) => console.log(`[queue] ${w.name} job ${job.id} done`))
+  }
 }
 
 /**

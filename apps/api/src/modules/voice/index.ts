@@ -213,7 +213,13 @@ export const voiceModule = new Elysia({ prefix: "/voice", tags: ["voice"] })
         return { ok: true, ignored: true }
       }
 
-      console.log(`[voice] webhook: ${msg.type} call=${msg.call.id} status=${msg.status ?? "?"}`)
+      // Vapi шлёт по вебхуку десятки событий на один звонок (транскрипт,
+      // статусы, речь). Строка на каждое — это лог, в котором не видно ничего
+      // другого. Итог звонка и так сохраняется в voice_calls; трассировка
+      // включается через API_VERBOSE=1.
+      if (process.env.API_VERBOSE === "1") {
+        console.log(`[voice] webhook: ${msg.type} call=${msg.call.id} status=${msg.status ?? "?"}`)
+      }
 
       if (msg.type === "call-started" || msg.type === "call-start") {
         await db
