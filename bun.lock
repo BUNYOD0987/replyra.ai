@@ -76,6 +76,7 @@
         "@replyra/ai": "workspace:*",
         "@replyra/api": "workspace:*",
         "@replyra/db": "workspace:*",
+        "@replyra/shared": "workspace:*",
         "ai": "catalog:",
         "bcryptjs": "^3.0.3",
         "better-auth": "^1.6.0",
