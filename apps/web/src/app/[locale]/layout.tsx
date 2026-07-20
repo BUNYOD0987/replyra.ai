@@ -1,3 +1,4 @@
+import ServiceWorker from "@/components/ServiceWorker"
 import ThemeProvider from "@/components/layout/ThemeProvider"
 import { routing } from "@/i18n/routing"
 import type { Metadata, Viewport } from "next"
@@ -45,6 +46,21 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
     metadataBase: new URL("https://replyra.ai"),
     title: { default: t("title"), template: "%s · Replyra.AI" },
     description: t("description"),
+    // iOS ignores the web manifest entirely: "Add to Home Screen" reads these
+    // instead. Without them an installed app on iPhone gets a screenshot of
+    // the page as its icon and opens inside Safari's chrome.
+    appleWebApp: {
+      capable: true,
+      title: "Replyra",
+      statusBarStyle: "black-translucent",
+    },
+    icons: {
+      icon: [
+        { url: "/icon.svg", type: "image/svg+xml" },
+        { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      ],
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+    },
   }
 }
 
@@ -65,6 +81,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     // навигации, внутристраничные якоря остаются плавными.
     <html lang={locale} suppressHydrationWarning data-scroll-behavior="smooth">
       <body className={landing.variable}>
+        <ServiceWorker />
         <ThemeProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>
             {children}
