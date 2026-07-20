@@ -78,7 +78,12 @@ export async function validateWebhook(webhookUrl: string): Promise<void> {
 /** Create a lead in Bitrix24. Returns the new lead id as a string. */
 export async function createLead(webhookUrl: string, fields: B24LeadFields): Promise<string> {
   const phone = fields.phone ? [{ VALUE: fields.phone, VALUE_TYPE: "MOBILE" }] : []
-  const result = await b24Call<{ id?: string }>(webhookUrl, "crm.lead.add", {
+  // crm.lead.add answers `{"result": 3, ...}` — the new lead id is the value of
+  // `result` directly (a number), NOT `result.id`. b24Call already unwraps
+  // `result`, so `raw` IS the id. Reading `.id` off it returned undefined and
+  // threw "returned no id" on every real portal — the same shape mistake that
+  // broke listLeads (`.fetch`), and, like it, invisible until a live test.
+  const raw = await b24Call<number | string>(webhookUrl, "crm.lead.add", {
     fields: {
       TITLE: fields.title ?? `Lead from ${fields.source ?? "chat"}`,
       NAME: fields.name || "Unknown",
@@ -89,8 +94,22 @@ export async function createLead(webhookUrl: string, fields: B24LeadFields): Pro
     },
     params: { REGISTER_SONET_EVENT: "N" },
   })
-  if (!result.id) throw new Error("bitrix24 lead.add returned no id")
-  return result.id
+  const id = leadIdFromAddResult(raw)
+  if (!id) throw new Error("bitrix24 lead.add returned no id")
+  return id
+}
+
+/**
+ * The new lead id out of a crm.lead.add result. Split out so the shape — the
+ * id is the `result` value itself, not `result.id` — is pinned by a test
+ * without a live portal. This is exactly where createLead was wrong on every
+ * real Bitrix24 (found by a live test against a real portal, not by the mocks).
+ */
+export function leadIdFromAddResult(raw: unknown): string {
+  if (typeof raw === "number" || typeof raw === "string") return String(raw)
+  // Some Bitrix builds wrap it; accept that too rather than break on a variant.
+  if (raw && typeof raw === "object" && "id" in raw) return String((raw as { id: unknown }).id)
+  return ""
 }
 
 /**

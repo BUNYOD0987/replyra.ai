@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { parseLeads } from "../src/bitrix24"
+import { leadIdFromAddResult, parseLeads } from "../src/bitrix24"
 
 test("reads the leads Bitrix24 actually returns (result is the array itself)", () => {
   // The shape below is exactly what crm.lead.list answers, after b24Call has
@@ -46,4 +46,17 @@ test("a lead with no phone and no status still parses", () => {
 test("respects the limit", () => {
   const many = Array.from({ length: 5 }, (_, i) => ({ ID: String(i), TITLE: `L${i}` }))
   expect(parseLeads(many, 2)).toHaveLength(2)
+})
+
+test("crm.lead.add: the id IS the result, not result.id", () => {
+  // The real portal answers {"result": 3, ...} and b24Call unwraps `result`,
+  // so the argument here is the bare number. The old code read `.id` off it
+  // and threw "returned no id" on every real Bitrix24 — invisible until a live
+  // test against an actual portal.
+  expect(leadIdFromAddResult(3)).toBe("3")
+  expect(leadIdFromAddResult("42")).toBe("42")
+  // Tolerate a wrapped variant without breaking, and never crash on junk.
+  expect(leadIdFromAddResult({ id: 7 })).toBe("7")
+  expect(leadIdFromAddResult(null)).toBe("")
+  expect(leadIdFromAddResult(undefined)).toBe("")
 })

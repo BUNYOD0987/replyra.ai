@@ -138,13 +138,10 @@ export async function createAmoLead(
     },
   ]
 
-  const res = await amoCall<Array<{ id?: number }>>(
-    subdomain,
-    domain,
-    "/leads/complex",
-    token,
-    { method: "POST", body },
-  )
+  const res = await amoCall<Array<{ id?: number }>>(subdomain, domain, "/leads/complex", token, {
+    method: "POST",
+    body,
+  })
   const id = Array.isArray(res) ? res[0]?.id : undefined
   if (!id) throw new AmoError("lead_not_created")
 
@@ -160,6 +157,14 @@ export async function createAmoLead(
   return String(id)
 }
 
+type AmoLeadRaw = {
+  id: number
+  name: string
+  price: number | null
+  status_id: number
+  _embedded?: { contacts?: Array<{ id: number; is_main?: boolean }> }
+}
+
 /** Recent leads, for the CRM board. */
 export async function listAmoLeads(
   subdomain: string,
@@ -167,24 +172,58 @@ export async function listAmoLeads(
   token: string,
   limit = 50,
 ): Promise<AmoLead[]> {
-  const res = await amoCall<{
-    _embedded?: {
-      leads?: Array<{
-        id: number
-        name: string
-        price: number | null
-        status_id: number
-        _embedded?: { contacts?: Array<{ id: number; name?: string }> }
-      }>
-    }
-  }>(subdomain, domain, `/leads?with=contacts&limit=${Math.min(limit, 250)}`, token)
-
+  const res = await amoCall<{ _embedded?: { leads?: AmoLeadRaw[] } }>(
+    subdomain,
+    domain,
+    `/leads?with=contacts&limit=${Math.min(limit, 250)}`,
+    token,
+  )
   const leads = res._embedded?.leads ?? []
-  return leads.map((l) => ({
-    id: String(l.id),
-    name: l.name ?? "",
-    price: l.price ?? null,
-    statusId: String(l.status_id ?? ""),
-    contactName: l._embedded?.contacts?.[0]?.name ?? null,
-  }))
+
+  // `with=contacts` embeds only `{id, is_main}` — there is no `name` in that
+  // array (verified against a live account; reading `.name` off it left every
+  // contact blank on the board). The names live in /contacts, one extra
+  // request for the whole page. Best-effort: a failed name lookup must not
+  // lose the board itself.
+  const ids = [
+    ...new Set(leads.map((l) => mainContactId(l)).filter((id): id is number => id !== null)),
+  ]
+  let names = new Map<number, string>()
+  if (ids.length > 0) {
+    try {
+      const filter = ids.map((id, i) => `filter[id][${i}]=${id}`).join("&")
+      const cRes = await amoCall<{
+        _embedded?: { contacts?: Array<{ id: number; name?: string }> }
+      }>(subdomain, domain, `/contacts?${filter}&limit=250`, token)
+      names = new Map((cRes._embedded?.contacts ?? []).map((c) => [c.id, c.name ?? ""]))
+    } catch {
+      // board without names beats no board
+    }
+  }
+  return mergeLeadContacts(leads, names)
+}
+
+/** The lead's main contact id, or the first one when none is flagged main. */
+export function mainContactId(lead: AmoLeadRaw): number | null {
+  const contacts = lead._embedded?.contacts ?? []
+  return (contacts.find((c) => c.is_main) ?? contacts[0])?.id ?? null
+}
+
+/**
+ * Join leads with separately-fetched contact names. Split out so the shape —
+ * the embedded contacts carry no `name`, it must come from /contacts — is
+ * pinned by a test without a live account, the same way parseLeads and
+ * leadIdFromAddResult pin the Bitrix24 shapes.
+ */
+export function mergeLeadContacts(leads: AmoLeadRaw[], names: Map<number, string>): AmoLead[] {
+  return leads.map((l) => {
+    const contactId = mainContactId(l)
+    return {
+      id: String(l.id),
+      name: l.name ?? "",
+      price: l.price ?? null,
+      statusId: String(l.status_id ?? ""),
+      contactName: (contactId !== null && names.get(contactId)) || null,
+    }
+  })
 }
