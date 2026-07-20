@@ -51,7 +51,9 @@ jobs:
       SESSION_MAX_AGE_DAYS: "30"
       REDIS_URL: redis://localhost:6379
       BETTER_AUTH_SECRET: ci-only-not-a-real-secret-0123456789
-      ENCRYPTION_KEY: ci0123456789abcdef0123456789abcd
+      # 64 hex chars = 32 bytes. A 32-CHARACTER string is decoded as base64
+      # and comes out the wrong length — which is what the first run hit.
+      ENCRYPTION_KEY: c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1
       API_URL: http://localhost:3002
       WEB_URL: http://localhost:3000
       ADMIN_EMAILS: ci-admin@replyra.test
