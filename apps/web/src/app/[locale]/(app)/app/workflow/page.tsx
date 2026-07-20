@@ -3,6 +3,7 @@ import EmptyState from "@/components/app/EmptyState"
 import FlowEditor from "@/components/app/FlowEditor"
 import NewAgentSheet from "@/components/app/NewAgentSheet"
 import PageHeader from "@/components/app/PageHeader"
+import WorkflowRuns from "@/components/app/WorkflowRuns"
 import { serverApi } from "@/lib/api-server"
 import { getUser } from "@/lib/auth-server"
 import { Workflow as WorkflowIcon } from "lucide-react"
@@ -98,6 +99,7 @@ export default async function WorkflowPage({
         initialEdges={initialEdges}
         initialEnabled={Boolean(wf && "enabled" in wf && wf.enabled)}
       />
+      <WorkflowRuns agentId={agent.id} />
     </div>
   )
 }

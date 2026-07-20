@@ -1,7 +1,7 @@
 import { parseWorkflowGraph } from "@replyra/shared"
 import { Elysia, t } from "elysia"
 import { getAgent } from "../../services/agents"
-import { getWorkflow, saveWorkflow } from "../../services/workflows"
+import { getRunWithSteps, getWorkflow, listRuns, saveWorkflow } from "../../services/workflows"
 import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
 
@@ -59,4 +59,31 @@ export const workflowsModule = new Elysia({ prefix: "/workflows", tags: ["workfl
       })
     },
     { auth: true, body: workflowBodySchema },
+  )
+  // Execution log for the agent's workflow, newest first. The runtime writes
+  // these rows on every triggered inbound message; this is the read side.
+  .get(
+    "/runs",
+    async ({ user, query }) => {
+      const ws = await requireUserWorkspace(user.id)
+      const runs = await listRuns(ws.id, query.agentId, Number(query.limit ?? 20))
+      return { runs }
+    },
+    {
+      auth: true,
+      query: t.Object({ agentId: t.String(), limit: t.Optional(t.String()) }),
+    },
+  )
+  .get(
+    "/runs/:id",
+    async ({ user, params, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      const detail = await getRunWithSteps(ws.id, params.id)
+      if (!detail) {
+        set.status = 404
+        return { error: "run_not_found" }
+      }
+      return detail
+    },
+    { auth: true, params: t.Object({ id: t.String() }) },
   )
