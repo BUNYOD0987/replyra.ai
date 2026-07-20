@@ -1,6 +1,7 @@
 import Bitrix24Connect from "@/components/app/Bitrix24Connect"
 import InstagramConnect from "@/components/app/InstagramConnect"
 import PageHeader from "@/components/app/PageHeader"
+import TelegramAccountConnect from "@/components/app/TelegramAccountConnect"
 import TelegramConnect from "@/components/app/TelegramConnect"
 import WhatsAppConnect from "@/components/app/WhatsAppConnect"
 import {
@@ -13,6 +14,7 @@ import {
   Link2,
   MessageCircle,
   Send,
+  UserRound,
 } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 
@@ -31,6 +33,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server"
  */
 const CHANNELS = [
   { key: "telegram", Icon: Send, status: "live" },
+  { key: "telegramAccount", Icon: UserRound, status: "live" },
   { key: "bitrix24", Icon: Link2, status: "live" },
   { key: "instagram", Icon: Instagram, status: "review" },
   { key: "whatsapp", Icon: MessageCircle, status: "review" },
@@ -92,6 +95,7 @@ export default async function IntegrationsPage({
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
       <TelegramConnect />
+      <TelegramAccountConnect />
       {metaReady ? (
         <>
           <InstagramConnect />

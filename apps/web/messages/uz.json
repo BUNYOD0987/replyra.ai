@@ -202,7 +202,8 @@
     "groupAccount": "Hisob",
     "calls": "Qo'ng'iroqlar",
     "groupAdmin": "Administratsiya",
-    "admin": "Admin-panel"
+    "admin": "Admin-panel",
+    "conversations": "Suhbatlar"
   },
   "topbar": {
     "search": "Qidirish…",
@@ -439,6 +440,10 @@
       "api": {
         "name": "REST API",
         "desc": "O'z integratsiyangiz uchun kalitlar va webhook'lar. Hali yo'q."
+      },
+      "telegramAccount": {
+        "name": "Shaxsiy Telegram akkaunt",
+        "desc": "MTProto orqali sizning raqamingizdan javoblar. O'zingiz javob bersangiz — pauza."
       }
     },
     "statusTitle": "Kanallar holati",
@@ -507,7 +512,12 @@
     "name": "Ism",
     "email": "Email",
     "role": "Rol",
-    "language": "Til"
+    "language": "Til",
+    "save": "Saqlash",
+    "saved": "Saqlandi",
+    "saveError": "Saqlab bo'lmadi. Qayta urinib ko'ring.",
+    "teamSoon": "Birgalikda ishlash tayyorlanmoqda",
+    "teamSoonDesc": "Hamkasblarni ish maydoniga taklif qilish hali amalga oshirilmagan. Hozircha faqat egasida ruxsat bor."
   },
   "footer": {
     "tagline": "O'zbekiston uchun sun'iy intellekt platformasi.",
@@ -591,7 +601,9 @@
     "recording": "Yozuv",
     "idle": "Voice AI tayyor",
     "ended": "Qo‘ng‘iroq tugadi",
-    "startHint": "AI-agent bilan ovozli qo‘ng‘iroqni boshlash uchun tugmani bosing"
+    "startHint": "AI-agent bilan ovozli qo‘ng‘iroqni boshlash uchun tugmani bosing",
+    "historyError": "Qo'ng'iroqlar tarixini yuklab bo'lmadi.",
+    "demoNotice": "Ovozli kanal hali ulanmagan: Vapi.ai akkaunti va telefon raqami kerak. Qo'ng'iroq tugmasi kanal ishga tushganda paydo bo'ladi."
   },
   "landing": {
     "nav": {
@@ -773,6 +785,31 @@
       "empty": "Bitrix24 ulanmagan.",
       "err": "Ulab bo'lmadi. Kiruvchi webhook manzilini tekshiring.",
       "remove": "O'chirish"
+    },
+    "telegramAccount": {
+      "title": "Shaxsiy Telegram akkaunt",
+      "desc": "Agent sizning raqamingizdan javob beradi — mijozlar odatlangan joyga yozadi.",
+      "warning": "Bu bot emas, akkauntga to'liq kirish: sessiya barcha chatlaringizni o'qish va ularga yozish imkonini beradi. Bulutli parolni biz hech qayerda saqlamaymiz, sessiyani esa istalgan vaqtda shu yerda yoki Telegram → Sozlamalar → Qurilmalar bo'limida o'chirasiz.",
+      "phonePh": "Telefon raqami (+998…)",
+      "agentPh": "Agentni tanlang…",
+      "sendCode": "Kod yuborish",
+      "codePh": "Telegramdagi kod",
+      "passwordPh": "Bulutli parol",
+      "confirm": "Tasdiqlash",
+      "cancel": "Bekor qilish",
+      "codeHint": "Kod SMS orqali emas, Telegramga xabar sifatida keladi.",
+      "passwordHint": "Akkauntda ikki bosqichli himoya yoqilgan. Parol kirishni yakunlash uchun bir marta kerak va saqlanmaydi.",
+      "empty": "Ulangan akkauntlar yo'q.",
+      "remove": "O'chirish",
+      "errPhone": "Raqam to'g'ri kelmadi. Uni xalqaro formatda kiriting, masalan +998901234567.",
+      "errBanned": "Telegram bu raqamni bloklagan. Uni ulab bo'lmaydi.",
+      "errCode": "Kod noto'g'ri. Telegramdan kelgan so'nggi xabarni tekshiring.",
+      "errExpired": "Kod muddati tugadi. Yangisini so'rang va bir necha daqiqada kiriting.",
+      "errPassword": "Bulutli parol noto'g'ri.",
+      "errFlood": "Telegram kirish urinishlarini vaqtincha cheklab qo'ydi. Birozdan so'ng qayta urinib ko'ring.",
+      "errNotConfigured": "Shaxsiy akkauntlarni ulash serverda hali sozlanmagan — my.telegram.org'dan TELEGRAM_API_ID va TELEGRAM_API_HASH kalitlari kerak.",
+      "errGeneric": "Akkauntni ulab bo'lmadi. Qayta urinib ko'ring.",
+      "errDelete": "Akkauntni o'chirib bo'lmadi. Qayta urinib ko'ring."
     }
   },
   "adminB": {
@@ -798,5 +835,20 @@
     "openQueues": "Navbatlarni ochish",
     "empty": "Hozircha mijozlar yoʻq",
     "noAccess": "Faqat administratorlar uchun"
+  },
+  "conversationsB": {
+    "title": "Suhbatlar",
+    "subtitle": "Agentlaringizning mijozlar bilan barcha yozishmalari",
+    "empty": "Hozircha suhbatlar yo'q",
+    "emptyDesc": "Mijoz ulangan kanalga yozishi bilanoq yozishma shu yerda to'liq paydo bo'ladi.",
+    "error": "Suhbatlarni yuklab bo'lmadi.",
+    "backToList": "Barcha suhbatlarga",
+    "messages": "{count, plural, other {# ta xabar}}",
+    "you": "Agent",
+    "contact": "Mijoz",
+    "unknownContact": "Nomsiz",
+    "statusHandoff": "odamga topshirilgan",
+    "openTranscript": "Yozishmani ochish",
+    "notFound": "Suhbat topilmadi."
   }
 }

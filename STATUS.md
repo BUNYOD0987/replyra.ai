@@ -14,7 +14,7 @@
 | Next 16 upgrade | ✅ | next 16.2.10 + React 19.2, middleware→proxy |
 | 4 `apps/queue` | ✅ | BullMQ worker (Node), Bull Board `/admin/queues`, graceful shutdown |
 | 5 Telegram | ✅ | webhook (secret+botInfo), inbound→генерация→outbound, AES-256-GCM токены, UI. Только текст: медиа получает fallback-ответ, кнопок/команд/групп нет |
-| **5e Voice (Vapi)** | 🟡 **код готов, нужен ключ** | `services/voice.ts` + `modules/voice`, схема `voice_calls`, UI звонков + VoiceWidget. Без `VAPI_API_KEY` всё возвращает stub |
+| **5e Voice (Vapi)** | 🔴 **витрина, не функция** (уточнено 2026-07-20) | Готовы и покрыты тестами ТОЛЬКО приёмник вебхука `/voice/webhook` и схема `voice_calls`/`voice_agents`. Ключ НЕ разблокирует звонок: нет UI включения голоса у агента (`POST /voice/enable` без вызывающих), нет `@vapi-ai/web`, при создании ассистента не регистрируется `serverUrl`, `vapiPhoneNumberId` не пишется ниоткуда — номера телефона нет вообще. Симулятор звонка в UI (фальшивый таймер) удалён 2026-07-20; страница «Звонки» теперь честно говорит, что канал не подключён, и показывает реальную историю из `GET /voice/calls`. Оставшееся — сборка фичи, а не конфиг |
 | 6 Knowledge (RAG) | ✅ | ингестия (text/url/file+PDF), pgvector retrieval, searchKnowledge tool (проверено вживую), SSRF-гард |
 | 7 Биллинг | ✅ | Click + Payme вебхуки (mock/sandbox), тарифы (`packages/shared/plans.ts`), квоты, checkout UI |
 | **5b Instagram** | 🟡 **текстовый DM готов, Facebook App не создан** | Meta Graph API, OAuth-флоу, webhook (HMAC-SHA256), очереди, воркеры, UI. Только текстовый DM: сторис/комментарии/медиа/24h-окно не реализованы |

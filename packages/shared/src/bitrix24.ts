@@ -57,7 +57,7 @@ async function b24Call<T>(
 
 /** Validate a webhook URL by listing one lead id. Throws on invalid/failed. */
 export async function validateWebhook(webhookUrl: string): Promise<void> {
-  await b24Call<{ fetch: unknown[] }>(webhookUrl, "crm.lead.list", {
+  await b24Call<unknown>(webhookUrl, "crm.lead.list", {
     select: ["ID"],
     start: 0,
   })
@@ -81,14 +81,22 @@ export async function createLead(webhookUrl: string, fields: B24LeadFields): Pro
   return result.id
 }
 
-/** List recent leads (for the CRM Kanban page). */
+/**
+ * List recent leads (for the CRM Kanban page).
+ *
+ * `crm.lead.list` answers `{"result": [ …leads… ], "total": N}` and `b24Call`
+ * already unwraps `result` — so the rows ARE the array. Reading a `.fetch`
+ * property off it (there is no such key) made `rows` undefined and threw on
+ * `.slice`, which the module turned into a 502 and the page rendered as an
+ * empty board. The CRM looked empty for every connected portal.
+ */
 export async function listLeads(webhookUrl: string, limit = 50): Promise<B24Lead[]> {
-  const result = await b24Call<{ fetch: unknown[] }>(webhookUrl, "crm.lead.list", {
+  const result = await b24Call<unknown>(webhookUrl, "crm.lead.list", {
     select: ["ID", "TITLE", "NAME", "PHONE", "STATUS_ID", "SOURCE_ID"],
     order: { DATE_MODIFY: "DESC" },
     start: 0,
   })
-  const rows = result.fetch as Array<Record<string, unknown>>
+  const rows = (Array.isArray(result) ? result : []) as Array<Record<string, unknown>>
   return rows.slice(0, limit).map((r) => ({
     id: String(r.ID ?? ""),
     title: String(r.TITLE ?? ""),

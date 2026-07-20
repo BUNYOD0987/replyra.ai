@@ -61,6 +61,15 @@ mock.module("@replyra/shared", () => ({
   decryptSecret: (s: string) => `dec:${s}`,
 }))
 
+// The personal-account carrier delivers over a live MTProto client the queue
+// process owns. Stub it so the routing decision can be tested without a session.
+const sentAsAccount: Array<{ accountId: string; chatId: string; text: string }> = []
+mock.module("../src/services/telegram-userbot", () => ({
+  sendAsAccount: async (accountId: string, chatId: string, text: string) => {
+    sentAsAccount.push({ accountId, chatId, text })
+  },
+}))
+
 const { makeOutboundProcessor } = await import("../src/workers/telegram-outbound.worker")
 const { ledgerKey } = await import("../src/services/send-ledger")
 
@@ -74,6 +83,7 @@ beforeEach(() => {
   botRows = [{ id: "b1", botTokenEncrypted: "enc" }]
   sent.length = 0
   sendInserts.length = 0
+  sentAsAccount.length = 0
 })
 
 test("first delivery: sends, then records send state keyed to job.id + content hash", async () => {
@@ -142,4 +152,30 @@ test("missing bot record: drops the job without sending or recording", async () 
   expect(res).toEqual({ ok: true })
   expect(sent).toEqual([])
   expect(sendInserts).toEqual([])
+})
+
+test("personal account job delivers over MTProto, never through the bot API", async () => {
+  const process = makeOutboundProcessor(getWorker as unknown as () => Worker)
+  const res = await process({
+    id: "in-90",
+    data: { accountId: "acc1", chatId: "555", conversationId: "conv1", text: "javob" },
+  } as unknown as Job)
+
+  expect(res).toEqual({ ok: true })
+  expect(sentAsAccount).toEqual([{ accountId: "acc1", chatId: "555", text: "javob" }])
+  expect(sent).toEqual([]) // the bot must stay out of it entirely
+})
+
+test("account ledger keys cannot collide with bot ledger keys on the same job id", async () => {
+  // Both carriers share one ledger table; a shared job id with identical text
+  // would false-skip the second send if the prefix were not part of the key.
+  sendStateRows = [{ jobId: ledgerKey("tg-out", "in-91", ["javob"], 0) }]
+  const process = makeOutboundProcessor(getWorker as unknown as () => Worker)
+  await process({
+    id: "in-91",
+    data: { accountId: "acc1", chatId: "555", conversationId: "conv1", text: "javob" },
+  } as unknown as Job)
+
+  expect(sentAsAccount).toHaveLength(1)
+  expect(sendInserts[0]?.jobId).toBe(ledgerKey("tg-acc-out", "in-91", ["javob"], 0))
 })
