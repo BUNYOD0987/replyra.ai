@@ -14,54 +14,16 @@
     "popular": "Mashhur",
     "plans": {
       "free": {
-        "name": "Start",
-        "price": "0 so'm",
-        "desc": "Birinchi botingizni sinang",
-        "features": [
-          "1 ta agent",
-          "500 xabar/oy",
-          "1 kanal",
-          "Asosiy tahlil"
-        ]
+        "desc": "Birinchi botingizni sinang"
       },
       "pro": {
-        "name": "Pro",
-        "price": "790 000 so'm",
-        "desc": "Kichik biznes uchun",
-        "features": [
-          "8 ta agent",
-          "5 000 xabar/oy",
-          "3 kanal",
-          "Tahlil va hisobotlar",
-          "Click/Payme to'lovlar"
-        ]
+        "desc": "Kichik biznes uchun"
       },
       "business": {
-        "name": "Business",
-        "price": "2 490 000 so'm",
-        "desc": "O'sayotgan kompaniyalar uchun",
-        "features": [
-          "20 ta agent",
-          "15 000 xabar/oy",
-          "Barcha kanallar",
-          "RAG knowledge base",
-          "Workflow builder",
-          "CRM",
-          "Priority qo'llab-quvvatlash"
-        ]
+        "desc": "O'sayotgan kompaniyalar uchun"
       },
-      "ent": {
-        "name": "Enterprise",
-        "price": "Suhbat",
-        "desc": "Yirik tashkilotlar uchun",
-        "features": [
-          "Cheksiz agentlar",
-          "Maxsus kvota",
-          "O'z serveringiz (ZRU-547)",
-          "White-label",
-          "Shaxsiy integratsiya",
-          "24/7 qo'llab-quvvatlash"
-        ]
+      "enterprise": {
+        "desc": "Yirik tashkilotlar uchun"
       }
     },
     "voice": {
@@ -110,7 +72,9 @@
           ]
         }
       }
-    }
+    },
+    "currency": "so'm",
+    "quote": "Suhbat"
   },
   "faq": {
     "eyebrow": "Savollar",

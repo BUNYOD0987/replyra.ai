@@ -14,54 +14,16 @@
     "popular": "Popular",
     "plans": {
       "free": {
-        "name": "Start",
-        "price": "0 UZS",
-        "desc": "Try your first bot",
-        "features": [
-          "1 agent",
-          "500 messages/mo",
-          "1 channel",
-          "Basic analytics"
-        ]
+        "desc": "Try your first bot"
       },
       "pro": {
-        "name": "Pro",
-        "price": "790,000 UZS",
-        "desc": "For small business",
-        "features": [
-          "8 agents",
-          "5,000 messages/mo",
-          "3 channels",
-          "Analytics & reports",
-          "Click/Payme payments"
-        ]
+        "desc": "For small business"
       },
       "business": {
-        "name": "Business",
-        "price": "2,490,000 UZS",
-        "desc": "For growing companies",
-        "features": [
-          "20 agents",
-          "15,000 messages/mo",
-          "All channels",
-          "RAG knowledge base",
-          "Workflow builder",
-          "CRM",
-          "Priority support"
-        ]
+        "desc": "For growing companies"
       },
-      "ent": {
-        "name": "Enterprise",
-        "price": "Talk to us",
-        "desc": "For large organizations",
-        "features": [
-          "Unlimited agents",
-          "Custom quotas",
-          "Your own server (ZRU-547)",
-          "White-label",
-          "Custom integration",
-          "24/7 support"
-        ]
+      "enterprise": {
+        "desc": "For large organizations"
       }
     },
     "voice": {
@@ -110,7 +72,9 @@
           ]
         }
       }
-    }
+    },
+    "currency": "UZS",
+    "quote": "Talk to us"
   },
   "faq": {
     "eyebrow": "Questions",
