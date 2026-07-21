@@ -19,11 +19,15 @@ type Props = {
   frameless?: boolean
 }
 
+const PROMPT_TEMPLATES = ["shop", "food", "services"] as const
+
 export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Props) {
   const t = useTranslations("agents")
+  const tCommon = useTranslations("common")
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  const [prompt, setPrompt] = useState(agent?.systemPrompt ?? "")
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -122,11 +126,25 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
         >
           {t("fields.prompt")}
         </label>
+        <p className="text-xs text-muted-foreground">{t("fields.promptHint")}</p>
+        <div className="flex flex-wrap gap-2 pb-1">
+          {PROMPT_TEMPLATES.map((key) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setPrompt(t(`templates.${key}.text`))}
+              className="rounded-full border border-border bg-accent/40 px-3 py-1.5 text-xs text-foreground transition-colors duration-300 hover:border-primary/40 hover:bg-accent"
+            >
+              {t(`templates.${key}.label`)}
+            </button>
+          ))}
+        </div>
         <textarea
           id="agent-prompt"
           name="systemPrompt"
-          rows={5}
-          defaultValue={agent?.systemPrompt ?? ""}
+          rows={7}
+          value={prompt}
+          onChange={(e) => setPrompt(e.target.value)}
           placeholder={t("fields.promptPlaceholder")}
           className="w-full rounded-xl bg-accent/50 border border-border px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/60 resize-none"
         />
@@ -139,6 +157,7 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
         >
           {t("fields.temperature")} — <span id="temp-val">{temp.toFixed(1)}</span>
         </label>
+        <p className="text-xs text-muted-foreground">{t("fields.tempHint")}</p>
         <input
           id="agent-temperature"
           name="temperature"
@@ -153,6 +172,10 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
           }}
           className="w-full accent-primary"
         />
+        <div className="flex justify-between text-[11px] text-muted-foreground">
+          <span>{t("fields.tempPrecise")}</span>
+          <span>{t("fields.tempCreative")}</span>
+        </div>
       </div>
 
       {error && (
@@ -167,7 +190,7 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
           onClick={onCancel ?? (() => router.push("/app/agents"))}
           className="rounded-full border border-border px-5 py-2.5 text-sm text-foreground hover:bg-accent transition-colors"
         >
-          Cancel
+          {tCommon("cancel")}
         </button>
         <button
           type="submit"
@@ -178,7 +201,7 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <>
-              {agent ? "Save" : t("create")}
+              {agent ? tCommon("save") : t("create")}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </>
           )}
