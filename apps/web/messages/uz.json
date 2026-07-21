@@ -287,6 +287,10 @@
         "label": "Xizmatlar va yozilish",
         "text": "Sen — «NOMI» kompaniyasining administratorisan (xizmatlar). Mijoz tilida muloyim javob ber. Xizmatlar, narxlar va muddatlarni faqat bilimlar bazasidan ol, ortiqcha va'da berma. Xizmat tanlashga yordam ber va mijozni yozib ol: ism, qulay sana va vaqtni so'ra, keyin yozuvni tasdiqla va telefon ber: +998 __ ___-__-__. Savol bazadan tashqarida bo'lsa — administrator bilan bog'lanishni taklif qil."
       }
+    },
+    "errors": {
+      "generic": "Agentni saqlab bo'lmadi — qayta urinib ko'ring",
+      "agentLimit": "Tarifingizda mavjud agentlar soni: {limit}. Ko'proq yaratish uchun «To'lovlar» sahifasida tarifni yangilang."
     }
   },
   "promptStudio": {
@@ -768,7 +772,8 @@
       "errInvalidToken": "Token noto'g'ri. @BotFather'dan tekshirib, qayta nusxalang.",
       "errWebhook": "Token to'g'ri, lekin Telegram webhook'ni qabul qilmadi. Server manzili HTTPS orqali ochiq ekanini tekshiring.",
       "errConnect": "Botni ulab bo'lmadi. Qayta urinib ko'ring.",
-      "errDelete": "Botni o'chirib bo'lmadi. Qayta urinib ko'ring."
+      "errDelete": "Botni o'chirib bo'lmadi. Qayta urinib ko'ring.",
+      "errChannelLimit": "Tarifingizdagi kanallar limiti tugadi. Yana bitta kanal ulash uchun «To'lovlar» sahifasida tarifni yangilang."
     },
     "instagram": {
       "title": "Instagram Direct",
@@ -821,7 +826,8 @@
       "errFlood": "Telegram kirish urinishlarini vaqtincha cheklab qo'ydi. Birozdan so'ng qayta urinib ko'ring.",
       "errNotConfigured": "Shaxsiy akkauntlarni ulash serverda hali sozlanmagan — my.telegram.org'dan TELEGRAM_API_ID va TELEGRAM_API_HASH kalitlari kerak.",
       "errGeneric": "Akkauntni ulab bo'lmadi. Qayta urinib ko'ring.",
-      "errDelete": "Akkauntni o'chirib bo'lmadi. Qayta urinib ko'ring."
+      "errDelete": "Akkauntni o'chirib bo'lmadi. Qayta urinib ko'ring.",
+      "errChannelLimit": "Tarifingizdagi kanallar limiti tugadi. Yana bitta kanal ulash uchun «To'lovlar» sahifasida tarifni yangilang."
     },
     "widget": {
       "title": "Saytingiz uchun vidjet",

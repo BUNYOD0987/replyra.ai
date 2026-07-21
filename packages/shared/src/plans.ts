@@ -25,6 +25,10 @@ export type Plan = {
   priceUZS: number
   /** Message quota per billing period (month). 0 = unlimited. */
   messageQuota: number
+  /** Max agents the workspace may create. 0 = unlimited. */
+  agentLimit: number
+  /** Max connected channels (bots + accounts across TG/IG/WA). 0 = unlimited. */
+  channelLimit: number
   /** AI Gateway model id the plan's agents run on — the model ladder is the
    *  headline upgrade: the higher the plan, the more capable the model. */
   model: string
@@ -47,12 +51,35 @@ export const PLANS: Record<PlanId, Plan> = {
     name: { uz: "Start", ru: "Start", en: "Start" },
     priceUZS: 0,
     messageQuota: 500,
+    agentLimit: 1,
+    channelLimit: 1,
     model: "google/gemini-3.1-flash-lite",
     modelLabel: "Gemini 3.1 Flash-Lite",
     features: {
-      uz: ["1 ta agent", "500 xabar/oy", "1 kanal", "Asosiy tahlil"],
-      ru: ["1 агент", "500 сообщений/мес", "1 канал", "Базовая аналитика"],
-      en: ["1 agent", "500 messages/mo", "1 channel", "Basic analytics"],
+      uz: [
+        "1 ta agent",
+        "1 kanal",
+        "500 xabar/oy",
+        "AI-model: Gemini Flash-Lite",
+        "Bilimlar bazasi va CRM",
+        "Asosiy tahlil",
+      ],
+      ru: [
+        "1 агент",
+        "1 канал",
+        "500 сообщений/мес",
+        "ИИ-модель: Gemini Flash-Lite",
+        "База знаний и CRM",
+        "Базовая аналитика",
+      ],
+      en: [
+        "1 agent",
+        "1 channel",
+        "500 messages/mo",
+        "AI model: Gemini Flash-Lite",
+        "Knowledge base & CRM",
+        "Basic analytics",
+      ],
     },
   },
   pro: {
@@ -60,12 +87,35 @@ export const PLANS: Record<PlanId, Plan> = {
     name: { uz: "Pro", ru: "Pro", en: "Pro" },
     priceUZS: 790_000,
     messageQuota: 5_000,
+    agentLimit: 8,
+    channelLimit: 3,
     model: "google/gemini-3.1-flash",
     modelLabel: "Gemini 3.1 Flash",
     features: {
-      uz: ["8 ta agent", "5 000 xabar/oy", "3 kanal", "Tahlil va hisobotlar"],
-      ru: ["8 агентов", "5 000 сообщений/мес", "3 канала", "Аналитика и отчёты"],
-      en: ["8 agents", "5,000 messages/mo", "3 channels", "Analytics & reports"],
+      uz: [
+        "Start'dagi hammasi",
+        "8 ta agent",
+        "3 kanal",
+        "5 000 xabar/oy",
+        "Aqlliroq AI: Gemini Flash",
+        "Tahlil va hisobotlar",
+      ],
+      ru: [
+        "Всё из Start",
+        "8 агентов",
+        "3 канала",
+        "5 000 сообщений/мес",
+        "ИИ умнее: Gemini Flash",
+        "Аналитика и отчёты",
+      ],
+      en: [
+        "Everything in Start",
+        "8 agents",
+        "3 channels",
+        "5,000 messages/mo",
+        "Smarter AI: Gemini Flash",
+        "Analytics & reports",
+      ],
     },
   },
   business: {
@@ -73,35 +123,34 @@ export const PLANS: Record<PlanId, Plan> = {
     name: { uz: "Business", ru: "Business", en: "Business" },
     priceUZS: 2_490_000,
     messageQuota: 15_000,
+    agentLimit: 20,
+    channelLimit: 0,
     popular: true,
     model: "google/gemini-3.5-flash",
     modelLabel: "Gemini 3.5 Flash",
     features: {
       uz: [
+        "Pro'dagi hammasi",
         "20 ta agent",
-        "15 000 xabar/oy",
         "Barcha kanallar",
-        "RAG knowledge base",
-        "Workflow builder",
-        "CRM",
+        "15 000 xabar/oy",
+        "Eng kuchli AI: Gemini 3.5 Flash",
         "Priority qo'llab-quvvatlash",
       ],
       ru: [
+        "Всё из Pro",
         "20 агентов",
-        "15 000 сообщений/мес",
         "Все каналы",
-        "База знаний RAG",
-        "Workflow builder",
-        "CRM",
+        "15 000 сообщений/мес",
+        "Максимум ИИ: Gemini 3.5 Flash",
         "Приоритетная поддержка",
       ],
       en: [
+        "Everything in Pro",
         "20 agents",
-        "15,000 messages/mo",
         "All channels",
-        "RAG knowledge base",
-        "Workflow builder",
-        "CRM",
+        "15,000 messages/mo",
+        "Top AI: Gemini 3.5 Flash",
         "Priority support",
       ],
     },
@@ -110,14 +159,15 @@ export const PLANS: Record<PlanId, Plan> = {
     id: "enterprise",
     name: { uz: "Enterprise", ru: "Enterprise", en: "Enterprise" },
     priceUZS: 0, // by quote
-    messageQuota: 0, // unlimited
+    messageQuota: 0,
+    agentLimit: 0,
+    channelLimit: 0, // unlimited
     model: "google/gemini-3.1-pro",
     modelLabel: "Gemini 3.1 Pro",
     features: {
       uz: [
         "Business'dagi hammasi",
-        "Cheksiz agentlar",
-        "Maxsus kvota",
+        "Cheksiz agentlar va xabarlar",
         "O'z serveringiz (ZRU-547)",
         "White-label",
         "Shaxsiy integratsiya",
@@ -125,8 +175,7 @@ export const PLANS: Record<PlanId, Plan> = {
       ],
       ru: [
         "Всё из Business",
-        "Безлимит агентов",
-        "Кастомные квоты",
+        "Безлимит агентов и сообщений",
         "Свой сервер (ЗРУ-547)",
         "White-label",
         "Личная интеграция",
@@ -134,8 +183,7 @@ export const PLANS: Record<PlanId, Plan> = {
       ],
       en: [
         "Everything in Business",
-        "Unlimited agents",
-        "Custom quotas",
+        "Unlimited agents & messages",
         "Your own server (ZRU-547)",
         "White-label",
         "Custom integration",
@@ -150,12 +198,35 @@ export const PLANS: Record<PlanId, Plan> = {
     name: { uz: "Start", ru: "Start", en: "Start" },
     priceUZS: 0,
     messageQuota: 500,
+    agentLimit: 1,
+    channelLimit: 1,
     model: "google/gemini-3.1-flash-lite",
     modelLabel: "Gemini 3.1 Flash-Lite",
     features: {
-      uz: ["1 ta agent", "500 xabar/oy", "1 kanal", "Asosiy tahlil"],
-      ru: ["1 агент", "500 сообщений/мес", "1 канал", "Базовая аналитика"],
-      en: ["1 agent", "500 messages/mo", "1 channel", "Basic analytics"],
+      uz: [
+        "1 ta agent",
+        "1 kanal",
+        "500 xabar/oy",
+        "AI-model: Gemini Flash-Lite",
+        "Bilimlar bazasi va CRM",
+        "Asosiy tahlil",
+      ],
+      ru: [
+        "1 агент",
+        "1 канал",
+        "500 сообщений/мес",
+        "ИИ-модель: Gemini Flash-Lite",
+        "База знаний и CRM",
+        "Базовая аналитика",
+      ],
+      en: [
+        "1 agent",
+        "1 channel",
+        "500 messages/mo",
+        "AI model: Gemini Flash-Lite",
+        "Knowledge base & CRM",
+        "Basic analytics",
+      ],
     },
   },
 }
