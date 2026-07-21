@@ -33,6 +33,26 @@ export function initNight(
     })
   }
 
+  /* Фоновые fixed-слои концепта (небо, виньетка, зерно, фонарик, тосты,
+   * прогресс) в оригинале — прямые дети body. Здесь разметка вставлена внутрь
+   * div .night-root, а div создаёт свой контекст наложения, из-за чего canvas
+   * #sky на z-index:-2 оказывался запертым под контентом — звёзды и луну не
+   * было видно. Переносим эти слои в body, повторяя структуру концепта 1:1;
+   * dispose возвращает их обратно, чтобы React корректно размонтировал корень. */
+  var bgLayers = ["#sky", ".vignette", "#grain", "#lantern", ".toasts", "#nprog"]
+    .map(function (s) {
+      return root.querySelector(s)
+    })
+    .filter(Boolean)
+  bgLayers.forEach(function (el) {
+    document.body.appendChild(el)
+  })
+  disposers.push(function () {
+    bgLayers.forEach(function (el) {
+      if (el && el.parentNode === document.body) root.insertBefore(el, root.firstChild)
+    })
+  })
+
   var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
   var fine = matchMedia("(pointer: fine)").matches
 
