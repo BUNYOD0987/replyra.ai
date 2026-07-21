@@ -1,3 +1,5 @@
+import "@/components/landing/night/night.css"
+import NightLanding from "@/components/landing/night/NightLanding"
 import JsonLd from "@/components/seo/JsonLd"
 import { routing } from "@/i18n/routing"
 import {
@@ -8,22 +10,25 @@ import {
   webSiteJsonLd,
 } from "@/lib/seo"
 import { hasLocale } from "next-intl"
-import { setRequestLocale } from "next-intl/server"
-import { getTranslations } from "next-intl/server"
+import { getTranslations, setRequestLocale } from "next-intl/server"
+import { Golos_Text, Unbounded } from "next/font/google"
 import { notFound } from "next/navigation"
 
-import CompareTable from "@/components/landing/CompareTable"
-import FaqSection from "@/components/landing/FaqSection"
-import FinalCta from "@/components/landing/FinalCta"
-import Hero from "@/components/landing/Hero"
-import HowSteps from "@/components/landing/HowSteps"
-import Industries from "@/components/landing/Industries"
-import LandingFooter from "@/components/landing/LandingFooter"
-import LandingNav from "@/components/landing/LandingNav"
-import MetricsBand from "@/components/landing/MetricsBand"
-import PricingSection from "@/components/landing/PricingSection"
-import ProductShots from "@/components/landing/ProductShots"
-import RagVsScripts from "@/components/landing/RagVsScripts"
+/* Шрифты концепта «Одна ночь»: заголовки — Unbounded, текст — Golos Text.
+ * next/font сам хостит сабсеты (латиница + кириллица) — без внешних запросов,
+ * как в исходном самодостаточном концепте. */
+const displayFont = Unbounded({
+  subsets: ["latin", "cyrillic"],
+  weight: ["500", "800"],
+  variable: "--font-display-night",
+  display: "swap",
+})
+const bodyFont = Golos_Text({
+  subsets: ["latin", "cyrillic"],
+  weight: ["400", "600"],
+  variable: "--font-body-night",
+  display: "swap",
+})
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -52,7 +57,7 @@ export default async function HomePage({ params }: Props) {
   }))
 
   return (
-    <div className="landing">
+    <>
       <JsonLd
         data={[
           orgJsonLd(),
@@ -61,20 +66,7 @@ export default async function HomePage({ params }: Props) {
           faqJsonLd(faqItems),
         ]}
       />
-      <LandingNav />
-      <main>
-        <Hero />
-        <Industries />
-        <HowSteps />
-        <RagVsScripts />
-        <ProductShots />
-        <MetricsBand />
-        <CompareTable />
-        <PricingSection />
-        <FaqSection />
-        <FinalCta />
-      </main>
-      <LandingFooter />
-    </div>
+      <NightLanding locale={locale} fontClass={`${displayFont.variable} ${bodyFont.variable}`} />
+    </>
   )
 }
