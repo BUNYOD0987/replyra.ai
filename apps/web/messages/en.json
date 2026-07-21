@@ -118,7 +118,9 @@
     "comingSoon": "Coming soon",
     "mockNote": "This page is in demo mode — data is sample",
     "loadError": "Failed to load data. Please try again.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "auth": {
     "loginTitle": "Welcome back",
