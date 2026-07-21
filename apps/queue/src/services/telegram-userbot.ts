@@ -202,7 +202,10 @@ async function handleIncoming(accountId: string, session: Session, event: unknow
 
 /** The owner typed in a chat themselves → the agent yields it to them. */
 async function handleOutgoing(accountId: string, event: unknown) {
-  const e = event as { isPrivate?: boolean; message?: { peerId?: { userId?: { toString(): string } } } }
+  const e = event as {
+    isPrivate?: boolean
+    message?: { peerId?: { userId?: { toString(): string } } }
+  }
   if (!e.isPrivate) return
   const chatId = e.message?.peerId?.userId?.toString()
   if (!chatId) return
@@ -373,7 +376,9 @@ export async function sendAsAccount(
 
   const live = sessions.get(accountId)
   if (live) {
-    await live.client.sendMessage(await inputPeer(accountId, chatId, live.client), { message: text })
+    await live.client.sendMessage(await inputPeer(accountId, chatId, live.client), {
+      message: text,
+    })
     return
   }
 

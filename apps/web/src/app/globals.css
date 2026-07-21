@@ -460,9 +460,8 @@ body {
   .lp-fade {
     opacity: 0;
     transform: translateY(28px);
-    transition:
-      opacity 0.9s var(--lp-ease, cubic-bezier(0.32, 0.72, 0, 1)),
-      transform 0.9s var(--lp-ease, cubic-bezier(0.32, 0.72, 0, 1));
+    transition: opacity 0.9s var(--lp-ease, cubic-bezier(0.32, 0.72, 0, 1)), transform 0.9s
+      var(--lp-ease, cubic-bezier(0.32, 0.72, 0, 1));
   }
   .lp-fade-in {
     opacity: 1;

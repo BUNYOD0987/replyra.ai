@@ -1,7 +1,7 @@
 import { db, schema } from "@replyra/db"
 import {
-  QUEUE,
   type InstagramOutboundPayload,
+  QUEUE,
   type TelegramOutboundPayload,
   type WhatsappOutboundPayload,
   getQueue,

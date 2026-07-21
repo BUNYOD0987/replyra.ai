@@ -70,8 +70,7 @@ export default async function CallsPage({
               </div>
               {typeof c.durationSec === "number" && (
                 <span className="shrink-0 text-[11px] text-muted-foreground">
-                  {Math.floor(c.durationSec / 60)}:
-                  {String(c.durationSec % 60).padStart(2, "0")}
+                  {Math.floor(c.durationSec / 60)}:{String(c.durationSec % 60).padStart(2, "0")}
                 </span>
               )}
             </div>

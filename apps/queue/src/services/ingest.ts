@@ -1,6 +1,6 @@
 import { safeFetch } from "@replyra/shared"
-import { crawlSite, htmlToText } from "./crawl"
 import { extractText, getDocumentProxy } from "unpdf"
+import { crawlSite, htmlToText } from "./crawl"
 
 type SourceMeta = {
   text?: string

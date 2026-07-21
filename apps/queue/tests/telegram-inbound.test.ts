@@ -1,6 +1,6 @@
-import { telegramOutboundPayload } from "@replyra/queues"
 import { beforeEach, expect, mock, test } from "bun:test"
 import * as schema from "@replyra/db/schema"
+import { telegramOutboundPayload } from "@replyra/queues"
 import * as queuesActual from "@replyra/queues"
 import type { Job } from "bullmq"
 
