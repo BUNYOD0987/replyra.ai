@@ -1,6 +1,9 @@
 import { listAmoLeads } from "@replyra/shared"
 import { Elysia, t } from "elysia"
+import { clampLimit } from "../../lib/query"
+import { getAgent } from "../../services/agents"
 import { AmoError, connect, disconnect, getConnection, getCredentials } from "../../services/amocrm"
+import { getConnection as getBitrix24Connection } from "../../services/bitrix24"
 import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
 
@@ -18,6 +21,18 @@ export const amocrmModule = new Elysia({ prefix: "/amocrm", tags: ["amocrm"] })
     "/connection",
     async ({ user, body, set }) => {
       const ws = await requireUserWorkspace(user.id)
+      // One CRM per workspace — lead sync routes every lead to Bitrix24 when
+      // both exist, so a second connection would sit "active" and forever
+      // empty. Refuse it honestly instead.
+      if (await getBitrix24Connection(ws.id)) {
+        set.status = 409
+        return { error: "other_crm_connected" }
+      }
+      // The agent reference must belong to this workspace, not just exist.
+      if (body.agentId && !(await getAgent(ws.id, body.agentId))) {
+        set.status = 404
+        return { error: "agent_not_found" }
+      }
       try {
         set.status = 201
         return await connect(ws.id, body.agentId ?? null, body.account, body.token)
@@ -61,7 +76,7 @@ export const amocrmModule = new Elysia({ prefix: "/amocrm", tags: ["amocrm"] })
           cred.subdomain,
           cred.domain,
           cred.token,
-          Number(query.limit ?? 50),
+          clampLimit(query.limit, 50, 250),
         )
         return { leads }
       } catch (e) {

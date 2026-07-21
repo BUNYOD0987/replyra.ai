@@ -23,9 +23,9 @@ export async function syncLeadIfNew(
   // Already synced — skip.
   if (conversation.crmLeadId) return
 
-  // Whichever CRM the workspace connected. Bitrix24 first only because it
-  // came first; a workspace with both connected is not a state the UI can
-  // produce, and if it ever is, one lead in one CRM beats two half-leads.
+  // Whichever CRM the workspace connected. Both connection endpoints refuse
+  // a second CRM with 409 other_crm_connected, so at most one row exists;
+  // Bitrix24 first only because it came first.
   const fields = {
     name: conversation.contactName ?? "Foydalanuvchi",
     comment: firstMessageText.slice(0, 1000),

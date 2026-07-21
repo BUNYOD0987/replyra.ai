@@ -6,6 +6,10 @@
 # сервисов. Секреты едут отдельным явным шагом из .env.deploy (гитигнорен).
 set -euo pipefail
 
+# Всегда работаем из корня репо: rsync ниже льёт `./` с --delete, и запуск
+# из deploy/ иначе заменил бы весь код на сервере содержимым deploy/.
+cd "$(dirname "$0")/.."
+
 SERVER="${1:?usage: deploy/deploy.sh root@SERVER_IP}"
 DIR=/opt/replyra
 SSH_KEY="${SSH_KEY:-$HOME/.ssh/replyra_hetzner}"
@@ -30,8 +34,13 @@ else
     || { echo "нет ни локального .env.deploy, ни $DIR/.env.prod на сервере" >&2; exit 1; }
 fi
 
-# 4. Сборка и запуск.
-"${SSH[@]}" "cd $DIR && docker compose -f deploy/docker-compose.prod.yml up -d --build --remove-orphans"
+# 4. Сборка, миграции, запуск — именно в этом порядке. Миграции гоняются из
+# свежесобранного образа ДО подъёма сервисов (эквивалент preDeployCommand
+# в render.yaml): без этого новая таблица (как amocrm_connections в 0015)
+# не появится, и первый же inbound-джоб упадёт на «relation does not exist».
+"${SSH[@]}" "cd $DIR && docker compose -f deploy/docker-compose.prod.yml build"
+"${SSH[@]}" "cd $DIR && docker compose -f deploy/docker-compose.prod.yml run --rm --no-deps api sh -c 'cd /app && bun run db:migrate'"
+"${SSH[@]}" "cd $DIR && docker compose -f deploy/docker-compose.prod.yml up -d --remove-orphans"
 
 # 5. Смоук: health API изнутри сети compose (снаружи он закрыт — и это правильно).
 sleep 5

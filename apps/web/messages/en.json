@@ -775,7 +775,8 @@
       "submit": "Connect",
       "empty": "Bitrix24 is not connected.",
       "err": "Could not connect. Check the inbound webhook URL.",
-      "remove": "Remove"
+      "remove": "Remove",
+      "errOtherCrm": "amoCRM is already connected — one CRM per workspace. Disconnect it to connect Bitrix24."
     },
     "telegramAccount": {
       "title": "Personal Telegram account",
@@ -835,7 +836,8 @@
       "errSubscription": "The amoCRM subscription has ended — the API is closed until it's renewed.",
       "errUnreachable": "amoCRM isn't responding. Try again in a minute.",
       "errGeneric": "Couldn't connect. Check the address and the token.",
-      "errDelete": "Couldn't disconnect. Please try again."
+      "errDelete": "Couldn't disconnect. Please try again.",
+      "errOtherCrm": "Bitrix24 is already connected — one CRM per workspace. Disconnect it to connect amoCRM."
     }
   },
   "adminB": {

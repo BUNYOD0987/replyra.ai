@@ -44,7 +44,8 @@ export default function Bitrix24Connect() {
         webhookUrl: webhookUrl.trim(),
       })
       if (reqError) {
-        setError("invalid_webhook")
+        const code = (reqError as { value?: { error?: string } } | undefined)?.value?.error
+        setError(code === "other_crm_connected" ? "other_crm" : "invalid_webhook")
         return
       }
       setWebhookUrl("")
@@ -105,7 +106,11 @@ export default function Bitrix24Connect() {
         </form>
       )}
 
-      {error && <p className="text-[11px] text-destructive mt-3">{t("err")}</p>}
+      {error && (
+        <p className="text-[11px] text-destructive mt-3">
+          {t(error === "other_crm" ? "errOtherCrm" : "err")}
+        </p>
+      )}
     </div>
   )
 }

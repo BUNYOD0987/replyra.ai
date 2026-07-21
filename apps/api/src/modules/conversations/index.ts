@@ -1,4 +1,5 @@
 import { Elysia, t } from "elysia"
+import { clampLimit } from "../../lib/query"
 import { getConversation, listConversations } from "../../services/conversations"
 import { OperatorError, pauseAgent, resumeAgent, sendOperatorReply } from "../../services/operator"
 import { requireUserWorkspace } from "../../services/workspace"
@@ -17,8 +18,7 @@ export const conversationsModule = new Elysia({ prefix: "/conversations", tags: 
     "/",
     async ({ user, query }) => {
       const ws = await requireUserWorkspace(user.id)
-      const limit = Math.min(Number(query.limit ?? 50) || 50, 200)
-      return listConversations(ws.id, limit)
+      return listConversations(ws.id, clampLimit(query.limit, 50, 200))
     },
     { auth: true, query: t.Object({ limit: t.Optional(t.String()) }) },
   )
