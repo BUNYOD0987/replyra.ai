@@ -199,6 +199,97 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
     { auth: true },
   )
 
+  /** Action journal: who did what, platform-wide. Admin only. */
+  .get(
+    "/audit",
+    async ({ user, set }) => {
+      if (!isAdminEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      return db
+        .select({
+          id: schema.auditLogs.id,
+          action: schema.auditLogs.action,
+          payloadJson: schema.auditLogs.payloadJson,
+          createdAt: schema.auditLogs.createdAt,
+          actorEmail: schema.user.email,
+          workspaceName: schema.workspaces.name,
+        })
+        .from(schema.auditLogs)
+        .leftJoin(schema.user, eq(schema.auditLogs.actorId, schema.user.id))
+        .leftJoin(schema.workspaces, eq(schema.auditLogs.workspaceId, schema.workspaces.id))
+        .orderBy(desc(schema.auditLogs.createdAt))
+        .limit(30)
+    },
+    { auth: true },
+  )
+
+  /** Every CRM connection on the platform (Bitrix24 + amoCRM). Admin only. */
+  .get(
+    "/crm",
+    async ({ user, set }) => {
+      if (!isAdminEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      const [b24, amo] = await Promise.all([
+        db
+          .select({
+            portal: schema.bitrix24Connections.portalUrl,
+            status: schema.bitrix24Connections.status,
+            createdAt: schema.bitrix24Connections.createdAt,
+            workspaceName: schema.workspaces.name,
+            ownerEmail: schema.user.email,
+          })
+          .from(schema.bitrix24Connections)
+          .leftJoin(
+            schema.workspaces,
+            eq(schema.bitrix24Connections.workspaceId, schema.workspaces.id),
+          )
+          .leftJoin(schema.user, eq(schema.workspaces.ownerId, schema.user.id))
+          .orderBy(desc(schema.bitrix24Connections.createdAt)),
+        db
+          .select({
+            subdomain: schema.amocrmConnections.subdomain,
+            domain: schema.amocrmConnections.domain,
+            status: schema.amocrmConnections.status,
+            createdAt: schema.amocrmConnections.createdAt,
+            workspaceName: schema.workspaces.name,
+            ownerEmail: schema.user.email,
+          })
+          .from(schema.amocrmConnections)
+          .leftJoin(
+            schema.workspaces,
+            eq(schema.amocrmConnections.workspaceId, schema.workspaces.id),
+          )
+          .leftJoin(schema.user, eq(schema.workspaces.ownerId, schema.user.id))
+          .orderBy(desc(schema.amocrmConnections.createdAt)),
+      ])
+      return {
+        connections: [
+          ...b24.map((r) => ({
+            system: "bitrix24" as const,
+            address: r.portal,
+            status: r.status,
+            createdAt: r.createdAt,
+            workspaceName: r.workspaceName,
+            ownerEmail: r.ownerEmail,
+          })),
+          ...amo.map((r) => ({
+            system: "amocrm" as const,
+            address: `${r.subdomain}.${r.domain}`,
+            status: r.status,
+            createdAt: r.createdAt,
+            workspaceName: r.workspaceName,
+            ownerEmail: r.ownerEmail,
+          })),
+        ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
+      }
+    },
+    { auth: true },
+  )
+
   /** Change a workspace's plan by hand (comp, ban-to-free, manual upgrade). */
   .patch(
     "/workspaces/:id/plan",

@@ -1,3 +1,4 @@
+import { db, schema } from "@replyra/db"
 import { Elysia, t } from "elysia"
 import { clampLimit } from "../../lib/query"
 import { getAgent } from "../../services/agents"
@@ -61,6 +62,12 @@ export const bitrix24Module = new Elysia({
       }
       try {
         const conn = await connectPortal(ws.id, body.agentId ?? null, body.webhookUrl)
+        await db.insert(schema.auditLogs).values({
+          workspaceId: ws.id,
+          actorId: user.id,
+          action: "crm.bitrix24.connect",
+          payloadJson: JSON.stringify({ portal: conn.portalUrl }),
+        })
         set.status = 201
         return {
           id: conn.id,
@@ -88,6 +95,11 @@ export const bitrix24Module = new Elysia({
     async ({ user, params, set }) => {
       const ws = await requireUserWorkspace(user.id)
       await deleteConnection(ws.id, params.id)
+      await db.insert(schema.auditLogs).values({
+        workspaceId: ws.id,
+        actorId: user.id,
+        action: "crm.bitrix24.disconnect",
+      })
       set.status = 204
     },
     { auth: true, params: t.Object({ id: t.String() }) },

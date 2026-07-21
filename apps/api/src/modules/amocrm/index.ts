@@ -1,3 +1,4 @@
+import { db, schema } from "@replyra/db"
 import { listAmoLeads } from "@replyra/shared"
 import { Elysia, t } from "elysia"
 import { clampLimit } from "../../lib/query"
@@ -35,7 +36,14 @@ export const amocrmModule = new Elysia({ prefix: "/amocrm", tags: ["amocrm"] })
       }
       try {
         set.status = 201
-        return await connect(ws.id, body.agentId ?? null, body.account, body.token)
+        const conn = await connect(ws.id, body.agentId ?? null, body.account, body.token)
+        await db.insert(schema.auditLogs).values({
+          workspaceId: ws.id,
+          actorId: user.id,
+          action: "crm.amocrm.connect",
+          payloadJson: JSON.stringify({ account: `${conn.subdomain}.${conn.domain}` }),
+        })
+        return conn
       } catch (e) {
         set.status = 400
         // amoCRM's own failure reasons, mapped to codes the UI can explain.
@@ -58,6 +66,11 @@ export const amocrmModule = new Elysia({ prefix: "/amocrm", tags: ["amocrm"] })
     async ({ user, set }) => {
       const ws = await requireUserWorkspace(user.id)
       await disconnect(ws.id)
+      await db.insert(schema.auditLogs).values({
+        workspaceId: ws.id,
+        actorId: user.id,
+        action: "crm.amocrm.disconnect",
+      })
       set.status = 204
     },
     { auth: true },

@@ -895,6 +895,21 @@
       "performed": "Оплачен",
       "created": "Создан",
       "cancelled": "Отменён"
+    },
+    "auditTitle": "Журнал действий",
+    "auditEmpty": "Пока пусто — здесь будут смены тарифов, подключения CRM и включения сценариев",
+    "crmTitle": "CRM-подключения",
+    "crmEmpty": "Ни одной CRM пока не подключено",
+    "crmSystem": "Система",
+    "crmAddress": "Адрес",
+    "auditActions": {
+      "planChange": "сменил тариф на",
+      "b24Connect": "подключил Bitrix24",
+      "b24Disconnect": "отключил Bitrix24",
+      "amoConnect": "подключил amoCRM",
+      "amoDisconnect": "отключил amoCRM",
+      "wfOn": "включил сценарий",
+      "wfOff": "выключил сценарий"
     }
   },
   "conversationsB": {

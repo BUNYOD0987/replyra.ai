@@ -895,6 +895,21 @@
       "performed": "Paid",
       "created": "Created",
       "cancelled": "Cancelled"
+    },
+    "auditTitle": "Action journal",
+    "auditEmpty": "Empty for now — plan changes, CRM connections and playbook toggles will appear here",
+    "crmTitle": "CRM connections",
+    "crmEmpty": "No CRM connected yet",
+    "crmSystem": "System",
+    "crmAddress": "Address",
+    "auditActions": {
+      "planChange": "changed plan to",
+      "b24Connect": "connected Bitrix24",
+      "b24Disconnect": "disconnected Bitrix24",
+      "amoConnect": "connected amoCRM",
+      "amoDisconnect": "disconnected amoCRM",
+      "wfOn": "enabled the playbook",
+      "wfOff": "disabled the playbook"
     }
   },
   "conversationsB": {
