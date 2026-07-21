@@ -782,7 +782,9 @@
       "submit": "Instagram ulash",
       "empty": "Ulangan Instagram akkountlar yo'q.",
       "err": "Ulab bo'lmadi. Facebook sahifasiga bog'langan Instagram biznes akkount kerak.",
-      "remove": "O'chirish"
+      "remove": "O'chirish",
+      "errNotInPlan": "Start tarifida faqat Telegram mavjud. Instagram va WhatsApp Pro tarifidan boshlab ochiladi — «To'lovlar» sahifasida tarifni yangilang.",
+      "errChannelLimit": "Tarifingizdagi kanallar limiti tugadi. Yana bitta kanal ulash uchun «To'lovlar» sahifasida tarifni yangilang."
     },
     "whatsapp": {
       "title": "WhatsApp Business",
@@ -791,7 +793,9 @@
       "submit": "WhatsApp ulash",
       "empty": "Ulangan WhatsApp raqamlar yo'q.",
       "err": "Ulab bo'lmadi. Raqam WhatsApp Business'da ro'yxatdan o'tganini tekshiring.",
-      "remove": "O'chirish"
+      "remove": "O'chirish",
+      "errNotInPlan": "Start tarifida faqat Telegram mavjud. Instagram va WhatsApp Pro tarifidan boshlab ochiladi — «To'lovlar» sahifasida tarifni yangilang.",
+      "errChannelLimit": "Tarifingizdagi kanallar limiti tugadi. Yana bitta kanal ulash uchun «To'lovlar» sahifasida tarifni yangilang."
     },
     "bitrix24": {
       "title": "Bitrix24 CRM",

@@ -48,7 +48,8 @@ export default function WhatsAppConnect() {
         agentId: agentId || undefined,
       })
       if (reqError || !data?.url) {
-        setError("oauth_failed")
+        const code = (reqError as { value?: { error?: string } } | undefined)?.value?.error
+        setError(code ?? "oauth_failed")
         return
       }
       window.location.href = data.url
@@ -98,7 +99,17 @@ export default function WhatsAppConnect() {
         </button>
       </div>
 
-      {error && <p className="text-[11px] text-destructive mb-3">{t("err")}</p>}
+      {error && (
+        <p className="text-[11px] text-destructive mb-3">
+          {t(
+            error === "channel_not_in_plan"
+              ? "errNotInPlan"
+              : error === "channel_limit_reached"
+                ? "errChannelLimit"
+                : "err",
+          )}
+        </p>
+      )}
 
       <div className="space-y-2">
         {accounts.length === 0 && <p className="text-xs text-muted-foreground">{t("empty")}</p>}

@@ -156,10 +156,13 @@ export const whatsappModule = new Elysia({
     "/accounts",
     async ({ user, body, set }) => {
       const ws = await requireUserWorkspace(user.id)
-      const limitCheck = await checkChannelLimit(ws.id)
+      const limitCheck = await checkChannelLimit(ws.id, "whatsapp")
       if (!limitCheck.allowed) {
         set.status = 403
-        return { error: "channel_limit_reached", limit: limitCheck.limit }
+        return {
+          error: limitCheck.reason ?? "channel_limit_reached",
+          limit: limitCheck.limit,
+        }
       }
       // state is an opaque one-time nonce; the workspace/agent binding lives
       // server-side. Never encode workspaceId in the URL — the callback would
