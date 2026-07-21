@@ -65,7 +65,9 @@ export default function WidgetConnect() {
 
   async function saveOrigins(id: string) {
     setError("")
-    const { error: reqError } = await api.widgets({ id }).patch({ allowedOrigins: origins[id] ?? "" })
+    const { error: reqError } = await api
+      .widgets({ id })
+      .patch({ allowedOrigins: origins[id] ?? "" })
     if (reqError) {
       setError(t("errSave"))
       return

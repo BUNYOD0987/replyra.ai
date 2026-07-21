@@ -1,7 +1,7 @@
+import { count, eq } from "drizzle-orm"
 // One-off: count existing TG/IG/WA records to decide if ENCRYPTION_KEY rotation
 // would invalidate already-encrypted tokens. Safe to delete after use.
 import { db, schema } from "../packages/db/src"
-import { count, eq } from "drizzle-orm"
 
 async function main() {
   for (const [name, table] of [

@@ -36,20 +36,20 @@ export type TelegramOutboundPayload = z.infer<typeof telegramOutboundPayload>
 
 export const telegramInboundPayload = z
   .object({
-  botId: z.string().optional(),
-  accountId: z.string().optional(),
-  workspaceId: z.string(),
-  agentId: z.string(),
-  chatId: z.string(),
-  text: z.string(),
-  contactName: z.string().optional(),
-  // Telegram delivers photo/voice/document/... under the same `message` update
-  // we subscribe to. Those arrive as kind "unsupported" (with `mediaKind`
-  // naming the attachment) so the worker can answer with a fallback rather than
-  // dropping the update silently. Defaulted for jobs enqueued before this field
-  // existed.
-  kind: z.enum(["text", "unsupported"]).default("text"),
-  mediaKind: z.string().optional(),
+    botId: z.string().optional(),
+    accountId: z.string().optional(),
+    workspaceId: z.string(),
+    agentId: z.string(),
+    chatId: z.string(),
+    text: z.string(),
+    contactName: z.string().optional(),
+    // Telegram delivers photo/voice/document/... under the same `message` update
+    // we subscribe to. Those arrive as kind "unsupported" (with `mediaKind`
+    // naming the attachment) so the worker can answer with a fallback rather than
+    // dropping the update silently. Defaulted for jobs enqueued before this field
+    // existed.
+    kind: z.enum(["text", "unsupported"]).default("text"),
+    mediaKind: z.string().optional(),
   })
   .refine(exactlyOneCarrier, carrierError)
 export type TelegramInboundPayload = z.infer<typeof telegramInboundPayload>

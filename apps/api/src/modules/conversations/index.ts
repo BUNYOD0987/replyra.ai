@@ -1,11 +1,6 @@
 import { Elysia, t } from "elysia"
 import { getConversation, listConversations } from "../../services/conversations"
-import {
-  OperatorError,
-  pauseAgent,
-  resumeAgent,
-  sendOperatorReply,
-} from "../../services/operator"
+import { OperatorError, pauseAgent, resumeAgent, sendOperatorReply } from "../../services/operator"
 import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
 

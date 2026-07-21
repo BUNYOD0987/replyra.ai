@@ -1,5 +1,11 @@
 import { db, schema } from "@replyra/db"
-import { AmoError, decryptSecret, encryptSecret, parseAccount, validateAccount } from "@replyra/shared"
+import {
+  AmoError,
+  decryptSecret,
+  encryptSecret,
+  parseAccount,
+  validateAccount,
+} from "@replyra/shared"
 import { eq } from "drizzle-orm"
 
 /**

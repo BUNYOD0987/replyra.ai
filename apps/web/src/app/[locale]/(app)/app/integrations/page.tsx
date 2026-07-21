@@ -4,8 +4,8 @@ import InstagramConnect from "@/components/app/InstagramConnect"
 import PageHeader from "@/components/app/PageHeader"
 import TelegramAccountConnect from "@/components/app/TelegramAccountConnect"
 import TelegramConnect from "@/components/app/TelegramConnect"
-import WidgetConnect from "@/components/app/WidgetConnect"
 import WhatsAppConnect from "@/components/app/WhatsAppConnect"
+import WidgetConnect from "@/components/app/WidgetConnect"
 import {
   Check,
   Clock,

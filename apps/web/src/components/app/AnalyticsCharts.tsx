@@ -322,7 +322,10 @@ export default function AnalyticsCharts({
                         <Cell key={c.name} fill={c.color} />
                       ))}
                     </Pie>
-                    <Tooltip contentStyle={tooltipStyle} formatter={(v, n) => [fmt(Number(v)), n]} />
+                    <Tooltip
+                      contentStyle={tooltipStyle}
+                      formatter={(v, n) => [fmt(Number(v)), n]}
+                    />
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">

@@ -24,8 +24,8 @@ import { knowledgeModule } from "./modules/knowledge"
 import { metricsModule } from "./modules/metrics"
 import { telegramModule } from "./modules/telegram"
 import { voiceModule } from "./modules/voice"
-import { widgetAdminModule, widgetModule } from "./modules/widget"
 import { whatsappModule } from "./modules/whatsapp"
+import { widgetAdminModule, widgetModule } from "./modules/widget"
 import { workflowsModule } from "./modules/workflows"
 
 const WEB_URL = process.env.WEB_URL ?? "http://localhost:3000"
@@ -42,7 +42,10 @@ const app = new Elysia()
     cors({
       // Same reasoning as trustedOrigins in lib/auth.ts: a credentialed CORS
       // allowance for localhost is a free hole in production with no upside.
-      origin: [WEB_URL, ...(process.env.NODE_ENV === "production" ? [] : ["http://localhost:3000"])],
+      origin: [
+        WEB_URL,
+        ...(process.env.NODE_ENV === "production" ? [] : ["http://localhost:3000"]),
+      ],
       credentials: true,
       allowedHeaders: ["Content-Type", "Authorization"],
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],

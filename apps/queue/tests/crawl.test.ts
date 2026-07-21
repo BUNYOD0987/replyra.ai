@@ -60,6 +60,9 @@ test("drops the fragment so one page isn't crawled once per anchor", () => {
 })
 
 test("survives malformed href without throwing", () => {
-  const links = extractLinks('<a href="http://[bad">x</a><a href="/ok">y</a>', new URL("https://shop.uz/"))
+  const links = extractLinks(
+    '<a href="http://[bad">x</a><a href="/ok">y</a>',
+    new URL("https://shop.uz/"),
+  )
   expect(links).toEqual(["https://shop.uz/ok"])
 })

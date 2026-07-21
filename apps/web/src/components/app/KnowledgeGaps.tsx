@@ -35,7 +35,10 @@ export default function KnowledgeGaps() {
 
   async function resolve(id: string) {
     setGaps((prev) => prev?.filter((g) => g.id !== id) ?? null)
-    await api.knowledge.gaps({ id }).resolve.post().catch(() => {})
+    await api.knowledge
+      .gaps({ id })
+      .resolve.post()
+      .catch(() => {})
   }
 
   if (error) return <p className="text-xs text-destructive">{t("gapsError")}</p>

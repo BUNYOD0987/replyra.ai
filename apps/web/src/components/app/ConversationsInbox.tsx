@@ -158,8 +158,8 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
                 {active.contactName ?? t("unknownContact")}
               </h3>
               <p className="text-xs text-muted-foreground">
-                {CHANNEL_LABEL[active.channel] ?? t(`channel_${active.channel}`)} · {active.agentName} ·{" "}
-                {t("messages", { count: active.messageCount })}
+                {CHANNEL_LABEL[active.channel] ?? t(`channel_${active.channel}`)} ·{" "}
+                {active.agentName} · {t("messages", { count: active.messageCount })}
               </p>
               <div className="mt-2 flex items-center gap-2">
                 <span
@@ -189,7 +189,12 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
                   className={`flex flex-col ${m.role === "assistant" ? "items-end" : "items-start"}`}
                 >
                   <span className="mb-1 text-[10px] text-muted-foreground">
-                    {m.role === "assistant" ? (m.operator ? t("operator") : t("you")) : t("contact")} ·{" "}
+                    {m.role === "assistant"
+                      ? m.operator
+                        ? t("operator")
+                        : t("you")
+                      : t("contact")}{" "}
+                    ·{" "}
                     {format.dateTime(new Date(m.createdAt), {
                       hour: "2-digit",
                       minute: "2-digit",
