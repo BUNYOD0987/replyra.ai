@@ -1,3 +1,4 @@
+import { db, schema } from "@replyra/db"
 import { parseWorkflowGraph } from "@replyra/shared"
 import { Elysia, t } from "elysia"
 import { clampLimit } from "../../lib/query"
@@ -52,12 +53,24 @@ export const workflowsModule = new Elysia({ prefix: "/workflows", tags: ["workfl
           return { error: "invalid_graph", detail: parsed.error }
         }
       }
-      return saveWorkflow(ws.id, body.agentId, {
+      // Флип тумблера — событие для журнала действий: именно оно меняет,
+      // как агент отвечает живым клиентам.
+      const prev = await getWorkflow(ws.id, body.agentId)
+      const saved = await saveWorkflow(ws.id, body.agentId, {
         nodesJson: body.nodesJson,
         edgesJson: body.edgesJson,
         name: body.name,
         enabled: body.enabled,
       })
+      if (body.enabled !== undefined && (prev?.enabled ?? false) !== saved.enabled) {
+        await db.insert(schema.auditLogs).values({
+          workspaceId: ws.id,
+          actorId: user.id,
+          action: saved.enabled ? "workflow.enabled" : "workflow.disabled",
+          payloadJson: JSON.stringify({ agentId: body.agentId }),
+        })
+      }
+      return saved
     },
     { auth: true, body: workflowBodySchema },
   )

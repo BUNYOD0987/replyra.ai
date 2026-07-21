@@ -48,6 +48,46 @@ type Payment = {
   ownerEmail: string | null
 }
 
+type AuditEntry = {
+  id: string
+  action: string
+  payloadJson: string | null
+  createdAt: string
+  actorEmail: string | null
+  workspaceName: string | null
+}
+
+type CrmConnection = {
+  system: "bitrix24" | "amocrm"
+  address: string
+  status: string
+  createdAt: string
+  workspaceName: string | null
+  ownerEmail: string | null
+}
+
+// Коды действий журнала → ключи человеческих подписей (adminB.auditActions.*).
+const AUDIT_LABEL: Record<string, string> = {
+  "admin.plan.change": "planChange",
+  "crm.bitrix24.connect": "b24Connect",
+  "crm.bitrix24.disconnect": "b24Disconnect",
+  "crm.amocrm.connect": "amoConnect",
+  "crm.amocrm.disconnect": "amoDisconnect",
+  "workflow.enabled": "wfOn",
+  "workflow.disabled": "wfOff",
+}
+
+/** Читаемая деталь события из payload — тариф, портал, аккаунт. */
+function auditDetail(payloadJson: string | null): string {
+  if (!payloadJson) return ""
+  try {
+    const p = JSON.parse(payloadJson) as Record<string, string>
+    return p.plan ?? p.portal ?? p.account ?? ""
+  } catch {
+    return ""
+  }
+}
+
 const CHANNEL_BADGES: Array<{ key: keyof Workspace["channels"]; label: string }> = [
   { key: "telegram", label: "TG" },
   { key: "instagram", label: "IG" },
@@ -76,6 +116,8 @@ export default function AdminPanel() {
   const [overview, setOverview] = useState<Overview | null>(null)
   const [rows, setRows] = useState<Workspace[]>([])
   const [payments, setPayments] = useState<Payment[]>([])
+  const [audit, setAudit] = useState<AuditEntry[]>([])
+  const [crm, setCrm] = useState<CrmConnection[]>([])
   const [loadError, setLoadError] = useState(false)
   const [savingId, setSavingId] = useState<string | null>(null)
   const [rowError, setRowError] = useState<string | null>(null)
@@ -85,11 +127,15 @@ export default function AdminPanel() {
       getJSON<Overview>("/admin/overview"),
       getJSON<Workspace[]>("/admin/workspaces"),
       getJSON<Payment[]>("/admin/payments"),
+      getJSON<AuditEntry[]>("/admin/audit"),
+      getJSON<{ connections: CrmConnection[] }>("/admin/crm"),
     ])
-      .then(([o, w, p]) => {
+      .then(([o, w, p, a, c]) => {
         setOverview(o)
         setRows(w)
         setPayments(p)
+        setAudit(a)
+        setCrm(c.connections)
       })
       .catch(() => setLoadError(true))
   }, [])
@@ -291,6 +337,98 @@ export default function AdminPanel() {
               </tbody>
             </table>
           </div>
+        )}
+      </div>
+
+      {/* CRM connections — every portal/account linked on the platform */}
+      <div className="rounded-2xl border bg-card shadow-xs">
+        <div className="border-b px-6 py-4">
+          <h2 className="text-sm font-semibold text-foreground">{t("crmTitle")}</h2>
+        </div>
+        {crm.length === 0 ? (
+          <p className="px-6 py-8 text-center text-sm text-muted-foreground">{t("crmEmpty")}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b text-left text-xs uppercase tracking-wider text-muted-foreground">
+                  <th className="px-6 py-3 font-medium">{t("owner")}</th>
+                  <th className="px-4 py-3 font-medium">{t("crmSystem")}</th>
+                  <th className="px-4 py-3 font-medium">{t("crmAddress")}</th>
+                  <th className="px-4 py-3 font-medium">{t("payStatusCol")}</th>
+                  <th className="px-4 py-3 font-medium">{t("created")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {crm.map((c) => (
+                  <tr
+                    key={`${c.system}-${c.address}`}
+                    className="border-b last:border-0 hover:bg-accent/40"
+                  >
+                    <td className="px-6 py-3">
+                      <div className="text-foreground">{c.workspaceName ?? "—"}</div>
+                      <div className="text-xs text-muted-foreground">{c.ownerEmail ?? ""}</div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                        {c.system === "bitrix24" ? "Bitrix24" : "amoCRM"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">{c.address}</td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={cn(
+                          "text-xs font-medium",
+                          c.status === "active" ? "text-success" : "text-muted-foreground",
+                        )}
+                      >
+                        {c.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 tabular-nums text-muted-foreground">
+                      {fmtDate(c.createdAt)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Action journal — who did what, platform-wide */}
+      <div className="rounded-2xl border bg-card shadow-xs">
+        <div className="border-b px-6 py-4">
+          <h2 className="text-sm font-semibold text-foreground">{t("auditTitle")}</h2>
+        </div>
+        {audit.length === 0 ? (
+          <p className="px-6 py-8 text-center text-sm text-muted-foreground">{t("auditEmpty")}</p>
+        ) : (
+          <ul className="divide-y">
+            {audit.map((a) => {
+              const labelKey = AUDIT_LABEL[a.action]
+              const detail = auditDetail(a.payloadJson)
+              return (
+                <li key={a.id} className="flex items-center gap-3 px-6 py-3 text-sm">
+                  <span className="w-32 shrink-0 tabular-nums text-xs text-muted-foreground">
+                    {fmtDate(a.createdAt)}
+                  </span>
+                  <span className="text-foreground">
+                    {a.actorEmail ?? "—"}{" "}
+                    <span className="text-muted-foreground">
+                      {labelKey
+                        ? t(`auditActions.${labelKey}` as Parameters<typeof t>[0])
+                        : a.action}
+                      {detail ? ` — ${detail}` : ""}
+                    </span>{" "}
+                    <span className="text-xs text-muted-foreground">
+                      ({a.workspaceName ?? "—"})
+                    </span>
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
         )}
       </div>
 

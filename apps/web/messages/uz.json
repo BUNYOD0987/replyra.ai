@@ -895,6 +895,21 @@
       "performed": "To'langan",
       "created": "Yaratilgan",
       "cancelled": "Bekor qilingan"
+    },
+    "auditTitle": "Harakatlar jurnali",
+    "auditEmpty": "Hozircha bo'sh — bu yerda tarif almashishlari, CRM ulanishlari va stsenariy yoqilishlari ko'rinadi",
+    "crmTitle": "CRM ulanishlari",
+    "crmEmpty": "Hozircha birorta CRM ulanmagan",
+    "crmSystem": "Tizim",
+    "crmAddress": "Manzil",
+    "auditActions": {
+      "planChange": "tarifni o'zgartirdi:",
+      "b24Connect": "Bitrix24 uladi",
+      "b24Disconnect": "Bitrix24 uzdi",
+      "amoConnect": "amoCRM uladi",
+      "amoDisconnect": "amoCRM uzdi",
+      "wfOn": "stsenariyni yoqdi",
+      "wfOff": "stsenariyni o'chirdi"
     }
   },
   "conversationsB": {
