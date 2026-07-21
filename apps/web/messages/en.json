@@ -187,7 +187,7 @@
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Welcome, {name}",
-    "subtitle": "Here's what's happening today",
+    "subtitle": "What your agent did and where you're needed",
     "stats": {
       "chats": "Total chats",
       "leads": "New contacts",
@@ -242,7 +242,7 @@
   },
   "agents": {
     "title": "AI Agents",
-    "subtitle": "Sales, support and other agents",
+    "subtitle": "Your AI staff: each with its own character, knowledge and channels",
     "new": "New agent",
     "newTitle": "Create a new agent",
     "fields": {
@@ -262,7 +262,7 @@
       "tempPrecise": "Strictly factual",
       "tempCreative": "Warm & lively"
     },
-    "empty": "No agents yet. Create your first!",
+    "empty": "No agents yet. An agent is an AI employee that answers your customers by itself. Create the first one — it takes a minute.",
     "create": "Create agent",
     "status": {
       "active": "Active",
@@ -303,7 +303,7 @@
   },
   "knowledge": {
     "title": "Knowledge Base",
-    "subtitle": "Documents are the agent's brain",
+    "subtitle": "Upload your price list, FAQ and service info — the agent answers from them, never invents",
     "upload": "Upload document",
     "dragDrop": "Drag a file here or click to browse",
     "formats": "PDF, DOCX, TXT — up to 10 MB",
@@ -346,7 +346,7 @@
   },
   "workflowB": {
     "title": "Workflow Builder",
-    "subtitle": "Build flows by dragging",
+    "subtitle": "The agent's playbook: what to do with each incoming message — answer, check a condition, hand off to a human",
     "palette": "Nodes",
     "nodes": {
       "start": "Start",
@@ -361,7 +361,7 @@
       "finish": "Finish"
     },
     "save": "Save",
-    "note": "This is a demo — full drag-n-drop coming later",
+    "note": "The playbook runs only while the switch is on — while off, the agent answers directly",
     "emptyTitle": "Create an agent first",
     "emptyDesc": "Workflow Builder needs at least one agent.",
     "newAgent": "New agent",
@@ -398,7 +398,7 @@
   },
   "crmB": {
     "title": "CRM",
-    "subtitle": "Lead, deal and pipeline",
+    "subtitle": "Every new customer from your chats automatically becomes a lead in your CRM",
     "newLead": "New lead",
     "pipeline": "Pipeline",
     "stages": {
@@ -412,9 +412,9 @@
     "source": "Source",
     "value": "Value",
     "stage": "Stage",
-    "empty": "No leads",
-    "notConnectedTitle": "Bitrix24 CRM not connected",
-    "notConnectedDesc": "Connect your Bitrix24 webhook URL so customers land in your CRM automatically. Every new conversation is created as a lead.",
+    "empty": "No leads yet — message your bot and the first lead will appear here",
+    "notConnectedTitle": "CRM is not connected",
+    "notConnectedDesc": "Connect Bitrix24 or amoCRM on the Integrations page — every new customer from your chats will automatically appear here as a lead, with their name and first message.",
     "connect": "Connect",
     "amoConnectedTitle": "amoCRM connected",
     "amoConnectedDesc": "Every new chat customer becomes a deal automatically. The pipeline and its stages live in your amoCRM — view them there.",
@@ -471,7 +471,7 @@
   },
   "analyticsB": {
     "title": "Analytics",
-    "subtitle": "Real metrics from your workspace",
+    "subtitle": "How many conversations, messages and leads your agent brings — by day and channel",
     "chats": "Chats",
     "byChannel": "By channel",
     "trend": "Chats over time",
@@ -598,7 +598,7 @@
   },
   "callsB": {
     "title": "Voice Calls",
-    "subtitle": "AI agent calls and receives calls 24/7",
+    "subtitle": "The voice channel is coming — call history will appear here",
     "startCall": "Start call",
     "endCall": "End call",
     "connecting": "Connecting...",
