@@ -63,27 +63,9 @@ export const PLANS: Record<PlanId, Plan> = {
     model: "google/gemini-3.1-flash",
     modelLabel: "Gemini 3.1 Flash",
     features: {
-      uz: [
-        "8 ta agent",
-        "5 000 xabar/oy",
-        "3 kanal",
-        "Tahlil va hisobotlar",
-        "Click/Payme to'lovlar",
-      ],
-      ru: [
-        "8 агентов",
-        "5 000 сообщений/мес",
-        "3 канала",
-        "Аналитика и отчёты",
-        "Оплата Click/Payme",
-      ],
-      en: [
-        "8 agents",
-        "5,000 messages/mo",
-        "3 channels",
-        "Analytics & reports",
-        "Click/Payme payments",
-      ],
+      uz: ["8 ta agent", "5 000 xabar/oy", "3 kanal", "Tahlil va hisobotlar"],
+      ru: ["8 агентов", "5 000 сообщений/мес", "3 канала", "Аналитика и отчёты"],
+      en: ["8 agents", "5,000 messages/mo", "3 channels", "Analytics & reports"],
     },
   },
   business: {
@@ -133,6 +115,7 @@ export const PLANS: Record<PlanId, Plan> = {
     modelLabel: "Gemini 3.1 Pro",
     features: {
       uz: [
+        "Business'dagi hammasi",
         "Cheksiz agentlar",
         "Maxsus kvota",
         "O'z serveringiz (ZRU-547)",
@@ -141,6 +124,7 @@ export const PLANS: Record<PlanId, Plan> = {
         "24/7 qo'llab-quvvatlash",
       ],
       ru: [
+        "Всё из Business",
         "Безлимит агентов",
         "Кастомные квоты",
         "Свой сервер (ЗРУ-547)",
@@ -149,6 +133,7 @@ export const PLANS: Record<PlanId, Plan> = {
         "Поддержка 24/7",
       ],
       en: [
+        "Everything in Business",
         "Unlimited agents",
         "Custom quotas",
         "Your own server (ZRU-547)",
