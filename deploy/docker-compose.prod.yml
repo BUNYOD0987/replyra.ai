@@ -1,0 +1,70 @@
+# ── Prod на одном Hetzner-сервере: api + worker + redis + caddy ──
+#
+# Запускается deploy/deploy.sh с локальной машины (rsync + build на сервере).
+# Секреты живут в /opt/replyra/.env.prod (копия локального .env.deploy,
+# гитигнорен). REDIS_URL задан здесь и бьёт значение из env-файла: Redis
+# локальный, в одной compose-сети — Upstash не нужен вместе с его лимитом
+# команд на free-тарифе.
+#
+# API наружу не торчит (expose, не ports) — единственный вход это Caddy,
+# который сам получает и продлевает TLS для api.replyra.ai.
+
+services:
+  api:
+    image: replyra-app
+    build:
+      context: ..
+      dockerfile: Dockerfile.api
+    restart: unless-stopped
+    env_file: ../.env.prod
+    environment:
+      REDIS_URL: redis://redis:6379
+    expose:
+      - "3002"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  worker:
+    # Тот же образ, другой entrypoint — как в render.yaml.
+    image: replyra-app
+    restart: unless-stopped
+    command: ["bun", "run", "/app/apps/queue/src/index.ts"]
+    env_file: ../.env.prod
+    environment:
+      REDIS_URL: redis://redis:6379
+      PORT: "3020" # health-сервер воркера; в контейнере конфликтов нет, но пусть совпадает с dev
+    depends_on:
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_started # гарантирует, что образ уже собран
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # AOF: задания BullMQ переживают рестарт сервера.
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  redis-data:
+  caddy-data:
+  caddy-config:
