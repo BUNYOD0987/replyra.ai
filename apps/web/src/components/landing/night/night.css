@@ -82,13 +82,26 @@ html:has(.night-root) {
 html:has(.night-root) {
   color-scheme: dark;
 }
+/* Фон ночи — ТОЛЬКО на body (не на html). Тогда срабатывает CSS-правило
+   переноса фона body на viewport (root background propagation): body-box
+   становится «прозрачным» для отрисовки, и canvas #sky на z-index:-2 (прямой
+   ребёнок body) виден поверх фона, как в концепте. Задать фон ещё и на html
+   отменяет перенос — и body-box снова перекрывает небо. */
+body:has(.night-root) {
+  background: #0b1220;
+}
 .night-root *,
 .night-root {
   box-sizing: border-box;
 }
 
 .night-root {
-  background: #0b1220;
+  /* НЕ ставить сюда непрозрачный фон: canvas #sky (звёзды, луна, метеоры)
+     лежит на z-index:-2. В концепте фон #0b1220 был на body и уходил в
+     корневой слой (за отрицательные z-index) — небо просвечивало. На div
+     фон рисуется в потоке и перекрыл бы canvas. Фон живёт на html:has()
+     ниже, за небом. */
+  background: transparent;
   color: var(--ink);
   font-family: var(--body);
   font-size: 17px;
