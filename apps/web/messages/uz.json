@@ -118,7 +118,9 @@
     "comingSoon": "Tez orada",
     "mockNote": "Bu sahifa demo rejimida — ma'lumotlar namunaviy",
     "loadError": "Ma'lumotlarni yuklab bo'lmadi. Qayta urinib ko'ring.",
-    "retry": "Qayta urinish"
+    "retry": "Qayta urinish",
+    "showPassword": "Parolni ko'rsatish",
+    "hidePassword": "Parolni yashirish"
   },
   "auth": {
     "loginTitle": "Xush kelibsiz",
