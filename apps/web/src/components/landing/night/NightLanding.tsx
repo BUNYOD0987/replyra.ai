@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { nightHtml } from "./night-html"
+import { nightExtraI18n, nightHtml } from "./night-html"
 import { initNight } from "./night-runtime"
 
 /**
@@ -24,7 +24,10 @@ export default function NightLanding({
 
   useEffect(() => {
     if (!ref.current) return
-    return initNight(ref.current, locale)
+    return initNight(ref.current, locale, {
+      apiUrl: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002",
+      extraI18n: nightExtraI18n(),
+    })
   }, [locale])
 
   return (
@@ -33,6 +36,7 @@ export default function NightLanding({
       className={`night-root ${fontClass}`}
       // Статичная строка из night-html.ts (наш же сгенерированный код), не
       // пользовательский ввод.
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: разметка — наша константа из генератора, не пользовательский ввод
       dangerouslySetInnerHTML={{ __html: nightHtml(locale) }}
     />
   )

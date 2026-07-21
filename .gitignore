@@ -56,3 +56,4 @@ myApp/
 .agents/
 skills-lock.json
 .neon
+.claude/
