@@ -1,0 +1,61 @@
+"use client"
+
+import { useRouter } from "@/i18n/routing"
+import { signIn, signUp } from "@/lib/auth-client"
+import { useEffect, useRef } from "react"
+import { nightAuthHtml } from "./night-auth-html"
+import { initNightAuth } from "./night-auth-runtime"
+
+/**
+ * Вход и регистрация в языке «Одной ночи» — порт выбранного концепта.
+ * Слева ночной Ташкент с живыми часами, справа форма на звёздном небе.
+ * Вся сцена — из night-auth-runtime; здесь только настоящая авторизация
+ * (better-auth) и навигация в кабинет.
+ */
+export default function NightAuth({
+  locale,
+  mode,
+  fontClass,
+}: {
+  locale: string
+  mode: "login" | "signup"
+  fontClass: string
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const router = useRouter()
+
+  useEffect(() => {
+    if (!ref.current) return
+    return initNightAuth(ref.current, {
+      locale,
+      mode,
+      submit: async (m, data) => {
+        try {
+          const { error } =
+            m === "signup"
+              ? await signUp.email({ name: data.name, email: data.email, password: data.password })
+              : await signIn.email({ email: data.email, password: data.password })
+          if (error) return error.code ?? "invalid"
+          router.push("/app/dashboard")
+          router.refresh()
+          return null
+        } catch {
+          return "network"
+        }
+      },
+      // Переключение формы — на месте, URL не трогаем: Next перехватывает
+      // history.replaceState и перерисовывал бы страницу, затирая переключение.
+      // Прямые /login и /signup работают через проп mode.
+    })
+  }, [locale, mode, router])
+
+  return (
+    <div
+      ref={ref}
+      className={`auth-night ${fontClass}`}
+      // Статичная строка из night-auth-html.ts (наш генератор), не пользовательский ввод.
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: разметка — наша константа из генератора
+      dangerouslySetInnerHTML={{ __html: nightAuthHtml(locale) }}
+    />
+  )
+}
