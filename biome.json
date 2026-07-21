@@ -17,7 +17,10 @@
       "**/drizzle/meta/**",
       "docs/concepts/**",
       "apps/web/src/components/landing/night/night-runtime.ts",
-      "apps/web/src/components/landing/night/night-html.ts"
+      "apps/web/src/components/landing/night/night-html.ts",
+      "apps/web/src/components/auth/night/night-auth-runtime.ts",
+      "apps/web/src/components/auth/night/night-auth-html.ts",
+      "apps/web/src/components/auth/night/auth-night.css"
     ]
   },
   "formatter": {
