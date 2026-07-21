@@ -35,5 +35,7 @@ export function proxy(req: NextRequest) {
 // Static literal (not re-exported) — Next.js reads the matcher via static
 // analysis of this file, the sole proxy/middleware entry point in Next 16.
 export const config = {
-  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
+  // "backend" исключён: это прокси-префикс к API (rewrite в next.config.ts) —
+  // иначе intl-middleware редиректил бы /backend/* на /ru/backend/*.
+  matcher: ["/((?!api|backend|_next|_vercel|.*\\..*).*)"],
 }
