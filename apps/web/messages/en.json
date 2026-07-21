@@ -287,6 +287,10 @@
         "label": "Services & booking",
         "text": "You are the administrator of «NAME» (services). Reply politely in the customer's language. Take the list of services, prices and timing strictly from the knowledge base, promise nothing beyond it. Help choose a service and book the client: ask their name, preferred date and time, then confirm the booking and give the phone: +998 __ ___-__-__. If a question is outside the base — offer to contact the administrator."
       }
+    },
+    "errors": {
+      "generic": "Couldn't save the agent — please try again",
+      "agentLimit": "Your plan allows {limit} agent(s). Upgrade on the Billing page to create more."
     }
   },
   "promptStudio": {
@@ -768,7 +772,8 @@
       "errInvalidToken": "That token is wrong. Check it with @BotFather and copy it again.",
       "errWebhook": "Token is valid, but Telegram rejected the webhook. Make sure your server is reachable over HTTPS, then retry.",
       "errConnect": "Could not connect the bot. Please try again.",
-      "errDelete": "Could not remove the bot. Please try again."
+      "errDelete": "Could not remove the bot. Please try again.",
+      "errChannelLimit": "Your plan's channel limit is reached. Upgrade on the Billing page to connect another channel."
     },
     "instagram": {
       "title": "Instagram Direct",
@@ -821,7 +826,8 @@
       "errFlood": "Telegram is rate-limiting login attempts. Wait a while and try again.",
       "errNotConfigured": "Personal accounts aren't configured on the server yet — it needs TELEGRAM_API_ID and TELEGRAM_API_HASH from my.telegram.org.",
       "errGeneric": "Couldn't connect the account. Please try again.",
-      "errDelete": "Couldn't disconnect the account. Please try again."
+      "errDelete": "Couldn't disconnect the account. Please try again.",
+      "errChannelLimit": "Your plan's channel limit is reached. Upgrade on the Billing page to connect another channel."
     },
     "widget": {
       "title": "Widget for your website",

@@ -12,6 +12,7 @@ import {
 } from "../../services/instagram"
 import { verifyMetaSignature } from "../../services/meta"
 import { consumeOAuthState, createOAuthState } from "../../services/oauth-state"
+import { checkChannelLimit } from "../../services/plan-limits"
 import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
 
@@ -125,8 +126,13 @@ export const instagramModule = new Elysia({
   // Step 1 of OAuth: return the authorize URL for the browser to redirect to.
   .post(
     "/accounts",
-    async ({ user, body }) => {
+    async ({ user, body, set }) => {
       const ws = await requireUserWorkspace(user.id)
+      const limitCheck = await checkChannelLimit(ws.id)
+      if (!limitCheck.allowed) {
+        set.status = 403
+        return { error: "channel_limit_reached", limit: limitCheck.limit }
+      }
       // state is an opaque one-time nonce; the workspace/agent binding lives
       // server-side. Never encode workspaceId in the URL — the callback would
       // have no way to tell a real binding from an attacker-supplied one.

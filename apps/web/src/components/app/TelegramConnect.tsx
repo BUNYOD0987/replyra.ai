@@ -11,6 +11,7 @@ type Agent = { id: string; name: string }
 /** The API distinguishes these; showing one generic message for all of them
  *  sent people to re-check a token that was never the problem. */
 const ERROR_KEY: Record<string, string> = {
+  channel_limit_reached: "errChannelLimit",
   invalid_token: "errInvalidToken",
   setwebhook_failed: "errWebhook",
   connect_failed: "errConnect",

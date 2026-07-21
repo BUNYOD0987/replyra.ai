@@ -17,6 +17,7 @@ type Agent = { id: string; name: string }
 /** Telegram tells us exactly what went wrong; collapsing that into one message
  *  sends people to re-check a phone number that was never the problem. */
 const ERROR_KEY: Record<string, string> = {
+  channel_limit_reached: "errChannelLimit",
   phone_invalid: "errPhone",
   phone_banned: "errBanned",
   code_invalid: "errCode",

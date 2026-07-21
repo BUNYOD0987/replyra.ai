@@ -48,7 +48,12 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
         ? await api.agents({ id: agent.id }).put(payload)
         : await api.agents.post(payload)
       if (reqError) {
-        setError(t("errors.generic"))
+        const val = (reqError as { value?: { error?: string; limit?: number } } | undefined)?.value
+        setError(
+          val?.error === "agent_limit_reached"
+            ? t("errors.agentLimit", { limit: val.limit ?? 1 })
+            : t("errors.generic"),
+        )
         setLoading(false)
         return
       }
