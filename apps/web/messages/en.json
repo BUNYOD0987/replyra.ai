@@ -882,7 +882,20 @@
     "healthDesc": "Queues, workers, errors",
     "openQueues": "Open queues",
     "empty": "No clients yet",
-    "noAccess": "Administrators only"
+    "noAccess": "Administrators only",
+    "channels": "Channels",
+    "kb": "Knowledge",
+    "usage": "Messages",
+    "paymentsTitle": "Payments",
+    "paymentsEmpty": "No payments yet — they will appear once clients start paying for plans",
+    "provider": "Provider",
+    "amount": "Amount, UZS",
+    "payStatusCol": "Status",
+    "payStatus": {
+      "performed": "Paid",
+      "created": "Created",
+      "cancelled": "Cancelled"
+    }
   },
   "conversationsB": {
     "title": "Conversations",
