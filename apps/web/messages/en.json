@@ -156,7 +156,7 @@
     "agents": "AI Agents",
     "promptStudio": "Prompt Studio",
     "knowledge": "Knowledge Base",
-    "workflow": "Workflow Builder",
+    "workflow": "Playbooks",
     "crm": "CRM",
     "integrations": "Integrations",
     "analytics": "Analytics",
@@ -345,7 +345,7 @@
     "importSiteHint": "We read this site's pages (up to 30) and build a knowledge base from them. Usually takes a minute."
   },
   "workflowB": {
-    "title": "Workflow Builder",
+    "title": "Agent playbooks",
     "subtitle": "The agent's playbook: what to do with each incoming message — answer, check a condition, hand off to a human",
     "palette": "Nodes",
     "nodes": {

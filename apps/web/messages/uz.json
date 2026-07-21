@@ -156,7 +156,7 @@
     "agents": "AI Agentlar",
     "promptStudio": "Prompt Studio",
     "knowledge": "Knowledge Base",
-    "workflow": "Workflow Builder",
+    "workflow": "Stsenariylar",
     "crm": "CRM",
     "integrations": "Integratsiyalar",
     "analytics": "Tahlil",
@@ -345,7 +345,7 @@
     "importSiteHint": "Shu saytning sahifalarini (30 tagacha) o'qib, ulardan bilimlar bazasini yig'amiz. Odatda bir daqiqa oladi."
   },
   "workflowB": {
-    "title": "Workflow Builder",
+    "title": "Agent stsenariylari",
     "subtitle": "Agent stsenariysi: har bir kiruvchi xabar bilan nima qilish — javob berish, shartni tekshirish, odamga topshirish",
     "palette": "Bloklar",
     "nodes": {

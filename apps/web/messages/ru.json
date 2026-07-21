@@ -156,7 +156,7 @@
     "agents": "ИИ-агенты",
     "promptStudio": "Prompt Studio",
     "knowledge": "База знаний",
-    "workflow": "Workflow Builder",
+    "workflow": "Сценарии",
     "crm": "CRM",
     "integrations": "Интеграции",
     "analytics": "Аналитика",
@@ -345,7 +345,7 @@
     "importSiteHint": "Мы прочитаем страницы этого сайта (до 30) и соберём из них базу знаний. Обычно занимает минуту."
   },
   "workflowB": {
-    "title": "Workflow Builder",
+    "title": "Сценарии агента",
     "subtitle": "Сценарий агента: что делать с каждым входящим сообщением — ответить, проверить условие, передать человеку",
     "palette": "Блоки",
     "nodes": {
