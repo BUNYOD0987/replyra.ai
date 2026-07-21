@@ -165,8 +165,8 @@
     "groupProduct": "Product",
     "groupAccount": "Account",
     "calls": "Calls",
-    "groupAdmin": "Administration",
-    "admin": "Admin panel",
+    "groupAdmin": "Developer",
+    "admin": "Developer console",
     "conversations": "Conversations"
   },
   "topbar": {
@@ -841,8 +841,8 @@
     }
   },
   "adminB": {
-    "title": "Admin panel",
-    "subtitle": "Platform management",
+    "title": "Developer console",
+    "subtitle": "The whole platform at a glance — clients, plans, system health",
     "users": "Users",
     "workspaces": "Clients",
     "conversations": "Conversations",

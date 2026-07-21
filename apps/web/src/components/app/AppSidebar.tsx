@@ -155,10 +155,10 @@ export default function AppSidebar({
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild
-                  isActive={pathname.startsWith("/app/admin")}
+                  isActive={pathname.startsWith("/app/developer")}
                   tooltip={t("admin")}
                 >
-                  <Link href="/app/admin">
+                  <Link href="/app/developer">
                     <ShieldCheck />
                     <span>{t("admin")}</span>
                   </Link>

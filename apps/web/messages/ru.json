@@ -165,8 +165,8 @@
     "groupProduct": "Продукт",
     "groupAccount": "Аккаунт",
     "calls": "Звонки",
-    "groupAdmin": "Администрирование",
-    "admin": "Админ-панель",
+    "groupAdmin": "Developer",
+    "admin": "Developer-консоль",
     "conversations": "Диалоги"
   },
   "topbar": {
@@ -841,8 +841,8 @@
     }
   },
   "adminB": {
-    "title": "Админ-панель",
-    "subtitle": "Управление платформой",
+    "title": "Developer-консоль",
+    "subtitle": "Вся платформа как на ладони — клиенты, тарифы, здоровье системы",
     "users": "Пользователи",
     "workspaces": "Клиенты",
     "conversations": "Диалоги",

@@ -165,8 +165,8 @@
     "groupProduct": "Mahsulot",
     "groupAccount": "Hisob",
     "calls": "Qo'ng'iroqlar",
-    "groupAdmin": "Administratsiya",
-    "admin": "Admin-panel",
+    "groupAdmin": "Developer",
+    "admin": "Developer-konsol",
     "conversations": "Suhbatlar"
   },
   "topbar": {
@@ -841,8 +841,8 @@
     }
   },
   "adminB": {
-    "title": "Admin-panel",
-    "subtitle": "Platformani boshqarish",
+    "title": "Developer-konsol",
+    "subtitle": "Butun platforma bir qarashda — mijozlar, tariflar, tizim salomatligi",
     "users": "Foydalanuvchilar",
     "workspaces": "Mijozlar",
     "conversations": "Suhbatlar",
