@@ -7,8 +7,11 @@
 /* eslint-disable */
 // @ts-nocheck — портированный JS концепта: отлажен в артефакте, типизация
 // переписала бы его без пользы и с риском сломать поведение.
-// biome-ignore-all lint: портированный код концепта, стиль исходника сохранён
-export function initNight(root: HTMLElement, initialLang: string): () => void {
+export function initNight(
+  root: HTMLElement,
+  initialLang: string,
+  opts?: { apiUrl?: string; extraI18n?: { uz: Record<string, string>; en: Record<string, string> } },
+): () => void {
   var disposed = false
   var disposers: Array<() => void> = []
   function winOn(ev: string, fn: any, opts?: any) {
@@ -542,6 +545,10 @@ export function initNight(root: HTMLElement, initialLang: string): () => void {
       ],
     },
   }
+  if (opts && opts.extraI18n) {
+    I18N.uz = Object.assign({}, I18N.uz, opts.extraI18n.uz)
+    I18N.en = Object.assign({}, I18N.en, opts.extraI18n.en)
+  }
   var LANG = "ru"
 
   /* ---- переключение языка: тексты страницы + строки сценария ---- */
@@ -1022,6 +1029,74 @@ export function initNight(root: HTMLElement, initialLang: string): () => void {
       ),
     )
     demoIo.observe(demoBox)
+  }
+
+  /* ── Живое демо (прод-дополнение к концепту): чипы с реальными вопросами.
+   * Клик шлёт вопрос в /demo/ask — публичный эндпоинт с белым списком и
+   * лимитами — и печатает НАСТОЯЩИЙ ответ агента по демо-базе знаний.
+   * API недоступен — чипы не появятся, сценарный диалог остаётся как был. ── */
+  var API_URL = (opts && opts.apiUrl) || ""
+  var demoAsk = document.getElementById("demoAsk")
+  var demoChips = document.getElementById("demoAskChips")
+  function askLive(q, chip) {
+    if (chip.classList.contains("busy")) return
+    demoRun++
+    var run = demoRun
+    demoChat.innerHTML = ""
+    chip.classList.add("busy")
+    var u = demoBubble("dm-user", null)
+    u.textContent = q.text
+    demoScroll()
+    var typing = demoBubble("dm-agent dm-typing", null)
+    typing.innerHTML = '<span class="dm-label">Replyra</span><span class="dots"><i></i><i></i><i></i></span>'
+    demoScroll()
+    fetch(API_URL + "/demo/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ q: q.id }),
+    })
+      .then(function (r) { return r.json() })
+      .then(function (d) {
+        if (run !== demoRun || disposed) return
+        typing.remove()
+        chip.classList.remove("busy")
+        if (!d || !d.text) { startDemo(); return }
+        var b = demoBubble("dm-agent", null)
+        b.innerHTML = '<span class="dm-label">Replyra</span><span class="dm-txt"></span><span class="dm-caret"></span>'
+        var txt = b.querySelector(".dm-txt"), caret = b.querySelector(".dm-caret")
+        if (reduced) { txt.textContent = d.text; caret.remove(); return }
+        var i = 0
+        ;(function tick() {
+          if (run !== demoRun || disposed) return
+          txt.textContent = d.text.slice(0, ++i)
+          demoChat.scrollTop = demoChat.scrollHeight
+          if (i < d.text.length) setTimeout(tick, 12 + Math.random() * 18)
+          else caret.remove()
+        })()
+      })
+      .catch(function () {
+        if (run !== demoRun || disposed) return
+        typing.remove()
+        chip.classList.remove("busy")
+        startDemo()
+      })
+  }
+  if (API_URL && demoAsk && demoChips && demoChat) {
+    fetch(API_URL + "/demo/questions")
+      .then(function (r) { if (!r.ok) throw 0; return r.json() })
+      .then(function (d) {
+        if (disposed || !d || !d.questions || !d.questions.length) return
+        d.questions.forEach(function (q) {
+          var b = document.createElement("button")
+          b.type = "button"
+          b.className = "demo-chip"
+          b.textContent = q.text
+          b.addEventListener("click", function () { askLive(q, b) })
+          demoChips.appendChild(b)
+        })
+        demoAsk.hidden = false
+      })
+      .catch(function () {})
   }
 
   var docH = 1,

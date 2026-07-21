@@ -15,7 +15,9 @@
       "**/bun.lock",
       "**/*.sql",
       "**/drizzle/meta/**",
-      "docs/concepts/**"
+      "docs/concepts/**",
+      "apps/web/src/components/landing/night/night-runtime.ts",
+      "apps/web/src/components/landing/night/night-html.ts"
     ]
   },
   "formatter": {
