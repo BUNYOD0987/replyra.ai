@@ -59,10 +59,13 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
     "/bots",
     async ({ user, body, set }) => {
       const ws = await requireUserWorkspace(user.id)
-      const limitCheck = await checkChannelLimit(ws.id)
+      const limitCheck = await checkChannelLimit(ws.id, "telegram")
       if (!limitCheck.allowed) {
         set.status = 403
-        return { error: "channel_limit_reached", limit: limitCheck.limit }
+        return {
+          error: limitCheck.reason ?? "channel_limit_reached",
+          limit: limitCheck.limit,
+        }
       }
       try {
         const row = await connectBot(ws.id, body.agentId ?? null, body.token)
@@ -125,10 +128,13 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
     "/accounts/login",
     async ({ user, body, set }) => {
       const ws = await requireUserWorkspace(user.id)
-      const limitCheck = await checkChannelLimit(ws.id)
+      const limitCheck = await checkChannelLimit(ws.id, "telegram")
       if (!limitCheck.allowed) {
         set.status = 403
-        return { error: "channel_limit_reached", limit: limitCheck.limit }
+        return {
+          error: limitCheck.reason ?? "channel_limit_reached",
+          limit: limitCheck.limit,
+        }
       }
       try {
         return await startLogin(ws.id, body.agentId ?? null, body.phone.trim())

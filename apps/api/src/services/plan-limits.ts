@@ -29,13 +29,26 @@ export async function checkAgentLimit(workspaceId: string): Promise<LimitCheck> 
   return { allowed: used < limit, used, limit }
 }
 
+export type ChannelKind = "telegram" | "instagram" | "whatsapp"
+
 /**
  * Канал = одно подключение, через которое пишут клиенты: Telegram-бот,
  * личный Telegram-аккаунт, Instagram- или WhatsApp-аккаунт. CRM каналом
  * не считается — это выгрузка лидов, а не входящий трафик.
+ *
+ * Кроме числа каналов проверяется и СЕМЕЙСТВО: на Start разрешён только
+ * Telegram (allowedChannels: "telegram" в plans.ts) — Instagram/WhatsApp
+ * отвечают reason: "channel_not_in_plan", даже когда счётчик позволяет.
  */
-export async function checkChannelLimit(workspaceId: string): Promise<LimitCheck> {
+export async function checkChannelLimit(
+  workspaceId: string,
+  kind: ChannelKind,
+): Promise<LimitCheck & { reason?: "channel_not_in_plan" }> {
   const sub = await getWorkspaceSubscription(workspaceId)
+  const plan = PLANS[sub.plan as PlanId] ?? PLANS.free
+  if (plan.allowedChannels === "telegram" && kind !== "telegram") {
+    return { allowed: false, used: 0, limit: plan.channelLimit, reason: "channel_not_in_plan" }
+  }
   const limit = planLimits(sub.plan).channels
   if (limit === 0) return { allowed: true, used: 0, limit: 0 }
   const tables = [

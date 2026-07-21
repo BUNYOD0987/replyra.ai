@@ -29,6 +29,8 @@ export type Plan = {
   agentLimit: number
   /** Max connected channels (bots + accounts across TG/IG/WA). 0 = unlimited. */
   channelLimit: number
+  /** Which channel families the plan may connect: Start — только Telegram. */
+  allowedChannels: "telegram" | "all"
   /** AI Gateway model id the plan's agents run on — the model ladder is the
    *  headline upgrade: the higher the plan, the more capable the model. */
   model: string
@@ -53,12 +55,13 @@ export const PLANS: Record<PlanId, Plan> = {
     messageQuota: 500,
     agentLimit: 1,
     channelLimit: 1,
+    allowedChannels: "telegram",
     model: "google/gemini-3.1-flash-lite",
     modelLabel: "Gemini 3.1 Flash-Lite",
     features: {
       uz: [
         "1 ta agent",
-        "1 kanal",
+        "1 kanal — Telegram",
         "500 xabar/oy",
         "AI-model: Gemini Flash-Lite",
         "Bilimlar bazasi va CRM",
@@ -66,7 +69,7 @@ export const PLANS: Record<PlanId, Plan> = {
       ],
       ru: [
         "1 агент",
-        "1 канал",
+        "1 канал — Telegram",
         "500 сообщений/мес",
         "ИИ-модель: Gemini Flash-Lite",
         "База знаний и CRM",
@@ -74,7 +77,7 @@ export const PLANS: Record<PlanId, Plan> = {
       ],
       en: [
         "1 agent",
-        "1 channel",
+        "1 channel — Telegram",
         "500 messages/mo",
         "AI model: Gemini Flash-Lite",
         "Knowledge base & CRM",
@@ -89,6 +92,7 @@ export const PLANS: Record<PlanId, Plan> = {
     messageQuota: 5_000,
     agentLimit: 8,
     channelLimit: 3,
+    allowedChannels: "all",
     model: "google/gemini-3.1-flash",
     modelLabel: "Gemini 3.1 Flash",
     features: {
@@ -125,6 +129,7 @@ export const PLANS: Record<PlanId, Plan> = {
     messageQuota: 15_000,
     agentLimit: 20,
     channelLimit: 0,
+    allowedChannels: "all",
     popular: true,
     model: "google/gemini-3.5-flash",
     modelLabel: "Gemini 3.5 Flash",
@@ -162,6 +167,7 @@ export const PLANS: Record<PlanId, Plan> = {
     messageQuota: 0,
     agentLimit: 0,
     channelLimit: 0, // unlimited
+    allowedChannels: "all",
     model: "google/gemini-3.1-pro",
     modelLabel: "Gemini 3.1 Pro",
     features: {
@@ -200,12 +206,13 @@ export const PLANS: Record<PlanId, Plan> = {
     messageQuota: 500,
     agentLimit: 1,
     channelLimit: 1,
+    allowedChannels: "telegram",
     model: "google/gemini-3.1-flash-lite",
     modelLabel: "Gemini 3.1 Flash-Lite",
     features: {
       uz: [
         "1 ta agent",
-        "1 kanal",
+        "1 kanal — Telegram",
         "500 xabar/oy",
         "AI-model: Gemini Flash-Lite",
         "Bilimlar bazasi va CRM",
@@ -213,7 +220,7 @@ export const PLANS: Record<PlanId, Plan> = {
       ],
       ru: [
         "1 агент",
-        "1 канал",
+        "1 канал — Telegram",
         "500 сообщений/мес",
         "ИИ-модель: Gemini Flash-Lite",
         "База знаний и CRM",
@@ -221,7 +228,7 @@ export const PLANS: Record<PlanId, Plan> = {
       ],
       en: [
         "1 agent",
-        "1 channel",
+        "1 channel — Telegram",
         "500 messages/mo",
         "AI model: Gemini Flash-Lite",
         "Knowledge base & CRM",
