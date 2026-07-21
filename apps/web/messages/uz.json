@@ -81,28 +81,28 @@
     "title": "Tez-tez beriladigan savollar",
     "items": {
       "1": {
-        "q": "Kod bilishim shartmi?",
-        "a": "Yo'q. Replyra.AI vizual tuzuvchi bilan ishlaydi — botlarni sudrab tashlab quring."
+        "q": "Kod bilish kerakmi?",
+        "a": "Yoʻq. Agent vizual konstruktorda yigʻiladi — xuddi kubiklardan, bitta ham kod satrisiz."
       },
       "2": {
-        "q": "O'zbek tili qanday qo'llab-quvvatlanadi?",
-        "a": "To'laqonli til sifatida. Interfeys, namunalar va AI javoblari — lotin yozuvidagi tabiiy o'zbek tilida."
+        "q": "Oʻzbek tili qanday qoʻllab-quvvatlanadi?",
+        "a": "Ona tilidek. Interfeys, misollar va AI javoblari — tabiiy oʻzbek tilida, lotin yozuvida."
       },
       "3": {
-        "q": "Mening ma'lumotlarim qayerda saqlanadi?",
-        "a": "Siz tanlagan serverda. Enterprise tarifida — O'zbekistonda, ZRU-547 talablariga muvofiq."
+        "q": "Maʼlumotlarim qayerda saqlanadi?",
+        "a": "Himoyalangan bulutda, kirish faqat sizda. Enterprise tarifida maʼlumotlar Oʻzbekistondagi serverlarda joylashadi — «Shaxsga doir maʼlumotlar toʻgʻrisida»gi qonun (OʻRQ-547) talab qilganidek."
       },
       "4": {
-        "q": "Click va Payme orqali to'lasam bo'ladimi?",
-        "a": "Ha. Barcha mahalliy to'lov tizimlari qo'llab-quvvatlanadi."
+        "q": "Click va Payme orqali toʻlash mumkinmi?",
+        "a": "Ha. Barcha mahalliy toʻlov tizimlari qoʻllab-quvvatlanadi."
       },
       "5": {
-        "q": "Telegram bot sifatida ishlaydimi?",
-        "a": "Ha — Telegram, WhatsApp, Instagram va sayt vidjeti bir vaqtning o'zida."
+        "q": "Telegram-bot sifatida ishlaydimi?",
+        "a": "Ha — Telegram, WhatsApp, Instagram va sayt vidjeti bir vaqtda."
       },
       "6": {
         "q": "Bepul tarifda nima bor?",
-        "a": "Bitta agent, oyiga 500 xabar va bitta kanal — bepul, vaqt cheklovisiz."
+        "a": "Bitta agent, oyiga 500 ta xabar va bitta kanal — bepul, vaqt cheklovisiz."
       }
     }
   },

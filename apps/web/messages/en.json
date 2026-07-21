@@ -81,28 +81,28 @@
     "title": "Frequently asked questions",
     "items": {
       "1": {
-        "q": "Do I need to know code?",
-        "a": "No. Replyra.AI works with a visual builder — build bots by dragging."
+        "q": "Do I need to know how to code?",
+        "a": "No. The agent is assembled in a visual builder — like building blocks, without a line of code."
       },
       "2": {
-        "q": "How is Uzbek supported?",
-        "a": "As a first-class language. The interface, examples, and AI replies are in natural Uzbek Latin script."
+        "q": "How well is Uzbek supported?",
+        "a": "Like a native language. The interface, the examples and the AI replies are in natural Uzbek, in Latin script."
       },
       "3": {
         "q": "Where is my data stored?",
-        "a": "On a server of your choice. On the Enterprise plan — in Uzbekistan, per ZRU-547."
+        "a": "In a secured cloud, accessible only to you. On the Enterprise plan the data is hosted on servers in Uzbekistan, as the personal data law (ZRU-547) requires."
       },
       "4": {
-        "q": "Can I pay via Click and Payme?",
+        "q": "Can I pay with Click and Payme?",
         "a": "Yes. All local payment systems are supported."
       },
       "5": {
         "q": "Does it work as a Telegram bot?",
-        "a": "Yes — Telegram, WhatsApp, Instagram, and the site widget all at once."
+        "a": "Yes — Telegram, WhatsApp, Instagram and the website widget at the same time."
       },
       "6": {
         "q": "What's in the free plan?",
-        "a": "One agent, 500 messages a month, and one channel — free, with no time limit."
+        "a": "One agent, 500 messages a month and one channel — free, with no time limit."
       }
     }
   },
