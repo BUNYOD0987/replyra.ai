@@ -26,6 +26,20 @@ const nextConfig: NextConfig = {
           serverFunctions: false,
           browserToTerminal: "error",
         },
+  // ВРЕМЕННЫЙ прокси к API, пока домен replyra.ai не куплен: браузер ходит
+  // только на свой origin (куки first-party — иначе Safari их режет, а
+  // lib/auth.ts в кросс-сайт режиме отказывает намеренно), а Vercel
+  // проксирует /backend/* на API за Caddy с TLS от sslip.io (см.
+  // deploy/Caddyfile). NEXT_PUBLIC_API_URL в проде = <origin>/backend.
+  // При покупке домена: убрать rewrite, вернуть api.<домен> + COOKIE_DOMAIN.
+  async rewrites() {
+    return [
+      {
+        source: "/backend/:path*",
+        destination: `${process.env.BACKEND_ORIGIN ?? "https://62-238-56-253.sslip.io"}/:path*`,
+      },
+    ]
+  },
   // Baseline security headers. The app had none: it could be framed by any
   // site (clickjacking a logged-in owner into clicking "delete bot"), sent a
   // full referrer including path to third parties, and had no MIME-sniffing
