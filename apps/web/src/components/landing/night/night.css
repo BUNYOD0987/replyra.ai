@@ -795,10 +795,10 @@ h1 .w {
   color: rgba(233, 238, 248, 0.34);
   transition: color 0.35s var(--ease), text-shadow 0.35s;
 }
-body:not(.js) .statement .sw {
+.night-root:not(.js) .statement .sw {
   color: var(--ink);
 }
-body:not(.js) .statement .sw.gold {
+.night-root:not(.js) .statement .sw.gold {
   color: var(--gold);
 }
 .statement .sw.lit {
@@ -1258,7 +1258,7 @@ body:not(.js) .statement .sw.gold {
   transform: translateY(-104%);
   opacity: 0.6;
 }
-body:not(.js) .lockscreen {
+.night-root:not(.js) .lockscreen {
   display: none;
 }
 .ls-lock {
@@ -1393,14 +1393,14 @@ body:not(.js) .lockscreen {
   }
 }
 /* без JS сцена не притворяется устройством: та же ночь показывается расшифровкой диалога */
-body:not(.js) .phone-scene {
+.night-root:not(.js) .phone-scene {
   justify-self: stretch;
 }
-body:not(.js) .phone-float {
+.night-root:not(.js) .phone-float {
   display: flex;
   justify-content: center;
 }
-body:not(.js) .phone {
+.night-root:not(.js) .phone {
   --frame: 0px;
   height: auto;
   width: 100%;
@@ -1409,7 +1409,7 @@ body:not(.js) .phone {
   box-shadow: none;
   border-radius: var(--r-lg);
 }
-body:not(.js) .phone-screen {
+.night-root:not(.js) .phone-screen {
   height: auto;
   border-radius: var(--r-lg);
   border: 1px solid var(--panel-line);
@@ -1417,19 +1417,19 @@ body:not(.js) .phone-screen {
   box-shadow: none;
   padding-bottom: 16px;
 }
-body:not(.js) .island,
-body:not(.js) .pbtn,
-body:not(.js) .statusbar,
-body:not(.js) .composer,
-body:not(.js) .home-bar,
-body:not(.js) .phone-back,
-body:not(.js) .reflect {
+.night-root:not(.js) .island,
+.night-root:not(.js) .pbtn,
+.night-root:not(.js) .statusbar,
+.night-root:not(.js) .composer,
+.night-root:not(.js) .home-bar,
+.night-root:not(.js) .phone-back,
+.night-root:not(.js) .reflect {
   display: none;
 }
-body:not(.js) .phone-top {
+.night-root:not(.js) .phone-top {
   padding-top: 16px;
 }
-body:not(.js) .chat {
+.night-root:not(.js) .chat {
   overflow: visible;
   -webkit-mask-image: none;
   mask-image: none;
@@ -1664,7 +1664,7 @@ body:not(.js) .chat {
   will-change: transform;
   perspective: 1200px;
 }
-body:not(.js) .track {
+.night-root:not(.js) .track {
   flex-direction: column;
   max-width: 1180px;
   margin: 0 auto;
@@ -1728,7 +1728,7 @@ body:not(.js) .track {
   border-radius: 1px;
   overflow: hidden;
 }
-body:not(.js) .gallery-bar {
+.night-root:not(.js) .gallery-bar {
   display: none;
 }
 .gallery-bar i {
@@ -1857,7 +1857,7 @@ body:not(.js) .gallery-bar {
   transform: translate(-50%, 0);
   pointer-events: auto;
 }
-body:not(.js) .skip-night {
+.night-root:not(.js) .skip-night {
   display: none;
 }
 /* примечание к тарифам */
@@ -1888,7 +1888,7 @@ html:has(.night-root) {
   scroll-margin-top: 76px;
 }
 /* без JS золотая часть тезиса всё равно золотая */
-body:not(.js) .statement .gold-w {
+.night-root:not(.js) .statement .gold-w {
   color: var(--gold);
 }
 
@@ -2558,7 +2558,7 @@ body:not(.js) .statement .gold-w {
 .qa.open .qa-a {
   grid-template-rows: 1fr;
 }
-body:not(.faq-js) .qa-a {
+.night-root:not(.faq-js) .qa-a {
   grid-template-rows: 1fr;
 }
 .qa-inner {
