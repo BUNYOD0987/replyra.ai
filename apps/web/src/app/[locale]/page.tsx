@@ -22,6 +22,7 @@ import LandingFooter from "@/components/landing/LandingFooter"
 import LandingNav from "@/components/landing/LandingNav"
 import MetricsBand from "@/components/landing/MetricsBand"
 import PricingSection from "@/components/landing/PricingSection"
+import ProductShots from "@/components/landing/ProductShots"
 import RagVsScripts from "@/components/landing/RagVsScripts"
 
 type Props = { params: Promise<{ locale: string }> }
@@ -66,7 +67,7 @@ export default async function HomePage({ params }: Props) {
         <Industries />
         <HowSteps />
         <RagVsScripts />
-        {/* TODO: ProductShots после съёмки скриншотов */}
+        <ProductShots />
         <MetricsBand />
         <CompareTable />
         <PricingSection />
