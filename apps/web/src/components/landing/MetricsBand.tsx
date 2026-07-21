@@ -18,7 +18,10 @@ export default function MetricsBand() {
             <div
               className={`xl:px-9 ${i === 0 ? "xl:pl-0" : "xl:border-l xl:border-[var(--lp-band-line)]"}`}
             >
-              <div className="text-[clamp(3rem,5vw,4.6rem)] font-extrabold leading-none tracking-[-0.04em]">
+              {/* Кегль ограничен шириной колонки: словесные значения
+                  («Секунды», «Soniyalar», «3 languages») при 4.6rem вылезали
+                  на соседнюю колонку и накладывались на её текст. */}
+              <div className="min-w-0 break-words text-[clamp(2.4rem,3.2vw,3.4rem)] font-extrabold leading-none tracking-[-0.04em]">
                 {m.v}
               </div>
               <p className="mt-3.5 max-w-[16em] text-base font-medium text-[var(--lp-band-fg)] opacity-60">
