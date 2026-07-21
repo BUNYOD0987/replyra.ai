@@ -26,7 +26,35 @@ type Workspace = {
   ownerName: string | null
   agents: number
   conversations: number
+  knowledgeSources: number
+  usedMessages: number
+  messageQuota: number
+  channels: {
+    telegram: boolean
+    instagram: boolean
+    whatsapp: boolean
+    bitrix24: boolean
+    amocrm: boolean
+  }
 }
+
+type Payment = {
+  id: string
+  provider: string
+  amount: number
+  status: string
+  createdAt: string
+  workspaceName: string | null
+  ownerEmail: string | null
+}
+
+const CHANNEL_BADGES: Array<{ key: keyof Workspace["channels"]; label: string }> = [
+  { key: "telegram", label: "TG" },
+  { key: "instagram", label: "IG" },
+  { key: "whatsapp", label: "WA" },
+  { key: "bitrix24", label: "B24" },
+  { key: "amocrm", label: "amo" },
+]
 
 async function getJSON<T>(path: string): Promise<T> {
   const res = await fetch(`${API}${path}`, { credentials: "include" })
@@ -47,15 +75,21 @@ export default function AdminPanel() {
   const t = useTranslations("adminB")
   const [overview, setOverview] = useState<Overview | null>(null)
   const [rows, setRows] = useState<Workspace[]>([])
+  const [payments, setPayments] = useState<Payment[]>([])
   const [loadError, setLoadError] = useState(false)
   const [savingId, setSavingId] = useState<string | null>(null)
   const [rowError, setRowError] = useState<string | null>(null)
 
   useEffect(() => {
-    Promise.all([getJSON<Overview>("/admin/overview"), getJSON<Workspace[]>("/admin/workspaces")])
-      .then(([o, w]) => {
+    Promise.all([
+      getJSON<Overview>("/admin/overview"),
+      getJSON<Workspace[]>("/admin/workspaces"),
+      getJSON<Payment[]>("/admin/payments"),
+    ])
+      .then(([o, w, p]) => {
         setOverview(o)
         setRows(w)
+        setPayments(p)
       })
       .catch(() => setLoadError(true))
   }, [])
@@ -126,8 +160,11 @@ export default function AdminPanel() {
               <thead>
                 <tr className="border-b text-left text-xs uppercase tracking-wider text-muted-foreground">
                   <th className="px-6 py-3 font-medium">{t("owner")}</th>
+                  <th className="px-4 py-3 font-medium">{t("channels")}</th>
                   <th className="px-4 py-3 font-medium">{t("agents")}</th>
                   <th className="px-4 py-3 font-medium">{t("conversations")}</th>
+                  <th className="px-4 py-3 font-medium">{t("kb")}</th>
+                  <th className="px-4 py-3 font-medium">{t("usage")}</th>
                   <th className="px-4 py-3 font-medium">{t("created")}</th>
                   <th className="px-4 py-3 font-medium">{t("plan")}</th>
                 </tr>
@@ -139,9 +176,33 @@ export default function AdminPanel() {
                       <div className="font-medium text-foreground">{w.ownerName ?? w.name}</div>
                       <div className="text-xs text-muted-foreground">{w.ownerEmail ?? "—"}</div>
                     </td>
+                    <td className="px-4 py-3">
+                      <div className="flex gap-1">
+                        {CHANNEL_BADGES.filter(({ key }) => w.channels[key]).map(
+                          ({ key, label }) => (
+                            <span
+                              key={key}
+                              className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary"
+                            >
+                              {label}
+                            </span>
+                          ),
+                        )}
+                        {CHANNEL_BADGES.every(({ key }) => !w.channels[key]) && (
+                          <span className="text-xs text-muted-foreground">—</span>
+                        )}
+                      </div>
+                    </td>
                     <td className="px-4 py-3 tabular-nums text-muted-foreground">{w.agents}</td>
                     <td className="px-4 py-3 tabular-nums text-muted-foreground">
                       {w.conversations}
+                    </td>
+                    <td className="px-4 py-3 tabular-nums text-muted-foreground">
+                      {w.knowledgeSources}
+                    </td>
+                    <td className="px-4 py-3 tabular-nums text-muted-foreground">
+                      {nf.format(w.usedMessages)} /{" "}
+                      {w.messageQuota === 0 ? "∞" : nf.format(w.messageQuota)}
                     </td>
                     <td className="px-4 py-3 tabular-nums text-muted-foreground">
                       {fmtDate(w.createdAt)}
@@ -167,6 +228,63 @@ export default function AdminPanel() {
                       {rowError === w.id && (
                         <span className="ml-2 text-[11px] text-destructive">{t("planErr")}</span>
                       )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Payments feed — every provider webhook lands here */}
+      <div className="rounded-2xl border bg-card shadow-xs">
+        <div className="border-b px-6 py-4">
+          <h2 className="text-sm font-semibold text-foreground">{t("paymentsTitle")}</h2>
+        </div>
+        {payments.length === 0 ? (
+          <p className="px-6 py-8 text-center text-sm text-muted-foreground">
+            {t("paymentsEmpty")}
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b text-left text-xs uppercase tracking-wider text-muted-foreground">
+                  <th className="px-6 py-3 font-medium">{t("created")}</th>
+                  <th className="px-4 py-3 font-medium">{t("owner")}</th>
+                  <th className="px-4 py-3 font-medium">{t("provider")}</th>
+                  <th className="px-4 py-3 font-medium">{t("amount")}</th>
+                  <th className="px-4 py-3 font-medium">{t("payStatusCol")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {payments.map((p) => (
+                  <tr key={p.id} className="border-b last:border-0 hover:bg-accent/40">
+                    <td className="px-6 py-3 tabular-nums text-muted-foreground">
+                      {fmtDate(p.createdAt)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="text-foreground">{p.workspaceName ?? "—"}</div>
+                      <div className="text-xs text-muted-foreground">{p.ownerEmail ?? ""}</div>
+                    </td>
+                    <td className="px-4 py-3 capitalize text-muted-foreground">{p.provider}</td>
+                    <td className="px-4 py-3 tabular-nums text-foreground">
+                      {nf.format(Math.round(p.amount / 100))}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={cn(
+                          "text-xs font-medium",
+                          p.status === "performed"
+                            ? "text-success"
+                            : p.status === "cancelled"
+                              ? "text-destructive"
+                              : "text-muted-foreground",
+                        )}
+                      >
+                        {t(`payStatus.${p.status}` as Parameters<typeof t>[0])}
+                      </span>
                     </td>
                   </tr>
                 ))}

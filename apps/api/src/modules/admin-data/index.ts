@@ -1,6 +1,6 @@
 import { db, schema } from "@replyra/db"
 import { PLANS, type PlanId, getPlan } from "@replyra/shared"
-import { count, desc, eq } from "drizzle-orm"
+import { count, desc, eq, gte, sql } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { isAdminEmail } from "../../lib/admin"
 import { activateSubscription } from "../../services/billing"
@@ -68,8 +68,25 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
         return { error: "forbidden" }
       }
 
-      // Per-workspace agent + conversation counts, folded in by id.
-      const [rows, agentCounts, convCounts] = await Promise.all([
+      // Everything per workspace, batched as groupBy queries (no N+1):
+      // counts, connected channels, knowledge size, and message usage for the
+      // current calendar month (same period getMonthUsage meters quota by).
+      const monthStart = new Date()
+      monthStart.setDate(1)
+      monthStart.setHours(0, 0, 0, 0)
+
+      const [
+        rows,
+        agentCounts,
+        convCounts,
+        kbCounts,
+        tgCounts,
+        igCounts,
+        waCounts,
+        b24,
+        amo,
+        usage,
+      ] = await Promise.all([
         db
           .select({
             id: schema.workspaces.id,
@@ -90,16 +107,94 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
           .select({ workspaceId: schema.conversations.workspaceId, n: count() })
           .from(schema.conversations)
           .groupBy(schema.conversations.workspaceId),
+        db
+          .select({ workspaceId: schema.knowledgeSources.workspaceId, n: count() })
+          .from(schema.knowledgeSources)
+          .groupBy(schema.knowledgeSources.workspaceId),
+        db
+          .select({ workspaceId: schema.telegramBots.workspaceId, n: count() })
+          .from(schema.telegramBots)
+          .groupBy(schema.telegramBots.workspaceId),
+        db
+          .select({ workspaceId: schema.instagramAccounts.workspaceId, n: count() })
+          .from(schema.instagramAccounts)
+          .groupBy(schema.instagramAccounts.workspaceId),
+        db
+          .select({ workspaceId: schema.whatsappAccounts.workspaceId, n: count() })
+          .from(schema.whatsappAccounts)
+          .groupBy(schema.whatsappAccounts.workspaceId),
+        db
+          .select({ workspaceId: schema.bitrix24Connections.workspaceId })
+          .from(schema.bitrix24Connections),
+        db
+          .select({ workspaceId: schema.amocrmConnections.workspaceId })
+          .from(schema.amocrmConnections),
+        db
+          .select({
+            workspaceId: schema.usageEvents.workspaceId,
+            n: sql<number>`coalesce(sum(${schema.usageEvents.qty}), 0)::int`,
+          })
+          .from(schema.usageEvents)
+          .where(gte(schema.usageEvents.createdAt, monthStart))
+          .groupBy(schema.usageEvents.workspaceId),
       ])
 
-      const agentBy = new Map(agentCounts.map((r) => [r.workspaceId, r.n]))
-      const convBy = new Map(convCounts.map((r) => [r.workspaceId, r.n]))
+      const by = <T extends { workspaceId: string }>(list: T[], pick: (r: T) => number) =>
+        new Map(list.map((r) => [r.workspaceId, pick(r)]))
+      const agentBy = by(agentCounts, (r) => r.n)
+      const convBy = by(convCounts, (r) => r.n)
+      const kbBy = by(kbCounts, (r) => r.n)
+      const tgBy = by(tgCounts, (r) => r.n)
+      const igBy = by(igCounts, (r) => r.n)
+      const waBy = by(waCounts, (r) => r.n)
+      const usageBy = by(usage, (r) => r.n)
+      const b24Set = new Set(b24.map((r) => r.workspaceId))
+      const amoSet = new Set(amo.map((r) => r.workspaceId))
 
       return rows.map((w) => ({
         ...w,
         agents: agentBy.get(w.id) ?? 0,
         conversations: convBy.get(w.id) ?? 0,
+        knowledgeSources: kbBy.get(w.id) ?? 0,
+        usedMessages: usageBy.get(w.id) ?? 0,
+        // 0 = безлимит (enterprise) — как в quota-сервисе.
+        messageQuota: getPlan(w.plan)?.messageQuota ?? 0,
+        channels: {
+          telegram: (tgBy.get(w.id) ?? 0) > 0,
+          instagram: (igBy.get(w.id) ?? 0) > 0,
+          whatsapp: (waBy.get(w.id) ?? 0) > 0,
+          bitrix24: b24Set.has(w.id),
+          amocrm: amoSet.has(w.id),
+        },
       }))
+    },
+    { auth: true },
+  )
+
+  /** Recent payments across every workspace. Admin only. */
+  .get(
+    "/payments",
+    async ({ user, set }) => {
+      if (!isAdminEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      const rows = await db
+        .select({
+          id: schema.payments.id,
+          provider: schema.payments.provider,
+          amount: schema.payments.amount,
+          status: schema.payments.status,
+          createdAt: schema.payments.createdAt,
+          workspaceName: schema.workspaces.name,
+          ownerEmail: schema.user.email,
+        })
+        .from(schema.payments)
+        .leftJoin(schema.workspaces, eq(schema.payments.workspaceId, schema.workspaces.id))
+        .leftJoin(schema.user, eq(schema.workspaces.ownerId, schema.user.id))
+        .orderBy(desc(schema.payments.createdAt))
+        .limit(20)
+      return rows
     },
     { auth: true },
   )

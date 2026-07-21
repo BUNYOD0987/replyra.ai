@@ -882,7 +882,20 @@
     "healthDesc": "Navbatlar, ishchilar, xatolar",
     "openQueues": "Navbatlarni ochish",
     "empty": "Hozircha mijozlar yoʻq",
-    "noAccess": "Faqat administratorlar uchun"
+    "noAccess": "Faqat administratorlar uchun",
+    "channels": "Kanallar",
+    "kb": "Bilimlar",
+    "usage": "Xabarlar",
+    "paymentsTitle": "To'lovlar",
+    "paymentsEmpty": "Hozircha to'lovlar yo'q — mijozlar tariflarni to'lay boshlaganda paydo bo'ladi",
+    "provider": "Provayder",
+    "amount": "Summa, so'm",
+    "payStatusCol": "Holat",
+    "payStatus": {
+      "performed": "To'langan",
+      "created": "Yaratilgan",
+      "cancelled": "Bekor qilingan"
+    }
   },
   "conversationsB": {
     "title": "Suhbatlar",
