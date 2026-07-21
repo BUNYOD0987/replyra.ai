@@ -63,6 +63,7 @@ export function initNight(
     uz: {
       "Ташкент. Рабочий день закончился…": "Toshkent. Ish kuni tugadi…",
       Войти: "Kirish",
+      "Панель управления": "Boshqaruv paneli",
       Демо: "Demo",
       Отрасли: "Sohalar",
       Цены: "Narxlar",
@@ -256,6 +257,7 @@ export function initNight(
     en: {
       "Ташкент. Рабочий день закончился…": "Tashkent. The workday is over…",
       Войти: "Log in",
+      "Панель управления": "Dashboard",
       Демо: "Demo",
       Отрасли: "Industries",
       Цены: "Pricing",
@@ -644,6 +646,34 @@ export function initNight(
     if (sessionStorage.rplLang) startLang = sessionStorage.rplLang
   } catch (e) {}
   if (startLang && startLang !== "ru") applyLang(startLang, true)
+
+  /* ---- «Войти» → «Панель управления», когда сессия уже живая ----
+   * Кука HttpOnly, из JS её не видно — спрашиваем get-session у API (в проде
+   * это same-origin через /backend-прокси, куки уходят сами). API молчит или
+   * сессии нет — кнопка остаётся «Войти», ничего не мигает и не ломается. */
+  var navLogin = root.querySelector(".nav-login")
+  if (navLogin) {
+    fetch(((opts && opts.apiUrl) || "") + "/api/auth/get-session", { credentials: "include" })
+      .then(function (r) {
+        return r.ok ? r.json() : null
+      })
+      .then(function (s) {
+        if (disposed || !s || !s.user) return
+        var nd = navLogin.firstChild
+        if (nd && nd.nodeType === 3) {
+          // __ru — «исходник» узла для словаря applyLang: меняем его, и
+          // переключатель языков переводит уже новую надпись.
+          nd.__ru = "Панель управления"
+          nd.nodeValue = nd.__ru
+        }
+        navLogin.setAttribute(
+          "href",
+          (navLogin.getAttribute("href") || "").replace(/\/login$/, "/app/dashboard"),
+        )
+        if (LANG !== "ru") applyLang(LANG, true)
+      })
+      .catch(function () {})
+  }
 
   /* ---- пословная разметка на месте: текст живёт в HTML, спаны — прогрессивное улучшение ---- */
   function wrapWords(root, cls, onSpan) {
