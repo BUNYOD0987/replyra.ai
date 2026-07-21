@@ -2,5 +2,14 @@
 # DNS-запись api.replyra.ai уже указывает на IP сервера к моменту старта,
 # иначе ACME-челлендж не пройдёт (Caddy будет ретраить сам).
 api.replyra.ai {
+	# Та же пассивная броня, что у веба (next.config.ts): API отдаёт JSON и
+	# никогда не должен рендериться во фрейме или угадываться по MIME.
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
 	reverse_proxy api:3002
 }
