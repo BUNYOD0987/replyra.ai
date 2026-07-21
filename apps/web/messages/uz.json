@@ -256,7 +256,11 @@
       "toneNeutral": "Neytral",
       "prompt": "Tizim prompti",
       "promptPlaceholder": "Sen — sotuv bo'yicha yordamchisan…",
-      "temperature": "Ijodiyolik (harorat)"
+      "temperature": "Javob uslubi",
+      "promptHint": "Agentga oddiy so'zlar bilan tushuntiring: u kim, biznes nima bilan shug'ullanadi, nimani va'da qilish mumkin, mijozni qayerga yo'naltirish kerak. Tayyor shablondan boshlab, o'zingizga moslang:",
+      "tempHint": "Chapga — faqat bilimlar bazasidagi faktlar asosida javob beradi. O'ngga — iliqroq va erkinroq.",
+      "tempPrecise": "Faktlar bo'yicha",
+      "tempCreative": "Jonli va iliq"
     },
     "empty": "Hali agentlar yo'q. Birinchisini quring!",
     "create": "Agentni yaratish",
@@ -269,7 +273,21 @@
     "confirmDelete": "Agentni o'chirish?",
     "pause": "To'xtatib turish",
     "activate": "Faollashtirish",
-    "confirmDeleteDesc": "«{name}» sozlamalari bilan birga o'chiriladi. Bu amalni bekor qilib bo'lmaydi."
+    "confirmDeleteDesc": "«{name}» sozlamalari bilan birga o'chiriladi. Bu amalni bekor qilib bo'lmaydi.",
+    "templates": {
+      "shop": {
+        "label": "Do'kon",
+        "text": "Sen — «NOMI» do'konining maslahatchisisan. Mijoz tilida qisqa va aniq javob ber. Narx, mavjudlik, yetkazib berish va qaytarish shartlarini faqat bilimlar bazasidan ol — hech narsa o'ylab topma. Bazada javob bo'lmasa, buni ochiq ayt va menejer bilan bog'lanishni taklif qil: +998 __ ___-__-__. Maqsad — mijozga tovar tanlashda yordam berish va buyurtmagacha olib borish."
+      },
+      "food": {
+        "label": "Kafe va yetkazib berish",
+        "text": "Sen — «NOMI» kafesining administratorisan. Mehmon tilida iliq va qisqa javob ber. Menyu, narxlar, ish vaqti va yetkazib berishni faqat bilimlar bazasidan ol. Taom tanlashga yordam ber va stol bronini qabul qil: sana, vaqt va mehmonlar sonini aniqlashtir, keyin tasdiqlash uchun telefon ber: +998 __ ___-__-__. Bazada javob bo'lmasa — ochiq ayt va qo'ng'iroq qilishni taklif qil."
+      },
+      "services": {
+        "label": "Xizmatlar va yozilish",
+        "text": "Sen — «NOMI» kompaniyasining administratorisan (xizmatlar). Mijoz tilida muloyim javob ber. Xizmatlar, narxlar va muddatlarni faqat bilimlar bazasidan ol, ortiqcha va'da berma. Xizmat tanlashga yordam ber va mijozni yozib ol: ism, qulay sana va vaqtni so'ra, keyin yozuvni tasdiqla va telefon ber: +998 __ ___-__-__. Savol bazadan tashqarida bo'lsa — administrator bilan bog'lanishni taklif qil."
+      }
+    }
   },
   "promptStudio": {
     "title": "Prompt Studio",

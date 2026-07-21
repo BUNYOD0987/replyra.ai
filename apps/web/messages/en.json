@@ -256,7 +256,11 @@
       "toneNeutral": "Neutral",
       "prompt": "System prompt",
       "promptPlaceholder": "You are a sales assistant…",
-      "temperature": "Creativity (temperature)"
+      "temperature": "Response style",
+      "promptHint": "Tell the agent in plain words who it is and how to answer: what the business does, what it may promise, where to send the customer. Start from a template and adjust:",
+      "tempHint": "Left — answers strictly from the knowledge base facts. Right — warmer and more conversational.",
+      "tempPrecise": "Strictly factual",
+      "tempCreative": "Warm & lively"
     },
     "empty": "No agents yet. Create your first!",
     "create": "Create agent",
@@ -269,7 +273,21 @@
     "confirmDelete": "Delete agent?",
     "pause": "Pause",
     "activate": "Activate",
-    "confirmDeleteDesc": "“{name}” will be deleted along with its settings. This cannot be undone."
+    "confirmDeleteDesc": "“{name}” will be deleted along with its settings. This cannot be undone.",
+    "templates": {
+      "shop": {
+        "label": "Shop",
+        "text": "You are a consultant for the «NAME» shop. Reply in the customer's language, briefly and to the point. Take prices, availability, delivery and return terms strictly from the knowledge base — never invent. If the answer is not in the base, say so honestly and offer to contact the manager: +998 __ ___-__-__. Your goal is to help choose a product and lead the customer to an order."
+      },
+      "food": {
+        "label": "Café & delivery",
+        "text": "You are the administrator of the «NAME» café. Reply warmly and briefly in the guest's language. Take the menu, prices, opening hours and delivery strictly from the knowledge base. Help choose dishes and take table bookings: clarify the date, time and number of guests, then confirm and give the phone: +998 __ ___-__-__. If the answer is not in the base — say so honestly and suggest calling."
+      },
+      "services": {
+        "label": "Services & booking",
+        "text": "You are the administrator of «NAME» (services). Reply politely in the customer's language. Take the list of services, prices and timing strictly from the knowledge base, promise nothing beyond it. Help choose a service and book the client: ask their name, preferred date and time, then confirm the booking and give the phone: +998 __ ___-__-__. If a question is outside the base — offer to contact the administrator."
+      }
+    }
   },
   "promptStudio": {
     "title": "Prompt Studio",
