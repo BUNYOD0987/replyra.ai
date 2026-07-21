@@ -218,7 +218,11 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-body);
-  overflow-x: hidden;
+  /* clip, не hidden: hidden на body делает его скролл-контейнером и молча
+     убивает position: sticky у всех потомков — прибитые сцены ночного
+     лендинга (герой, тезис, смена) переставали липнуть. clip обрезает так же,
+     но скролл-контейнер не создаёт. */
+  overflow-x: clip;
 }
 
 ::selection {
