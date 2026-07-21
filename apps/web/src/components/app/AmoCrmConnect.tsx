@@ -27,6 +27,7 @@ const ERROR_KEY: Record<string, string> = {
   account_not_found: "errAccount",
   unreachable: "errUnreachable",
   connect_failed: "errGeneric",
+  other_crm_connected: "errOtherCrm",
 }
 
 export default function AmoCrmConnect() {

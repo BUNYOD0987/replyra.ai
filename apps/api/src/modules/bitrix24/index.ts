@@ -1,4 +1,7 @@
 import { Elysia, t } from "elysia"
+import { clampLimit } from "../../lib/query"
+import { getAgent } from "../../services/agents"
+import { getConnection as getAmoConnection } from "../../services/amocrm"
 import {
   Bitrix24Error,
   connectPortal,
@@ -44,6 +47,18 @@ export const bitrix24Module = new Elysia({
     "/connection",
     async ({ user, body, set }) => {
       const ws = await requireUserWorkspace(user.id)
+      // One CRM per workspace — mirror of the check in the amoCRM module:
+      // lead sync sends everything to whichever CRM wins, the other would
+      // stay "active" and empty forever.
+      if (await getAmoConnection(ws.id)) {
+        set.status = 409
+        return { error: "other_crm_connected" }
+      }
+      // The agent reference must belong to this workspace, not just exist.
+      if (body.agentId && !(await getAgent(ws.id, body.agentId))) {
+        set.status = 404
+        return { error: "agent_not_found" }
+      }
       try {
         const conn = await connectPortal(ws.id, body.agentId ?? null, body.webhookUrl)
         set.status = 201
@@ -90,7 +105,7 @@ export const bitrix24Module = new Elysia({
         return { error: "no_bitrix24_connection" }
       }
       try {
-        const leads = await listLeads(webhookUrl, Number(query.limit ?? 50))
+        const leads = await listLeads(webhookUrl, clampLimit(query.limit, 50, 200))
         return { leads }
       } catch (e) {
         set.status = 502

@@ -25,8 +25,9 @@ export async function syncLeadIfNew(
     source: conversation.channel,
   }
 
-  // Whichever CRM the workspace connected. Bitrix24 is checked first only
-  // because it came first; the UI cannot produce a workspace with both.
+  // Whichever CRM the workspace connected. Both connection endpoints refuse
+  // a second CRM with 409 other_crm_connected, so at most one row exists;
+  // Bitrix24 first only because it came first.
   const [b24] = await db
     .select()
     .from(schema.bitrix24Connections)

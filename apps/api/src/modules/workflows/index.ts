@@ -1,5 +1,6 @@
 import { parseWorkflowGraph } from "@replyra/shared"
 import { Elysia, t } from "elysia"
+import { clampLimit } from "../../lib/query"
 import { getAgent } from "../../services/agents"
 import { getRunWithSteps, getWorkflow, listRuns, saveWorkflow } from "../../services/workflows"
 import { requireUserWorkspace } from "../../services/workspace"
@@ -66,7 +67,7 @@ export const workflowsModule = new Elysia({ prefix: "/workflows", tags: ["workfl
     "/runs",
     async ({ user, query }) => {
       const ws = await requireUserWorkspace(user.id)
-      const runs = await listRuns(ws.id, query.agentId, Number(query.limit ?? 20))
+      const runs = await listRuns(ws.id, query.agentId, clampLimit(query.limit, 20, 100))
       return { runs }
     },
     {

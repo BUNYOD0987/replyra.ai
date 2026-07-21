@@ -775,7 +775,8 @@
       "submit": "Ulash",
       "empty": "Bitrix24 ulanmagan.",
       "err": "Ulab bo'lmadi. Kiruvchi webhook manzilini tekshiring.",
-      "remove": "O'chirish"
+      "remove": "O'chirish",
+      "errOtherCrm": "amoCRM allaqachon ulangan — har bir workspace uchun bitta CRM. Bitrix24 ulash uchun uni uzing."
     },
     "telegramAccount": {
       "title": "Shaxsiy Telegram akkaunt",
@@ -835,7 +836,8 @@
       "errSubscription": "amoCRM obunasi tugagan — u yangilanmaguncha API yopiq.",
       "errUnreachable": "amoCRM javob bermayapti. Bir daqiqadan so'ng qayta urinib ko'ring.",
       "errGeneric": "Ulab bo'lmadi. Manzil va tokenni tekshiring.",
-      "errDelete": "O'chirib bo'lmadi. Qayta urinib ko'ring."
+      "errDelete": "O'chirib bo'lmadi. Qayta urinib ko'ring.",
+      "errOtherCrm": "Bitrix24 allaqachon ulangan — har bir workspace uchun bitta CRM. amoCRM ulash uchun uni uzing."
     }
   },
   "adminB": {
