@@ -1,6 +1,7 @@
 import ServiceWorker from "@/components/ServiceWorker"
 import ThemeProvider from "@/components/layout/ThemeProvider"
 import { routing } from "@/i18n/routing"
+import { SITE_URL } from "@/lib/seo"
 import type { Metadata, Viewport } from "next"
 import { NextIntlClientProvider, hasLocale } from "next-intl"
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server"
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: "meta" })
   return {
-    metadataBase: new URL("https://replyra.ai"),
+    metadataBase: new URL(SITE_URL),
     title: { default: t("title"), template: "%s · Replyra.AI" },
     description: t("description"),
     // iOS ignores the web manifest entirely: "Add to Home Screen" reads these

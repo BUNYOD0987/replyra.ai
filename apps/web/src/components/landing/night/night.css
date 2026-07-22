@@ -356,6 +356,80 @@ p {
     display: flex;
   }
 }
+/* Бургер: до 900px ссылки шапки живут в выпадающем меню — иначе с телефона
+   до «Цены» и «FAQ» можно добраться только докрутив всю страницу до подвала. */
+.nav-burger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.nav-burger span {
+  display: block;
+  width: 20px;
+  height: 1.8px;
+  border-radius: 2px;
+  background: var(--ink);
+  transition: transform 0.3s var(--ease), opacity 0.25s;
+}
+.nav.menu-open .nav-burger span:nth-child(1) {
+  transform: translateY(6.8px) rotate(45deg);
+}
+.nav.menu-open .nav-burger span:nth-child(2) {
+  opacity: 0;
+}
+.nav.menu-open .nav-burger span:nth-child(3) {
+  transform: translateY(-6.8px) rotate(-45deg);
+}
+@media (max-width: 899.98px) {
+  .nav-burger {
+    display: inline-flex;
+  }
+  .nav.menu-open {
+    background: rgba(9, 14, 26, 0.96);
+  }
+  .nav.menu-open .nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: absolute;
+    top: 66px;
+    left: 0;
+    right: 0;
+    padding: 4px 24px 12px;
+    background: rgba(9, 14, 26, 0.96);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--panel-line);
+  }
+  .nav.menu-open .nav-links a {
+    padding: 13px 0;
+    font-size: 1.02rem;
+    border-bottom: 1px solid rgba(233, 238, 248, 0.07);
+  }
+  .nav.menu-open .nav-links a:last-child {
+    border-bottom: 0;
+  }
+  .nav.menu-open .nav-links a::after {
+    content: none;
+  }
+}
+/* Якорные секции не ныряют заголовком под фиксированную шапку */
+#demo,
+#gallery,
+#product,
+#pricing,
+#faq {
+  scroll-margin-top: 76px;
+}
 .nav-links a {
   text-decoration: none;
   color: var(--muted);
@@ -430,7 +504,7 @@ p {
   position: absolute;
   inset: -5%;
   z-index: -1;
-  background: url(/landing/night/hero.jpg) center 38% / cover no-repeat;
+  background: url(/landing/night/hero.webp) center 38% / cover no-repeat;
   will-change: transform;
 }
 .window-glow {
@@ -2621,7 +2695,7 @@ html[lang="en"] .qa-inner p::before {
   position: absolute;
   inset: -6%;
   z-index: -1;
-  background: url(/landing/night/dawn.jpg) center / cover no-repeat;
+  background: url(/landing/night/dawn.webp) center / cover no-repeat;
   will-change: transform, filter;
 }
 .dawn-scrim {

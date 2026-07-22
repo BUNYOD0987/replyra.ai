@@ -1183,6 +1183,33 @@ export function initNight(
     { passive: true },
   )
 
+  /* ---- бургер: до 900px ссылки шапки живут в выпадающем меню ----
+   * До него «Цены» и «FAQ» с телефона были достижимы только через подвал.
+   * Врезка ДО раннего выхода reduced-motion — меню нужно и без анимаций. */
+  var burgerBtn = document.getElementById("navBurger")
+  var navLinksEl = document.getElementById("navLinks")
+  if (burgerBtn && navLinksEl) {
+    var BURGER_LABEL = { ru: "Меню", uz: "Menyu", en: "Menu" }
+    var closeNavMenu = function () {
+      navEl.classList.remove("menu-open")
+      burgerBtn.setAttribute("aria-expanded", "false")
+    }
+    burgerBtn.addEventListener("click", function () {
+      var open = !navEl.classList.contains("menu-open")
+      navEl.classList.toggle("menu-open", open)
+      burgerBtn.setAttribute("aria-expanded", open ? "true" : "false")
+      burgerBtn.setAttribute("aria-label", BURGER_LABEL[LANG] || BURGER_LABEL.ru)
+    })
+    // тап по ссылке закрывает меню (якорная прокрутка остаётся нативной)
+    navLinksEl.addEventListener("click", function (e) {
+      if (e.target && e.target.closest && e.target.closest("a")) closeNavMenu()
+    })
+    winOn("keydown", function (e) {
+      if (e.key === "Escape") closeNavMenu()
+    })
+    disposers.push(closeNavMenu)
+  }
+
   // повторный визит в этой сессии — без занавеса
   try {
     if (sessionStorage.rplSeen) {

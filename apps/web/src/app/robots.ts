@@ -1,4 +1,5 @@
 import { routing } from "@/i18n/routing"
+import { SITE_URL } from "@/lib/seo"
 import type { MetadataRoute } from "next"
 
 const APP_PATHS = routing.locales.map((l) => `/${l}/app/`)
@@ -28,6 +29,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: APP_PATHS,
       })),
     ],
-    sitemap: "https://replyra.ai/sitemap.xml",
+    sitemap: `${SITE_URL}/sitemap.xml`,
   }
 }

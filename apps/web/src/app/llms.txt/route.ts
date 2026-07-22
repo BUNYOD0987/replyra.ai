@@ -1,6 +1,9 @@
 import { CONTACTS } from "@/lib/contacts"
+import { SITE_URL } from "@/lib/seo"
 
 export const dynamic = "force-static"
+
+const pages = (path: string) => ["uz", "ru", "en"].map((l) => `${SITE_URL}/${l}${path}`).join(" | ")
 
 // Цены и факты синхронизированы с messages pricing.* — при изменении обновить вручную.
 const BODY = `# Replyra.AI
@@ -17,12 +20,12 @@ const BODY = `# Replyra.AI
 
 ## Pages
 
-- Home: https://replyra.ai/uz | https://replyra.ai/ru | https://replyra.ai/en
-- About: https://replyra.ai/uz/about | https://replyra.ai/ru/about | https://replyra.ai/en/about
-- Contacts: https://replyra.ai/uz/contacts | https://replyra.ai/ru/contacts | https://replyra.ai/en/contacts
-- Blog: https://replyra.ai/uz/blog | https://replyra.ai/ru/blog | https://replyra.ai/en/blog
-- Privacy: https://replyra.ai/uz/privacy | https://replyra.ai/ru/privacy | https://replyra.ai/en/privacy
-- Terms: https://replyra.ai/uz/terms | https://replyra.ai/ru/terms | https://replyra.ai/en/terms
+- Home: ${pages("")}
+- About: ${pages("/about")}
+- Contacts: ${pages("/contacts")}
+- Blog: ${pages("/blog")}
+- Privacy: ${pages("/privacy")}
+- Terms: ${pages("/terms")}
 
 ## Contact
 
