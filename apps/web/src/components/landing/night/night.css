@@ -608,7 +608,8 @@ p {
 .hero-clock span {
   font-size: 0.85rem;
   color: var(--ink);
-  opacity: 0.85;
+  /* 0.85 → 0.95: на светлой каменной кладке героя подпись была на грани AA */
+  opacity: 0.95;
 }
 h1 {
   font-family: var(--display);
@@ -761,6 +762,22 @@ h1 .w {
   align-items: center;
   gap: 10px;
   opacity: 0.9;
+}
+/* Тихий шорткат для нетерпеливых: цены — в один клик с первого экрана,
+   не дожидаясь ночной истории. Дублирует «Пропустить ночь» из середины. */
+.hero-skip {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(246, 183, 92, 0.35);
+  padding-bottom: 2px;
+  transition: color 0.25s, border-color 0.25s;
+}
+.hero-skip:hover {
+  color: var(--gold);
+  border-color: var(--gold);
 }
 .scroll-cue i {
   display: inline-block;
@@ -2727,6 +2744,18 @@ html[lang="en"] .qa-inner p::before {
 .dawn-content {
   position: relative;
   z-index: 1;
+}
+/* На ярком рассветном фото полупрозрачная ghost-кнопка засвечивалась —
+   даём ей плотную тёмную подложку, сохраняя градиентную рамку системы. */
+.dawn .btn-ghost {
+  background: linear-gradient(rgba(13, 20, 36, 0.82), rgba(13, 20, 36, 0.82)) padding-box,
+    linear-gradient(
+      140deg,
+      rgba(246, 183, 92, 0.65),
+      rgba(233, 238, 248, 0.18) 45%,
+      rgba(246, 183, 92, 0.35)
+    )
+    border-box;
 }
 .dawn h2 {
   font-family: var(--display);
