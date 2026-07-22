@@ -507,7 +507,10 @@
     "unlimited": "Cheksiz",
     "messagesUnit": "xabar/oy",
     "free": "Bepul",
-    "payNote": "To‘lov Payme yoki Click orqali. Test rejimi — real to‘lov amalga oshmaydi."
+    "payNote": "To‘lov Payme yoki Click orqali. Test rejimi — real to‘lov amalga oshmaydi.",
+    "byQuote": "Kelishamiz",
+    "customTerms": "Shartlar — individual",
+    "contactUs": "Loyihani muhokama qilish"
   },
   "settingsB": {
     "title": "Sozlamalar",

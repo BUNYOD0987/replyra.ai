@@ -119,6 +119,10 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
         {plans.map((plan) => {
           const isCurrent = sub?.plan === plan.id
           const paid = plan.priceUZS > 0
+          // Enterprise — «по договорённости»: priceUZS: 0 в plans.ts значил
+          // «цена по запросу», а карточка показывала «0 сум/мес» с безлимитом,
+          // будто самый дорогой тариф — бесплатный.
+          const byQuote = plan.id === "enterprise"
           return (
             <div
               key={plan.id}
@@ -128,13 +132,17 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
             >
               <div className="text-xl font-semibold text-foreground">{plan.name[locale]}</div>
               <div className="mt-2 text-2xl font-bold text-foreground">
-                {plan.priceUZS === 0 ? "0" : fmt(plan.priceUZS)}
-                <span className="text-sm text-muted-foreground font-normal"> {t("perMonth")}</span>
+                {byQuote ? t("byQuote") : plan.priceUZS === 0 ? "0" : fmt(plan.priceUZS)}
+                {!byQuote && (
+                  <span className="text-sm text-muted-foreground font-normal"> {t("perMonth")}</span>
+                )}
               </div>
               <div className="text-xs text-muted-foreground mt-1">
-                {plan.messageQuota === 0
-                  ? t("unlimited")
-                  : `${fmt(plan.messageQuota)} ${t("messagesUnit")}`}
+                {byQuote
+                  ? t("customTerms")
+                  : plan.messageQuota === 0
+                    ? t("unlimited")
+                    : `${fmt(plan.messageQuota)} ${t("messagesUnit")}`}
               </div>
               <div className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2 py-1 text-[11px] font-medium text-primary">
                 <Sparkles className="h-3 w-3" /> {plan.modelLabel}
@@ -153,6 +161,13 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                 <div className="mt-5 text-center text-sm text-muted-foreground py-2.5">
                   {t("currentPlan")}
                 </div>
+              ) : byQuote ? (
+                <a
+                  href="mailto:hello@replyra.ai"
+                  className="mt-5 rounded-lg border border-primary/50 px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary/10 text-center"
+                >
+                  {t("contactUs")}
+                </a>
               ) : paid ? (
                 <div className="mt-5 grid grid-cols-2 gap-2">
                   {(["payme", "click"] as const).map((prov) => (

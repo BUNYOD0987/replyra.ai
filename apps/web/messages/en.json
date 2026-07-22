@@ -507,7 +507,10 @@
     "unlimited": "Unlimited",
     "messagesUnit": "messages/mo",
     "free": "Free",
-    "payNote": "Payment via Payme or Click. Test mode — no real charge is made."
+    "payNote": "Payment via Payme or Click. Test mode — no real charge is made.",
+    "byQuote": "Custom",
+    "customTerms": "Individual terms",
+    "contactUs": "Discuss your project"
   },
   "settingsB": {
     "title": "Settings",
