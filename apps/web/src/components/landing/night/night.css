@@ -389,6 +389,19 @@ p {
 .nav.menu-open .nav-burger span:nth-child(3) {
   transform: translateY(-6.8px) rotate(-45deg);
 }
+/* «Войти» в списке меню — только для мобильного выпадающего меню */
+@media (min-width: 900px) {
+  .menu-login {
+    display: none;
+  }
+}
+/* На узких экранах «Войти» из шапки переезжает в бургер-меню:
+   лого + язык + Войти + CTA + бургер в 390px не помещались. */
+@media (max-width: 599.98px) {
+  .nav-login {
+    display: none;
+  }
+}
 @media (max-width: 899.98px) {
   .nav-burger {
     display: inline-flex;

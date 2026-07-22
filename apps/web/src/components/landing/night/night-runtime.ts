@@ -651,25 +651,28 @@ export function initNight(
    * Кука HttpOnly, из JS её не видно — спрашиваем get-session у API (в проде
    * это same-origin через /backend-прокси, куки уходят сами). API молчит или
    * сессии нет — кнопка остаётся «Войти», ничего не мигает и не ломается. */
-  var navLogin = root.querySelector(".nav-login")
-  if (navLogin) {
+  // .menu-login — тот же «Войти» внутри бургер-меню на узких экранах.
+  var loginLinks = Array.prototype.slice.call(root.querySelectorAll(".nav-login, .menu-login"))
+  if (loginLinks.length) {
     fetch(((opts && opts.apiUrl) || "") + "/api/auth/get-session", { credentials: "include" })
       .then(function (r) {
         return r.ok ? r.json() : null
       })
       .then(function (s) {
         if (disposed || !s || !s.user) return
-        var nd = navLogin.firstChild
-        if (nd && nd.nodeType === 3) {
-          // __ru — «исходник» узла для словаря applyLang: меняем его, и
-          // переключатель языков переводит уже новую надпись.
-          nd.__ru = "Панель управления"
-          nd.nodeValue = nd.__ru
-        }
-        navLogin.setAttribute(
-          "href",
-          (navLogin.getAttribute("href") || "").replace(/\/login$/, "/app/dashboard"),
-        )
+        loginLinks.forEach(function (navLogin) {
+          var nd = navLogin.firstChild
+          if (nd && nd.nodeType === 3) {
+            // __ru — «исходник» узла для словаря applyLang: меняем его, и
+            // переключатель языков переводит уже новую надпись.
+            nd.__ru = "Панель управления"
+            nd.nodeValue = nd.__ru
+          }
+          navLogin.setAttribute(
+            "href",
+            (navLogin.getAttribute("href") || "").replace(/\/login$/, "/app/dashboard"),
+          )
+        })
         if (LANG !== "ru") applyLang(LANG, true)
       })
       .catch(function () {})
