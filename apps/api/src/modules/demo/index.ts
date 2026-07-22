@@ -3,6 +3,7 @@ import { db, schema } from "@replyra/db"
 import { inArray } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { createDailyLimiter } from "../../lib/daily-limiter"
+import { DEMO_QUESTIONS, buildDemoSystemPrompt } from "./prompt"
 
 /**
  * Public, unauthenticated RAG demo for the landing hero: "ask the agent a
@@ -18,15 +19,6 @@ import { createDailyLimiter } from "../../lib/daily-limiter"
  * Requires DEMO_WORKSPACE_ID (seeded by scripts/seed-demo.ts). Without it the
  * endpoint reports the demo as disabled instead of failing requests.
  */
-
-/** Question ids are stable API surface for the landing; texts are the actual
- * queries — deliberately mixed UZ/RU/EN to demo the multilingual moat. */
-const QUESTIONS: Record<string, string> = {
-  hours: "Ish vaqtingiz qanday? Yakshanba kuni ishlaysizmi?",
-  delivery: "Сколько стоит доставка по Ташкенту и как быстро привезёте?",
-  price: "Sizda eng arzon ko‘ylak qancha turadi?",
-  returns: "Можно ли вернуть или обменять товар, если не подойдёт?",
-}
 
 const limiter = createDailyLimiter({ perKey: 10, global: 200 })
 const cache = new Map<string, { text: string; sources: string[]; at: number }>()
@@ -64,7 +56,7 @@ export const demoModule = new Elysia({ prefix: "/demo" })
     "/questions",
     () => ({
       enabled: Boolean(process.env.DEMO_WORKSPACE_ID),
-      questions: Object.entries(QUESTIONS).map(([id, text]) => ({ id, text })),
+      questions: Object.entries(DEMO_QUESTIONS).map(([id, q]) => ({ id, text: q.text })),
     }),
     { detail: { summary: "Landing demo: available questions", tags: ["demo"] } },
   )
@@ -77,7 +69,7 @@ export const demoModule = new Elysia({ prefix: "/demo" })
         return { error: "demo_disabled" as const }
       }
 
-      const question = QUESTIONS[body.q]
+      const question = DEMO_QUESTIONS[body.q]
       if (!question) {
         set.status = 400
         return { error: "unknown_question" as const }
@@ -99,7 +91,7 @@ export const demoModule = new Elysia({ prefix: "/demo" })
         return { error: "demo_busy" as const }
       }
 
-      const chunks = await retrieveChunks({ workspaceId, query: question, topK: 4 })
+      const chunks = await retrieveChunks({ workspaceId, query: question.text, topK: 4 })
       if (chunks.length === 0) {
         set.status = 503
         return { error: "demo_empty" as const }
@@ -113,11 +105,8 @@ export const demoModule = new Elysia({ prefix: "/demo" })
       const sources = sourceRows.map((s) => s.name)
 
       const text = await generateGroundedAnswer({
-        system: `Ты — Replyra, агент магазина «Barakat» в Ташкенте. Отвечай на языке вопроса (узбекский — латиницей). Отвечай ТОЛЬКО по контексту ниже, коротко, 1–3 предложения, дружелюбно и без выдумок. Если в контексте нет ответа — скажи, что уточнишь у менеджера.
-
-КОНТЕКСТ:
-${chunks.map((c) => c.content).join("\n---\n")}`,
-        prompt: question,
+        system: buildDemoSystemPrompt(question.lang, chunks.map((c) => c.content).join("\n---\n")),
+        prompt: question.text,
         maxOutputTokens: 220,
       })
 
