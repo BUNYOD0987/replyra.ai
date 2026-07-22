@@ -1,4 +1,4 @@
-import { buildAgent } from "@replyra/ai"
+import { buildAgent, defaultAgentSystemPrompt } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import { and, asc, eq } from "drizzle-orm"
 import { Elysia, t } from "elysia"
@@ -185,7 +185,11 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
         model,
         systemPrompt:
           agent.systemPrompt ??
-          `Siz "${agent.name}" — mijozlarga yordam beruvchi AI-agentsiz. Faqat bilimlar bazasidagi ma'lumotga tayaning.`,
+          defaultAgentSystemPrompt({
+            name: agent.name,
+            language: agent.language,
+            extraRules: "Faqat bilimlar bazasidagi ma'lumotga tayaning.",
+          }),
         temperature: agent.temperature / 100,
         workspaceId: w.workspaceId,
         agentId: w.agentId,

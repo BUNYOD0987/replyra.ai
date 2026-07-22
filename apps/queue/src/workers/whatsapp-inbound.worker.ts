@@ -1,4 +1,4 @@
-import { generateAgentReply } from "@replyra/ai"
+import { defaultAgentSystemPrompt, generateAgentReply } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import {
   QUEUE,
@@ -89,7 +89,7 @@ export async function processWhatsappInbound(job: Job): Promise<{ ok: true }> {
       model: await getWorkspaceModel(d.workspaceId),
       systemPrompt:
         agent.systemPrompt ??
-        `Siz "${agent.name}" — mijozlarga yordam beruvchi AI-agentsiz. O'zbek tilida javob bering.`,
+        defaultAgentSystemPrompt({ name: agent.name, language: agent.language }),
       temperature: agent.temperature / 100,
       workspaceId: d.workspaceId,
       agentId: d.agentId,
