@@ -144,7 +144,7 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
       model,
       systemPrompt:
         agent.systemPrompt ??
-        defaultAgentSystemPrompt({ name: agent.name, language: agent.language }),
+        defaultAgentSystemPrompt({ name: agent.name, language: agent.language, customerMessage: d.text }),
       temperature: agent.temperature / 100,
       workspaceId: d.workspaceId,
       agentId: d.agentId,

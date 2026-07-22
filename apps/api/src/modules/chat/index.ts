@@ -12,8 +12,8 @@ import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
 
 /** Fallback Uzbek system prompt when an agent has none configured. */
-function defaultPrompt(agent: Agent): string {
-  return defaultAgentSystemPrompt({ name: agent.name, language: agent.language })
+function defaultPrompt(agent: Agent, customerMessage?: string): string {
+  return defaultAgentSystemPrompt({ name: agent.name, language: agent.language, customerMessage })
 }
 
 export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(authPlugin).post(
@@ -68,7 +68,7 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(au
         // Model follows the workspace PLAN (quota.planId), not the agent's
         // stored choice — higher plan, more capable model.
         model: getPlanModel(quota.planId),
-        systemPrompt: agent.systemPrompt ?? defaultPrompt(agent),
+        systemPrompt: agent.systemPrompt ?? defaultPrompt(agent, firstText),
         temperature: agent.temperature / 100, // DB stores 0..100
         workspaceId: ws.id,
         agentId: agent.id,

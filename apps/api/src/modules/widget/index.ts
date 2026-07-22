@@ -189,6 +189,7 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
             name: agent.name,
             language: agent.language,
             extraRules: "Faqat bilimlar bazasidagi ma'lumotga tayaning.",
+            customerMessage: text,
           }),
         temperature: agent.temperature / 100,
         workspaceId: w.workspaceId,

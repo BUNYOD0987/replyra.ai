@@ -1,5 +1,33 @@
 import { describe, expect, test } from "bun:test"
-import { defaultAgentSystemPrompt } from "@replyra/ai"
+import { defaultAgentSystemPrompt, detectReplyLanguage } from "@replyra/ai"
+
+/**
+ * Мягкой инструкции «отвечай на языке клиента» Flash-Lite не хватает: промпт
+ * сам на узбекском и перетягивает ответ (проверено на проде: чистый русский
+ * вопрос → узбекский ответ даже с инструкцией). Язык определяем детерминиро-
+ * ванно эвристикой и вшиваем директиву на языке ответа.
+ */
+describe("detectReplyLanguage", () => {
+  test("кириллица без узбекских букв → ru", () => {
+    expect(detectReplyLanguage("Сколько стоит доставка по Ташкенту?")).toBe("ru")
+  })
+  test("смешанное «Салом + русский» → ru (кириллицы больше)", () => {
+    expect(detectReplyLanguage("Салом! Чем ты можешь помочь моему магазину?")).toBe("ru")
+  })
+  test("узбекская кириллица (ў/қ/ғ/ҳ) → uz", () => {
+    expect(detectReplyLanguage("Қандай ёрдам бера оласиз? Нархлар қанча?")).toBe("uz")
+  })
+  test("узбекская латиница → uz", () => {
+    expect(detectReplyLanguage("Ish vaqtingiz qanday? Yakshanba kuni ishlaysizmi?")).toBe("uz")
+    expect(detectReplyLanguage("Sizda eng arzon ko‘ylak qancha turadi?")).toBe("uz")
+  })
+  test("английский → en", () => {
+    expect(detectReplyLanguage("What are your working hours on Sunday?")).toBe("en")
+  })
+  test("пусто/цифры → null", () => {
+    expect(detectReplyLanguage("12345 !!!")).toBeNull()
+  })
+})
 
 /**
  * Агент без своего systemPrompt должен зеркалить язык клиента, а не отвечать
@@ -19,6 +47,30 @@ describe("defaultAgentSystemPrompt", () => {
     expect(defaultAgentSystemPrompt({ name: "А", language: "uz" })).toContain("o‘zbek tilida")
     // неизвестный/пустой язык — узбекский по умолчанию
     expect(defaultAgentSystemPrompt({ name: "А" })).toContain("o‘zbek tilida")
+  })
+
+  test("русское сообщение клиента → русская директива в промпте", () => {
+    const p = defaultAgentSystemPrompt({
+      name: "Тест",
+      language: "uz",
+      customerMessage: "Сколько стоит доставка по Ташкенту?",
+    })
+    expect(p).toContain("ПО-РУССКИ")
+  })
+
+  test("узбекское сообщение → узбекская директива", () => {
+    const p = defaultAgentSystemPrompt({
+      name: "Тест",
+      language: "ru",
+      customerMessage: "Ish vaqtingiz qanday?",
+    })
+    expect(p).toContain("O‘ZBEK TILIDA")
+  })
+
+  test("язык не определился → директивы нет, работает запасной", () => {
+    const p = defaultAgentSystemPrompt({ name: "Тест", language: "ru", customerMessage: "123" })
+    expect(p).not.toContain("ПО-РУССКИ")
+    expect(p).toContain("rus tilida")
   })
 
   test("имя агента и правила канала попадают в промпт", () => {
