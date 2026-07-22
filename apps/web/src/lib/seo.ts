@@ -2,7 +2,16 @@ import { routing } from "@/i18n/routing"
 import { CONTACTS } from "@/lib/contacts"
 import type { Metadata } from "next"
 
-export const SITE_URL = "https://replyra.ai"
+// Домен replyra.ai пока не куплен: пока метаданные (OG-картинка, canonical,
+// sitemap) указывали на него, превью ссылок в Telegram/WhatsApp были битыми.
+// VERCEL_PROJECT_PRODUCTION_URL даёт живой прод-домен (сейчас
+// replyra-app.vercel.app; после покупки и привязки домена в Vercel станет им
+// автоматически). NEXT_PUBLIC_SITE_URL — ручной override на всякий случай.
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000")
 export const SITE_NAME = "Replyra.AI"
 
 const OG_LOCALES: Record<string, string> = {
