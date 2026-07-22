@@ -87,6 +87,7 @@ export function initNight(
       "Replyra отвечает за вас — пока конкуренты пишут «ответим вам завтра».":
         "Replyra siz uchun javob beradi — raqobatchilar esa «ertaga javob beramiz» deb yozmoqda.",
       "Пропустить ночь · к ценам →": "Tunni oʻtkazib yuborish · narxlarga →",
+      "Некогда листать? Сразу к ценам →": "Varaqlashga vaqt yoʻqmi? Toʻgʻri narxlarga →",
       "Ответов за эту ночь:": "Shu kechadagi javoblar:",
       "Агент Replyra": "Replyra agenti",
       "онлайн · отвечает за секунды": "onlayn · soniyalarda javob beradi",
@@ -281,6 +282,7 @@ export function initNight(
       "Replyra отвечает за вас — пока конкуренты пишут «ответим вам завтра».":
         "Replyra answers for you — while competitors write “we’ll get back to you tomorrow.”",
       "Пропустить ночь · к ценам →": "Skip the night · to pricing →",
+      "Некогда листать? Сразу к ценам →": "No time to scroll? Straight to pricing →",
       "Ответов за эту ночь:": "Replies tonight:",
       "Агент Replyra": "Replyra agent",
       "онлайн · отвечает за секунды": "online · replies in seconds",
