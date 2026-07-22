@@ -1,4 +1,4 @@
-import { buildAgent } from "@replyra/ai"
+import { buildAgent, defaultAgentSystemPrompt } from "@replyra/ai"
 import type { Agent } from "@replyra/db/schema"
 import { getPlanModel } from "@replyra/shared"
 import { createAgentUIStreamResponse, validateUIMessages } from "ai"
@@ -13,11 +13,7 @@ import { authPlugin } from "../auth/plugin"
 
 /** Fallback Uzbek system prompt when an agent has none configured. */
 function defaultPrompt(agent: Agent): string {
-  return [
-    `Siz "${agent.name}" — O'zbekistondagi biznes uchun mijozlarga xizmat ko'rsatuvchi AI-yordamchisiz.`,
-    "Mijozlarga o'zbek tilida, samimiy, aniq va qisqa javob bering.",
-    "Agar javobni bilmasangiz, buni tan oling va mijozni jonli operatorga ulanishni taklif qiling.",
-  ].join(" ")
+  return defaultAgentSystemPrompt({ name: agent.name, language: agent.language })
 }
 
 export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(authPlugin).post(
