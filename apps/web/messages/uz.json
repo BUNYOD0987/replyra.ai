@@ -151,6 +151,10 @@
     "glassChipSignup": "Agent ishga tayyor",
     "footNote": "Siz kirayotganingizda Replyra mijozlaringizga javob beradi"
   },
+  "adminSupport": {
+    "title": "Admin-konsol",
+    "subtitle": "Foydalanuvchi murojaatlari va ish maydonlari ro'yxati"
+  },
   "sidebar": {
     "dashboard": "Boshqaruv paneli",
     "agents": "AI Agentlar",
@@ -168,6 +172,8 @@
     "groupAccount": "Hisob",
     "calls": "Qo'ng'iroqlar",
     "groupAdmin": "Developer",
+    "groupSupport": "Qo'llab-quvvatlash",
+    "supportConsole": "Admin-konsol",
     "admin": "Developer-konsol",
     "conversations": "Suhbatlar"
   },

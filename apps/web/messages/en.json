@@ -151,6 +151,10 @@
     "glassChipSignup": "Agent ready to work",
     "footNote": "Replyra answers your customers while you sign in"
   },
+  "adminSupport": {
+    "title": "Admin console",
+    "subtitle": "User requests and the workspace list"
+  },
   "sidebar": {
     "dashboard": "Dashboard",
     "agents": "AI Agents",
@@ -168,6 +172,8 @@
     "groupAccount": "Account",
     "calls": "Calls",
     "groupAdmin": "Developer",
+    "groupSupport": "Support",
+    "supportConsole": "Admin console",
     "admin": "Developer console",
     "conversations": "Conversations"
   },

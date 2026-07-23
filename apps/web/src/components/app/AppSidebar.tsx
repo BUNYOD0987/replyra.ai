@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/sidebar"
 import { Link, usePathname, useRouter } from "@/i18n/routing"
 import { signOut } from "@/lib/auth-client"
+import type { PlatformRole } from "@/lib/platform-role"
 import {
   BarChart3,
   BookOpen,
@@ -69,11 +70,11 @@ const NAV: NavGroup[] = [
 export default function AppSidebar({
   userName,
   userEmail,
-  isAdmin = false,
+  role = null,
 }: {
   userName: string
   userEmail: string
-  isAdmin?: boolean
+  role?: PlatformRole
 }) {
   const t = useTranslations("sidebar")
   const tt = useTranslations("topbar")
@@ -146,9 +147,9 @@ export default function AppSidebar({
           </SidebarGroup>
         ))}
 
-        {/* Platform admin — only rendered for ADMIN_EMAILS accounts (the
-            server already resolved isAdmin; the API re-checks every call). */}
-        {isAdmin && (
+        {/* Developer-консоль — только для ADMIN_EMAILS (сервер уже разрешил роль,
+            API пере-проверяет каждый вызов). */}
+        {role === "developer" && (
           <SidebarGroup>
             <SidebarGroupLabel>{t("groupAdmin")}</SidebarGroupLabel>
             <SidebarMenu>
@@ -161,6 +162,27 @@ export default function AppSidebar({
                   <Link href="/app/developer">
                     <ShieldCheck />
                     <span>{t("admin")}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
+
+        {/* Админ-консоль поддержки — для записей в platform_admins. */}
+        {role === "admin" && (
+          <SidebarGroup>
+            <SidebarGroupLabel>{t("groupSupport")}</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname.startsWith("/app/admin")}
+                  tooltip={t("supportConsole")}
+                >
+                  <Link href="/app/admin">
+                    <ShieldCheck />
+                    <span>{t("supportConsole")}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
