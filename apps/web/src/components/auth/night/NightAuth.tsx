@@ -35,7 +35,19 @@ export default function NightAuth({
             m === "signup"
               ? await signUp.email({ name: data.name, email: data.email, password: data.password })
               : await signIn.email({ email: data.email, password: data.password })
-          if (error) return error.code ?? "invalid"
+          if (error) {
+            // 429 приходит без внятного code — ловим по статусу (лимит 5 входов/мин).
+            if (error.status === 429) return "rate_limit"
+            const code = (error.code ?? "").toUpperCase()
+            if (code.includes("ALREADY") || code.includes("EXIST")) return "email_taken"
+            if (
+              code.includes("INVALID_EMAIL_OR_PASSWORD") ||
+              code.includes("CREDENTIAL") ||
+              code.includes("PASSWORD")
+            )
+              return "invalid_credentials"
+            return "generic"
+          }
           router.push("/app/dashboard")
           router.refresh()
           return null
