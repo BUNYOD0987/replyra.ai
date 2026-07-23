@@ -1,0 +1,206 @@
+"use client"
+
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { useTranslations } from "next-intl"
+import { useEffect, useState } from "react"
+import type { WorkspaceDetail } from "./admin-types"
+
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
+const nf = new Intl.NumberFormat("ru-RU")
+
+function fmtDate(iso: string): string {
+  const d = new Date(iso)
+  return Number.isNaN(d.getTime())
+    ? "—"
+    : `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`
+}
+
+const CHANNELS: Array<{ key: keyof WorkspaceDetail["channels"]; label: string }> = [
+  { key: "telegram", label: "Telegram" },
+  { key: "instagram", label: "Instagram" },
+  { key: "whatsapp", label: "WhatsApp" },
+  { key: "widget", label: "Сайт" },
+  { key: "bitrix24", label: "Bitrix24" },
+  { key: "amocrm", label: "amoCRM" },
+]
+
+/**
+ * Карточка пользователя для поддержки: read-only. Крупный вердикт «почему бот
+ * молчит» + каналы, агенты, тариф, сообщения и последние диалоги. Данные —
+ * из `/admin/workspaces/:id/detail` (гейт canHelpUsers на API).
+ */
+export default function UserDetailDialog({
+  workspaceId,
+  onClose,
+}: {
+  workspaceId: string | null
+  onClose: () => void
+}) {
+  const t = useTranslations("adminB")
+  const [data, setData] = useState<WorkspaceDetail | null>(null)
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (!workspaceId) {
+      setData(null)
+      return
+    }
+    let alive = true
+    setLoading(true)
+    fetch(`${API}/admin/workspaces/${workspaceId}/detail`, { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (alive) setData(d as WorkspaceDetail | null)
+      })
+      .catch(() => {
+        if (alive) setData(null)
+      })
+      .finally(() => {
+        if (alive) setLoading(false)
+      })
+    return () => {
+      alive = false
+    }
+  }, [workspaceId])
+
+  const reasonText = (reason: WorkspaceDetail["botStatus"]["reason"]) =>
+    reason === "no_agent"
+      ? t("botNoAgent")
+      : reason === "no_channel"
+        ? t("botNoChannel")
+        : reason === "no_activity"
+          ? t("botNoActivity")
+          : ""
+
+  const agentStatusText = (s: string) =>
+    s === "active" ? t("agentActive") : s === "paused" ? t("agentPaused") : t("agentDraft")
+
+  return (
+    <Dialog
+      open={workspaceId !== null}
+      onOpenChange={(o) => {
+        if (!o) onClose()
+      }}
+    >
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{data?.workspace.ownerName ?? data?.workspace.name ?? "…"}</DialogTitle>
+          <DialogDescription>{data?.workspace.ownerEmail ?? ""}</DialogDescription>
+        </DialogHeader>
+
+        {loading || !data ? (
+          <p className="py-8 text-center text-sm text-muted-foreground">…</p>
+        ) : (
+          <div className="space-y-5 text-sm">
+            {/* Вердикт — крупно и по-человечески */}
+            <div
+              className={`rounded-xl px-4 py-3 font-semibold ${
+                data.botStatus.ok
+                  ? "bg-green-500/10 text-green-600 dark:text-green-400"
+                  : "bg-destructive/10 text-destructive"
+              }`}
+            >
+              {data.botStatus.ok
+                ? `🟢 ${t("botOk")}`
+                : `🔴 ${t("botSilent")}: ${reasonText(data.botStatus.reason)}`}
+            </div>
+
+            {/* Тариф / регистрация / сообщения */}
+            <div className="grid grid-cols-2 gap-2 text-muted-foreground">
+              <div>
+                {t("plan")}: <span className="capitalize text-foreground">{data.workspace.plan}</span>
+              </div>
+              <div>
+                {t("created")}:{" "}
+                <span className="text-foreground">{fmtDate(data.workspace.createdAt)}</span>
+              </div>
+              <div className="col-span-2">
+                {t("usage")}:{" "}
+                <span className="text-foreground">
+                  {nf.format(data.usage.usedMessages)} /{" "}
+                  {data.usage.messageQuota === 0 ? "∞" : nf.format(data.usage.messageQuota)}
+                </span>
+              </div>
+            </div>
+
+            {/* Каналы */}
+            <div>
+              <div className="mb-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                {t("channels")}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {CHANNELS.map(({ key, label }) => (
+                  <span
+                    key={key}
+                    className={`rounded-md px-2 py-0.5 text-xs font-medium ${
+                      data.channels[key]
+                        ? "bg-green-500/10 text-green-600 dark:text-green-400"
+                        : "bg-muted text-muted-foreground line-through"
+                    }`}
+                  >
+                    {label}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Агенты */}
+            <div>
+              <div className="mb-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                {t("agents")}
+              </div>
+              {data.agents.length === 0 ? (
+                <p className="text-muted-foreground">{t("noAgentsYet")}</p>
+              ) : (
+                <ul className="space-y-1">
+                  {data.agents.map((a) => (
+                    <li key={a.id} className="flex items-center justify-between">
+                      <span className="text-foreground">{a.name}</span>
+                      <span
+                        className={
+                          a.status === "active"
+                            ? "text-green-600 dark:text-green-400"
+                            : "text-muted-foreground"
+                        }
+                      >
+                        {agentStatusText(a.status)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {/* Последние диалоги */}
+            <div>
+              <div className="mb-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                {t("recentDialogs")}
+              </div>
+              {data.recentConversations.length === 0 ? (
+                <p className="text-muted-foreground">{t("noDialogs")}</p>
+              ) : (
+                <ul className="space-y-1">
+                  {data.recentConversations.map((c) => (
+                    <li key={c.id} className="flex items-center justify-between text-xs">
+                      <span className="text-foreground">
+                        {c.contactName ?? "—"}{" "}
+                        <span className="text-muted-foreground">· {c.channel}</span>
+                      </span>
+                      <span className="text-muted-foreground">{fmtDate(c.lastMessageAt)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}

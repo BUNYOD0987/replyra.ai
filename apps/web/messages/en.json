@@ -955,7 +955,19 @@
     "adminsAdd": "Add",
     "adminsRemove": "Remove",
     "adminsEmpty": "No one yet",
-    "adminsPlaceholder": "email@company.uz"
+    "adminsPlaceholder": "email@company.uz",
+    "details": "Details",
+    "botOk": "The bot is answering",
+    "botSilent": "The bot is silent",
+    "botNoAgent": "no active agent",
+    "botNoChannel": "no channel connected",
+    "botNoActivity": "no recent dialogs (14 days)",
+    "recentDialogs": "Recent dialogs",
+    "noDialogs": "No dialogs yet",
+    "noAgentsYet": "No agents yet",
+    "agentActive": "active",
+    "agentDraft": "draft",
+    "agentPaused": "paused"
   },
   "conversationsB": {
     "title": "Conversations",

@@ -7,6 +7,35 @@
 export const PLAN_IDS = ["free", "start", "pro", "business", "enterprise"] as const
 export type PlanId = (typeof PLAN_IDS)[number]
 
+export type WorkspaceDetail = {
+  workspace: {
+    id: string
+    name: string
+    plan: PlanId
+    createdAt: string
+    ownerEmail: string | null
+    ownerName: string | null
+  }
+  channels: {
+    telegram: boolean
+    instagram: boolean
+    whatsapp: boolean
+    widget: boolean
+    bitrix24: boolean
+    amocrm: boolean
+  }
+  agents: Array<{ id: string; name: string; status: string }>
+  usage: { usedMessages: number; messageQuota: number }
+  recentConversations: Array<{
+    id: string
+    channel: string
+    contactName: string | null
+    status: string
+    lastMessageAt: string
+  }>
+  botStatus: { ok: boolean; reason: "no_agent" | "no_channel" | "no_activity" | null }
+}
+
 export type Overview = {
   totals: { users: number; workspaces: number; conversations: number; messages: number }
   byPlan: { plan: string; count: number }[]

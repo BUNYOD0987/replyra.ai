@@ -1,8 +1,9 @@
 import { db, schema } from "@replyra/db"
 import { PLANS, type PlanId, getPlan } from "@replyra/shared"
-import { count, desc, eq, gte, sql } from "drizzle-orm"
+import { and, count, desc, eq, gte, sql } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { canHelpUsers, isDeveloperEmail, platformRole } from "../../lib/admin"
+import { workspaceBotStatus } from "../../lib/bot-status"
 import { activateSubscription } from "../../services/billing"
 import { authPlugin } from "../auth/plugin"
 
@@ -169,6 +170,131 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
       }))
     },
     { auth: true },
+  )
+
+  /** Диагностика одного воркспейса для поддержки: каналы, агенты, диалоги,
+   * usage и вердикт «почему бот молчит». Read-only. Гейт canHelpUsers. */
+  .get(
+    "/workspaces/:id/detail",
+    async ({ user, params, set }) => {
+      if (!(await canHelpUsers(user.email))) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      const [ws] = await db
+        .select({
+          id: schema.workspaces.id,
+          name: schema.workspaces.name,
+          plan: schema.workspaces.plan,
+          createdAt: schema.workspaces.createdAt,
+          ownerEmail: schema.user.email,
+          ownerName: schema.user.name,
+        })
+        .from(schema.workspaces)
+        .leftJoin(schema.user, eq(schema.workspaces.ownerId, schema.user.id))
+        .where(eq(schema.workspaces.id, params.id))
+        .limit(1)
+      if (!ws) {
+        set.status = 404
+        return { error: "not_found" }
+      }
+      const wsId = params.id
+
+      const monthStart = new Date()
+      monthStart.setDate(1)
+      monthStart.setHours(0, 0, 0, 0)
+      const recentSince = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000)
+
+      const [agentsRows, tg, ig, wa, wid, b24, amo, usageRow, recentConvs, recentCnt] =
+        await Promise.all([
+          db
+            .select({ id: schema.agents.id, name: schema.agents.name, status: schema.agents.status })
+            .from(schema.agents)
+            .where(eq(schema.agents.workspaceId, wsId))
+            .orderBy(desc(schema.agents.createdAt)),
+          db
+            .select({ n: count() })
+            .from(schema.telegramBots)
+            .where(eq(schema.telegramBots.workspaceId, wsId)),
+          db
+            .select({ n: count() })
+            .from(schema.instagramAccounts)
+            .where(eq(schema.instagramAccounts.workspaceId, wsId)),
+          db
+            .select({ n: count() })
+            .from(schema.whatsappAccounts)
+            .where(eq(schema.whatsappAccounts.workspaceId, wsId)),
+          db.select({ n: count() }).from(schema.widgets).where(eq(schema.widgets.workspaceId, wsId)),
+          db
+            .select({ n: count() })
+            .from(schema.bitrix24Connections)
+            .where(eq(schema.bitrix24Connections.workspaceId, wsId)),
+          db
+            .select({ n: count() })
+            .from(schema.amocrmConnections)
+            .where(eq(schema.amocrmConnections.workspaceId, wsId)),
+          db
+            .select({ n: sql<number>`coalesce(sum(${schema.usageEvents.qty}), 0)::int` })
+            .from(schema.usageEvents)
+            .where(
+              and(
+                eq(schema.usageEvents.workspaceId, wsId),
+                gte(schema.usageEvents.createdAt, monthStart),
+              ),
+            ),
+          db
+            .select({
+              id: schema.conversations.id,
+              channel: schema.conversations.channel,
+              contactName: schema.conversations.contactName,
+              status: schema.conversations.status,
+              lastMessageAt: schema.conversations.lastMessageAt,
+            })
+            .from(schema.conversations)
+            .where(eq(schema.conversations.workspaceId, wsId))
+            .orderBy(desc(schema.conversations.lastMessageAt))
+            .limit(15),
+          db
+            .select({ n: count() })
+            .from(schema.conversations)
+            .where(
+              and(
+                eq(schema.conversations.workspaceId, wsId),
+                gte(schema.conversations.lastMessageAt, recentSince),
+              ),
+            ),
+        ])
+
+      const channels = {
+        telegram: (tg[0]?.n ?? 0) > 0,
+        instagram: (ig[0]?.n ?? 0) > 0,
+        whatsapp: (wa[0]?.n ?? 0) > 0,
+        widget: (wid[0]?.n ?? 0) > 0,
+        bitrix24: (b24[0]?.n ?? 0) > 0,
+        amocrm: (amo[0]?.n ?? 0) > 0,
+      }
+      const activeAgents = agentsRows.filter((a) => a.status === "active").length
+      const hasMessagingChannel =
+        channels.telegram || channels.instagram || channels.whatsapp || channels.widget
+      const botStatus = workspaceBotStatus({
+        activeAgents,
+        hasMessagingChannel,
+        recentConversations: recentCnt[0]?.n ?? 0,
+      })
+
+      return {
+        workspace: ws,
+        channels,
+        agents: agentsRows,
+        usage: {
+          usedMessages: usageRow[0]?.n ?? 0,
+          messageQuota: getPlan(ws.plan)?.messageQuota ?? 0,
+        },
+        recentConversations: recentConvs,
+        botStatus,
+      }
+    },
+    { auth: true, params: t.Object({ id: t.String() }) },
   )
 
   /** Recent payments across every workspace. Admin only. */
