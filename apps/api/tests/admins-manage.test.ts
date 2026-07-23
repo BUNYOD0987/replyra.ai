@@ -42,19 +42,15 @@ test("support-admin is 403 on GET/POST/DELETE /admin/admins", async () => {
   expect(del.status).toBe(403)
 })
 
-// Developer happy-path — requires the API server to run with ADMIN_EMAILS
-// containing this fixture email. Skips (with a warning) otherwise, so the
-// suite stays green in envs that don't set it.
+// Developer happy-path. VISIBLY skipped by default (reports as skipped, never as
+// a passing-but-unasserted test). To run it, both must hold:
+//   1. RUN_DEV_ADMIN_TEST=1 in the test process env, AND
+//   2. the API server started with ADMIN_EMAILS including dev-fixture@replyra.test.
+// If opted in but the server env is missing the fixture, this fails loudly
+// (POST /admins 403s a non-developer) instead of silently passing.
 const DEV = "dev-fixture@replyra.test"
-test("developer can add, list, and remove an admin", async () => {
+test.skipIf(!process.env.RUN_DEV_ADMIN_TEST)("developer can add, list, and remove an admin", async () => {
   const devCookie = cookieValue((await register(DEV)).cookie)
-  const me = await fetch(`${API_URL}/admin/me`, { headers: { cookie: devCookie } })
-  const role = (await me.json()).role
-  if (role !== "developer") {
-    console.warn(`[skip] set ADMIN_EMAILS to include ${DEV} to exercise the developer path`)
-    await cleanupByEmail(DEV)
-    return
-  }
   const add = await fetch(`${API_URL}/admin/admins`, {
     method: "POST",
     headers: { cookie: devCookie, "Content-Type": "application/json" },
