@@ -59,6 +59,16 @@ test("support-admin is 403 on developer-only data", async () => {
   }
 })
 
+test("support-admin is 403 on plan change (PATCH /admin/workspaces/:id/plan)", async () => {
+  // The developer-only gate fires before the workspace lookup, so any id 403s.
+  const res = await fetch(`${API_URL}/admin/workspaces/any-workspace-id/plan`, {
+    method: "PATCH",
+    headers: { cookie: adminCookie, "Content-Type": "application/json" },
+    body: JSON.stringify({ plan: "pro" }),
+  })
+  expect(res.status).toBe(403)
+})
+
 test("plain user is 403 on support", async () => {
   const res = await fetch(`${API_URL}/admin/support`, { headers: { cookie: userCookie } })
   expect(res.status).toBe(403)
