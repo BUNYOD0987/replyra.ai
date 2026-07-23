@@ -1,0 +1,129 @@
+"use client"
+
+import { useTranslations } from "next-intl"
+import { useEffect, useState } from "react"
+
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
+
+type AdminRow = { email: string; grantedBy: string; createdAt: string }
+
+function fmtDate(iso: string): string {
+  const d = new Date(iso)
+  return Number.isNaN(d.getTime())
+    ? "—"
+    : `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`
+}
+
+/**
+ * Управление support-админами. Только developer видит эту карточку (рендерится
+ * внутри AdminPanel, который загейчен на developer). Добавляет/убирает по email;
+ * список — из platform_admins.
+ */
+export default function AdminsCard() {
+  const t = useTranslations("adminB")
+  const [admins, setAdmins] = useState<AdminRow[]>([])
+  const [email, setEmail] = useState("")
+  const [busy, setBusy] = useState(false)
+
+  async function load() {
+    try {
+      const res = await fetch(`${API}/admin/admins`, { credentials: "include" })
+      if (!res.ok) return
+      setAdmins((await res.json()) as AdminRow[])
+    } catch {
+      // тихо: карточка вспомогательная, не роняем консоль
+    }
+  }
+
+  useEffect(() => {
+    load()
+  }, [])
+
+  async function add() {
+    const value = email.trim()
+    if (!value) return
+    setBusy(true)
+    try {
+      const res = await fetch(`${API}/admin/admins`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: value }),
+      })
+      if (res.ok) {
+        setEmail("")
+        await load()
+      }
+    } catch {
+      // оставляем ввод — можно повторить
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function remove(target: string) {
+    try {
+      const res = await fetch(`${API}/admin/admins/${encodeURIComponent(target)}`, {
+        method: "DELETE",
+        credentials: "include",
+      })
+      if (res.ok) await load()
+    } catch {
+      // no-op
+    }
+  }
+
+  return (
+    <div className="rounded-2xl border bg-card shadow-xs">
+      <div className="border-b px-6 py-4">
+        <h2 className="text-sm font-semibold text-foreground">{t("adminsTitle")}</h2>
+        <p className="mt-1 text-xs text-muted-foreground">{t("adminsDesc")}</p>
+      </div>
+
+      <div className="flex gap-2 px-6 py-4">
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") add()
+          }}
+          placeholder={t("adminsPlaceholder")}
+          className="flex-1 rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+        <button
+          type="button"
+          onClick={add}
+          disabled={busy || !email.trim()}
+          className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
+        >
+          {busy ? "…" : t("adminsAdd")}
+        </button>
+      </div>
+
+      {admins.length === 0 ? (
+        <p className="px-6 pb-6 text-sm text-muted-foreground">{t("adminsEmpty")}</p>
+      ) : (
+        <ul className="divide-y border-t">
+          {admins.map((a) => (
+            <li key={a.email} className="flex items-center gap-3 px-6 py-3 text-sm">
+              <div className="min-w-0 flex-1">
+                <div className="truncate font-medium text-foreground">{a.email}</div>
+                <div className="text-xs text-muted-foreground">
+                  {a.grantedBy} · {fmtDate(a.createdAt)}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => remove(a.email)}
+                className="shrink-0 rounded-md border border-destructive/40 px-2.5 py-1 text-xs font-medium text-destructive hover:bg-destructive/10"
+              >
+                {t("adminsRemove")}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}

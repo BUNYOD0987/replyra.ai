@@ -949,7 +949,13 @@
       "amoDisconnect": "disconnected amoCRM",
       "wfOn": "enabled the playbook",
       "wfOff": "disabled the playbook"
-    }
+    },
+    "adminsTitle": "Support admins",
+    "adminsDesc": "Add an email — this person can answer requests and see users, but not money or settings.",
+    "adminsAdd": "Add",
+    "adminsRemove": "Remove",
+    "adminsEmpty": "No one yet",
+    "adminsPlaceholder": "email@company.uz"
   },
   "conversationsB": {
     "title": "Conversations",

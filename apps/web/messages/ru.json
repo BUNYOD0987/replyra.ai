@@ -949,7 +949,13 @@
       "amoDisconnect": "отключил amoCRM",
       "wfOn": "включил сценарий",
       "wfOff": "выключил сценарий"
-    }
+    },
+    "adminsTitle": "Админы поддержки",
+    "adminsDesc": "Добавьте email — этот человек сможет отвечать на обращения и видеть пользователей, но не деньги и настройки.",
+    "adminsAdd": "Добавить",
+    "adminsRemove": "Убрать",
+    "adminsEmpty": "Пока никого",
+    "adminsPlaceholder": "email@компания.uz"
   },
   "conversationsB": {
     "title": "Диалоги",
