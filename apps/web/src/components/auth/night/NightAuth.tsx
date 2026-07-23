@@ -48,8 +48,11 @@ export default function NightAuth({
               return "invalid_credentials"
             return "generic"
           }
+          // Один переход. router.refresh() здесь добавлял ВТОРОЙ RSC-рендер
+          // дашборда: push-запрос отменялся (ERR_ABORTED), но сервер успевал
+          // отработать — лишний межконтинентальный round-trip + второй раунд
+          // префетчей на каждом входе. push сам рендерит (app)-layout с новой cookie.
           router.push("/app/dashboard")
-          router.refresh()
           return null
         } catch {
           return "network"

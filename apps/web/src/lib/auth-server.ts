@@ -1,4 +1,5 @@
 import { cookies } from "next/headers"
+import { cache } from "react"
 import type { PlatformRole } from "./platform-role"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
@@ -16,7 +17,10 @@ export type SessionUser = {
  * Forwards the browser's session cookie to the better-auth API `/api/auth/get-session`.
  * Returns null if not authenticated.
  */
-export async function getUser(): Promise<SessionUser | null> {
+// cache(): в одном серверном рендере layout И страница зовут getUser — без
+// дедупликации это два round-trip'а `/api/auth/get-session` (заметно при
+// межконтинентальном линке до API). React cache() держит один промис на запрос.
+export const getUser = cache(async (): Promise<SessionUser | null> => {
   const store = await cookies()
   // better-auth cookie name uses a dot: "replyra.session_token" (cookiePrefix: "replyra").
   const cookie = store.get("replyra.session_token") ?? store.get("better-auth.session_token")
@@ -33,14 +37,16 @@ export async function getUser(): Promise<SessionUser | null> {
   } catch {
     return null
   }
-}
+})
 
 /**
  * Роль текущего пользователя на платформе. Спрашивает API (`/admin/me`), где
  * живёт источник истины (ADMIN_EMAILS + platform_admins). null — если не залогинен,
  * ошибка, или обычный пользователь.
  */
-export async function getPlatformRole(): Promise<PlatformRole> {
+// cache(): бьётся в БД (`/admin/me`) на каждую навигацию; дедуп в пределах
+// одного рендера — и параллелится с getUser в layout (см. Promise.all там).
+export const getPlatformRole = cache(async (): Promise<PlatformRole> => {
   const store = await cookies()
   const cookie = store.get("replyra.session_token") ?? store.get("better-auth.session_token")
   if (!cookie) return null
@@ -55,7 +61,7 @@ export async function getPlatformRole(): Promise<PlatformRole> {
   } catch {
     return null
   }
-}
+})
 
 /** Resolve current user, throwing a redirect target if not authenticated. */
 export async function requireUser(redirectTo?: string): Promise<SessionUser> {

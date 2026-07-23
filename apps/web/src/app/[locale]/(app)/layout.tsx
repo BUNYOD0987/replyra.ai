@@ -33,11 +33,13 @@ export default async function AppLayout({ children, params }: Props) {
   const { locale } = await params
   setRequestLocale(locale)
 
-  const user = await getUser()
+  // Параллельно: раньше был последовательный await getUser → await getPlatformRole
+  // (два round-trip'а к API подряд). getPlatformRole без cookie дешёв (вернёт null),
+  // так что гонять его до проверки user безопасно.
+  const [user, role] = await Promise.all([getUser(), getPlatformRole()])
   if (!user) {
     redirect(`/${locale}/login`)
   }
-  const role = await getPlatformRole()
 
   return (
     <div className={`${body.variable} ${display.variable} ${mono.variable} contents`}>
