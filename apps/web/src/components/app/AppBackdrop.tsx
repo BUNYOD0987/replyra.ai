@@ -21,6 +21,9 @@ export default function AppBackdrop() {
     const ctx = cv?.getContext("2d")
     if (!cv || !ctx) return
 
+    // Пока next-themes не определил тему — не рисуем вовсе: эффект перезапустится.
+    if (!resolvedTheme) return
+
     const dark = resolvedTheme === "dark"
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -29,9 +32,11 @@ export default function AppBackdrop() {
     let W = 0
     let H = 0
 
-    const base =
-      getComputedStyle(document.documentElement).getPropertyValue("--background").trim() ||
-      (dark ? "#0a0a0a" : "#fafafa")
+    // Базовый цвет прибит к теме, а не читается из getComputedStyle: чтение
+    // гонялось с применением класса темы next-themes — канвас запоминал цвет
+    // ПРЕДЫДУЩЕЙ темы, и тёмный интерфейс оказывался на белой подложке
+    // (белый заголовок исчезал). Значения — копия --background из globals.css.
+    const base = dark ? "#0a0a0a" : "#fafafa"
 
     const fit = () => {
       W = cv.width = Math.round(window.innerWidth * dpr)
