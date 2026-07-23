@@ -151,6 +151,10 @@
     "glassChipSignup": "Агент готов к работе",
     "footNote": "Replyra отвечает вашим клиентам, пока вы входите в аккаунт"
   },
+  "adminSupport": {
+    "title": "Админ-консоль",
+    "subtitle": "Обращения пользователей и список рабочих пространств"
+  },
   "sidebar": {
     "dashboard": "Панель",
     "agents": "ИИ-агенты",
@@ -168,6 +172,8 @@
     "groupAccount": "Аккаунт",
     "calls": "Звонки",
     "groupAdmin": "Developer",
+    "groupSupport": "Поддержка",
+    "supportConsole": "Админ-консоль",
     "admin": "Developer-консоль",
     "conversations": "Диалоги"
   },

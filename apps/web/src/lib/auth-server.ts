@@ -1,4 +1,5 @@
 import { cookies } from "next/headers"
+import type { PlatformRole } from "./platform-role"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
 
@@ -35,24 +36,24 @@ export async function getUser(): Promise<SessionUser | null> {
 }
 
 /**
- * Whether the signed-in user is a platform admin. Asks the API (which owns the
- * ADMIN_EMAILS list) — the web never sees that env, so this is the one source
- * of truth. Returns false when signed out or on any error.
+ * Роль текущего пользователя на платформе. Спрашивает API (`/admin/me`), где
+ * живёт источник истины (ADMIN_EMAILS + platform_admins). null — если не залогинен,
+ * ошибка, или обычный пользователь.
  */
-export async function isAdminServer(): Promise<boolean> {
+export async function getPlatformRole(): Promise<PlatformRole> {
   const store = await cookies()
   const cookie = store.get("replyra.session_token") ?? store.get("better-auth.session_token")
-  if (!cookie) return false
+  if (!cookie) return null
   try {
     const res = await fetch(`${API_URL}/admin/me`, {
       headers: { cookie: `${cookie.name}=${cookie.value}` },
       cache: "no-store",
     })
-    if (!res.ok) return false
+    if (!res.ok) return null
     const data = await res.json()
-    return Boolean(data?.isAdmin)
+    return (data?.role ?? null) as PlatformRole
   } catch {
-    return false
+    return null
   }
 }
 

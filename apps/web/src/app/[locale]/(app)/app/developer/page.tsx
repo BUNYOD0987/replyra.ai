@@ -1,6 +1,6 @@
 import AdminPanel from "@/components/app/AdminPanel"
 import PageHeader from "@/components/app/PageHeader"
-import { isAdminServer } from "@/lib/auth-server"
+import { getPlatformRole } from "@/lib/auth-server"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
 
@@ -18,7 +18,7 @@ export default async function AdminPage({
   const { locale } = await params
   setRequestLocale(locale)
 
-  if (!(await isAdminServer())) notFound()
+  if ((await getPlatformRole()) !== "developer") notFound()
 
   const t = await getTranslations("adminB")
   return (
