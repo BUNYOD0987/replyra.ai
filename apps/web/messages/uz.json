@@ -949,7 +949,13 @@
       "amoDisconnect": "amoCRM uzdi",
       "wfOn": "stsenariyni yoqdi",
       "wfOff": "stsenariyni o'chirdi"
-    }
+    },
+    "adminsTitle": "Qo'llab-quvvatlash adminlari",
+    "adminsDesc": "Email qo'shing — bu odam murojaatlarga javob bera oladi va foydalanuvchilarni ko'radi, lekin pul va sozlamalarni emas.",
+    "adminsAdd": "Qo'shish",
+    "adminsRemove": "Olib tashlash",
+    "adminsEmpty": "Hozircha hech kim yo'q",
+    "adminsPlaceholder": "email@kompaniya.uz"
   },
   "conversationsB": {
     "title": "Suhbatlar",

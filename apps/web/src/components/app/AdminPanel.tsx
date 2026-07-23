@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils"
 import { Activity, Building2, MessagesSquare, Users, Wallet } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
+import AdminsCard from "./admin/AdminsCard"
 import SupportTab from "./admin/SupportTab"
 import WorkspacesTab from "./admin/WorkspacesTab"
 import type {
@@ -390,6 +391,9 @@ export default function AdminPanel() {
           </ul>
         )}
       </div>
+
+      {/* Управление support-админами — только developer */}
+      <AdminsCard />
 
       {/* System health → Bull Board (separate admin surface, admin-gated on the API) */}
       <div className="flex items-center justify-between rounded-2xl border bg-card p-6 shadow-xs">
