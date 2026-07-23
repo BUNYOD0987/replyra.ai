@@ -2,7 +2,7 @@ import { db, schema } from "@replyra/db"
 import { PLANS, type PlanId, getPlan } from "@replyra/shared"
 import { count, desc, eq, gte, sql } from "drizzle-orm"
 import { Elysia, t } from "elysia"
-import { isAdminEmail } from "../../lib/admin"
+import { isDeveloperEmail } from "../../lib/admin"
 import { activateSubscription } from "../../services/billing"
 import { authPlugin } from "../auth/plugin"
 
@@ -11,7 +11,7 @@ import { authPlugin } from "../auth/plugin"
  *
  * Access is gated on the SERVER: `/me` answers for any signed-in user so the
  * web can decide whether to show the panel, but every data route re-checks
- * `isAdminEmail` and 403s a non-admin. The client is never trusted — hiding the
+ * the appropriate gate and 403s the unauthorized. The client is never trusted — hiding the
  * link in the UI is convenience, not security.
  */
 const PLAN_IDS = Object.keys(PLANS) as PlanId[]
@@ -20,13 +20,13 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .use(authPlugin)
 
   /** Any signed-in user: is this account a platform admin? Drives the UI gate. */
-  .get("/me", ({ user }) => ({ isAdmin: isAdminEmail(user.email) }), { auth: true })
+  .get("/me", ({ user }) => ({ isAdmin: isDeveloperEmail(user.email) }), { auth: true })
 
   /** Global rollup across every workspace. Admin only. */
   .get(
     "/overview",
     async ({ user, set }) => {
-      if (!isAdminEmail(user.email)) {
+      if (!isDeveloperEmail(user.email)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -63,7 +63,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .get(
     "/workspaces",
     async ({ user, set }) => {
-      if (!isAdminEmail(user.email)) {
+      if (!isDeveloperEmail(user.email)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -175,7 +175,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .get(
     "/payments",
     async ({ user, set }) => {
-      if (!isAdminEmail(user.email)) {
+      if (!isDeveloperEmail(user.email)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -203,7 +203,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .get(
     "/audit",
     async ({ user, set }) => {
-      if (!isAdminEmail(user.email)) {
+      if (!isDeveloperEmail(user.email)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -229,7 +229,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .get(
     "/crm",
     async ({ user, set }) => {
-      if (!isAdminEmail(user.email)) {
+      if (!isDeveloperEmail(user.email)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -294,7 +294,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .patch(
     "/workspaces/:id/plan",
     async ({ user, params, body, set }) => {
-      if (!isAdminEmail(user.email)) {
+      if (!isDeveloperEmail(user.email)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -343,7 +343,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .get(
     "/support",
     async ({ user, set }) => {
-      if (!isAdminEmail(user.email)) {
+      if (!isDeveloperEmail(user.email)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -369,7 +369,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .post(
     "/support/:id/read",
     async ({ user, params, set }) => {
-      if (!isAdminEmail(user.email)) {
+      if (!isDeveloperEmail(user.email)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -386,7 +386,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .post(
     "/support/:id/reply",
     async ({ user, params, body, set }) => {
-      if (!isAdminEmail(user.email)) {
+      if (!isDeveloperEmail(user.email)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -407,7 +407,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .get(
     "/errors",
     async ({ user, set }) => {
-      if (!isAdminEmail(user.email)) {
+      if (!isDeveloperEmail(user.email)) {
         set.status = 403
         return { error: "forbidden" }
       }

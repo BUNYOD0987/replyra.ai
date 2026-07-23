@@ -5,7 +5,7 @@ import { closeQueues } from "@replyra/queues"
 import * as Sentry from "@sentry/bun"
 import { sql } from "drizzle-orm"
 import { Elysia } from "elysia"
-import { isAdminEmail } from "./lib/admin"
+import { isDeveloperEmail } from "./lib/admin"
 import { auth } from "./lib/auth"
 import { adminBoard } from "./modules/admin"
 import { adminDataModule } from "./modules/admin-data"
@@ -135,7 +135,7 @@ const app = new Elysia()
       set.status = 401
       return { error: "unauthorized" }
     }
-    if (!isAdminEmail(session.user.email)) {
+    if (!isDeveloperEmail(session.user.email)) {
       set.status = 403
       return { error: "forbidden" }
     }
