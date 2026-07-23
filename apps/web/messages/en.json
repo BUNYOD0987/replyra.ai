@@ -535,7 +535,13 @@
     "saved": "Saved",
     "saveError": "Couldn't save. Please try again.",
     "teamSoon": "Collaboration is on the way",
-    "teamSoonDesc": "Inviting colleagues to a workspace isn't built yet. For now only the owner has access."
+    "teamSoonDesc": "Inviting colleagues to a workspace isn't built yet. For now only the owner has access.",
+    "supportTitle": "Message the developer",
+    "supportDesc": "A question, an idea, or something broken — write here and it lands directly with the platform developer.",
+    "supportPlaceholder": "Describe your question or issue…",
+    "supportSend": "Send",
+    "supportSent": "Sent — the developer sees it in the console.",
+    "supportError": "Couldn't send. Try again."
   },
   "footer": {
     "tagline": "The AI platform for Uzbekistan.",
@@ -911,6 +917,13 @@
     },
     "auditTitle": "Action journal",
     "auditEmpty": "Empty for now — plan changes, CRM connections and playbook toggles will appear here",
+    "supportTitle": "Messages",
+    "supportEmpty": "No messages yet — owners write here from Settings",
+    "supportMarkRead": "Mark read",
+    "supportRead": "read",
+    "errorsTitle": "Platform errors",
+    "errorsEmpty": "No errors — API and workers are clean",
+    "errorsStack": "stack",
     "crmTitle": "CRM connections",
     "crmEmpty": "No CRM connected yet",
     "crmSystem": "System",

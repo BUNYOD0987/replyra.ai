@@ -1,5 +1,6 @@
 import PageHeader from "@/components/app/PageHeader"
 import ProfileForm from "@/components/app/ProfileForm"
+import SupportCard from "@/components/app/SupportCard"
 import { getUser } from "@/lib/auth-server"
 import { Users } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
@@ -52,6 +53,8 @@ export default async function SettingsPage({
             </div>
           </div>
         </section>
+
+        <SupportCard />
       </div>
     </div>
   )

@@ -22,3 +22,44 @@ export const auditLogs = pgTable(
 )
 
 export type AuditLog = typeof auditLogs.$inferSelect
+
+/* ── Ops: обращения владельцев к разработчику («написать разработчику») ── */
+
+export const supportMessages = pgTable(
+  "support_messages",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    // set null, а не cascade: обращение — сигнал разработчику, оно должно
+    // пережить удаление воркспейса или аккаунта, из которого его отправили.
+    workspaceId: text("workspace_id").references(() => workspaces.id, { onDelete: "set null" }),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    email: text("email").notNull(),
+    text: text("text").notNull(),
+    status: text("status").notNull().default("new"), // new | read
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("support_messages_status_idx").on(t.status)],
+)
+
+export type SupportMessage = typeof supportMessages.$inferSelect
+
+/* ── Ops: ошибки платформы (API и воркеры очередей) для Developer-консоли ── */
+
+export const platformErrors = pgTable(
+  "platform_errors",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    source: text("source").notNull(), // api | queue
+    route: text("route"),
+    message: text("message").notNull(),
+    stack: text("stack"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("platform_errors_created_idx").on(t.createdAt)],
+)
+
+export type PlatformError = typeof platformErrors.$inferSelect

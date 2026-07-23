@@ -338,3 +338,62 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
       body: t.Object({ plan: t.String() }),
     },
   )
+
+  /** Обращения владельцев («написать разработчику»). Admin only. */
+  .get(
+    "/support",
+    async ({ user, set }) => {
+      if (!isAdminEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      return db
+        .select({
+          id: schema.supportMessages.id,
+          email: schema.supportMessages.email,
+          text: schema.supportMessages.text,
+          status: schema.supportMessages.status,
+          createdAt: schema.supportMessages.createdAt,
+          workspaceName: schema.workspaces.name,
+        })
+        .from(schema.supportMessages)
+        .leftJoin(schema.workspaces, eq(schema.supportMessages.workspaceId, schema.workspaces.id))
+        .orderBy(desc(schema.supportMessages.createdAt))
+        .limit(100)
+    },
+    { auth: true },
+  )
+
+  /** Отметить обращение прочитанным. Admin only. */
+  .post(
+    "/support/:id/read",
+    async ({ user, params, set }) => {
+      if (!isAdminEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      await db
+        .update(schema.supportMessages)
+        .set({ status: "read" })
+        .where(eq(schema.supportMessages.id, params.id))
+      return { ok: true }
+    },
+    { auth: true, params: t.Object({ id: t.String() }) },
+  )
+
+  /** Последние ошибки платформы (API + воркеры). Admin only. */
+  .get(
+    "/errors",
+    async ({ user, set }) => {
+      if (!isAdminEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      return db
+        .select()
+        .from(schema.platformErrors)
+        .orderBy(desc(schema.platformErrors.createdAt))
+        .limit(100)
+    },
+    { auth: true },
+  )

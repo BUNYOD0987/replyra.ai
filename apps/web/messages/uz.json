@@ -535,7 +535,13 @@
     "saved": "Saqlandi",
     "saveError": "Saqlab bo'lmadi. Qayta urinib ko'ring.",
     "teamSoon": "Birgalikda ishlash tayyorlanmoqda",
-    "teamSoonDesc": "Hamkasblarni ish maydoniga taklif qilish hali amalga oshirilmagan. Hozircha faqat egasida ruxsat bor."
+    "teamSoonDesc": "Hamkasblarni ish maydoniga taklif qilish hali amalga oshirilmagan. Hozircha faqat egasida ruxsat bor.",
+    "supportTitle": "Dasturchiga yozish",
+    "supportDesc": "Savol, g'oya yoki biror narsa ishlamayaptimi — yozing, xabar to'g'ridan-to'g'ri platforma dasturchisiga boradi.",
+    "supportPlaceholder": "Savol yoki muammoni yozing…",
+    "supportSend": "Yuborish",
+    "supportSent": "Yuborildi — dasturchi uni konsolda ko'radi.",
+    "supportError": "Yuborilmadi. Yana urinib ko'ring."
   },
   "footer": {
     "tagline": "O'zbekiston uchun sun'iy intellekt platformasi.",
@@ -911,6 +917,13 @@
     },
     "auditTitle": "Harakatlar jurnali",
     "auditEmpty": "Hozircha bo'sh — bu yerda tarif almashishlari, CRM ulanishlari va stsenariy yoqilishlari ko'rinadi",
+    "supportTitle": "Murojaatlar",
+    "supportEmpty": "Murojaatlar yo'q — egalar «Sozlamalar»dan yozadilar",
+    "supportMarkRead": "O'qildi",
+    "supportRead": "o'qildi",
+    "errorsTitle": "Platforma xatolari",
+    "errorsEmpty": "Xatolar yo'q — API va workerlar toza",
+    "errorsStack": "stek",
     "crmTitle": "CRM ulanishlari",
     "crmEmpty": "Hozircha birorta CRM ulanmagan",
     "crmSystem": "Tizim",

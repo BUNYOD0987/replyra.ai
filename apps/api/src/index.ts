@@ -22,6 +22,8 @@ import { demoModule } from "./modules/demo"
 import { instagramModule } from "./modules/instagram"
 import { knowledgeModule } from "./modules/knowledge"
 import { metricsModule } from "./modules/metrics"
+import { supportModule } from "./modules/support"
+import { recordPlatformError } from "./services/ops"
 import { telegramModule } from "./modules/telegram"
 import { voiceModule } from "./modules/voice"
 import { whatsappModule } from "./modules/whatsapp"
@@ -65,7 +67,7 @@ const app = new Elysia()
   // НИ РАЗУ: любое исключение уходило клиенту дефолтным ответом Elysia — с
   // текстом внутренней ошибки наружу, без строки в логе и без события в Sentry
   // (проверено запросом к заведомо падающему маршруту).
-  .onError(({ code, error, set }) => {
+  .onError(({ code, error, set, request }) => {
     // NO_WORKSPACE — ожидаемый ответ (403), а не сбой. Логировать его стеком
     // до разбора кода значило печатать «ошибку» на каждый заход пользователя
     // без воркспейса и слать то же самое в Sentry. Сначала разбираем
@@ -89,6 +91,13 @@ const app = new Elysia()
     }
     console.error(`[api] ${code}:`, error)
     Sentry.captureException(error)
+    // Та же ошибка — в Developer-консоль: админ видит сбои без доступа к Sentry.
+    recordPlatformError({
+      source: "api",
+      route: `${request.method} ${new URL(request.url).pathname}`,
+      message: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? (error.stack ?? null) : null,
+    })
     set.status = 500
     return { error: "internal" }
   })
@@ -151,6 +160,7 @@ const app = new Elysia()
   .use(widgetModule)
   .use(widgetAdminModule)
   .use(adminDataModule)
+  .use(supportModule)
   .use(adminBoard)
   .listen(PORT)
 
