@@ -73,3 +73,17 @@ test("plain user is 403 on support", async () => {
   const res = await fetch(`${API_URL}/admin/support`, { headers: { cookie: userCookie } })
   expect(res.status).toBe(403)
 })
+
+test("support-admin passes the gate on workspace detail (404 on bogus id, not 403)", async () => {
+  const res = await fetch(`${API_URL}/admin/workspaces/nonexistent-id/detail`, {
+    headers: { cookie: adminCookie },
+  })
+  expect(res.status).toBe(404) // gate passed → workspace lookup → not found
+})
+
+test("plain user is 403 on workspace detail", async () => {
+  const res = await fetch(`${API_URL}/admin/workspaces/nonexistent-id/detail`, {
+    headers: { cookie: userCookie },
+  })
+  expect(res.status).toBe(403)
+})

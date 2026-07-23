@@ -2,7 +2,9 @@
 
 import { cn } from "@/lib/utils"
 import { useTranslations } from "next-intl"
+import { useState } from "react"
 import { PLAN_IDS, type PlanId, type Workspace } from "./admin-types"
+import UserDetailDialog from "./UserDetailDialog"
 
 const nf = new Intl.NumberFormat("ru-RU")
 
@@ -40,6 +42,7 @@ export default function WorkspacesTab({
   rowError?: string | null
 }) {
   const t = useTranslations("adminB")
+  const [selectedId, setSelectedId] = useState<string | null>(null)
 
   return (
     <div className="rounded-2xl border bg-card shadow-xs">
@@ -67,7 +70,17 @@ export default function WorkspacesTab({
               {rows.map((w) => (
                 <tr key={w.id} className="border-b last:border-0 hover:bg-accent/40">
                   <td className="px-6 py-3">
-                    <div className="font-medium text-foreground">{w.ownerName ?? w.name}</div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(w.id)}
+                      title={t("details")}
+                      className="text-left font-medium text-foreground hover:text-primary hover:underline"
+                    >
+                      {w.ownerName ?? w.name}{" "}
+                      <span aria-hidden className="text-muted-foreground">
+                        ›
+                      </span>
+                    </button>
                     <div className="text-xs text-muted-foreground">{w.ownerEmail ?? "—"}</div>
                   </td>
                   <td className="px-4 py-3">
@@ -131,6 +144,7 @@ export default function WorkspacesTab({
           </table>
         </div>
       )}
+      <UserDetailDialog workspaceId={selectedId} onClose={() => setSelectedId(null)} />
     </div>
   )
 }

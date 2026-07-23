@@ -955,7 +955,19 @@
     "adminsAdd": "Qo'shish",
     "adminsRemove": "Olib tashlash",
     "adminsEmpty": "Hozircha hech kim yo'q",
-    "adminsPlaceholder": "email@kompaniya.uz"
+    "adminsPlaceholder": "email@kompaniya.uz",
+    "details": "Batafsil",
+    "botOk": "Bot javob beradi",
+    "botSilent": "Bot javob bermayapti",
+    "botNoAgent": "yoqilgan agent yo‘q",
+    "botNoChannel": "kanal ulanmagan",
+    "botNoActivity": "so‘nggi dialoglar yo‘q (14 kun)",
+    "recentDialogs": "So‘nggi dialoglar",
+    "noDialogs": "Hozircha dialoglar yo‘q",
+    "noAgentsYet": "Hozircha agentlar yo‘q",
+    "agentActive": "yoqilgan",
+    "agentDraft": "qoralama",
+    "agentPaused": "pauzada"
   },
   "conversationsB": {
     "title": "Suhbatlar",

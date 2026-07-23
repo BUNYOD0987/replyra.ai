@@ -955,7 +955,19 @@
     "adminsAdd": "Добавить",
     "adminsRemove": "Убрать",
     "adminsEmpty": "Пока никого",
-    "adminsPlaceholder": "email@компания.uz"
+    "adminsPlaceholder": "email@компания.uz",
+    "details": "Подробнее",
+    "botOk": "Бот отвечает",
+    "botSilent": "Бот молчит",
+    "botNoAgent": "нет включённого агента",
+    "botNoChannel": "канал не подключён",
+    "botNoActivity": "нет свежих диалогов (14 дней)",
+    "recentDialogs": "Последние диалоги",
+    "noDialogs": "Диалогов пока нет",
+    "noAgentsYet": "Агентов пока нет",
+    "agentActive": "включён",
+    "agentDraft": "черновик",
+    "agentPaused": "на паузе"
   },
   "conversationsB": {
     "title": "Диалоги",
