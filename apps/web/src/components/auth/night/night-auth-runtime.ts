@@ -49,6 +49,11 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
       "Агент на смене прямо сейчас": "Agent hozir navbatchilikda",
       "Replyra отвечает вашим клиентам, пока вы входите в аккаунт": "Siz kirayotganingizda Replyra mijozlaringizga javob beradi",
       "Неверные данные. Проверьте и попробуйте снова.": "Ma’lumotlar noto‘g‘ri. Tekshirib qayta urinib ko‘ring.",
+      "Неверный email или пароль.": "Email yoki parol noto‘g‘ri.",
+      "Слишком много попыток. Подождите минуту и попробуйте снова.": "Juda ko‘p urinish. Bir daqiqa kuting va qayta urinib ko‘ring.",
+      "Этот email уже зарегистрирован.": "Bu email allaqachon ro‘yxatdan o‘tgan.",
+      "Нет соединения. Проверьте интернет и попробуйте снова.": "Aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring.",
+      "Произошла ошибка. Попробуйте снова.": "Xatolik yuz berdi. Qaytadan urinib ko‘ring.",
       "Это макет: форма ничего не отправляет.": "Bu maket: forma hech narsa yubormaydi.",
       "Показать пароль": "Parolni ko‘rsatish",
       "Скрыть пароль": "Parolni yashirish",
@@ -74,6 +79,11 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
       "Агент на смене прямо сейчас": "The agent is on shift right now",
       "Replyra отвечает вашим клиентам, пока вы входите в аккаунт": "Replyra answers your customers while you sign in",
       "Неверные данные. Проверьте и попробуйте снова.": "Invalid details. Check and try again.",
+      "Неверный email или пароль.": "Wrong email or password.",
+      "Слишком много попыток. Подождите минуту и попробуйте снова.": "Too many attempts. Wait a minute and try again.",
+      "Этот email уже зарегистрирован.": "This email is already registered.",
+      "Нет соединения. Проверьте интернет и попробуйте снова.": "No connection. Check your internet and try again.",
+      "Произошла ошибка. Попробуйте снова.": "An error occurred. Please try again.",
       "Это макет: форма ничего не отправляет.": "This is a mockup: the form sends nothing.",
       "Показать пароль": "Show password",
       "Скрыть пароль": "Hide password",
@@ -123,7 +133,7 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
     $("lang").setAttribute("aria-label", t("Язык интерфейса"));
     $("date").textContent = formatDate();
     $("channel").textContent = t(CHANNELS[ci]);
-    if (!errBox.hidden) errBox.textContent = t("Неверные данные. Проверьте и попробуйте снова.");
+    if (!errBox.hidden) errBox.textContent = t(errBox.__ru || "Неверные данные. Проверьте и попробуйте снова.");
     if (!noteBox.hidden) noteBox.textContent = t("Это макет: форма ничего не отправляет.");
   }
 
@@ -211,6 +221,15 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
   passInput.addEventListener("keydown", capsCheck);
   passInput.addEventListener("blur", function () { $("caps").hidden = true; });
 
+  /* ---------- сообщения об ошибках входа (ключ — код причины из NightAuth) ---------- */
+  var ERRMSG = {
+    invalid_credentials: "Неверный email или пароль.",
+    rate_limit: "Слишком много попыток. Подождите минуту и попробуйте снова.",
+    email_taken: "Этот email уже зарегистрирован.",
+    network: "Нет соединения. Проверьте интернет и попробуйте снова.",
+    generic: "Произошла ошибка. Попробуйте снова.",
+  };
+
   /* ---------- отправка ---------- */
   form.addEventListener("input", clearMessages);
   form.addEventListener("submit", function (e) {
@@ -223,7 +242,8 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
       if (!okName) nameInput.closest(".field").classList.add("bad");
       if (!okEmail) emailInput.closest(".field").classList.add("bad");
       if (!okPass) passInput.closest(".field").classList.add("bad");
-      errBox.textContent = t("Неверные данные. Проверьте и попробуйте снова.");
+      errBox.__ru = "Неверные данные. Проверьте и попробуйте снова.";
+      errBox.textContent = t(errBox.__ru);
       errBox.hidden = false;
       (!okName ? nameInput : !okEmail ? emailInput : passInput).focus();
       return;
@@ -243,7 +263,8 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
       btn.removeAttribute("aria-busy");
       btn.innerHTML = label;
       if (err) {
-        errBox.textContent = t("Неверные данные. Проверьте и попробуйте снова.");
+        errBox.__ru = ERRMSG[err] || ERRMSG.generic;
+        errBox.textContent = t(errBox.__ru);
         errBox.hidden = false;
       }
       // успех — NightAuth сам уводит в кабинет
