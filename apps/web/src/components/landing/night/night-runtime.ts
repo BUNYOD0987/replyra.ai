@@ -1614,7 +1614,8 @@ export function initNight(
 
     // ночная смена; часы в шапке зеркалят большие
     updateShift(prog(shift))
-    if (navClock.textContent !== bigClock.textContent) navClock.textContent = bigClock.textContent
+    if (navClock && navClock.textContent !== bigClock.textContent)
+      navClock.textContent = bigClock.textContent
 
     // телефон: въезд в сцену + наклон за курсором + инерция скролла + отдача
     var velTarget = Math.max(-6, Math.min(6, (y - lastYv) * 0.25))
