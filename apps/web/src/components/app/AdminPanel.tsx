@@ -57,6 +57,24 @@ type AuditEntry = {
   workspaceName: string | null
 }
 
+type SupportMsg = {
+  id: string
+  email: string
+  text: string
+  status: string
+  createdAt: string
+  workspaceName: string | null
+}
+
+type PlatformErr = {
+  id: string
+  source: string
+  route: string | null
+  message: string
+  stack: string | null
+  createdAt: string
+}
+
 type CrmConnection = {
   system: "bitrix24" | "amocrm"
   address: string
@@ -118,6 +136,8 @@ export default function AdminPanel() {
   const [payments, setPayments] = useState<Payment[]>([])
   const [audit, setAudit] = useState<AuditEntry[]>([])
   const [crm, setCrm] = useState<CrmConnection[]>([])
+  const [support, setSupport] = useState<SupportMsg[]>([])
+  const [errors, setErrors] = useState<PlatformErr[]>([])
   const [loadError, setLoadError] = useState(false)
   const [savingId, setSavingId] = useState<string | null>(null)
   const [rowError, setRowError] = useState<string | null>(null)
@@ -129,13 +149,17 @@ export default function AdminPanel() {
       getJSON<Payment[]>("/admin/payments"),
       getJSON<AuditEntry[]>("/admin/audit"),
       getJSON<{ connections: CrmConnection[] }>("/admin/crm"),
+      getJSON<SupportMsg[]>("/admin/support"),
+      getJSON<PlatformErr[]>("/admin/errors"),
     ])
-      .then(([o, w, p, a, c]) => {
+      .then(([o, w, p, a, c, s, e]) => {
         setOverview(o)
         setRows(w)
         setPayments(p)
         setAudit(a)
         setCrm(c.connections)
+        setSupport(s)
+        setErrors(e)
       })
       .catch(() => setLoadError(true))
   }, [])
@@ -162,9 +186,19 @@ export default function AdminPanel() {
     }
   }
 
+  async function markRead(id: string) {
+    setSupport((s) => s.map((m) => (m.id === id ? { ...m, status: "read" } : m)))
+    await fetch(`${API}/admin/support/${id}/read`, {
+      method: "POST",
+      credentials: "include",
+    }).catch(() => {})
+  }
+
   if (loadError) {
     return <p className="text-sm text-muted-foreground">{t("noAccess")}</p>
   }
+
+  const newSupport = support.filter((m) => m.status === "new").length
 
   const cards = [
     { key: "workspaces", icon: Building2, value: overview?.totals.workspaces },
@@ -191,6 +225,55 @@ export default function AdminPanel() {
             </div>
           </div>
         ))}
+      </div>
+
+      {/* Обращения владельцев — «написать разработчику» из настроек */}
+      <div className="rounded-2xl border bg-card shadow-xs">
+        <div className="flex items-center gap-2 border-b px-6 py-4">
+          <h2 className="text-sm font-semibold text-foreground">{t("supportTitle")}</h2>
+          {newSupport > 0 && (
+            <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">
+              {newSupport}
+            </span>
+          )}
+        </div>
+        {support.length === 0 ? (
+          <p className="px-6 py-8 text-center text-sm text-muted-foreground">
+            {t("supportEmpty")}
+          </p>
+        ) : (
+          <ul className="divide-y">
+            {support.map((m) => (
+              <li key={m.id} className="flex items-start gap-3 px-6 py-3 text-sm">
+                <span className="w-32 shrink-0 pt-0.5 tabular-nums text-xs text-muted-foreground">
+                  {fmtDate(m.createdAt)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs text-muted-foreground">
+                    {m.email}
+                    {m.workspaceName ? ` · ${m.workspaceName}` : ""}
+                  </div>
+                  <p className="mt-0.5 whitespace-pre-wrap break-words text-foreground">
+                    {m.text}
+                  </p>
+                </div>
+                {m.status === "new" ? (
+                  <button
+                    type="button"
+                    onClick={() => markRead(m.id)}
+                    className="shrink-0 rounded-md border border-primary/40 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/10"
+                  >
+                    {t("supportMarkRead")}
+                  </button>
+                ) : (
+                  <span className="shrink-0 pt-1 text-xs text-muted-foreground">
+                    {t("supportRead")}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {/* Clients */}
@@ -428,6 +511,50 @@ export default function AdminPanel() {
                 </li>
               )
             })}
+          </ul>
+        )}
+      </div>
+
+      {/* Ошибки платформы — API и воркеры, вместе со стеками */}
+      <div className="rounded-2xl border bg-card shadow-xs">
+        <div className="border-b px-6 py-4">
+          <h2 className="text-sm font-semibold text-foreground">{t("errorsTitle")}</h2>
+        </div>
+        {errors.length === 0 ? (
+          <p className="px-6 py-8 text-center text-sm text-success">{t("errorsEmpty")}</p>
+        ) : (
+          <ul className="divide-y">
+            {errors.map((e) => (
+              <li key={e.id} className="px-6 py-3 text-sm">
+                <div className="flex items-center gap-2">
+                  <span className="w-32 shrink-0 tabular-nums text-xs text-muted-foreground">
+                    {fmtDate(e.createdAt)}
+                  </span>
+                  <span
+                    className={cn(
+                      "rounded px-1.5 py-0.5 text-[10px] font-semibold",
+                      e.source === "api"
+                        ? "bg-destructive/10 text-destructive"
+                        : "bg-primary/10 text-primary",
+                    )}
+                  >
+                    {e.source}
+                  </span>
+                  <span className="truncate text-xs text-muted-foreground">{e.route ?? ""}</span>
+                </div>
+                <p className="mt-1 break-words font-medium text-foreground">{e.message}</p>
+                {e.stack && (
+                  <details className="mt-1">
+                    <summary className="cursor-pointer text-xs text-muted-foreground">
+                      {t("errorsStack")}
+                    </summary>
+                    <pre className="mt-1 overflow-x-auto rounded-lg bg-accent/60 p-3 text-[11px] leading-relaxed text-muted-foreground">
+                      {e.stack}
+                    </pre>
+                  </details>
+                )}
+              </li>
+            ))}
           </ul>
         )}
       </div>

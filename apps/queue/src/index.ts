@@ -2,6 +2,7 @@
 // import time, so it has to initialise before any of them are loaded.
 import "./instrument"
 import { createServer } from "node:http"
+import { db, schema } from "@replyra/db"
 import { QUEUE } from "@replyra/queues"
 import * as Sentry from "@sentry/node"
 import { Worker } from "bullmq"
@@ -97,6 +98,16 @@ for (const w of workers) {
   w.on("failed", (job, err) => {
     console.error(`[queue] ${w.name} job ${job?.id} failed:`, err.message)
     Sentry.captureException(err, { tags: { queue: w.name, jobId: job?.id } })
+    // Провал — в Developer-консоль; запись best-effort, свой сбой глотает.
+    void db
+      .insert(schema.platformErrors)
+      .values({
+        source: "queue",
+        route: `${w.name} #${job?.id ?? "?"}`,
+        message: err.message.slice(0, 500),
+        stack: err.stack?.slice(0, 4000) ?? null,
+      })
+      .catch(() => {})
   })
   if (verbose) {
     w.on("completed", (job) => console.log(`[queue] ${w.name} job ${job.id} done`))
