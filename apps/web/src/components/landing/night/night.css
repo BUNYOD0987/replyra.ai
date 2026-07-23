@@ -329,26 +329,35 @@ p {
 }
 
 /* ---------- шапка ---------- */
+/* Плавающая стеклянная капсула: шапка отделена от края, живёт в скруглённом
+   glass-контейнере и слегка «уплотняется» при скролле. */
 .nav {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 40;
-  transition: background 0.4s, backdrop-filter 0.4s;
-}
-.nav.scrolled {
-  background: rgba(9, 14, 26, 0.72);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--panel-line);
+  padding: 14px 16px 0;
 }
 .nav .wrap {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  height: 66px;
+  height: 58px;
+  padding: 0 12px 0 22px;
+  background: rgba(10, 16, 30, 0.5);
+  border: 1px solid rgba(233, 238, 248, 0.1);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  backdrop-filter: blur(16px) saturate(1.15);
+  box-shadow: 0 14px 44px -20px rgba(2, 5, 12, 0.85);
+  transition: background 0.4s, border-color 0.4s, box-shadow 0.4s;
+}
+.nav.scrolled .wrap {
+  background: rgba(9, 14, 26, 0.82);
+  border-color: rgba(246, 183, 92, 0.2);
+  box-shadow: 0 16px 50px -20px rgba(2, 5, 12, 0.95), 0 0 0 1px rgba(246, 183, 92, 0.04);
 }
 .logo {
   display: inline-flex;
@@ -480,22 +489,22 @@ p {
   .nav-burger {
     display: inline-flex;
   }
-  .nav.menu-open {
-    background: rgba(9, 14, 26, 0.96);
-  }
+  /* выпадающее меню — скруглённая glass-панель под плавающей капсулой */
   .nav.menu-open .nav-links {
     display: flex;
     flex-direction: column;
     gap: 0;
     position: absolute;
-    top: 66px;
-    left: 0;
-    right: 0;
-    padding: 4px 24px 12px;
-    background: rgba(9, 14, 26, 0.96);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--panel-line);
+    top: calc(14px + 58px + 8px);
+    left: 16px;
+    right: 16px;
+    padding: 6px 22px 12px;
+    background: rgba(9, 14, 26, 0.94);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(233, 238, 248, 0.12);
+    border-radius: 22px;
+    box-shadow: 0 24px 60px -24px rgba(2, 5, 12, 0.9);
   }
   .nav.menu-open .nav-links a {
     padding: 13px 0;
@@ -2165,8 +2174,18 @@ html:has(.night-root) {
   }
 }
 @media (max-width: 560px) {
+  .nav {
+    padding: 10px 10px 0;
+  }
   .nav .wrap {
     gap: 10px;
+    height: 52px;
+    padding: 0 8px 0 14px;
+  }
+  .nav.menu-open .nav-links {
+    top: calc(10px + 52px + 8px);
+    left: 10px;
+    right: 10px;
   }
   .nav-right {
     gap: 10px;
