@@ -347,17 +347,16 @@ p {
   height: 58px;
   padding: 0 12px 0 22px;
   background: rgba(10, 16, 30, 0.5);
-  border: 1px solid rgba(233, 238, 248, 0.1);
+  border: 0;
   border-radius: 999px;
   -webkit-backdrop-filter: blur(16px) saturate(1.15);
   backdrop-filter: blur(16px) saturate(1.15);
   box-shadow: 0 14px 44px -20px rgba(2, 5, 12, 0.85);
-  transition: background 0.4s, border-color 0.4s, box-shadow 0.4s;
+  transition: background 0.4s, box-shadow 0.4s;
 }
 .nav.scrolled .wrap {
   background: rgba(9, 14, 26, 0.82);
-  border-color: rgba(246, 183, 92, 0.2);
-  box-shadow: 0 16px 50px -20px rgba(2, 5, 12, 0.95), 0 0 0 1px rgba(246, 183, 92, 0.04);
+  box-shadow: 0 16px 50px -20px rgba(2, 5, 12, 0.95);
 }
 .logo {
   display: inline-flex;
