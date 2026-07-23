@@ -541,7 +541,10 @@
     "supportPlaceholder": "Savol yoki muammoni yozing…",
     "supportSend": "Yuborish",
     "supportSent": "Yuborildi — dasturchi uni konsolda ko'radi.",
-    "supportError": "Yuborilmadi. Yana urinib ko'ring."
+    "supportError": "Yuborilmadi. Yana urinib ko'ring.",
+    "supportHistory": "Murojaatlaringiz",
+    "supportReplyFrom": "Dasturchi javobi",
+    "supportAwaiting": "Javob kutilmoqda"
   },
   "footer": {
     "tagline": "O'zbekiston uchun sun'iy intellekt platformasi.",
@@ -921,6 +924,10 @@
     "supportEmpty": "Murojaatlar yo'q — egalar «Sozlamalar»dan yozadilar",
     "supportMarkRead": "O'qildi",
     "supportRead": "o'qildi",
+    "supportReply": "Javob berish",
+    "supportReplied": "javob berildi",
+    "supportReplyPlaceholder": "Foydalanuvchiga javobingiz…",
+    "supportSendReply": "Yuborish",
     "errorsTitle": "Platforma xatolari",
     "errorsEmpty": "Xatolar yo'q — API va workerlar toza",
     "errorsStack": "stek",

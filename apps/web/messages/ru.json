@@ -541,7 +541,10 @@
     "supportPlaceholder": "Опишите вопрос или проблему…",
     "supportSend": "Отправить",
     "supportSent": "Отправлено — разработчик уже видит его в консоли.",
-    "supportError": "Не отправилось. Попробуйте ещё раз."
+    "supportError": "Не отправилось. Попробуйте ещё раз.",
+    "supportHistory": "Ваши обращения",
+    "supportReplyFrom": "Ответ разработчика",
+    "supportAwaiting": "Ждёт ответа"
   },
   "footer": {
     "tagline": "Платформа искусственного интеллекта для Узбекистана.",
@@ -921,6 +924,10 @@
     "supportEmpty": "Обращений нет — владельцы пишут сюда из «Настроек»",
     "supportMarkRead": "Прочитано",
     "supportRead": "прочитано",
+    "supportReply": "Ответить",
+    "supportReplied": "отвечено",
+    "supportReplyPlaceholder": "Ваш ответ пользователю…",
+    "supportSendReply": "Отправить",
     "errorsTitle": "Ошибки платформы",
     "errorsEmpty": "Ошибок нет — API и воркеры чистые",
     "errorsStack": "стек",

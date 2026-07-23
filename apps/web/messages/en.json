@@ -541,7 +541,10 @@
     "supportPlaceholder": "Describe your question or issue…",
     "supportSend": "Send",
     "supportSent": "Sent — the developer sees it in the console.",
-    "supportError": "Couldn't send. Try again."
+    "supportError": "Couldn't send. Try again.",
+    "supportHistory": "Your messages",
+    "supportReplyFrom": "Developer's reply",
+    "supportAwaiting": "Awaiting reply"
   },
   "footer": {
     "tagline": "The AI platform for Uzbekistan.",
@@ -921,6 +924,10 @@
     "supportEmpty": "No messages yet — owners write here from Settings",
     "supportMarkRead": "Mark read",
     "supportRead": "read",
+    "supportReply": "Reply",
+    "supportReplied": "replied",
+    "supportReplyPlaceholder": "Your reply to the user…",
+    "supportSendReply": "Send",
     "errorsTitle": "Platform errors",
     "errorsEmpty": "No errors — API and workers are clean",
     "errorsStack": "stack",
