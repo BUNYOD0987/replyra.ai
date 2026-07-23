@@ -29,6 +29,17 @@ export const auth = betterAuth({
     maxPasswordLength: 100,
   },
   advanced: {
+    // Реальный IP клиента вместо IP прокси Vercel: без этого лимит «5 входов
+    // в минуту на IP» делился на ВСЕХ посетителей сразу (каждый запрос
+    // приходит с одного egress-IP Vercel) — вход ловил 429 от чужих попыток.
+    // x-vercel-forwarded-for ставит сам Vercel, через него заголовок не
+    // подделать; прямым обращением к sslip-хосту — можно, что растягивает
+    // перебор паролей. Осознанный компромисс временной схемы без домена:
+    // после покупки домена API уйдёт за тот же origin и заголовок станет
+    // доверенным по всей цепочке.
+    ipAddress: {
+      ipAddressHeaders: ["x-vercel-forwarded-for", "x-forwarded-for"],
+    },
     cookiePrefix: "replyra",
     // Cookie topology, controlled by COOKIE_DOMAIN:
     //
