@@ -37,7 +37,10 @@ export const supportMessages = pgTable(
     userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
     email: text("email").notNull(),
     text: text("text").notNull(),
-    status: text("status").notNull().default("new"), // new | read
+    status: text("status").notNull().default("new"), // new | read | replied
+    // Ответ разработчика: показывается автору в той же карточке настроек.
+    reply: text("reply"),
+    repliedAt: timestamp("replied_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [index("support_messages_status_idx").on(t.status)],

@@ -353,6 +353,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
           email: schema.supportMessages.email,
           text: schema.supportMessages.text,
           status: schema.supportMessages.status,
+          reply: schema.supportMessages.reply,
           createdAt: schema.supportMessages.createdAt,
           workspaceName: schema.workspaces.name,
         })
@@ -379,6 +380,27 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
       return { ok: true }
     },
     { auth: true, params: t.Object({ id: t.String() }) },
+  )
+
+  /** Ответ разработчика на обращение — автор увидит его в настройках. Admin only. */
+  .post(
+    "/support/:id/reply",
+    async ({ user, params, body, set }) => {
+      if (!isAdminEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      await db
+        .update(schema.supportMessages)
+        .set({ reply: body.text.trim(), repliedAt: new Date(), status: "replied" })
+        .where(eq(schema.supportMessages.id, params.id))
+      return { ok: true }
+    },
+    {
+      auth: true,
+      params: t.Object({ id: t.String() }),
+      body: t.Object({ text: t.String({ minLength: 1, maxLength: 2000 }) }),
+    },
   )
 
   /** Последние ошибки платформы (API + воркеры). Admin only. */
