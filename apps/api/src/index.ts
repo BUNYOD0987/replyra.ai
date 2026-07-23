@@ -9,6 +9,7 @@ import { isDeveloperEmail } from "./lib/admin"
 import { auth } from "./lib/auth"
 import { adminBoard } from "./modules/admin"
 import { adminDataModule } from "./modules/admin-data"
+import { adminsModule } from "./modules/admins"
 import { agentsModule } from "./modules/agents"
 import { amocrmModule } from "./modules/amocrm"
 import { authPlugin } from "./modules/auth/plugin"
@@ -160,6 +161,7 @@ const app = new Elysia()
   .use(widgetModule)
   .use(widgetAdminModule)
   .use(adminDataModule)
+  .use(adminsModule)
   .use(supportModule)
   .use(adminBoard)
   .listen(PORT)
