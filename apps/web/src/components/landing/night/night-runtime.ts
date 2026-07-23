@@ -627,7 +627,11 @@ export function initNight(
       else b.removeAttribute("aria-pressed")
     })
     var box = document.getElementById("lang")
-    if (box) box.setAttribute("aria-label", LANG_LABEL[l] || LANG_LABEL.ru)
+    if (box) {
+      box.setAttribute("aria-label", LANG_LABEL[l] || LANG_LABEL.ru)
+      // data-on двигает золотой бегунок сегмент-переключателя (см. .lang::before)
+      box.setAttribute("data-on", l)
+    }
     try {
       sessionStorage.rplLang = l
     } catch (e) {}
