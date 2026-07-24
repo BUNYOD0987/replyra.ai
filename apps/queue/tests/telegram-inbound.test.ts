@@ -1,4 +1,5 @@
 import { beforeEach, expect, mock, test } from "bun:test"
+import * as aiActual from "@replyra/ai"
 import * as schema from "@replyra/db/schema"
 import { telegramOutboundPayload } from "@replyra/queues"
 import * as queuesActual from "@replyra/queues"
@@ -62,7 +63,14 @@ mock.module("../src/services/workflows", () => ({
   getEnabledWorkflow: async () => enabledWorkflow,
 }))
 
+// Спред реального модуля, как у @replyra/queues ниже, а не голый объект с
+// одним ключом. Голый мок ломался молча и не там: воркер импортирует ещё и
+// defaultAgentSystemPrompt, и как только тот появился в цепочке импортов,
+// файл падал на «Export named 'defaultAgentSystemPrompt' not found» — ошибка
+// про экспорт пакета, хотя пакет его экспортирует. Подменяем только то, что
+// действительно нужно подменить: сетевой вызов модели.
 mock.module("@replyra/ai", () => ({
+  ...aiActual,
   generateAgentReply: async () => ({
     text: "javob",
     usage: { inputTokens: 100, outputTokens: 50 },

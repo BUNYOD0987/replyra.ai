@@ -94,16 +94,12 @@ export default function SupportCard() {
           {t("supportSend")}
         </button>
         {state === "sent" && <span className="text-sm text-success">{t("supportSent")}</span>}
-        {state === "error" && (
-          <span className="text-sm text-destructive">{t("supportError")}</span>
-        )}
+        {state === "error" && <span className="text-sm text-destructive">{t("supportError")}</span>}
       </div>
 
       {history.length > 0 && (
         <div className="mt-6 border-t pt-4">
-          <h4 className="mb-3 text-sm font-medium text-muted-foreground">
-            {t("supportHistory")}
-          </h4>
+          <h4 className="mb-3 text-sm font-medium text-muted-foreground">{t("supportHistory")}</h4>
           <ul className="space-y-4">
             {history.map((m) => (
               <li key={m.id} className="text-sm">

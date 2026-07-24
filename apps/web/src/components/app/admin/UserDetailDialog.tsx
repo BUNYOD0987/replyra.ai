@@ -114,7 +114,8 @@ export default function UserDetailDialog({
             {/* Тариф / регистрация / сообщения */}
             <div className="grid grid-cols-2 gap-2 text-muted-foreground">
               <div>
-                {t("plan")}: <span className="capitalize text-foreground">{data.workspace.plan}</span>
+                {t("plan")}:{" "}
+                <span className="capitalize text-foreground">{data.workspace.plan}</span>
               </div>
               <div>
                 {t("created")}:{" "}

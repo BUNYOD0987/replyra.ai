@@ -169,5 +169,19 @@ export default function AppBackdrop() {
     }
   }, [resolvedTheme])
 
-  return <canvas ref={ref} role="presentation" className="pointer-events-none fixed inset-0 z-0" />
+  // aria-hidden, а не role="presentation": <canvas> — интерактивный элемент,
+  // и перевешивать ему презентационную роль правило (справедливо) запрещает.
+  // Фон декоративный и не содержит ничего, что нужно озвучивать, поэтому его
+  // просто убираем из дерева доступности — так же, как canvas на лендинге.
+  // tabIndex={-1} рядом с aria-hidden обязателен: <canvas> считается
+  // фокусируемым, а спрятанный от скринридера, но достижимый с клавиатуры
+  // элемент — ловушка фокуса «в никуда».
+  return (
+    <canvas
+      ref={ref}
+      aria-hidden="true"
+      tabIndex={-1}
+      className="pointer-events-none fixed inset-0 z-0"
+    />
+  )
 }

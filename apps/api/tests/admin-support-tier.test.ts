@@ -29,7 +29,9 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  await db.delete(schema.platformAdmins).where(eq(schema.platformAdmins.email, adminEmail.toLowerCase()))
+  await db
+    .delete(schema.platformAdmins)
+    .where(eq(schema.platformAdmins.email, adminEmail.toLowerCase()))
   await cleanupByEmail(adminEmail)
   await cleanupByEmail(userEmail)
 })
@@ -53,7 +55,13 @@ test("support-admin CAN read support and workspaces", async () => {
 })
 
 test("support-admin is 403 on developer-only data", async () => {
-  for (const path of ["/admin/overview", "/admin/payments", "/admin/audit", "/admin/crm", "/admin/errors"]) {
+  for (const path of [
+    "/admin/overview",
+    "/admin/payments",
+    "/admin/audit",
+    "/admin/crm",
+    "/admin/errors",
+  ]) {
     const res = await fetch(`${API_URL}${path}`, { headers: { cookie: adminCookie } })
     expect(res.status).toBe(403)
   }

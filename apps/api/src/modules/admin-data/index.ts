@@ -208,7 +208,11 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
       const [agentsRows, tg, ig, wa, wid, b24, amo, usageRow, recentConvs, recentCnt] =
         await Promise.all([
           db
-            .select({ id: schema.agents.id, name: schema.agents.name, status: schema.agents.status })
+            .select({
+              id: schema.agents.id,
+              name: schema.agents.name,
+              status: schema.agents.status,
+            })
             .from(schema.agents)
             .where(eq(schema.agents.workspaceId, wsId))
             .orderBy(desc(schema.agents.createdAt)),
@@ -224,7 +228,10 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
             .select({ n: count() })
             .from(schema.whatsappAccounts)
             .where(eq(schema.whatsappAccounts.workspaceId, wsId)),
-          db.select({ n: count() }).from(schema.widgets).where(eq(schema.widgets.workspaceId, wsId)),
+          db
+            .select({ n: count() })
+            .from(schema.widgets)
+            .where(eq(schema.widgets.workspaceId, wsId)),
           db
             .select({ n: count() })
             .from(schema.bitrix24Connections)

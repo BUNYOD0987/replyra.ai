@@ -89,7 +89,11 @@ export async function processWhatsappInbound(job: Job): Promise<{ ok: true }> {
       model: await getWorkspaceModel(d.workspaceId),
       systemPrompt:
         agent.systemPrompt ??
-        defaultAgentSystemPrompt({ name: agent.name, language: agent.language, customerMessage: d.text }),
+        defaultAgentSystemPrompt({
+          name: agent.name,
+          language: agent.language,
+          customerMessage: d.text,
+        }),
       temperature: agent.temperature / 100,
       workspaceId: d.workspaceId,
       agentId: d.agentId,

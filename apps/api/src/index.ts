@@ -24,12 +24,12 @@ import { instagramModule } from "./modules/instagram"
 import { knowledgeModule } from "./modules/knowledge"
 import { metricsModule } from "./modules/metrics"
 import { supportModule } from "./modules/support"
-import { recordPlatformError } from "./services/ops"
 import { telegramModule } from "./modules/telegram"
 import { voiceModule } from "./modules/voice"
 import { whatsappModule } from "./modules/whatsapp"
 import { widgetAdminModule, widgetModule } from "./modules/widget"
 import { workflowsModule } from "./modules/workflows"
+import { recordPlatformError } from "./services/ops"
 
 const WEB_URL = process.env.WEB_URL ?? "http://localhost:3000"
 const PORT = Number(process.env.PORT ?? 3002)
