@@ -1,8 +1,11 @@
 import { cookies } from "next/headers"
 import { cache } from "react"
 import type { PlatformRole } from "./platform-role"
+import { SERVER_API_ORIGIN } from "./server-origin"
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
+// Server-side: hit the VPS directly instead of the browser `/backend` proxy —
+// see server-origin.ts (the proxy round trip cost ~1.5s per call).
+const API_URL = SERVER_API_ORIGIN
 
 export type SessionUser = {
   id: string
