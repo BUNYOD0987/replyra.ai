@@ -1,5 +1,5 @@
 import { db, schema } from "@replyra/db"
-import { type PlanId, getPlan, planPriceTiyin } from "@replyra/shared"
+import { type PlanId, getPlan } from "@replyra/shared"
 import { eq } from "drizzle-orm"
 import { Elysia } from "elysia"
 import {
@@ -86,10 +86,6 @@ async function handleCheckPerform(params: PaymeParams, id: string) {
   const plan = getPlan(planId)
   if (!plan) return paymeError(id, -31050, "Plan not found.")
 
-  if (amount !== planPriceTiyin(plan)) {
-    return paymeError(id, -31001, "Incorrect amount.")
-  }
-
   // Only allow transactions that match a pending checkout session created by
   // an authenticated user. A leaked PAYME_KEY alone must not be enough to
   // activate subscriptions for arbitrary workspace ids.
@@ -101,6 +97,13 @@ async function handleCheckPerform(params: PaymeParams, id: string) {
     provider: "payme",
   })
   if (!session) return paymeError(id, -31050, "Order not found.")
+
+  // Amount is validated against the pending session (period total with the
+  // discount applied) — NOT the fixed monthly price. That is what the user
+  // actually agreed to pay at checkout.
+  if (amount !== session.amount) {
+    return paymeError(id, -31001, "Incorrect amount.")
+  }
 
   return { jsonrpc: "2.0", id, result: { allow: true, detail: {} } }
 }
@@ -167,9 +170,10 @@ async function handleCreate(params: PaymeParams, id: string) {
   const payment = await createPayment({
     workspaceId,
     provider: "payme",
-    amountUZS: plan.priceUZS,
+    amountTiyin: session.amount,
     externalId,
     planId,
+    periodMonths: session.periodMonths,
   })
 
   return {

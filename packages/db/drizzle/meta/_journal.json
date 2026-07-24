@@ -134,6 +134,13 @@
       "when": 1784813829235,
       "tag": "0018_glossy_captain_america",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1784892014847,
+      "tag": "0019_brave_tigra",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,14 @@
-import { PAID_PLANS, PLANS, type PlanId, VOICE_PLANS, getPlan } from "@replyra/shared"
+import {
+  BILLING_PERIODS,
+  type BillingPeriodMonths,
+  PAID_PLANS,
+  PLANS,
+  type PlanId,
+  VOICE_PLANS,
+  getPlan,
+  isBillingPeriod,
+  periodPriceUZS,
+} from "@replyra/shared"
 import { Elysia, t } from "elysia"
 import { createCheckoutSession } from "../../services/billing"
 import { buildCheckoutUrl } from "../../services/checkout-url"
@@ -16,6 +26,7 @@ export const billingModule = new Elysia({ prefix: "/billing", tags: ["billing"] 
     plans: Object.values(PLANS).filter((p) => p.id !== "start"),
     voice: VOICE_PLANS,
     paid: PAID_PLANS,
+    periods: BILLING_PERIODS,
   }))
   // Authenticated: generate a checkout URL for a plan + provider
   .post(
@@ -32,19 +43,29 @@ export const billingModule = new Elysia({ prefix: "/billing", tags: ["billing"] 
         return { error: "plan_is_free" }
       }
 
+      const period = (body.period ?? 1) as number
+      if (!isBillingPeriod(period)) {
+        set.status = 400
+        return { error: "invalid_period" }
+      }
+      const periodMonths: BillingPeriodMonths = period
+      const amountUZS = periodPriceUZS(plan, periodMonths)
+
       // Record the checkout intent BEFORE handing out the redirect URL. The
       // webhooks (Click prepare / Payme CreateTransaction) only accept
       // transactions that match a pending session, so a leaked webhook secret
-      // cannot activate subscriptions for arbitrary workspace ids.
+      // cannot activate subscriptions for arbitrary workspace ids. The session
+      // stores the discounted period total the webhooks then validate against.
       await createCheckoutSession({
         workspaceId: ws.id,
         planId: plan.id,
         provider: body.provider,
+        periodMonths,
       })
 
       let checkoutUrl: string
       try {
-        checkoutUrl = buildCheckoutUrl(body.provider, plan.id, ws.id, plan.priceUZS)
+        checkoutUrl = buildCheckoutUrl(body.provider, plan.id, ws.id, amountUZS)
       } catch (err) {
         // Missing merchant credentials in production: fail with a clear message
         // instead of a 500 or a dead sandbox link that can't collect money.
@@ -53,13 +74,14 @@ export const billingModule = new Elysia({ prefix: "/billing", tags: ["billing"] 
         return { error: "billing_not_configured" }
       }
 
-      return { checkoutUrl, amountUZS: plan.priceUZS }
+      return { checkoutUrl, amountUZS, periodMonths }
     },
     {
       auth: true,
       body: t.Object({
         planId: t.String(),
         provider: t.Union([t.Literal("payme"), t.Literal("click")]),
+        period: t.Optional(t.Number()),
       }),
     },
   )

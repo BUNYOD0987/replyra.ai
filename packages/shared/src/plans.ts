@@ -305,3 +305,40 @@ export function planPriceTiyin(plan: Plan): number {
 
 /** Billing period length in days. */
 export const BILLING_PERIOD_DAYS = 30
+
+/**
+ * Billing periods offered at checkout. `discountPct` is applied to the whole
+ * period total (so 12 months at 20% ≈ paying for ~9.6 months). The longer the
+ * commitment, the bigger the discount.
+ */
+export const BILLING_PERIODS = [
+  { months: 1, discountPct: 0 },
+  { months: 3, discountPct: 10 },
+  { months: 12, discountPct: 20 },
+] as const
+
+export type BillingPeriodMonths = (typeof BILLING_PERIODS)[number]["months"] // 1 | 3 | 12
+
+/** True for a supported billing period (1, 3, or 12 months). */
+export function isBillingPeriod(months: number): months is BillingPeriodMonths {
+  return BILLING_PERIODS.some((p) => p.months === months)
+}
+
+/** Discount percent (0–100) for a billing period. Unknown period → 0. */
+export function periodDiscountPct(months: number): number {
+  return BILLING_PERIODS.find((p) => p.months === months)?.discountPct ?? 0
+}
+
+/**
+ * Total price in UZS for buying `plan` for `months` at once, with the period
+ * discount applied, rounded to whole som. Free/quote plans (priceUZS 0) stay 0.
+ */
+export function periodPriceUZS(plan: Plan, months: BillingPeriodMonths): number {
+  const pct = periodDiscountPct(months)
+  return Math.round(plan.priceUZS * months * (1 - pct / 100))
+}
+
+/** {@link periodPriceUZS} in tiyin — the amount Payme/Click actually charge. */
+export function periodPriceTiyin(plan: Plan, months: BillingPeriodMonths): number {
+  return toTiyin(periodPriceUZS(plan, months))
+}

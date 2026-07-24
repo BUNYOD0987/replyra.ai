@@ -31,7 +31,8 @@ export const checkoutSessions = pgTable(
       .references(() => workspaces.id, { onDelete: "cascade" }),
     planId: text("plan_id").notNull(), // pro | business (paid plans only)
     provider: text("provider").notNull(), // click | payme
-    amount: integer("amount").notNull(), // in tiyin (1/100 UZS)
+    amount: integer("amount").notNull(), // in tiyin (1/100 UZS) — period total, discount applied
+    periodMonths: integer("period_months").default(1).notNull(), // 1 | 3 | 12
     status: text("status").default("pending").notNull(), // pending | consumed
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),

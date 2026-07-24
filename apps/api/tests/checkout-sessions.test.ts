@@ -41,12 +41,29 @@ test("createCheckoutSession stores a pending session with the plan amount in tiy
     workspaceId: wsId,
     planId: "pro",
     provider: "click",
+    periodMonths: 1,
   })
   expect(session.status).toBe("pending")
   expect(session.planId).toBe("pro")
   expect(session.provider).toBe("click")
-  expect(session.amount).toBe(79_000_000) // 790 000 UZS in tiyin
+  expect(session.amount).toBe(79_000_000) // 790 000 UZS × 1 month in tiyin
+  expect(session.periodMonths).toBe(1)
   expect(session.expiresAt.getTime()).toBeGreaterThan(Date.now())
+})
+
+test("createCheckoutSession applies the annual discount to the period total", async () => {
+  const session = await createCheckoutSession({
+    workspaceId: wsId,
+    planId: "pro",
+    provider: "payme",
+    periodMonths: 12,
+  })
+  // 790 000 × 12 × 0.8 = 7 584 000 UZS → 758 400 000 tiyin
+  expect(session.amount).toBe(758_400_000)
+  expect(session.periodMonths).toBe(12)
+  // Consume it so it doesn't linger as a pending session and skew the
+  // pending-count assertion in the "POST /billing/checkout" test below.
+  await consumeCheckoutSession(session.id)
 })
 
 test("findPendingCheckoutSession finds pending sessions; consume hides them", async () => {

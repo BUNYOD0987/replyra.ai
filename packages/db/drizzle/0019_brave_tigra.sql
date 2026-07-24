@@ -1,0 +1,1 @@
+ALTER TABLE "checkout_sessions" ADD COLUMN "period_months" integer DEFAULT 1 NOT NULL;

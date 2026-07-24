@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { type PlanId, getPlan, planPriceTiyin } from "@replyra/shared"
+import { type PlanId, getPlan } from "@replyra/shared"
 import { Elysia, t } from "elysia"
 import {
   activateSubscription,
@@ -86,11 +86,6 @@ export const clickModule = new Elysia({ prefix: "/billing/click", tags: ["billin
       const plan = getPlan(planId)
       if (!plan) return clickResponse(set, body, -5, "User does not exist")
 
-      const amountTiyin = Number(body.amount) * 100
-      if (amountTiyin !== planPriceTiyin(plan)) {
-        return clickResponse(set, body, -2, "Incorrect parameter amount")
-      }
-
       // Only accept transactions that match a pending checkout session created
       // by an authenticated user (see services/billing.ts). A forged
       // merchant_trans_id cannot create payments for arbitrary workspace ids.
@@ -100,6 +95,14 @@ export const clickModule = new Elysia({ prefix: "/billing/click", tags: ["billin
         provider: "click",
       })
       if (!session) return clickResponse(set, body, -5, "Order not found")
+
+      // Amount validated against the pending session (period total with the
+      // discount), NOT the fixed monthly price. Click sends the amount in UZS
+      // (som); ×100 → tiyin to compare with the stored session amount.
+      const amountTiyin = Number(body.amount) * 100
+      if (amountTiyin !== session.amount) {
+        return clickResponse(set, body, -2, "Incorrect parameter amount")
+      }
 
       // Atomically claim the session (conditional UPDATE ... WHERE status =
       // 'pending' RETURNING) BEFORE creating the payment row. This closes the
@@ -119,9 +122,10 @@ export const clickModule = new Elysia({ prefix: "/billing/click", tags: ["billin
       const payment = await createPayment({
         workspaceId,
         provider: "click",
-        amountUZS: plan.priceUZS,
+        amountTiyin: session.amount,
         externalId,
         planId: plan.id,
+        periodMonths: session.periodMonths,
       })
 
       return clickResponse(set, body, 0, "Success", { prepareId: payment.id })
