@@ -1,6 +1,19 @@
 import { db, schema } from "@replyra/db"
-import { BILLING_PERIOD_DAYS, type PlanId, getPlan, planPriceTiyin } from "@replyra/shared"
+import {
+  type BillingPeriodMonths,
+  type PlanId,
+  getPlan,
+  isBillingPeriod,
+  periodPriceTiyin,
+} from "@replyra/shared"
 import { and, desc, eq, gt, sql } from "drizzle-orm"
+
+/** Add whole calendar months to a date (used for subscription periodEnd). */
+function addMonths(from: Date, months: number): Date {
+  const d = new Date(from)
+  d.setMonth(d.getMonth() + months)
+  return d
+}
 
 /**
  * Payment state machine (shared by Payme and Click).
@@ -36,20 +49,23 @@ export async function findPayment(provider: string, externalId: string) {
 export async function createPayment(args: {
   workspaceId: string
   provider: "click" | "payme"
-  amountUZS: number
+  amountTiyin: number
   externalId: string
   planId: PlanId
+  periodMonths: number
 }) {
   const [payment] = await db
     .insert(schema.payments)
     .values({
       workspaceId: args.workspaceId,
       provider: args.provider,
-      amount: args.amountUZS * 100, // store in tiyin
+      amount: args.amountTiyin,
       currency: "UZS",
       status: "created",
       externalId: args.externalId,
-      metaJson: JSON.stringify({ planId: args.planId }),
+      // periodMonths rides alongside planId so confirmPayment knows how long to
+      // extend the subscription (same pattern as planId — no dedicated column).
+      metaJson: JSON.stringify({ planId: args.planId, periodMonths: args.periodMonths }),
     })
     .returning()
   return payment
@@ -69,6 +85,7 @@ export async function createCheckoutSession(args: {
   workspaceId: string
   planId: PlanId
   provider: "click" | "payme"
+  periodMonths: BillingPeriodMonths
 }) {
   const plan = getPlan(args.planId)
   if (!plan) throw new Error(`UNKNOWN_PLAN:${args.planId}`)
@@ -78,7 +95,10 @@ export async function createCheckoutSession(args: {
       workspaceId: args.workspaceId,
       planId: args.planId,
       provider: args.provider,
-      amount: planPriceTiyin(plan),
+      // Period total with discount applied — the source of truth the webhooks
+      // validate the incoming amount against (not the fixed monthly price).
+      amount: periodPriceTiyin(plan, args.periodMonths),
+      periodMonths: args.periodMonths,
       status: "pending",
       expiresAt: new Date(Date.now() + CHECKOUT_SESSION_TTL_MS),
     })
@@ -180,14 +200,27 @@ export async function confirmPayment(paymentId: string, planId: PlanId | null): 
     .limit(1)
   if (!payment) throw new Error("PAYMENT_NOT_FOUND")
 
+  // How many months this payment bought — stored in metaJson alongside planId.
+  const months = periodFromMeta(payment.metaJson)
+
   if (payment.status === "performed") {
-    if (planId) await activateSubscription(payment.workspaceId, planId)
+    if (planId) await activateSubscription(payment.workspaceId, planId, months)
     return
   }
 
   if (payment.status === "created") await transitionPayment(payment.id, "performing")
-  if (planId) await activateSubscription(payment.workspaceId, planId)
+  if (planId) await activateSubscription(payment.workspaceId, planId, months)
   await transitionPayment(payment.id, "performed")
+}
+
+/** Read the billing period (months) from a payment's metaJson; default 1. */
+function periodFromMeta(metaJson: string | null): BillingPeriodMonths {
+  try {
+    const m = Number(JSON.parse(metaJson ?? "{}").periodMonths)
+    return isBillingPeriod(m) ? m : 1
+  } catch {
+    return 1
+  }
 }
 
 /** Check whether a state transition is legal per the state machine. */
@@ -212,11 +245,19 @@ export function isValidTransition(from: PaymentState, to: PaymentState): boolean
  * workspaces.plan is the signup hook in lib/auth.ts, which seeds "free" for a
  * brand-new workspace with no subscription.)
  */
-export async function activateSubscription(workspaceId: string, planId: PlanId) {
+export async function activateSubscription(
+  workspaceId: string,
+  planId: PlanId,
+  periodMonths: BillingPeriodMonths = 1,
+) {
   const plan = getPlan(planId)
   if (!plan) throw new Error(`UNKNOWN_PLAN:${planId}`)
 
-  const periodEnd = new Date(Date.now() + BILLING_PERIOD_DAYS * 24 * 60 * 60 * 1000)
+  // periodEnd = now + N months. Set from now (not stacked onto a remaining
+  // period) — a provider retry of the same payment re-sets it to ≈the same
+  // value, which is idempotent enough; genuine renewals typically land at/after
+  // expiry anyway.
+  const periodEnd = addMonths(new Date(), periodMonths)
 
   return db.transaction(async (tx) => {
     const existing = await tx
@@ -227,22 +268,12 @@ export async function activateSubscription(workspaceId: string, planId: PlanId) 
 
     let subscription: typeof schema.subscriptions.$inferSelect
     if (existing[0]) {
-      const sub = existing[0]
-      if (
-        sub.plan === planId &&
-        sub.status === "active" &&
-        sub.periodEnd &&
-        sub.periodEnd > new Date()
-      ) {
-        subscription = sub // idempotent — already active on this plan
-      } else {
-        const [updated] = await tx
-          .update(schema.subscriptions)
-          .set({ plan: planId, status: "active", messageQuota: plan.messageQuota, periodEnd })
-          .where(eq(schema.subscriptions.id, sub.id))
-          .returning()
-        subscription = updated
-      }
+      const [updated] = await tx
+        .update(schema.subscriptions)
+        .set({ plan: planId, status: "active", messageQuota: plan.messageQuota, periodEnd })
+        .where(eq(schema.subscriptions.id, existing[0].id))
+        .returning()
+      subscription = updated
     } else {
       const [created] = await tx
         .insert(schema.subscriptions)

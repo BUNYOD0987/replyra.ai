@@ -262,6 +262,11 @@ test("Payme: CheckPerform → allow, Create → state 1, Perform → state 2 + s
 })
 
 test("Payme: CheckPerform with wrong amount → -31001", async () => {
+  // With billing periods there is no single "right" amount for a plan — it
+  // depends on the chosen period — so the amount is validated against the
+  // pending checkout session (the order). A wrong amount is therefore only
+  // meaningful when an order exists: create one, then send a mismatched amount.
+  await checkout("payme")
   const out = await paymePost({
     jsonrpc: "2.0",
     id: "1",
