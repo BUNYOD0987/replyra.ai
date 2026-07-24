@@ -15,6 +15,16 @@ DIR=/opt/replyra
 SSH_KEY="${SSH_KEY:-$HOME/.ssh/replyra_hetzner}"
 SSH=(ssh -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new "$SERVER")
 
+# 0. Преflight: модели тарифов должны существовать на AI Gateway. Тариф pro
+# однажды уехал в прод с id, на который шлюз отвечает 404 — каналы молча
+# падали на fallback (клиент платил за Gemini, получал gpt-4o-mini), а
+# /chat и виджет просто ошибались. Ключ берём из .env.deploy — того же
+# файла, который поедет на сервер. Без ключа скрипт предупредит и пропустит.
+if [ -f .env.deploy ]; then
+  AI_GATEWAY_API_KEY="$(grep -E '^AI_GATEWAY_API_KEY=' .env.deploy | cut -d= -f2- || true)" \
+    bun run scripts/check-plan-models.ts
+fi
+
 # 1. Docker на сервере (идемпотентно). backups/ — том для ночных pg_dump'ов.
 "${SSH[@]}" 'command -v docker >/dev/null || curl -fsSL https://get.docker.com | sh'
 "${SSH[@]}" "mkdir -p $DIR $DIR/backups"
