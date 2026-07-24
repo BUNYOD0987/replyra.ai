@@ -2,6 +2,7 @@
 
 import { useRouter } from "@/i18n/routing"
 import { signIn, signUp } from "@/lib/auth-client"
+import { safeNextPath } from "@/lib/auth-redirect"
 import { useEffect, useRef } from "react"
 import { nightAuthHtml } from "./night-auth-html"
 import { initNightAuth } from "./night-auth-runtime"
@@ -52,7 +53,13 @@ export default function NightAuth({
           // дашборда: push-запрос отменялся (ERR_ABORTED), но сервер успевал
           // отработать — лишний межконтинентальный round-trip + второй раунд
           // префетчей на каждом входе. push сам рендерит (app)-layout с новой cookie.
-          router.push("/app/dashboard")
+          //
+          // Deep-link: прокси (src/proxy.ts) кладёт исходный путь в ?next= при
+          // редиректе неавторизованного. safeNextPath валидирует от open-redirect
+          // и падает на /app/dashboard, если next пуст/чужой. next — без локали
+          // (proxy срезает), next-intl router добавит её сам.
+          const next = safeNextPath(new URLSearchParams(window.location.search).get("next"))
+          router.push(next)
           return null
         } catch {
           return "network"
