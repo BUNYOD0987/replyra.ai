@@ -1,6 +1,6 @@
 import { generateGroundedAnswer, retrieveChunks } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
-import { inArray } from "drizzle-orm"
+import { and, eq, inArray } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { createDailyLimiter } from "../../lib/daily-limiter"
 import { DEMO_QUESTIONS, buildDemoSystemPrompt } from "./prompt"
@@ -38,6 +38,36 @@ const CACHE_TTL_MS = 60 * 60 * 1000
  */
 const TRUSTED_PROXY_HOPS = Number(process.env.TRUSTED_PROXY_HOPS ?? 0)
 
+/**
+ * Готово ли демо отвечать: переменная задана И в этом воркспейсе есть хотя бы
+ * один источник знаний в статусе ready.
+ *
+ * Кэш на минуту, потому что этот ответ дёргает КАЖДЫЙ посетитель лендинга, а
+ * меняется он раз в жизни (после прогона scripts/seed-demo.ts). Без кэша это
+ * запрос в БД на каждый заход на главную.
+ */
+let readyCache: { value: boolean; at: number } | null = null
+const READY_TTL_MS = 60_000
+
+async function isDemoReady(): Promise<boolean> {
+  const workspaceId = process.env.DEMO_WORKSPACE_ID
+  if (!workspaceId) return false
+  if (readyCache && Date.now() - readyCache.at < READY_TTL_MS) return readyCache.value
+  const rows = await db
+    .select({ id: schema.knowledgeSources.id })
+    .from(schema.knowledgeSources)
+    .where(
+      and(
+        eq(schema.knowledgeSources.workspaceId, workspaceId),
+        eq(schema.knowledgeSources.status, "ready"),
+      ),
+    )
+    .limit(1)
+  const value = rows.length > 0
+  readyCache = { value, at: Date.now() }
+  return value
+}
+
 function clientIp(request: Request): string {
   const fwd = request.headers.get("x-forwarded-for")
   if (fwd) {
@@ -54,8 +84,14 @@ function clientIp(request: Request): string {
 export const demoModule = new Elysia({ prefix: "/demo" })
   .get(
     "/questions",
-    () => ({
-      enabled: Boolean(process.env.DEMO_WORKSPACE_ID),
+    async () => ({
+      // `enabled` означает «демо реально ответит», а не «переменная задана».
+      // Раньше здесь был только Boolean(DEMO_WORKSPACE_ID) — и в проде,
+      // где переменная есть, а база знаний после переезда с Neon уехала
+      // пустой, лендинг показывал чипы «спросите сами», /demo/ask отвечал
+      // 503 demo_empty, а пользователь видел молчание и подставной
+      // скриптовый диалог. Флаг обязан знать про засеянные источники.
+      enabled: await isDemoReady(),
       questions: Object.entries(DEMO_QUESTIONS).map(([id, q]) => ({ id, text: q.text })),
     }),
     { detail: { summary: "Landing demo: available questions", tags: ["demo"] } },
