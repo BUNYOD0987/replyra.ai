@@ -1203,6 +1203,13 @@ export function initNight(
       .then(function (r) { if (!r.ok) throw 0; return r.json() })
       .then(function (d) {
         if (disposed || !d || !d.questions || !d.questions.length) return
+        // `enabled` — серверный признак «демо-база засеяна» (DEMO_WORKSPACE_ID).
+        // Список вопросов приходит ВСЕГДА, он статический, поэтому проверки
+        // d.questions.length было мало: на проде без засеянной базы чипы
+        // показывались, обещали «агент ответит по-настоящему», а /demo/ask
+        // отдавал 503 — пользователь видел точки и подставной скриптовый
+        // диалог вместо ответа. Нет базы — не зовём.
+        if (!d.enabled) return
         d.questions.forEach(function (q) {
           var b = document.createElement("button")
           b.type = "button"
