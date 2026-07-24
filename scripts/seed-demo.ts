@@ -1,6 +1,12 @@
-import { chunkText, embedTexts } from "@replyra/ai"
-import { db, schema } from "@replyra/db"
 import { eq } from "drizzle-orm"
+// Относительные пути, а не "@replyra/*": scripts/ не входит ни в один
+// workspace, поэтому имена рабочих пакетов отсюда не резолвятся — скрипт
+// падал на «Cannot find module '@replyra/ai'» ещё до первой строки, из любой
+// директории (проверено 2026-07-24). Соседние scripts/migrate-voice.ts и
+// _check-channels.ts импортируют именно так; drizzle-orm ради этих скриптов
+// добавлен в devDependencies корня — в корневом node_modules его не было.
+import { chunkText, embedTexts } from "../packages/ai/src/index"
+import { db, schema } from "../packages/db/src/index"
 
 /**
  * Seed the public landing-demo knowledge base (Д2#5 of the beat-zowy plan).
