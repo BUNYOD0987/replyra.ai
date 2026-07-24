@@ -2,7 +2,9 @@
 
 import { useRouter } from "@/i18n/routing"
 import { api } from "@/lib/api"
-import { BILLING_PERIODS, type BillingPeriodMonths, periodDiscountPct } from "@replyra/shared"
+// Import from the /plans subpath, NOT the barrel: the @replyra/shared index
+// re-exports net.ts (node:dns) which cannot be bundled into a client component.
+import { BILLING_PERIODS, type BillingPeriodMonths, periodDiscountPct } from "@replyra/shared/plans"
 import { Check, Loader2, Sparkles } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useCallback, useEffect, useState } from "react"
