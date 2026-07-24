@@ -30,9 +30,10 @@ type Sub = {
   usage: number
 }
 
-const fmt = (n: number) => new Intl.NumberFormat("uz-UZ").format(n)
-
 export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" }) {
+  // Формат чисел как на лендинге: ru/uz — пробелы (узбекская конвенция для сум),
+  // en — запятые. Убирает рассинхрон «7 584 000» (лендинг) vs «7,584,000» (кабинет).
+  const fmt = (n: number) => new Intl.NumberFormat(locale === "en" ? "en-US" : "ru-RU").format(n)
   const tc = useTranslations("common")
   const t = useTranslations("billingB")
   const router = useRouter()
