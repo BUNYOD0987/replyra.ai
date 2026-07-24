@@ -101,3 +101,39 @@ pg_dump/restore.
 - Сброс пароля / верификация email / `?next=`-deep-link / ссылка на админ-консоль
   для developer (находки аудита авторизации — отдельными задачами).
 - dev-`docker-compose.yml` не трогаем (у dev своя БД).
+
+## Последний рычаг: домен `replyra.ai` (turnkey)
+
+**Замер после деплоя (2026-07-24, авторизованный аккаунт):** один и тот же
+эндпоинт `/metrics/overview` — **напрямую в локальную БД 0.23s vs через
+Vercel-прокси ~1.3–1.6s (скачет)**. Полный дашборд-SSR ~0.8s TTFB. Sign-in POST
+(клиентский путь) **~1.7s** — это остаток «вход тормозит». Вывод: серверная
+часть и БД уже быстрые; ~1.5с на каждом **браузерном** вызове (в т.ч. sign-in) —
+это Vercel-прокси `hkg1→Helsinki` с холодным TLS. Кодом не лечится — нужен домен
+для first-party cookie напрямую к API.
+
+**Код уже готов** (проверено): `apps/api/src/lib/auth.ts` полностью поддерживает
+`COOKIE_DOMAIN` (crossSubDomainCookies, SameSite=Lax+Secure; без него прод падает
+громко) и `trustedOrigins` уже содержит `replyra.ai`; `apps/web/next.config.ts`
+теперь **сам отключает** `/backend`-rewrite, когда `NEXT_PUBLIC_API_URL` не
+заканчивается на `/backend`. Значит переход = env + DNS + Caddy, без кода.
+
+**Runbook (после покупки `replyra.ai`):**
+1. **DNS:** `replyra.ai`+`www` → Vercel (по инструкции Vercel Domains);
+   `api.replyra.ai` → A-запись на VPS `62.238.56.253`.
+2. **Vercel:** добавить домен `replyra.ai`(+www) в проект; env
+   `NEXT_PUBLIC_API_URL=https://api.replyra.ai` (Production) → redeploy (rewrite
+   отключится сам через gate).
+3. **`.env.deploy`** (→ `.env.prod`): `API_URL=https://api.replyra.ai`,
+   `WEB_URL=https://replyra.ai`, `API_PUBLIC_URL=https://api.replyra.ai`,
+   `COOKIE_DOMAIN=.replyra.ai`.
+4. **`deploy/Caddyfile`:** сменить блок `62-238-56-253.sslip.io` →
+   `api.replyra.ai` (Caddy сам возьмёт TLS, как только DNS указывает на VPS).
+   `deploy/deploy.sh root@62.238.56.253`.
+5. **Вебхуки:** перерегистрировать Telegram `setWebhook` на
+   `https://api.replyra.ai/telegram/webhook/{id}`; widget embed берёт новый
+   `API_PUBLIC_URL` сам.
+6. **Проверка:** вход на `replyra.ai` (cookie first-party, работает Safari/iOS);
+   замер sign-in (ожидание ~0.3–0.5s вместо 1.7s).
+
+**Откат:** вернуть env на `/backend`-прокси + sslip-блок Caddy, redeploy.
