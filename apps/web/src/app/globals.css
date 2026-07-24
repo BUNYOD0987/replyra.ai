@@ -344,30 +344,32 @@ body {
   color: var(--lp-paper);
 }
 
-/* ── Тёмная тема «True Ink» ── */
+/* ── Тёмная тема «Ночь» — выровнена с главным лендингом (night.css):
+   холодный тёмно-синий фон + золотой акцент вместо тёплой терракоты, чтобы
+   Политика/Оферта/О-нас/Контакты/блог + nav/footer были в стиле сайта. ── */
 .dark .landing {
-  --lp-paper: #0c0b09;
-  --lp-ink: #edeae3;
-  --lp-muted: #948c80;
-  --lp-line: #242019;
-  --lp-glass: rgba(16, 13, 10, 0.66);
-  --lp-card: #161310;
-  --lp-mark: #7e766b;
-  --lp-faint: #3a342c;
-  --lp-band-bg: #161310;
-  --lp-band-fg: #edeae3;
-  --lp-band-line: rgba(237, 234, 227, 0.1);
+  --lp-paper: #0b1220;
+  --lp-ink: #eef2fa;
+  --lp-muted: #a3b2d0;
+  --lp-line: #1c2740;
+  --lp-glass: rgba(11, 18, 32, 0.66);
+  --lp-accent: #f6b75c;
+  --lp-card: #121a2b;
+  --lp-mark: #8494b4;
+  --lp-faint: #2a3550;
+  --lp-band-bg: #121a2b;
+  --lp-band-fg: #eef2fa;
+  --lp-band-line: rgba(238, 242, 250, 0.1);
   --lp-success: #7ed09b;
   --lp-success-bg: rgba(126, 208, 155, 0.12);
   --lp-error: #e0716a;
   --lp-error-border: rgba(224, 113, 106, 0.35);
   --lp-error-bg: rgba(224, 113, 106, 0.1);
-  --lp-focus: rgba(237, 234, 227, 0.12);
-  /* Popular-карточка: в dark не инвертируется в крем (слепит на OLED),
-     а приподнимается тёплым тоном с accent-бордером */
-  --lp-pop-bg: #211b14;
-  --lp-pop-fg: #edeae3;
-  --lp-pop-border: rgba(255, 158, 94, 0.4);
+  --lp-focus: rgba(238, 242, 250, 0.12);
+  /* Popular-карточка приподнимается холодным тоном с золотым бордером. */
+  --lp-pop-bg: #17233a;
+  --lp-pop-fg: #eef2fa;
+  --lp-pop-border: rgba(246, 183, 92, 0.4);
 }
 .dark .landing .metrics-band {
   border-top: 1px solid var(--lp-line);
