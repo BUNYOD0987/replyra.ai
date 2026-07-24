@@ -2,9 +2,15 @@
 
 import { useRouter } from "@/i18n/routing"
 import { api } from "@/lib/api"
+import { BILLING_PERIODS, type BillingPeriodMonths, periodDiscountPct } from "@replyra/shared"
 import { Check, Loader2, Sparkles } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useCallback, useEffect, useState } from "react"
+
+/** Discounted total (UZS) for buying a plan for `months` — mirrors the server's
+ * periodPriceUZS (kept in sync via the shared periodDiscountPct). */
+const periodTotal = (priceUZS: number, months: number) =>
+  Math.round(priceUZS * months * (1 - periodDiscountPct(months) / 100))
 
 type Plan = {
   id: string
@@ -32,6 +38,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
   const [sub, setSub] = useState<Sub | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [loadError, setLoadError] = useState(false)
+  const [period, setPeriod] = useState<BillingPeriodMonths>(1)
 
   const load = useCallback(async () => {
     try {
@@ -63,7 +70,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
   async function pay(planId: string, provider: "payme" | "click") {
     setBusy(`${planId}:${provider}`)
     try {
-      const { data, error } = await api.billing.checkout.post({ planId, provider })
+      const { data, error } = await api.billing.checkout.post({ planId, provider, period })
       if (error || !data?.checkoutUrl) return
       window.location.href = data.checkoutUrl // redirect to provider checkout
     } finally {
@@ -114,6 +121,40 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
         </div>
       )}
 
+      {/* Billing period selector */}
+      <div className="flex justify-center">
+        <div className="inline-flex items-center gap-1 rounded-xl border bg-card p-1">
+          {BILLING_PERIODS.map((p) => {
+            const active = period === p.months
+            return (
+              <button
+                key={p.months}
+                type="button"
+                onClick={() => setPeriod(p.months)}
+                className={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+                  active
+                    ? "bg-primary text-primary-foreground"
+                    : "text-foreground/70 hover:text-foreground"
+                }`}
+              >
+                {p.months === 1
+                  ? t("periodMonth")
+                  : p.months === 3
+                    ? t("periodQuarter")
+                    : t("periodYear")}
+                {p.discountPct > 0 && (
+                  <span
+                    className={`text-[11px] font-semibold ${active ? "opacity-90" : "text-primary"}`}
+                  >
+                    −{p.discountPct}%
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
       {/* Plans */}
       <div className="grid md:grid-cols-3 gap-5">
         {plans.map((plan) => {
@@ -131,10 +172,26 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
               }`}
             >
               <div className="text-xl font-semibold text-foreground">{plan.name[locale]}</div>
-              <div className="mt-2 text-2xl font-bold text-foreground">
-                {byQuote ? t("byQuote") : plan.priceUZS === 0 ? "0" : fmt(plan.priceUZS)}
-                {!byQuote && (
-                  <span className="text-sm text-muted-foreground font-normal"> {t("perMonth")}</span>
+              <div className="mt-2">
+                <span className="text-2xl font-bold text-foreground">
+                  {byQuote
+                    ? t("byQuote")
+                    : plan.priceUZS === 0
+                      ? "0"
+                      : fmt(periodTotal(plan.priceUZS, period))}
+                </span>
+                {!byQuote && plan.priceUZS > 0 && period === 1 && (
+                  <span className="text-sm text-muted-foreground font-normal">
+                    {" "}
+                    {t("perMonth")}
+                  </span>
+                )}
+                {!byQuote && plan.priceUZS > 0 && period > 1 && (
+                  <span className="ml-1.5 text-xs text-muted-foreground font-normal">
+                    {t("perMonthEq", {
+                      price: fmt(Math.round(periodTotal(plan.priceUZS, period) / period)),
+                    })}
+                  </span>
                 )}
               </div>
               <div className="text-xs text-muted-foreground mt-1">

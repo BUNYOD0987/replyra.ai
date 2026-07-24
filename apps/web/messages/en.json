@@ -516,7 +516,11 @@
     "payNote": "Payment via Payme or Click. Test mode — no real charge is made.",
     "byQuote": "Custom",
     "customTerms": "Individual terms",
-    "contactUs": "Discuss your project"
+    "contactUs": "Discuss your project",
+    "periodMonth": "Monthly",
+    "periodQuarter": "3 months",
+    "periodYear": "Yearly",
+    "perMonthEq": "≈ {price}/mo"
   },
   "settingsB": {
     "title": "Settings",
