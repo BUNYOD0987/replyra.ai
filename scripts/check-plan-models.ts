@@ -22,10 +22,29 @@ import { PLANS } from "../packages/shared/src/plans"
  * deploying, but must see that the check did not run.
  */
 
-const KEY = process.env.AI_GATEWAY_API_KEY
+// Кавычки снимаем здесь тоже, а не только в deploy.sh: значение приходит из
+// env-файла, где «KEY="vck_…"» — совершенно нормальная запись, и с кавычками
+// внутри заголовка Authorization шлюз отвечает 401. Первый же запуск на
+// реальном .env.deploy на этом и споткнулся.
+const KEY = (process.env.AI_GATEWAY_API_KEY ?? "").trim().replace(/^["']|["']$/g, "")
 if (!KEY) {
   console.warn("⚠️  AI_GATEWAY_API_KEY не задан — проверка моделей ПРОПУЩЕНА")
   process.exit(0)
+}
+
+/** Запрос к шлюзу с одинаковой формой для всех проверок. */
+async function ask(model: string): Promise<{ status: number; ok: boolean; detail?: string }> {
+  const res = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
+    // 16 — минимум шлюза для моделей OpenAI; меньше даёт 400, который выглядит
+    // провалом, но ничего не сообщает про сам id.
+    body: JSON.stringify({ model, messages: [{ role: "user", content: "ping" }], max_tokens: 16 }),
+  })
+  const detail = res.ok
+    ? undefined
+    : ((await res.json().catch(() => ({}))) as { error?: { message?: string } }).error?.message
+  return { status: res.status, ok: res.ok, detail }
 }
 
 // One request per unique id: /v1/models does not list aliases the gateway still
@@ -33,24 +52,23 @@ if (!KEY) {
 // membership in that list would fail plans that in fact work.
 const ids = [...new Set([...Object.values(PLANS).map((p) => p.model), FALLBACK_MODEL])]
 
+// Сначала одна проверка ключа, и только потом перебор id.
+//
+// 401 — это НЕ «модели нет», и печатать пять строк «❌ модель не резолвится»
+// на проблему с авторизацией значит врать про причину: ровно так первый
+// прогон обвинил пять исправных id, когда ключ приехал в кавычках. Разница
+// принципиальная — 404 чинится правкой plans.ts, 401 чинится ключом.
+const auth = await ask(FALLBACK_MODEL)
+if (auth.status === 401 || auth.status === 403) {
+  console.error(`❌ AI Gateway не принял ключ (HTTP ${auth.status})`)
+  console.error("   Проверка моделей НЕ ВЫПОЛНЕНА — про сами id это ничего не говорит.")
+  console.error("   Либо ключ невалиден (тогда прод не сможет отвечать вообще),")
+  console.error("   либо испорчен при чтении: кавычки или пробелы вокруг значения.")
+  process.exit(1)
+}
+
 const results = await Promise.all(
-  ids.map(async (model) => {
-    const res = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
-      // 16 is the gateway's minimum for OpenAI models; anything lower is a 400
-      // that looks like a failure but says nothing about the id.
-      body: JSON.stringify({
-        model,
-        messages: [{ role: "user", content: "ping" }],
-        max_tokens: 16,
-      }),
-    })
-    const detail = res.ok
-      ? ""
-      : ((await res.json().catch(() => ({}))) as { error?: { message?: string } }).error?.message
-    return { model, ok: res.ok, status: res.status, detail }
-  }),
+  ids.map(async (model) => ({ model, ...(model === FALLBACK_MODEL ? auth : await ask(model)) })),
 )
 
 for (const r of results) {
