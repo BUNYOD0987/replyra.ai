@@ -3309,3 +3309,12 @@ footer {
 .pp-btn.is-on .pp-off {
   color: #1a1206;
 }
+
+/* Per-month эквивалент (≈ X/мес) под годовой/квартальной ценой — своей строкой,
+   иначе на nowrap-строке .price он вылезал за край карточки и обрезался. */
+.plan .price .pp-eq {
+  display: block;
+  margin-left: 0;
+  margin-top: 4px;
+  white-space: nowrap;
+}
