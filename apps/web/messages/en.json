@@ -120,7 +120,8 @@
     "loadError": "Failed to load data. Please try again.",
     "retry": "Retry",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "backHome": "Back to home"
   },
   "auth": {
     "loginTitle": "Welcome back",

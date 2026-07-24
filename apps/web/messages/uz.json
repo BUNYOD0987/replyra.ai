@@ -120,7 +120,8 @@
     "loadError": "Ma'lumotlarni yuklab bo'lmadi. Qayta urinib ko'ring.",
     "retry": "Qayta urinish",
     "showPassword": "Parolni ko'rsatish",
-    "hidePassword": "Parolni yashirish"
+    "hidePassword": "Parolni yashirish",
+    "backHome": "Bosh sahifaga"
   },
   "auth": {
     "loginTitle": "Xush kelibsiz",
