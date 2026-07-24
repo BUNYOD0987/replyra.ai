@@ -159,7 +159,7 @@
     "dashboard": "Boshqaruv paneli",
     "agents": "AI Agentlar",
     "promptStudio": "Prompt Studio",
-    "knowledge": "Knowledge Base",
+    "knowledge": "Bilimlar bazasi",
     "workflow": "Stsenariylar",
     "crm": "CRM",
     "integrations": "Integratsiyalar",
@@ -312,7 +312,7 @@
     "emptyHint": "Agent bilan suhbatni boshlang — xabar yozing."
   },
   "knowledge": {
-    "title": "Knowledge Base",
+    "title": "Bilimlar bazasi",
     "subtitle": "Narxnoma, FAQ va xizmatlar tavsifini yuklang — agent ular asosida javob beradi, o'ylab topmaydi",
     "upload": "Hujjat yuklash",
     "dragDrop": "Faylni sudrab tashlang yoki bosing",
