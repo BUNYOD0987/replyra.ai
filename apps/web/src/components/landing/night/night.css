@@ -3266,3 +3266,46 @@ footer {
   opacity: 0.55;
   cursor: wait;
 }
+
+/* Переключатель периода оплаты (тарифы) — см. PERIOD_TOGGLE в night-html. */
+.plan-periods {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: inline-flex;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 5px;
+  border: 1px solid var(--gold-line);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.18);
+}
+.pp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--body);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.pp-btn:hover {
+  color: var(--ink);
+}
+.pp-btn.is-on {
+  background: var(--gold);
+  color: #1a1206;
+}
+.pp-off {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+.pp-btn.is-on .pp-off {
+  color: #1a1206;
+}

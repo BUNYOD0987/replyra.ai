@@ -653,6 +653,61 @@ export function initNight(
   } catch (e) {}
   if (startLang && startLang !== "ru") applyLang(startLang, true)
 
+  /* ---- Переключатель периода оплаты (тарифы) ----
+   * Цена .price[data-uzs] пересчитывается под выбранный период и текущий язык.
+   * Скидки соответствуют BILLING_PERIODS (@replyra/shared). Перерисовка — по
+   * клику периода И при смене языка (через onLangSwitched). */
+  var PLAN_MONTHS = 1
+  var PP_DISC = { 1: 0, 3: 10, 12: 20 }
+  var PP_CUR = { ru: "сум", uz: "soʻm", en: "UZS" }
+  var PP_PER = { ru: "/мес", uz: "/oyiga", en: "/mo" }
+  var PP_NUMLOC = { ru: "ru-RU", uz: "ru-RU", en: "en-US" }
+  var ppPriceEls = Array.prototype.slice.call(root.querySelectorAll(".price[data-uzs]"))
+  var ppBtns = Array.prototype.slice.call(root.querySelectorAll("#planPeriods .pp-btn"))
+  function ppMoney(uzs, lang) {
+    return uzs.toLocaleString(PP_NUMLOC[lang] || "ru-RU").replace(/ /g, " ")
+  }
+  function renderPlanPrices() {
+    var m = PLAN_MONTHS
+    var disc = PP_DISC[m] || 0
+    var lang = LANG
+    var cur = PP_CUR[lang] || PP_CUR.ru
+    var per = PP_PER[lang] || PP_PER.ru
+    ppPriceEls.forEach(function (el) {
+      var base = Number(el.getAttribute("data-uzs")) || 0
+      if (!base) return
+      var total = Math.round(base * m * (1 - disc / 100))
+      if (m === 1) {
+        el.innerHTML = ppMoney(total, lang) + " " + cur + "<small>" + per + "</small>"
+      } else {
+        var perMonth = Math.round(total / m)
+        el.innerHTML =
+          ppMoney(total, lang) +
+          " " +
+          cur +
+          "<small>≈ " +
+          ppMoney(perMonth, lang) +
+          " " +
+          cur +
+          per +
+          "</small>"
+      }
+    })
+  }
+  ppBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      PLAN_MONTHS = Number(b.getAttribute("data-months")) || 1
+      ppBtns.forEach(function (x) {
+        var on = x === b
+        x.classList.toggle("is-on", on)
+        if (on) x.setAttribute("aria-pressed", "true")
+        else x.removeAttribute("aria-pressed")
+      })
+      renderPlanPrices()
+    })
+  })
+  renderPlanPrices() // первичная отрисовка; перерисовку при смене языка делает onLangSwitched (ниже)
+
   /* ---- «Войти» → «Панель управления», когда сессия уже живая ----
    * Кука HttpOnly, из JS её не видно — спрашиваем get-session у API (в проде
    * это same-origin через /backend-прокси, куки уходят сами). API молчит или
@@ -1728,6 +1783,7 @@ export function initNight(
     }
     lastShiftP = -1
     startDemo()
+    renderPlanPrices() // цены тарифов — под новый язык (валюта/формат числа)
   }
 
   // Страница уже загружена к моменту init — обмерить после шрифтов.
