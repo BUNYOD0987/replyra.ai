@@ -511,6 +511,7 @@
       "ent": "Enterprise"
     },
     "perMonth": "UZS/mo",
+    "currencyUnit": "UZS",
     "unlimited": "Unlimited",
     "messagesUnit": "messages/mo",
     "free": "Free",
@@ -521,7 +522,7 @@
     "periodMonth": "Monthly",
     "periodQuarter": "3 months",
     "periodYear": "Yearly",
-    "perMonthEq": "≈ {price}/mo"
+    "perMonthEq": "≈ {price} UZS/mo"
   },
   "settingsB": {
     "title": "Settings",

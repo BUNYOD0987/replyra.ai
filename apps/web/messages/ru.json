@@ -511,6 +511,7 @@
       "ent": "Enterprise"
     },
     "perMonth": "сум/мес",
+    "currencyUnit": "сум",
     "unlimited": "Безлимит",
     "messagesUnit": "сообщений/мес",
     "free": "Бесплатно",
@@ -521,7 +522,7 @@
     "periodMonth": "Месяц",
     "periodQuarter": "3 месяца",
     "periodYear": "Год",
-    "perMonthEq": "≈ {price}/мес"
+    "perMonthEq": "≈ {price} сум/мес"
   },
   "settingsB": {
     "title": "Настройки",

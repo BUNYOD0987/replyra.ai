@@ -189,12 +189,23 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                     {t("perMonth")}
                   </span>
                 )}
+                {/* Валюта нужна и здесь: суффикс «сум/мес» показывался только
+                    при period === 1, поэтому на «3 месяца» и «Год» карточка
+                    выводила голое число («7 584 000» вместо «7 584 000 сум»).
+                    За период — единица без «/мес», период уже назван кнопкой
+                    выше; пересчёт на месяц идёт отдельной строкой ниже. */}
                 {!byQuote && plan.priceUZS > 0 && period > 1 && (
-                  <span className="mt-0.5 block text-xs text-muted-foreground font-normal">
-                    {t("perMonthEq", {
-                      price: fmt(Math.round(periodTotal(plan.priceUZS, period) / period)),
-                    })}
-                  </span>
+                  <>
+                    <span className="text-sm text-muted-foreground font-normal">
+                      {" "}
+                      {t("currencyUnit")}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground font-normal">
+                      {t("perMonthEq", {
+                        price: fmt(Math.round(periodTotal(plan.priceUZS, period) / period)),
+                      })}
+                    </span>
+                  </>
                 )}
               </div>
               <div className="text-xs text-muted-foreground mt-1">

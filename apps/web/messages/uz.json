@@ -511,6 +511,7 @@
       "ent": "Enterprise"
     },
     "perMonth": "so‘m/oy",
+    "currencyUnit": "so‘m",
     "unlimited": "Cheksiz",
     "messagesUnit": "xabar/oy",
     "free": "Bepul",
@@ -521,7 +522,7 @@
     "periodMonth": "Oylik",
     "periodQuarter": "3 oy",
     "periodYear": "Yillik",
-    "perMonthEq": "≈ {price}/oy"
+    "perMonthEq": "≈ {price} so‘m/oy"
   },
   "settingsB": {
     "title": "Sozlamalar",
