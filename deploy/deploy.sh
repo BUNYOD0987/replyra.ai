@@ -20,8 +20,12 @@ SSH=(ssh -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new "$SERVER")
 # падали на fallback (клиент платил за Gemini, получал gpt-4o-mini), а
 # /chat и виджет просто ошибались. Ключ берём из .env.deploy — того же
 # файла, который поедет на сервер. Без ключа скрипт предупредит и пропустит.
+# sed снимает обрамляющие кавычки: в env-файле «KEY="vck_…"» — нормальная
+# запись, но в заголовке Authorization кавычки дают 401, и проверка обвиняла
+# исправные модели вместо ключа (напоролись на первом же реальном запуске).
 if [ -f .env.deploy ]; then
-  AI_GATEWAY_API_KEY="$(grep -E '^AI_GATEWAY_API_KEY=' .env.deploy | cut -d= -f2- || true)" \
+  AI_GATEWAY_API_KEY="$(grep -E '^AI_GATEWAY_API_KEY=' .env.deploy | cut -d= -f2- \
+    | sed -E 's/^[[:space:]]*["'"'"']?//; s/["'"'"']?[[:space:]]*$//' || true)" \
     bun run scripts/check-plan-models.ts
 fi
 
