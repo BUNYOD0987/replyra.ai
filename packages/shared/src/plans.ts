@@ -93,8 +93,15 @@ export const PLANS: Record<PlanId, Plan> = {
     agentLimit: 8,
     channelLimit: 3,
     allowedChannels: "all",
-    model: "google/gemini-3.1-flash",
-    modelLabel: "Gemini 3.1 Flash",
+    // NOT "google/gemini-3.1-flash": that id does not exist on the AI Gateway
+    // (404 "Model not found" — only -flash-lite and -flash-image ship under
+    // 3.1). Every Pro workspace therefore failed its first generation: the
+    // channels silently fell back to openai/gpt-4o-mini — a customer paying
+    // 790 000/mo for Gemini got a cheaper OpenAI model plus a wasted
+    // round-trip per reply — and /chat + the widget, which call buildAgent
+    // directly with no fallback, errored outright.
+    model: "google/gemini-3-flash",
+    modelLabel: "Gemini 3 Flash",
     features: {
       uz: [
         "Start'dagi hammasi",
