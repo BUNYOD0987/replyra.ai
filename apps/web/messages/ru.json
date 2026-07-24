@@ -516,7 +516,11 @@
     "payNote": "Оплата через Payme или Click. Тестовый режим — реальная оплата не проводится.",
     "byQuote": "Обсудим",
     "customTerms": "Условия — индивидуально",
-    "contactUs": "Обсудить проект"
+    "contactUs": "Обсудить проект",
+    "periodMonth": "Месяц",
+    "periodQuarter": "3 месяца",
+    "periodYear": "Год",
+    "perMonthEq": "≈ {price}/мес"
   },
   "settingsB": {
     "title": "Настройки",
