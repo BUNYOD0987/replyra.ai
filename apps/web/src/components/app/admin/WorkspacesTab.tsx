@@ -3,8 +3,8 @@
 import { cn } from "@/lib/utils"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
-import { PLAN_IDS, type PlanId, type Workspace } from "./admin-types"
 import UserDetailDialog from "./UserDetailDialog"
+import { PLAN_IDS, type PlanId, type Workspace } from "./admin-types"
 
 const nf = new Intl.NumberFormat("ru-RU")
 
@@ -99,7 +99,9 @@ export default function WorkspacesTab({
                     </div>
                   </td>
                   <td className="px-4 py-3 tabular-nums text-muted-foreground">{w.agents}</td>
-                  <td className="px-4 py-3 tabular-nums text-muted-foreground">{w.conversations}</td>
+                  <td className="px-4 py-3 tabular-nums text-muted-foreground">
+                    {w.conversations}
+                  </td>
                   <td className="px-4 py-3 tabular-nums text-muted-foreground">
                     {w.knowledgeSources}
                   </td>

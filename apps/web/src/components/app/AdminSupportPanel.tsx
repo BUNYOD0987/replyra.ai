@@ -29,7 +29,10 @@ export default function AdminSupportPanel() {
   const [loadError, setLoadError] = useState(false)
 
   useEffect(() => {
-    Promise.all([getJSON<SupportMsg[]>("/admin/support"), getJSON<Workspace[]>("/admin/workspaces")])
+    Promise.all([
+      getJSON<SupportMsg[]>("/admin/support"),
+      getJSON<Workspace[]>("/admin/workspaces"),
+    ])
       .then(([s, w]) => {
         setSupport(s)
         setRows(w)

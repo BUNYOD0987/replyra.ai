@@ -42,11 +42,18 @@ test("production without merchant credentials fails loudly (no silent sandbox li
   const savedMerchant = process.env.PAYME_MERCHANT_ID
   try {
     process.env.NODE_ENV = "production"
+    // delete, а не `= undefined`: присваивание кладёт в process.env СТРОКУ
+    // "undefined", и проверяемый код увидит заданную переменную — тест
+    // перестанет проверять то, ради чего написан. Правило про производительность
+    // здесь неуместно: это три операции в тесте, а не горячий путь.
+    // biome-ignore lint/performance/noDelete: единственный способ реально убрать env-переменную
     delete process.env.PAYME_MERCHANT_ID
     expect(() => buildCheckoutUrl("payme", "pro", "ws-123", 790_000)).toThrow()
   } finally {
+    // biome-ignore lint/performance/noDelete: восстановление «переменной не было»
     if (savedEnv === undefined) delete process.env.NODE_ENV
     else process.env.NODE_ENV = savedEnv
+    // biome-ignore lint/performance/noDelete: восстановление «переменной не было»
     if (savedMerchant === undefined) delete process.env.PAYME_MERCHANT_ID
     else process.env.PAYME_MERCHANT_ID = savedMerchant
   }

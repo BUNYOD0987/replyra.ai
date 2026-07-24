@@ -20,11 +20,15 @@ const target = `target-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.
 beforeAll(async () => {
   saEmail = testEmail()
   saCookie = cookieValue((await register(saEmail)).cookie)
-  await db.insert(schema.platformAdmins).values({ email: saEmail.toLowerCase(), grantedBy: "boss@replyra.ai" })
+  await db
+    .insert(schema.platformAdmins)
+    .values({ email: saEmail.toLowerCase(), grantedBy: "boss@replyra.ai" })
 })
 
 afterAll(async () => {
-  await db.delete(schema.platformAdmins).where(eq(schema.platformAdmins.email, saEmail.toLowerCase()))
+  await db
+    .delete(schema.platformAdmins)
+    .where(eq(schema.platformAdmins.email, saEmail.toLowerCase()))
   await db.delete(schema.platformAdmins).where(eq(schema.platformAdmins.email, target))
   await cleanupByEmail(saEmail)
 })
@@ -38,7 +42,10 @@ test("support-admin is 403 on GET/POST/DELETE /admin/admins", async () => {
     body: JSON.stringify({ email: target }),
   })
   expect(post.status).toBe(403)
-  const del = await fetch(`${API_URL}/admin/admins/${target}`, { method: "DELETE", headers: { cookie: saCookie } })
+  const del = await fetch(`${API_URL}/admin/admins/${target}`, {
+    method: "DELETE",
+    headers: { cookie: saCookie },
+  })
   expect(del.status).toBe(403)
 })
 
@@ -49,17 +56,25 @@ test("support-admin is 403 on GET/POST/DELETE /admin/admins", async () => {
 // If opted in but the server env is missing the fixture, this fails loudly
 // (POST /admins 403s a non-developer) instead of silently passing.
 const DEV = "dev-fixture@replyra.test"
-test.skipIf(!process.env.RUN_DEV_ADMIN_TEST)("developer can add, list, and remove an admin", async () => {
-  const devCookie = cookieValue((await register(DEV)).cookie)
-  const add = await fetch(`${API_URL}/admin/admins`, {
-    method: "POST",
-    headers: { cookie: devCookie, "Content-Type": "application/json" },
-    body: JSON.stringify({ email: target.toUpperCase() }),
-  })
-  expect(add.status).toBe(200)
-  const list = await (await fetch(`${API_URL}/admin/admins`, { headers: { cookie: devCookie } })).json()
-  expect(list.some((r: { email: string }) => r.email === target)).toBe(true) // stored lowercased
-  const del = await fetch(`${API_URL}/admin/admins/${target}`, { method: "DELETE", headers: { cookie: devCookie } })
-  expect(del.status).toBe(200)
-  await cleanupByEmail(DEV)
-})
+test.skipIf(!process.env.RUN_DEV_ADMIN_TEST)(
+  "developer can add, list, and remove an admin",
+  async () => {
+    const devCookie = cookieValue((await register(DEV)).cookie)
+    const add = await fetch(`${API_URL}/admin/admins`, {
+      method: "POST",
+      headers: { cookie: devCookie, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: target.toUpperCase() }),
+    })
+    expect(add.status).toBe(200)
+    const list = await (
+      await fetch(`${API_URL}/admin/admins`, { headers: { cookie: devCookie } })
+    ).json()
+    expect(list.some((r: { email: string }) => r.email === target)).toBe(true) // stored lowercased
+    const del = await fetch(`${API_URL}/admin/admins/${target}`, {
+      method: "DELETE",
+      headers: { cookie: devCookie },
+    })
+    expect(del.status).toBe(200)
+    await cleanupByEmail(DEV)
+  },
+)

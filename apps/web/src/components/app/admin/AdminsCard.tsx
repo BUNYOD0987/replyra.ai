@@ -1,7 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
 
@@ -25,7 +25,12 @@ export default function AdminsCard() {
   const [email, setEmail] = useState("")
   const [busy, setBusy] = useState(false)
 
-  async function load() {
+  // useCallback, чтобы load можно было честно указать в зависимостях эффекта:
+  // обычная функция пересоздаётся каждый рендер, и линтер справедливо ругался.
+  // Зависимостей у неё нет (API — модульная константа, setAdmins стабилен),
+  // поэтому пустой массив здесь означает «ссылка не меняется никогда», а не
+  // «мы решили не перечислять зависимости».
+  const load = useCallback(async () => {
     try {
       const res = await fetch(`${API}/admin/admins`, { credentials: "include" })
       if (!res.ok) return
@@ -33,11 +38,11 @@ export default function AdminsCard() {
     } catch {
       // тихо: карточка вспомогательная, не роняем консоль
     }
-  }
+  }, [])
 
   useEffect(() => {
     load()
-  }, [])
+  }, [load])
 
   async function add() {
     const value = email.trim()
