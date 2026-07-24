@@ -26,7 +26,8 @@ function planCard(p: Plan, i: number): string {
   const price =
     p.id === "enterprise"
       ? `<div class="price">Обсудим</div>`
-      : `<div class="price">${priceRu(p).replace(/ /g, "\u00a0")}<small>/мес</small></div>`
+      : // data-uzs — базовая месячная цена; night-runtime пересчитывает под период+язык
+        `<div class="price" data-uzs="${p.priceUZS}">${priceRu(p).replace(/ /g, "\u00a0")}<small>/мес</small></div>`
   const cta = p.popular
     ? `<a class="btn btn-gold btn-sm btn-mag" href="{{SIGNUP}}">Выбрать <span class="arr">→</span></a>`
     : p.id === "enterprise"
@@ -52,6 +53,10 @@ export function nightExtraI18n(): { uz: Record<string, string>; en: Record<strin
       en[priceRu(p)] = `${p.priceUZS.toLocaleString("en-US")} UZS`
     }
   }
+  // Метки переключателя периода оплаты (см. PERIOD_TOGGLE).
+  Object.assign(uz, { Месяц: "Oylik", "3 месяца": "3 oy", Год: "Yillik" })
+  Object.assign(en, { Месяц: "Monthly", "3 месяца": "3 months", Год: "Yearly" })
+
   Object.assign(uz, {
     "Внутри продукта": "Mahsulot ichida",
     "Внутри: студия, знания, каналы": "Ichkarida: studiya, bilimlar, kanallar",
@@ -77,9 +82,20 @@ export function nightExtraI18n(): { uz: Record<string, string>; en: Record<strin
   return { uz, en }
 }
 
+// Переключатель периода оплаты — первым элементом грид-сетки .plans, растянут
+// на всю ширину (grid-column:1/-1). Скидки 0/−10/−20% соответствуют
+// BILLING_PERIODS; цены пересчитывает night-runtime. Метки Месяц/3 месяца/Год
+// переводятся словарём (см. nightExtraI18n).
+const PERIOD_TOGGLE =
+  '<div class="plan-periods" id="planPeriods" role="group" aria-label="Период оплаты">' +
+  '<button type="button" class="pp-btn is-on" data-months="1" aria-pressed="true">Месяц</button>' +
+  '<button type="button" class="pp-btn" data-months="3">3 месяца<span class="pp-off">−10%</span></button>' +
+  '<button type="button" class="pp-btn" data-months="12">Год<span class="pp-off">−20%</span></button>' +
+  "</div>"
+
 export function nightHtml(locale: string): string {
   const p = (path: string) => `/${locale}${path}`
-  return HTML.replace("{{PLANS}}", PLAN_ORDER.map(planCard).join(""))
+  return HTML.replace("{{PLANS}}", PERIOD_TOGGLE + PLAN_ORDER.map(planCard).join(""))
     .replaceAll("{{SIGNUP}}", p("/signup"))
     .replaceAll("{{LOGIN}}", p("/login"))
     .replaceAll("{{ABOUT}}", p("/about"))
