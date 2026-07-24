@@ -31,8 +31,16 @@ const nextConfig: NextConfig = {
   // lib/auth.ts в кросс-сайт режиме отказывает намеренно), а Vercel
   // проксирует /backend/* на API за Caddy с TLS от sslip.io (см.
   // deploy/Caddyfile). NEXT_PUBLIC_API_URL в проде = <origin>/backend.
-  // При покупке домена: убрать rewrite, вернуть api.<домен> + COOKIE_DOMAIN.
+  //
+  // Тумблер по домену: прокси существует ТОЛЬКО в бездоменной топологии
+  // (NEXT_PUBLIC_API_URL = <origin>/backend). Как только задан реальный
+  // API-домен (NEXT_PUBLIC_API_URL=https://api.replyra.ai), браузер ходит на
+  // него напрямую (first-party через COOKIE_DOMAIN=.replyra.ai), и rewrite сам
+  // отключается — мёртвого /backend не остаётся. Один и тот же признак
+  // (`.endsWith("/backend")`) использует и серверный server-origin.ts.
   async rewrites() {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? ""
+    if (!apiUrl.endsWith("/backend")) return []
     return [
       {
         source: "/backend/:path*",
