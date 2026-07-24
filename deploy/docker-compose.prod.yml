@@ -1,4 +1,4 @@
-# ── Prod на одном Hetzner-сервере: api + worker + redis + caddy ──
+# ── Prod на одном Hetzner-сервере: postgres + api + worker + redis + caddy ──
 #
 # Запускается deploy/deploy.sh с локальной машины (rsync + build на сервере).
 # Секреты живут в /opt/replyra/.env.prod (копия локального .env.deploy,
@@ -6,10 +6,31 @@
 # локальный, в одной compose-сети — Upstash не нужен вместе с его лимитом
 # команд на free-тарифе.
 #
+# Postgres тоже локальный в этой же сети (а не Neon): запрос API→БД становится
+# localhost (sub-ms), без кросс-региона Helsinki↔Frankfurt. Образ pgvector/*,
+# т.к. схема использует vector(1536)+hnsw (обычный postgres:17 не подойдёт).
+# POSTGRES_PASSWORD подставляется из .env.prod через `docker compose --env-file`
+# (см. deploy.sh) — тем же значением, что внутри DATABASE_URL.
+#
 # API наружу не торчит (expose, не ports) — единственный вход это Caddy,
-# который сам получает и продлевает TLS для api.replyra.ai.
+# который сам получает и продлевает TLS.
 
 services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: replyra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env.prod}
+      POSTGRES_DB: replyra
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U replyra -d replyra"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   api:
     image: replyra-app
     build:
@@ -22,6 +43,8 @@ services:
     expose:
       - "3002"
     depends_on:
+      postgres:
+        condition: service_healthy
       redis:
         condition: service_healthy
 
@@ -35,6 +58,8 @@ services:
       REDIS_URL: redis://redis:6379
       PORT: "3020" # health-сервер воркера; в контейнере конфликтов нет, но пусть совпадает с dev
     depends_on:
+      postgres:
+        condition: service_healthy
       redis:
         condition: service_healthy
       api:
@@ -53,6 +78,28 @@ services:
       timeout: 3s
       retries: 5
 
+  db-backup:
+    # Ночной pg_dump в /opt/replyra/backups (Neon делал бэкапы сам — теперь мы).
+    # Тег 17-* обязателен: pg_dump должен быть >= версии сервера (pg17), иначе
+    # откажется дампить. Если тег недоступен — запасной план в спеке (host-cron).
+    image: prodrigestivill/postgres-backup-local:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: replyra
+      POSTGRES_USER: replyra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env.prod}
+      SCHEDULE: "0 3 * * *" # каждый день 03:00 (UTC контейнера)
+      BACKUP_KEEP_DAYS: "7"
+      BACKUP_KEEP_WEEKS: "4"
+      BACKUP_KEEP_MONTHS: "6"
+      POSTGRES_EXTRA_OPTS: "--clean --if-exists"
+    volumes:
+      - /opt/replyra/backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
@@ -68,3 +115,4 @@ volumes:
   redis-data:
   caddy-data:
   caddy-config:
+  pg-data:
