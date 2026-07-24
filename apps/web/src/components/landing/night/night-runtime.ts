@@ -685,7 +685,7 @@ export function initNight(
           ppMoney(total, lang) +
           " " +
           cur +
-          "<small>≈ " +
+          "<small class='pp-eq'>≈ " +
           ppMoney(perMonth, lang) +
           " " +
           cur +

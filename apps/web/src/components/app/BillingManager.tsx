@@ -189,7 +189,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                   </span>
                 )}
                 {!byQuote && plan.priceUZS > 0 && period > 1 && (
-                  <span className="ml-1.5 text-xs text-muted-foreground font-normal">
+                  <span className="mt-0.5 block text-xs text-muted-foreground font-normal">
                     {t("perMonthEq", {
                       price: fmt(Math.round(periodTotal(plan.priceUZS, period) / period)),
                     })}
