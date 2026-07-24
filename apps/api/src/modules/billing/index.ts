@@ -1,6 +1,7 @@
 import { PAID_PLANS, PLANS, type PlanId, VOICE_PLANS, getPlan } from "@replyra/shared"
 import { Elysia, t } from "elysia"
 import { createCheckoutSession } from "../../services/billing"
+import { buildCheckoutUrl } from "../../services/checkout-url"
 import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
 
@@ -41,7 +42,16 @@ export const billingModule = new Elysia({ prefix: "/billing", tags: ["billing"] 
         provider: body.provider,
       })
 
-      const checkoutUrl = generateCheckoutUrl(body.provider, plan.id, ws.id, plan.priceUZS)
+      let checkoutUrl: string
+      try {
+        checkoutUrl = buildCheckoutUrl(body.provider, plan.id, ws.id, plan.priceUZS)
+      } catch (err) {
+        // Missing merchant credentials in production: fail with a clear message
+        // instead of a 500 or a dead sandbox link that can't collect money.
+        console.error("[billing] checkout url", err)
+        set.status = 503
+        return { error: "billing_not_configured" }
+      }
 
       return { checkoutUrl, amountUZS: plan.priceUZS }
     },
@@ -72,26 +82,3 @@ export const billingModule = new Elysia({ prefix: "/billing", tags: ["billing"] 
     },
     { auth: true },
   )
-
-/** Build a provider-specific checkout URL for redirect. */
-function generateCheckoutUrl(
-  provider: "payme" | "click",
-  planId: string,
-  workspaceId: string,
-  amountUZS: number,
-): string {
-  if (provider === "payme") {
-    const merchantId = process.env.PAYME_MERCHANT_ID ?? "test"
-    const base = process.env.PAYME_CHECKOUT_URL ?? "https://test.paycom.uz"
-    const amountTiyin = amountUZS * 100
-    // Account fields must match the Payme webhook parser (account.plan +
-    // account.workspace).
-    return `${base}?m=${merchantId};ac.plan=${planId};ac.workspace=${workspaceId};a=${amountTiyin}`
-  }
-  // Click: merchant_trans_id carries the composite "planId:workspaceId".
-  const serviceId = process.env.CLICK_SERVICE_ID ?? "test"
-  const merchantId = process.env.CLICK_MERCHANT_USER_ID ?? "test"
-  const base = process.env.CLICK_BASE_URL ?? "https://test.click.uz"
-  const transactionParam = `${planId}:${workspaceId}`
-  return `${base}/services/pay?service_id=${serviceId}&merchant_id=${merchantId}&amount=${amountUZS}&transaction_param=${transactionParam}`
-}

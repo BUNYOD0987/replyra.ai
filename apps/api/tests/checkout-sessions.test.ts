@@ -94,7 +94,9 @@ test("POST /billing/checkout persists a pending checkout session", async () => {
   })
   expect(res.status).toBe(200)
   const out = await res.json()
-  expect(out.checkoutUrl).toContain(`ac.workspace=${wsId}`)
+  // Payme hosted checkout encodes params (m;ac.*;a;c) as base64 in the PATH.
+  const payload = Buffer.from(new URL(out.checkoutUrl).pathname.slice(1), "base64").toString("utf8")
+  expect(payload).toContain(`ac.workspace=${wsId}`)
 
   const sessions = await db
     .select()
