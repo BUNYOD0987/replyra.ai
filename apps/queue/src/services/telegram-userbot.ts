@@ -174,8 +174,16 @@ async function handleIncoming(accountId: string, session: Session, event: unknow
     // Sender lookup is best-effort; a missing name must not drop the message.
   }
 
-  // The owner is handling this chat by hand right now — stay out of it.
-  if (await connection.get(holdKey(accountId, chatId))) return
+  // Владелец сейчас ведёт этот чат сам. Раньше сообщение здесь просто
+  // выбрасывалось — до единственного места, где оно вообще попадает в систему.
+  // То есть пока человек отвечал руками, переписка клиента не сохранялась
+  // нигде: ни в «Диалогах», ни в CRM. Открыв чат позже, владелец видел свои
+  // ответы без вопросов, на которые отвечал.
+  //
+  // Теперь помечаем сообщение как пришедшее во время перехвата: воркер
+  // сохранит его в транскрипт и заведёт лид, но автоответ не отправит — та же
+  // ветка, что и для conv.status === "handoff".
+  const holdActive = Boolean(await connection.get(holdKey(accountId, chatId)))
 
   const text = msg.message ?? ""
   const mediaKind = msg.media ? mediaKindOf(msg.media) : ""
@@ -189,6 +197,7 @@ async function handleIncoming(accountId: string, session: Session, event: unknow
     text,
     contactName,
     ...(text ? { kind: "text" as const } : { kind: "unsupported" as const, mediaKind }),
+    ...(holdActive ? { holdActive: true } : {}),
   }
 
   // Deterministic id per (account, message): MTProto redelivers on reconnect,
@@ -302,6 +311,17 @@ export async function syncUserbots(): Promise<void> {
     if (s) {
       s.agentId = row.agentId
       s.workspaceId = row.workspaceId
+
+      // Наличие ключа в Map не значит, что соединение живо. MTProto — это
+      //долгоживущий сокет: после обрыва сети, отзыва сессии из Telegram →
+      // Устройства или падения DC клиент остаётся в Map, но не получает
+      // ничего. Канал молча умирал до перезапуска воркера, а карточка
+      // показывала «active». Рвём мёртвую — следующая итерация поднимет её
+      // заново.
+      if (!s.client.connected) {
+        console.warn(`[userbot] соединение потеряно — переподключаю. account=${id}`)
+        await disconnectAccount(id)
+      }
     }
   }
 

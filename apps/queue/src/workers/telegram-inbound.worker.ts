@@ -61,7 +61,13 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   // Сообщение всё равно сохраняем в транскрипт: владелец должен видеть, что
   // ему писали, пока агент стоял на паузе.
   if (agent.status === "paused") {
-    await loadTelegramConversation(d.workspaceId, d.agentId, d.chatId, d.contactName)
+    await loadTelegramConversation(
+      d.workspaceId,
+      d.agentId,
+      d.chatId,
+      d.contactName,
+      d.botId ? "bot" : "account",
+    )
       .then((c) => saveTelegramMessage(c.id, "user", d.text))
       .catch(() => {})
     console.warn(
@@ -70,11 +76,22 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     return { ok: true }
   }
 
-  const conv = await loadTelegramConversation(d.workspaceId, d.agentId, d.chatId, d.contactName)
+  // Носитель — из payload: ровно одно из botId/accountId задано (см. схему
+  // payload'а). Диалоги бота и личного номера теперь не склеиваются, и ответ
+  // оператора уходит туда, откуда пришёл вопрос.
+  const conv = await loadTelegramConversation(
+    d.workspaceId,
+    d.agentId,
+    d.chatId,
+    d.contactName,
+    d.botId ? "bot" : "account",
+  )
 
   // A workflow handoff node parked this conversation with a human. Keep the
   // transcript and CRM flowing, but send no auto-reply of any kind.
-  if (conv.status === "handoff") {
+  // Перехват оператором: либо диалог помечен handoff, либо владелец прямо
+  // сейчас печатает в этом чате со своего личного аккаунта (holdActive).
+  if (conv.status === "handoff" || d.holdActive) {
     const text = d.kind === "unsupported" ? `[${d.mediaKind ?? "unknown"}]` : d.text
     await saveTelegramMessage(conv.id, "user", text, { dedupeKey: `${jobKey}:user` })
     await syncLeadIfNew(conv, text)

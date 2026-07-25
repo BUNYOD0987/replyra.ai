@@ -1,7 +1,7 @@
 import { db, schema } from "@replyra/db"
 import type { TelegramAccount } from "@replyra/db/schema"
 import { producerConnection } from "@replyra/queues"
-import { encryptSecret } from "@replyra/shared"
+import { decryptSecret, encryptSecret } from "@replyra/shared"
 import { and, eq } from "drizzle-orm"
 import type { TelegramClient } from "telegram"
 
@@ -53,16 +53,32 @@ type PendingLogin = {
 const PENDING_TTL_SECONDS = 600
 const pendingKey = (id: string) => `tg:login:${id}`
 
+// Незавершённый вход содержит StringSession — полный auth key аккаунта, тот же
+// секрет, что при записи в БД шифруется AES-256-GCM. В Redis он лежал открытым
+// текстом десять минут: дамп памяти, бэкап или лишний доступ к Redis отдавал
+// полный доступ к личному Telegram владельца. Шифруем так же.
 async function putPending(data: PendingLogin): Promise<string> {
   const id = crypto.randomUUID()
-  await producerConnection.set(pendingKey(id), JSON.stringify(data), "EX", PENDING_TTL_SECONDS)
+  await producerConnection.set(
+    pendingKey(id),
+    encryptSecret(JSON.stringify(data)),
+    "EX",
+    PENDING_TTL_SECONDS,
+  )
   return id
 }
 
 async function takePending(id: string): Promise<PendingLogin | null> {
   if (!id) return null
   const raw = await producerConnection.get(pendingKey(id))
-  return raw ? (JSON.parse(raw) as PendingLogin) : null
+  if (!raw) return null
+  try {
+    return JSON.parse(decryptSecret(raw)) as PendingLogin
+  } catch {
+    // Запись из прошлой версии (открытым текстом) или повреждённая — считаем
+    // вход несостоявшимся, человек начнёт заново.
+    return null
+  }
 }
 
 async function dropPending(id: string): Promise<void> {
