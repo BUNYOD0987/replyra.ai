@@ -986,7 +986,18 @@
     "healthColFailed": "упало",
     "healthColWaiting": "ждёт",
     "healthColActive": "в работе",
-    "healthColCompleted": "выполнено"
+    "healthColCompleted": "выполнено",
+    "queuesTitle": "Очереди задач",
+    "queuesDesc": "Что происходит с сообщениями клиентов прямо сейчас",
+    "queueState_failed": "Упавшие",
+    "queueState_waiting": "В ожидании",
+    "queueState_active": "В работе",
+    "queueState_delayed": "Отложенные",
+    "queueState_completed": "Выполненные",
+    "queueNoFailed": "Упавших задач нет — доставка идёт чисто",
+    "queueEmpty": "Задач в этом состоянии нет",
+    "queueRetry": "Повторить",
+    "queueAttempts": "попыток: {n}"
   },
   "conversationsB": {
     "title": "Диалоги",

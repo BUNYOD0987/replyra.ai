@@ -5,6 +5,7 @@ import { Activity, Building2, MessagesSquare, Users, Wallet } from "lucide-react
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 import AdminsCard from "./admin/AdminsCard"
+import QueuesExplorer from "./admin/QueuesExplorer"
 import QueuesHealthCard from "./admin/QueuesHealthCard"
 import SupportTab from "./admin/SupportTab"
 import WorkspacesTab from "./admin/WorkspacesTab"
@@ -397,6 +398,9 @@ export default function AdminPanel() {
       <AdminsCard />
 
       <QueuesHealthCard />
+
+      {/* Разбор задач: то, ради чего раньше уходили в Bull Board. */}
+      <QueuesExplorer />
     </div>
   )
 }
