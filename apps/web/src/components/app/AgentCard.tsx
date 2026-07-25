@@ -26,6 +26,10 @@ export default function AgentCard({ agent }: { agent: Agent }) {
   const [busy, setBusy] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [deleteFailed, setDeleteFailed] = useState(false)
+  // Сколько каналов отвалится вместе с агентом. API отвечает 409, пока
+  // владелец не подтвердил: раньше удаление молча ломало бота, а в кабинете
+  // тот оставался «active».
+  const [channelWarn, setChannelWarn] = useState(0)
 
   async function toggleStatus() {
     setBusy(true)
@@ -38,14 +42,21 @@ export default function AgentCard({ agent }: { agent: Agent }) {
     }
   }
 
-  async function onDelete() {
+  async function onDelete(force = false) {
     setBusy(true)
     setDeleteFailed(false)
     try {
       // Eden кладёт HTTP-ошибку в {error}, не бросает — проверяем явно, иначе
       // упавшее удаление молча «успевало» (диалог закрывался, агент оставался).
-      const { error } = await api.agents({ id: agent.id }).delete()
+      const { error } = await api
+        .agents({ id: agent.id })
+        .delete(undefined, force ? { query: { force: "true" } } : undefined)
       if (error) {
+        const payload = error.value as { error?: string; channels?: number } | undefined
+        if (payload?.error === "agent_has_channels") {
+          setChannelWarn(payload.channels ?? 1)
+          return
+        }
         setDeleteFailed(true)
         return
       }
@@ -119,6 +130,11 @@ export default function AgentCard({ agent }: { agent: Agent }) {
             <DialogTitle>{t("confirmDelete")}</DialogTitle>
             <DialogDescription>{t("confirmDeleteDesc", { name: agent.name })}</DialogDescription>
           </DialogHeader>
+          {channelWarn > 0 && (
+            <p role="alert" className="text-sm text-destructive">
+              {t("deleteChannelsWarn", { n: channelWarn })}
+            </p>
+          )}
           {deleteFailed && (
             <p role="alert" className="text-sm text-destructive">
               {tc("loadError")}
@@ -128,8 +144,8 @@ export default function AgentCard({ agent }: { agent: Agent }) {
             <Button variant="outline" onClick={() => setConfirmOpen(false)} disabled={busy}>
               {tc("cancel")}
             </Button>
-            <Button variant="destructive" onClick={onDelete} disabled={busy}>
-              {t("delete")}
+            <Button variant="destructive" onClick={() => onDelete(channelWarn > 0)} disabled={busy}>
+              {channelWarn > 0 ? t("deleteAnyway") : t("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>

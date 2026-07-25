@@ -1,6 +1,7 @@
 import { Elysia, t } from "elysia"
 import {
   type AgentInput,
+  agentChannelCount,
   createAgent,
   deleteAgent,
   getAgent,
@@ -60,7 +61,11 @@ export const agentsModule = new Elysia({ prefix: "/agents", tags: ["agents"] })
       }
       return agent
     },
-    { auth: true, params: t.Object({ id: t.String() }) },
+    {
+      auth: true,
+      params: t.Object({ id: t.String() }),
+      query: t.Object({ force: t.Optional(t.String()) }),
+    },
   )
   .put(
     "/:id",
@@ -94,13 +99,22 @@ export const agentsModule = new Elysia({ prefix: "/agents", tags: ["agents"] })
   )
   .delete(
     "/:id",
-    async ({ user, params, set }) => {
+    async ({ user, params, query, set }) => {
       const ws = await requireUserWorkspace(user.id)
       // Verify the agent exists in this workspace before deleting (404 if not).
       const existing = await getAgent(ws.id, params.id)
       if (!existing) {
         set.status = 404
         return { error: "agent_not_found" }
+      }
+      // Удаление агента ломает его каналы: внешние ключи объявлены
+      // ON DELETE SET NULL, поэтому бот/номер/виджет переживают агента, но
+      // перестают отвечать — раньше это происходило молча, а в кабинете канал
+      // всё ещё светился зелёным. Требуем осознанного подтверждения.
+      const channels = await agentChannelCount(ws.id, params.id)
+      if (channels > 0 && query.force !== "true") {
+        set.status = 409
+        return { error: "agent_has_channels", channels }
       }
       await deleteAgent(ws.id, params.id)
       set.status = 204

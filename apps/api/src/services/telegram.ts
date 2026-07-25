@@ -1,7 +1,7 @@
 import { db, schema } from "@replyra/db"
 import type { TelegramBot } from "@replyra/db/schema"
 import { decryptSecret, encryptSecret, generateWebhookSecret } from "@replyra/shared"
-import { and, eq } from "drizzle-orm"
+import { and, eq, ne } from "drizzle-orm"
 
 const API_PUBLIC_URL = process.env.API_PUBLIC_URL ?? "http://localhost:3002"
 
@@ -165,4 +165,18 @@ export async function deleteBot(workspaceId: string, botId: string): Promise<voi
   await db
     .delete(schema.telegramBots)
     .where(and(eq(schema.telegramBots.id, botId), eq(schema.telegramBots.workspaceId, workspaceId)))
+}
+
+/**
+ * Пометить бота как оставшегося без агента.
+ *
+ * Статус — единственное, что видит владелец в кабинете; пока он оставался
+ * "active", сломанный канал выглядел рабочим. Пишем только при реальной смене,
+ * чтобы не трогать строку на каждом входящем апдейте.
+ */
+export async function markBotNoAgent(botId: string): Promise<void> {
+  await db
+    .update(schema.telegramBots)
+    .set({ status: "no_agent" })
+    .where(and(eq(schema.telegramBots.id, botId), ne(schema.telegramBots.status, "no_agent")))
 }

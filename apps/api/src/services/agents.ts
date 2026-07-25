@@ -100,6 +100,39 @@ export async function countAgentConversations(
   return row?.n ?? 0
 }
 
+/**
+ * Каналы, привязанные к агенту. Нужно ДО удаления: внешние ключи объявлены
+ * ON DELETE SET NULL, поэтому каналы переживают агента, но перестают работать
+ * — вебхук получает сообщение и отбрасывать его, отвечать некому.
+ */
+export async function agentChannelCount(workspaceId: string, agentId: string): Promise<number> {
+  const [bots, accounts, widgets] = await Promise.all([
+    db
+      .select({ id: schema.telegramBots.id })
+      .from(schema.telegramBots)
+      .where(
+        and(
+          eq(schema.telegramBots.workspaceId, workspaceId),
+          eq(schema.telegramBots.agentId, agentId),
+        ),
+      ),
+    db
+      .select({ id: schema.telegramAccounts.id })
+      .from(schema.telegramAccounts)
+      .where(
+        and(
+          eq(schema.telegramAccounts.workspaceId, workspaceId),
+          eq(schema.telegramAccounts.agentId, agentId),
+        ),
+      ),
+    db
+      .select({ id: schema.widgets.id })
+      .from(schema.widgets)
+      .where(and(eq(schema.widgets.workspaceId, workspaceId), eq(schema.widgets.agentId, agentId))),
+  ])
+  return bots.length + accounts.length + widgets.length
+}
+
 export async function deleteAgent(workspaceId: string, agentId: string): Promise<void> {
   const n = await countAgentConversations(workspaceId, agentId)
   if (n > 0) {

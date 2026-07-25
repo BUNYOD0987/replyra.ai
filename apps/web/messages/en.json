@@ -298,7 +298,9 @@
     "errors": {
       "generic": "Couldn't save the agent — please try again",
       "agentLimit": "Your plan allows {limit} agent(s). Upgrade on the Billing page to create more."
-    }
+    },
+    "deleteChannelsWarn": "Deleting the agent breaks its connected channels ({n}) — the bot, number or widget will stop answering.",
+    "deleteAnyway": "Delete anyway"
   },
   "promptStudio": {
     "title": "Prompt Studio",
