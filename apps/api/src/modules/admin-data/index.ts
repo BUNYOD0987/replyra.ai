@@ -1,6 +1,6 @@
 import { db, schema } from "@replyra/db"
 import { QUEUE, getQueue } from "@replyra/queues"
-import { PLANS, type PlanId, getPlan } from "@replyra/shared"
+import { ASSIGNABLE_PLANS, type PlanId, getPlan } from "@replyra/shared"
 import { and, count, desc, eq, gte, sql } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { canHelpUsers, isDeveloperEmail, platformRole } from "../../lib/admin"
@@ -16,7 +16,6 @@ import { authPlugin } from "../auth/plugin"
  * the appropriate gate and 403s the unauthorized. The client is never trusted — hiding the
  * link in the UI is convenience, not security.
  */
-const PLAN_IDS = Object.keys(PLANS) as PlanId[]
 
 export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .use(authPlugin)
@@ -433,7 +432,10 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
         return { error: "forbidden" }
       }
       const plan = body.plan as PlanId
-      if (!PLAN_IDS.includes(plan)) {
+      // ASSIGNABLE_PLANS, а не все ключи PLANS: легаси-алиас "start" скрыт со
+      // страницы «Оплата», и назначать его клиенту — сажать его на тариф,
+      // которого он у себя не увидит.
+      if (!ASSIGNABLE_PLANS.includes(plan)) {
         set.status = 400
         return { error: "invalid_plan" }
       }

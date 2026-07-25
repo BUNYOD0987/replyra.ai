@@ -84,3 +84,22 @@ test("GET /metrics/trend requires auth", async () => {
   const res = await fetch(`${API_URL}/metrics/trend`)
   expect(res.status).toBe(401)
 })
+
+/**
+ * Окно на аналитике должно быть одно на всю страницу.
+ *
+ * Переключатель 7/30/90 менял только серию графика, а «Контакты» приходили из
+ * overview за 7 дней, «Скорость ответа» — за 14, каналы — за 30. Выбрав
+ * «90 дней», владелец сравнивал квартальный тренд с недельными контактами.
+ */
+test("GET /metrics/trend отдаёт всё окно, а не только серию", async () => {
+  const res = await fetch(`${API_URL}/metrics/trend?days=90`, {
+    headers: { cookie },
+  })
+  expect(res.status).toBe(200)
+  const data = await res.json()
+  expect(data.trend.length).toBe(90)
+  expect(typeof data.contacts).toBe("number")
+  expect(Array.isArray(data.channels)).toBe(true)
+  expect("avgLatencySec" in data).toBe(true)
+})

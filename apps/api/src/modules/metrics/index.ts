@@ -7,6 +7,7 @@ import {
   getKpiCounts,
   getRecentActivity,
   getRecentConversations,
+  getWindowContacts,
   pctDelta,
 } from "../../services/metrics"
 import { requireUserWorkspace } from "../../services/workspace"
@@ -29,6 +30,13 @@ function parseTrendDays(raw: string | undefined): TrendWindow {
   return (TREND_WINDOWS as readonly number[]).includes(n) ? (n as TrendWindow) : 30
 }
 
+type TrendWindowData = {
+  trend: { day: string; count: number }[]
+  contacts: number
+  avgLatencySec: number | null
+  channels: { channel: string; count: number }[]
+}
+
 type OverviewData = {
   kpis: {
     chats: number
@@ -49,10 +57,7 @@ type OverviewData = {
   }[]
   recentConversations: RecentConversation[]
 }
-const cache = new Map<
-  string,
-  { at: number; data: OverviewData | { trend: { day: string; count: number }[] } }
->()
+const cache = new Map<string, { at: number; data: OverviewData | TrendWindowData }>()
 
 const trendSchema = t.Array(t.Object({ day: t.String(), count: t.Number() }))
 
@@ -146,17 +151,33 @@ export const metricsModule = new Elysia({ prefix: "/metrics", tags: ["metrics"] 
       const key = `${ws.id}:trend:${days}`
       const hit = cache.get(key)
       if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
-        return hit.data as { trend: { day: string; count: number }[] }
+        return hit.data as TrendWindowData
       }
 
-      const trend = await getConversationTrend(ws.id, days)
-      const data = { trend }
+      // Окно отдаётся ЦЕЛИКОМ, а не одной серией: на аналитике переключатель
+      // 7/30/90 двигал только график и плитку «Чаты», а «Контакты» так и
+      // оставались за 7 дней, «Скорость ответа» — за 14, разбивка по каналам —
+      // за 30. Четыре разных периода под одним ярлыком: выбрав «90 дней»,
+      // владелец сравнивал квартал с недельными контактами и делал из этого
+      // выводы. Всё, что зависит от окна, считается по одному и тому же days.
+      const [trend, contacts, avgLatencySec, channels] = await Promise.all([
+        getConversationTrend(ws.id, days),
+        getWindowContacts(ws.id, days),
+        getAvgResponseLatencySec(ws.id, days),
+        getChannelBreakdown(ws.id, days),
+      ])
+      const data = { trend, contacts, avgLatencySec, channels }
       cache.set(key, { at: Date.now(), data })
       return data
     },
     {
       auth: true,
       query: t.Object({ days: t.Optional(t.String()) }),
-      response: t.Object({ trend: trendSchema }),
+      response: t.Object({
+        trend: trendSchema,
+        contacts: t.Number(),
+        avgLatencySec: t.Union([t.Number(), t.Null()]),
+        channels: t.Array(t.Object({ channel: t.String(), count: t.Number() })),
+      }),
     },
   )

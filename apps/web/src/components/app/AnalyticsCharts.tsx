@@ -23,8 +23,13 @@ import {
    первой), поэтому нечётное окно 7 дней не «инфлирует» рост. Активный range
    меняется ТОЛЬКО когда его данные пришли: пока фетч в полёте (или упал),
    подсвечен и отрисован прежний период — цифры никогда не живут под чужим
-   ярлыком. 30 дней всегда берутся из серверного initialTrend, так что
-   router.refresh() честно освежает и график. */
+   ярлыком. 30 дней всегда берутся из серверного initialWindow, так что
+   router.refresh() честно освежает и график.
+
+   Окно распространяется на ВСЁ, что от него зависит: контакты, скорость
+   ответа и разбивку по каналам. Иначе «90 дней» листало только график, а
+   соседние плитки продолжали показывать неделю — и владелец сравнивал
+   квартальный тренд с недельными цифрами. */
 
 const RANGES = [7, 30, 90] as const
 type Range = (typeof RANGES)[number]
@@ -127,14 +132,19 @@ function KpiTile({
   )
 }
 
+export type TrendWindow = {
+  trend: TrendPoint[]
+  contacts: number
+  avgLatencySec: number | null
+  channels: ChannelSlice[]
+}
+
 export default function AnalyticsCharts({
   kpis,
-  channels,
-  initialTrend,
+  initialWindow,
 }: {
   kpis: AnalyticsKpis
-  channels: ChannelSlice[]
-  initialTrend: TrendPoint[]
+  initialWindow: TrendWindow
 }) {
   const t = useTranslations("analyticsB")
   const td = useTranslations("dashboard")
@@ -144,16 +154,18 @@ export default function AnalyticsCharts({
 
   // Активный период и ЕГО серия меняются одним setState — рассинхрон
   // «ярлык 7 дней, данные 30» невозможен по построению.
-  const [view, setView] = useState<{ range: Range; series: TrendPoint[] | null }>({
+  const [view, setView] = useState<{ range: Range; window: TrendWindow | null }>({
     range: 30,
-    series: null, // null ⇒ серверный initialTrend (свежий после refresh)
+    window: null, // null ⇒ серверный initialWindow (свежий после refresh)
   })
   const [pendingRange, setPendingRange] = useState<Range | null>(null)
   const [fetchError, setFetchError] = useState(false)
   const [isPending, startTransition] = useTransition()
   const requestIdRef = useRef(0)
 
-  const series = view.series ?? initialTrend
+  const win = view.window ?? initialWindow
+  const series = win.trend
+  const channels = win.channels
   const windowChats = series.reduce((s, p) => s + p.count, 0)
   const delta = windowDeltaPct(series)
 
@@ -162,7 +174,7 @@ export default function AnalyticsCharts({
     setFetchError(false)
     if (r === 30) {
       setPendingRange(null)
-      setView({ range: 30, series: null })
+      setView({ range: 30, window: null })
       return
     }
     setPendingRange(r)
@@ -174,7 +186,7 @@ export default function AnalyticsCharts({
           setFetchError(true)
           return
         }
-        setView({ range: r, series: data.trend })
+        setView({ range: r, window: data })
       } catch {
         if (requestIdRef.current === requestId) setFetchError(true)
       } finally {
@@ -220,11 +232,11 @@ export default function AnalyticsCharts({
           series={series}
           id="spChats"
         />
-        <KpiTile label={t("contacts")} value={fmt(kpis.contacts)} />
+        <KpiTile label={t("contacts")} value={fmt(win.contacts)} />
         <KpiTile label={t("activeAgents")} value={fmt(kpis.activeAgents)} />
         <KpiTile
           label={t("avgLatency")}
-          value={kpis.avgLatencySec == null ? "—" : `${kpis.avgLatencySec}s`}
+          value={win.avgLatencySec == null ? "—" : `${win.avgLatencySec}s`}
         />
       </div>
 
@@ -299,12 +311,12 @@ export default function AnalyticsCharts({
           </div>
         </div>
 
-        {/* Channel split — всегда за 30 дней (overview), период подписан явно,
-            чтобы не спорил с range-скоупнутым KPI слева. */}
+        {/* Разбивка по каналам — за то же окно, что и всё остальное на
+            странице; период подписан явно, чтобы это было видно без догадок. */}
         <div className="rounded-2xl border bg-card shadow-xs p-6">
           <div className="flex items-baseline justify-between">
             <span className="text-sm font-medium text-foreground">{t("byChannel")}</span>
-            <span className="text-[11px] text-muted-foreground">{t("d30")}</span>
+            <span className="text-[11px] text-muted-foreground">{rangeLabel[view.range]}</span>
           </div>
           {donut.length === 0 ? (
             <p className="mt-6 text-sm text-muted-foreground">{t("noChannelData")}</p>

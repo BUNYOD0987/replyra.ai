@@ -248,6 +248,18 @@ export const PLANS: Record<PlanId, Plan> = {
   },
 }
 
+/**
+ * Тарифы, которые можно назначить: всё, кроме легаси-алиаса "start".
+ *
+ * "start" остался только ради воркспейсов, заведённых до переименования, и
+ * скрыт из публичного списка /billing/plans. Но админская форма смены тарифа
+ * брала ключи PLANS целиком и предлагала его наравне с остальными — назначив
+ * его, платформа сажала клиента на тариф, которого нет на его же странице
+ * «Оплата»: карточка «Текущий тариф» показывала сырое "start", а квота молча
+ * становилась 500 сообщений. Один список для всех мест, где тариф выбирают.
+ */
+export const ASSIGNABLE_PLANS: readonly PlanId[] = ["free", "pro", "business", "enterprise"]
+
 /** Plans that require payment (excludes free/enterprise). */
 export const PAID_PLANS: readonly PlanId[] = ["pro", "business"]
 

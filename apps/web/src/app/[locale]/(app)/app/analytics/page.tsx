@@ -19,10 +19,16 @@ export default async function AnalyticsPage({
   const tc = await getTranslations("common")
 
   const api = await serverApi()
-  const { data, error } = await api.metrics.overview.get()
+  // Окно по умолчанию (30 дней) считается тем же эндпоинтом, что и остальные:
+  // одна формула вместо «контакты за 7, задержка за 14, каналы за 30».
+  const [overview, window30] = await Promise.all([
+    api.metrics.overview.get(),
+    api.metrics.trend.get({ query: { days: "30" } }),
+  ])
+  const { data, error } = overview
 
-  if (error || !data) {
-    const status = Number(error?.status)
+  if (error || !data || window30.error || !window30.data) {
+    const status = Number(error?.status ?? window30.error?.status)
     if (status === 401 || status === 403) {
       redirect(`/${locale}/login`)
     }
@@ -41,7 +47,7 @@ export default async function AnalyticsPage({
   return (
     <div>
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
-      <AnalyticsCharts kpis={data.kpis} channels={data.channels} initialTrend={data.trend} />
+      <AnalyticsCharts kpis={data.kpis} initialWindow={window30.data} />
     </div>
   )
 }
