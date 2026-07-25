@@ -68,7 +68,7 @@ export async function retrieveChunks(args: {
         // Fixed low score: keyword hits rank below any semantic hit
         // (threshold 0.15) but above nothing. ILIKE gives no usable
         // relevance signal, so all keyword hits tie.
-        similarity: sql<number>`0.1`.as("similarity"),
+        similarity: sql<number>`0.1::float8`.as("similarity"),
       })
       .from(schema.knowledgeChunks)
       .where(and(eq(schema.knowledgeChunks.workspaceId, workspaceId), or(...keywordConditions)))

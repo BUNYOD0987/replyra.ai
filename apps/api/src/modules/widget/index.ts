@@ -1,6 +1,6 @@
 import { buildAgent, buildKnowledgeContext, defaultAgentSystemPrompt } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
-import { and, asc, eq } from "drizzle-orm"
+import { and, desc, eq } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { createDailyLimiter } from "../../lib/daily-limiter"
 import { activateAgentOnChannelConnect, getAgent } from "../../services/agents"
@@ -156,8 +156,16 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
         .select()
         .from(schema.messages)
         .where(eq(schema.messages.conversationId, conversation.id))
-        .orderBy(asc(schema.messages.createdAt))
+        // Последние 20, а не первые: ORDER BY asc + LIMIT отдаёт САМЫЕ СТАРЫЕ
+        // сообщения, и после десяти реплик свежий вопрос посетителя вообще не
+        // попадал в контекст — агент отвечал по началу разговора и заново
+        // спрашивал то, на что ему уже ответили. Во всех остальных каналах
+        // сделано наоборот (см. telegram-conversation.ts).
+        .orderBy(desc(schema.messages.createdAt))
         .limit(20)
+      // Развернуть обратно в хронологический порядок: модель читает диалог
+      // сверху вниз, а мы взяли последние двадцать «с конца».
+      history.reverse()
 
       const [kb] = await db
         .select({ id: schema.knowledgeSources.id })
@@ -174,8 +182,12 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
       // Контекст ищем сами, не надеясь на tool-call: на слабых моделях
       // (free/start) агент просто не звал searchKnowledge и отвечал
       // «уточните у нас» при том, что ответ лежал в документе.
+      // Сбой поиска по базе знаний не должен стоить клиенту ответа. Внутри —
+      // обращение к эмбеддинг-модели через шлюз: любой 429, 5xx или таймаут
+      // валил задачу целиком, и сообщение оставалось без ответа вообще.
+      // Правильная деградация — ответить без базы знаний, а не промолчать.
       const knowledgeContext = kb
-        ? await buildKnowledgeContext({ workspaceId: w.workspaceId, query: text })
+        ? await buildKnowledgeContext({ workspaceId: w.workspaceId, query: text }).catch(() => null)
         : null
       const result = await buildAgent({
         model,

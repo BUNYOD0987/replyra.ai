@@ -157,8 +157,15 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   // Выжимка из базы знаний ищется здесь, а не оставляется на усмотрение
   // модели: gemini-3.1-flash-lite (free/start) не зовёт searchKnowledge и
   // отвечает общими словами при том, что ответ есть в документе.
+  // Сбой поиска по базе знаний не должен стоить клиенту ответа. Внутри —
+  // обращение к эмбеддинг-модели через шлюз: любой 429, 5xx или таймаут
+  // валил задачу целиком, и сообщение оставалось без ответа вообще.
+  // Правильная деградация — ответить без базы знаний, а не промолчать.
   const knowledgeContext = kb
-    ? await buildKnowledgeContext({ workspaceId: d.workspaceId, query: d.text })
+    ? await buildKnowledgeContext({ workspaceId: d.workspaceId, query: d.text }).catch((e) => {
+        console.warn(`[queue] база знаний недоступна, отвечаем без неё: ${(e as Error).message}`)
+        return null
+      })
     : null
   const reply = await generateAgentReply(
     {
