@@ -19,6 +19,20 @@ export const conversations = pgTable(
       .references(() => agents.id, { onDelete: "cascade" }),
     channel: text("channel").notNull(), // web | telegram | instagram | whatsapp
     externalChatId: text("external_chat_id"),
+    /**
+     * Через что именно пришёл диалог внутри канала: "bot" или "account"
+     * для Telegram, пусто для остальных.
+     *
+     * Без этого два разных разговора склеивались в один: в приватном чате
+     * Bot API отдаёт chat.id, равный user id, а MTProto — тот же user id, так
+     * что бот и личный номер писали в одну переписку. И ответ оператора уходил
+     * не туда, откуда пришло сообщение: канал угадывался по привязке агента,
+     * с жёстким приоритетом бота.
+     *
+     * NOT NULL с пустой строкой, а не NULL: NULL не конфликтует в уникальном
+     * индексе и сломал бы защиту от дублей для остальных каналов.
+     */
+    carrier: text("carrier").default("").notNull(),
     contactName: text("contact_name"),
     status: text("status").default("active").notNull(),
     // Bitrix24 lead id once the conversation has been synced to CRM. Doubles as
@@ -42,7 +56,7 @@ export const conversations = pgTable(
     // что писали минуту назад) и два лида в CRM на одного человека.
     // Частичный: web-чат кабинета создаёт диалоги без external_chat_id.
     uniqueIndex("conversations_external_unique")
-      .on(t.workspaceId, t.agentId, t.channel, t.externalChatId)
+      .on(t.workspaceId, t.agentId, t.channel, t.externalChatId, t.carrier)
       .where(sql`external_chat_id is not null`),
   ],
 )

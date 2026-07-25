@@ -2,12 +2,19 @@ import type { ModelMessage } from "@replyra/ai" // re-exported (queue has no dir
 import { db, schema } from "@replyra/db"
 import { and, desc, eq } from "drizzle-orm"
 
-/** Find or create the (workspace, agent, telegram, chatId) conversation. */
+/**
+ * Найти или создать диалог (workspace, agent, telegram, chatId, носитель).
+ *
+ * Носитель обязателен: в приватном чате Bot API отдаёт chat.id, равный user id,
+ * и MTProto — тот же user id. Без различения бот и личный номер писали в одну
+ * переписку, а ответ оператора уходил не туда, откуда пришло сообщение.
+ */
 export async function loadTelegramConversation(
   workspaceId: string,
   agentId: string,
   chatId: string,
-  contactName?: string,
+  contactName: string | undefined,
+  carrier: "bot" | "account",
 ) {
   const rows = await db
     .select()
@@ -18,6 +25,7 @@ export async function loadTelegramConversation(
         eq(schema.conversations.agentId, agentId),
         eq(schema.conversations.channel, "telegram"),
         eq(schema.conversations.externalChatId, chatId),
+        eq(schema.conversations.carrier, carrier),
       ),
     )
     .limit(1)
@@ -36,6 +44,7 @@ export async function loadTelegramConversation(
       agentId,
       channel: "telegram",
       externalChatId: chatId,
+      carrier,
       contactName,
     })
     .onConflictDoNothing()
@@ -52,6 +61,7 @@ export async function loadTelegramConversation(
         eq(schema.conversations.agentId, agentId),
         eq(schema.conversations.channel, "telegram"),
         eq(schema.conversations.externalChatId, chatId),
+        eq(schema.conversations.carrier, carrier),
       ),
     )
     .limit(1)

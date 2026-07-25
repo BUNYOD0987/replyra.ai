@@ -55,16 +55,23 @@ async function dispatch(conv: Conversation, text: string): Promise<void> {
   if (!chatId) throw new OperatorError("channel_not_reachable")
 
   if (conv.channel === "telegram") {
-    const [bot] = await db
-      .select({ id: schema.telegramBots.id })
-      .from(schema.telegramBots)
-      .where(
-        and(
-          eq(schema.telegramBots.workspaceId, conv.workspaceId),
-          eq(schema.telegramBots.agentId, conv.agentId),
-        ),
-      )
-      .limit(1)
+    // Отвечаем ТЕМ ЖЕ носителем, каким пришёл вопрос. Раньше носитель
+    // угадывался по привязке агента с жёстким приоритетом бота: клиент писал
+    // на личный номер владельца, а ответ оператора уходил от имени бота —
+    // человек его просто не получал, потому что бота он не открывал.
+    const preferAccount = conv.carrier === "account"
+    const [bot] = preferAccount
+      ? []
+      : await db
+          .select({ id: schema.telegramBots.id })
+          .from(schema.telegramBots)
+          .where(
+            and(
+              eq(schema.telegramBots.workspaceId, conv.workspaceId),
+              eq(schema.telegramBots.agentId, conv.agentId),
+            ),
+          )
+          .limit(1)
     const [account] = bot
       ? []
       : await db

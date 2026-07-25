@@ -50,6 +50,13 @@ export const telegramInboundPayload = z
     // existed.
     kind: z.enum(["text", "unsupported"]).default("text"),
     mediaKind: z.string().optional(),
+    /**
+     * Сообщение пришло, пока владелец сам вёл этот чат с личного аккаунта.
+     * Сохранить в транскрипт и в CRM — да, автоответ — нет. Раньше такие
+     * сообщения выбрасывались до постановки в очередь, и переписка клиента
+     * не сохранялась нигде.
+     */
+    holdActive: z.boolean().optional(),
   })
   .refine(exactlyOneCarrier, carrierError)
 export type TelegramInboundPayload = z.infer<typeof telegramInboundPayload>
