@@ -25,6 +25,7 @@ export default function KnowledgeManager() {
   const [text, setText] = useState("")
   const [url, setUrl] = useState("")
   const [busy, setBusy] = useState(false)
+  const [addError, setAddError] = useState("")
   const [openChunks, setOpenChunks] = useState<Chunk[] | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -62,17 +63,44 @@ export default function KnowledgeManager() {
     return () => clearInterval(t)
   }, [sources, refresh])
 
+  /**
+   * Разбор отказа API в человеческий текст.
+   *
+   * Eden не бросает на не-2xx: все четыре добавления игнорировали {error},
+   * безусловно чистили поле ввода и звали refresh(). Человек вставлял ссылку,
+   * поле пустело, список не менялся — источник «добавлен», а его нет.
+   */
+  function failed(error: unknown): string {
+    const code = (error as { value?: { error?: string } } | undefined)?.value?.error
+    if (code === "invalid_url") return t("errInvalidUrl")
+    if (code === "file_too_large") return t("errFileTooLarge")
+    return t("errAddFailed")
+  }
+
+  /** URL без схемы — самая частая опечатка: «example.uz» валидацию не проходит. */
+  function normalizeUrl(raw: string): string {
+    const v = raw.trim()
+    return /^https?:\/\//i.test(v) ? v : `https://${v}`
+  }
+
   async function addText() {
     if (!text.trim()) return
     setBusy(true)
+    setAddError("")
     try {
-      await api.knowledge.sources.text.post({
+      const { error } = await api.knowledge.sources.text.post({
         name: name.trim() || t("textSourceName"),
         text: text.trim(),
       })
+      if (error) {
+        setAddError(failed(error))
+        return
+      }
       setText("")
       setName("")
       await refresh()
+    } catch {
+      setAddError(t("errAddFailed"))
     } finally {
       setBusy(false)
     }
@@ -81,10 +109,17 @@ export default function KnowledgeManager() {
   async function addUrl() {
     if (!url.trim()) return
     setBusy(true)
+    setAddError("")
     try {
-      await api.knowledge.sources.url.post({ url: url.trim() })
+      const { error } = await api.knowledge.sources.url.post({ url: normalizeUrl(url) })
+      if (error) {
+        setAddError(failed(error))
+        return
+      }
       setUrl("")
       await refresh()
+    } catch {
+      setAddError(t("errAddFailed"))
     } finally {
       setBusy(false)
     }
@@ -94,10 +129,17 @@ export default function KnowledgeManager() {
   async function addSite() {
     if (!url.trim()) return
     setBusy(true)
+    setAddError("")
     try {
-      await api.knowledge.sources.site.post({ url: url.trim() })
+      const { error } = await api.knowledge.sources.site.post({ url: normalizeUrl(url) })
+      if (error) {
+        setAddError(failed(error))
+        return
+      }
       setUrl("")
       await refresh()
+    } catch {
+      setAddError(t("errAddFailed"))
     } finally {
       setBusy(false)
     }
@@ -105,9 +147,16 @@ export default function KnowledgeManager() {
 
   async function addFile(file: File) {
     setBusy(true)
+    setAddError("")
     try {
-      await api.knowledge.sources.file.post({ file })
+      const { error } = await api.knowledge.sources.file.post({ file })
+      if (error) {
+        setAddError(failed(error))
+        return
+      }
       await refresh()
+    } catch {
+      setAddError(t("errAddFailed"))
     } finally {
       setBusy(false)
     }
@@ -125,6 +174,14 @@ export default function KnowledgeManager() {
 
   return (
     <div className="space-y-6">
+      {addError && (
+        <p
+          role="alert"
+          className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+        >
+          {addError}
+        </p>
+      )}
       {loadError && (
         <div
           role="alert"
