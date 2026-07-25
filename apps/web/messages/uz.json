@@ -973,7 +973,20 @@
     "noAgentsYet": "Hozircha agentlar yo‘q",
     "agentActive": "yoqilgan",
     "agentDraft": "qoralama",
-    "agentPaused": "pauzada"
+    "agentPaused": "pauzada",
+    "healthLoading": "Yetkazishni tekshiryapman…",
+    "healthLoadError": "Navbatlar holatini olib bo'lmadi",
+    "healthOk": "Xabarlar xatosiz yetkazilmoqda",
+    "healthWaiting": "Navbatda {n} ta — odatda bu ishchi vazifalarni olmayotganini bildiradi",
+    "healthFailed": "{n} ta vazifa yiqildi — mijoz xabarlari agentga yetib bormadi",
+    "healthRedisDown": "Redis mavjud emas — navbatlar javob bermayapti",
+    "healthRefresh": "Yangilash",
+    "healthAdvanced": "Batafsil",
+    "healthUnknown": "aloqa yo'q",
+    "healthColFailed": "yiqildi",
+    "healthColWaiting": "kutmoqda",
+    "healthColActive": "ishlanmoqda",
+    "healthColCompleted": "bajarildi"
   },
   "conversationsB": {
     "title": "Suhbatlar",
