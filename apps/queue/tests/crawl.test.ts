@@ -66,3 +66,26 @@ test("survives malformed href without throwing", () => {
   )
   expect(links).toEqual(["https://shop.uz/ok"])
 })
+
+/**
+ * Относительная ссылка разрешается от страницы, где она найдена, а не от
+ * стартового URL.
+ *
+ * Раньше базой всегда был старт: со страницы /blog/post-1 ссылка «post-2»
+ * превращалась в /post-2 вместо /blog/post-2. Краул уходил на несуществующие
+ * адреса и индексировал 404-страницы как содержимое сайта — владелец видел
+ * «готово», а агент отвечал по мусору.
+ */
+test("относительные ссылки резолвятся от текущей страницы, а не от старта", () => {
+  const html = '<a href="post-2">дальше</a><a href="/about">о нас</a>'
+  const links = extractLinks(html, new URL("https://site.uz/blog/post-1"), "https://site.uz")
+  expect(links).toContain("https://site.uz/blog/post-2")
+  expect(links).toContain("https://site.uz/about")
+  expect(links).not.toContain("https://site.uz/post-2")
+})
+
+test("ссылки за пределы стартового origin отбрасываются", () => {
+  const html = '<a href="https://other.uz/x">чужой сайт</a><a href="/ok">свой</a>'
+  const links = extractLinks(html, new URL("https://site.uz/blog/post-1"), "https://site.uz")
+  expect(links).toEqual(["https://site.uz/ok"])
+})

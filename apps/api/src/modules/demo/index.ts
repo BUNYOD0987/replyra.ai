@@ -69,6 +69,17 @@ async function isDemoReady(): Promise<boolean> {
 }
 
 function clientIp(request: Request): string {
+  // Сначала x-vercel-forwarded-for: его ставит сам Vercel, и через прокси его
+  // не подделать. Без этого в боевой топологии (браузер → rewrite Vercel →
+  // Caddy → api) в правом элементе X-Forwarded-For оказывался egress-адрес
+  // Vercel, один и тот же для ВСЕХ посетителей: лимит «10 вопросов в сутки на
+  // человека» превращался в «10 вопросов в сутки на весь мир», и демо на
+  // лендинге умирало после десятого любопытного.
+  const vercel = request.headers.get("x-vercel-forwarded-for")
+  if (vercel) {
+    const first = vercel.split(",")[0]?.trim()
+    if (first) return first
+  }
   const fwd = request.headers.get("x-forwarded-for")
   if (fwd) {
     const chain = fwd

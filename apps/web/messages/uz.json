@@ -231,10 +231,11 @@
     "channels": {
       "title": "Kanallar",
       "empty": "Hozircha suhbatlar yo'q",
-      "web": "Sayt vidjeti",
+      "web": "Playground (tekshiruv)",
       "telegram": "Telegram",
       "instagram": "Instagram",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "widget": "Saytdagi chat"
     },
     "recent": {
       "title": "Oxirgi suhbatlar",

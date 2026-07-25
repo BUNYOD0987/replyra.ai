@@ -78,6 +78,7 @@ export default async function DashboardPage({
 
   const channelLabels: Record<string, string> = {
     web: t("channels.web"),
+    widget: t("channels.widget"),
     telegram: t("channels.telegram"),
     instagram: t("channels.instagram"),
     whatsapp: t("channels.whatsapp"),

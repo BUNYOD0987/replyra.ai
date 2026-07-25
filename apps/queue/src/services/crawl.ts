@@ -52,7 +52,18 @@ export function htmlToText(html: string): string {
 
 /** Same-origin links only — a crawl that wanders off-site is a crawl of the
  *  internet, and none of it is the customer's business. */
-export function extractLinks(html: string, base: URL): string[] {
+/**
+ * @param base   URL СТРАНИЦЫ, из которой извлекаются ссылки — от него
+ *               разрешаются относительные пути.
+ * @param origin Origin стартового URL: за его пределы краул не выходит.
+ *
+ * base и origin разделены не случайно. Раньше базой всегда передавался
+ * стартовый URL, и на глубине от единицы относительные ссылки разрешались
+ * неправильно: со страницы /blog/post-1 ссылка «post-2» превращалась в
+ * /post-2 вместо /blog/post-2. Краул читал 404-страницы и индексировал их
+ * как содержимое сайта.
+ */
+export function extractLinks(html: string, base: URL, origin = base.origin): string[] {
   const out: string[] = []
   // Capture the whole href and let the URL parser drop the fragment below.
   // Excluding "#" from the pattern instead skipped such links entirely — and
@@ -69,7 +80,7 @@ export function extractLinks(html: string, base: URL): string[] {
     } catch {
       continue
     }
-    if (u.origin !== base.origin) continue
+    if (u.origin !== origin) continue
     if (SKIP.test(u.pathname) || SKIP_PATH.test(u.pathname)) continue
     u.hash = ""
     out.push(u.toString())
@@ -117,7 +128,7 @@ export async function crawlSite(startUrl: string): Promise<CrawlResult> {
     if (total >= MAX_TOTAL_CHARS) break
 
     if (next.depth < MAX_DEPTH) {
-      for (const link of extractLinks(html, start)) {
+      for (const link of extractLinks(html, new URL(next.url), start.origin)) {
         if (seen.has(link)) continue
         seen.add(link)
         queue.push({ url: link, depth: next.depth + 1 })

@@ -231,10 +231,11 @@
     "channels": {
       "title": "Каналы",
       "empty": "Пока нет диалогов",
-      "web": "Виджет на сайте",
+      "web": "Playground (проверка)",
       "telegram": "Telegram",
       "instagram": "Instagram",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "widget": "Чат на сайте"
     },
     "recent": {
       "title": "Последние диалоги",
