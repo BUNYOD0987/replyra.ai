@@ -26,9 +26,24 @@ try {
   const { ElysiaAdapter } = await import("@bull-board/elysia")
   const { getQueue, QUEUE } = await import("@replyra/queues")
 
+  // basePath — это путь, по которому доску видит БРАУЗЕР, а prefix — путь
+  // внутри самого API. Пока домена нет, браузер ходит в API через rewrite
+  // Vercel (/backend/*), и жёсткий basePath «/admin/queues» заставлял
+  // страницу запрашивать свои стили и скрипты по адресу без /backend — они
+  // уходили в Next.js, отдавали 404, и доска открывалась голым HTML без
+  // единого стиля. Берём префикс из публичного адреса API: появится домен —
+  // pathname станет пустым, и всё вернётся к «/admin/queues» само.
+  const publicPrefix = (() => {
+    try {
+      return new URL(process.env.API_PUBLIC_URL ?? "").pathname.replace(/\/+$/, "")
+    } catch {
+      return ""
+    }
+  })()
+
   const serverAdapter = new ElysiaAdapter({
     prefix: "/admin/queues",
-    basePath: "/admin/queues",
+    basePath: `${publicPrefix}/admin/queues`,
   })
 
   // EVERY queue, not just the two housekeeping ones. This board is the
