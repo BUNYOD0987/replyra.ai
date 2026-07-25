@@ -83,3 +83,30 @@ test("voice plans have per-minute pricing", () => {
 test("billing period is 30 days", () => {
   expect(BILLING_PERIOD_DAYS).toBe(30)
 })
+
+/**
+ * Название модели в карточке тарифа обязано совпадать с моделью, на которой
+ * тариф реально работает.
+ *
+ * Ровно это и разъехалось: pro починили с несуществующей gemini-3.1-flash на
+ * gemini-3-flash, а карточка продолжала обещать «Gemini Flash» без версии;
+ * free и start называли «Gemini Flash-Lite» вместо «Gemini 3.1 Flash-Lite»,
+ * а enterprise не называл модель вообще. Клиент платит за то, что написано на
+ * карточке, поэтому расхождение здесь — это не опечатка, а обещание не того
+ * товара.
+ */
+test("в каждой локали карточка называет ту модель, на которой тариф работает", () => {
+  for (const plan of Object.values(PLANS)) {
+    for (const [locale, features] of Object.entries(plan.features)) {
+      const mentions = features.filter((f) => f.includes("Gemini"))
+      expect(mentions.length, `${plan.id}/${locale}: модель не названа в карточке`).toBeGreaterThan(
+        0,
+      )
+      for (const line of mentions) {
+        expect(line, `${plan.id}/${locale}: «${line}» ≠ ${plan.modelLabel}`).toContain(
+          plan.modelLabel,
+        )
+      }
+    }
+  }
+})
