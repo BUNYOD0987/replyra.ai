@@ -1,4 +1,4 @@
-import { defaultAgentSystemPrompt, generateAgentReply } from "@replyra/ai"
+import { buildKnowledgeContext, defaultAgentSystemPrompt, generateAgentReply } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import {
   QUEUE,
@@ -139,6 +139,12 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   // higher plan → more capable model. Resolved per message, so an upgrade (or
   // an admin plan change) applies to the very next reply.
   const model = await getWorkspaceModel(d.workspaceId)
+  // Выжимка из базы знаний ищется здесь, а не оставляется на усмотрение
+  // модели: gemini-3.1-flash-lite (free/start) не зовёт searchKnowledge и
+  // отвечает общими словами при том, что ответ есть в документе.
+  const knowledgeContext = kb
+    ? await buildKnowledgeContext({ workspaceId: d.workspaceId, query: d.text })
+    : null
   const reply = await generateAgentReply(
     {
       model,
@@ -153,6 +159,7 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
       workspaceId: d.workspaceId,
       agentId: d.agentId,
       ragEnabled: Boolean(kb),
+      knowledgeContext,
     },
     history,
   )

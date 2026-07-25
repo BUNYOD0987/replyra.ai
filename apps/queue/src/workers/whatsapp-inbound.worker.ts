@@ -1,4 +1,4 @@
-import { defaultAgentSystemPrompt, generateAgentReply } from "@replyra/ai"
+import { buildKnowledgeContext, defaultAgentSystemPrompt, generateAgentReply } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import {
   QUEUE,
@@ -84,6 +84,12 @@ export async function processWhatsappInbound(job: Job): Promise<{ ok: true }> {
     .limit(1)
 
   const history = await loadHistory(conv.id)
+  // Выжимка из базы знаний ищется здесь, а не оставляется на усмотрение
+  // модели: gemini-3.1-flash-lite (free/start) не зовёт searchKnowledge и
+  // отвечает общими словами при том, что ответ есть в документе.
+  const knowledgeContext = kb
+    ? await buildKnowledgeContext({ workspaceId: d.workspaceId, query: d.text })
+    : null
   const reply = await generateAgentReply(
     {
       model: await getWorkspaceModel(d.workspaceId),
@@ -98,6 +104,7 @@ export async function processWhatsappInbound(job: Job): Promise<{ ok: true }> {
       workspaceId: d.workspaceId,
       agentId: d.agentId,
       ragEnabled: Boolean(kb),
+      knowledgeContext,
     },
     history,
   )
