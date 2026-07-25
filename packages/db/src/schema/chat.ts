@@ -1,4 +1,5 @@
-import { index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core"
+import { sql } from "drizzle-orm"
+import { index, integer, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core"
 import { agents } from "./agents"
 import { workspaces } from "./workspaces"
 
@@ -34,6 +35,15 @@ export const conversations = pgTable(
   (t) => [
     index("conversations_ws_last_msg_idx").on(t.workspaceId, t.lastMessageAt),
     index("conversations_lookup_idx").on(t.workspaceId, t.agentId, t.channel, t.externalChatId),
+    // Уникальность диалога на уровне БД, а не «на честном слове» кода.
+    // find-or-create делает SELECT, а потом INSERT — при concurrency: 4 два
+    // сообщения одного клиента обрабатываются параллельно, оба не находят
+    // строку и оба вставляют. Итог: раздвоенная история (агент не помнит,
+    // что писали минуту назад) и два лида в CRM на одного человека.
+    // Частичный: web-чат кабинета создаёт диалоги без external_chat_id.
+    uniqueIndex("conversations_external_unique")
+      .on(t.workspaceId, t.agentId, t.channel, t.externalChatId)
+      .where(sql`external_chat_id is not null`),
   ],
 )
 

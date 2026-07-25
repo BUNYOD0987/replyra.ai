@@ -141,6 +141,13 @@
       "when": 1784892014847,
       "tag": "0019_brave_tigra",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1785001580370,
+      "tag": "0020_empty_dagger",
+      "breakpoints": true
     }
   ]
 }
