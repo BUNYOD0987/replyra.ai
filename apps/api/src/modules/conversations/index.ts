@@ -59,7 +59,10 @@ export const conversationsModule = new Elysia({ prefix: "/conversations", tags: 
     async ({ user, params, body, set }) => {
       const ws = await requireUserWorkspace(user.id)
       try {
-        return body.enabled ? resumeAgent(ws.id, params.id) : pauseAgent(ws.id, params.id)
+        // await обязателен: без него промис возвращается ИЗ try, и отказ
+        // («диалог не найден») летит мимо этого catch — клиент получал 500
+        // вместо 404, а кабинет показывал общую ошибку вместо понятной.
+        return await (body.enabled ? resumeAgent(ws.id, params.id) : pauseAgent(ws.id, params.id))
       } catch (e) {
         set.status = 404
         return { error: e instanceof OperatorError ? e.code : "not_found" }
