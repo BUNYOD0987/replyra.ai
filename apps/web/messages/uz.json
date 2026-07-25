@@ -797,7 +797,9 @@
       "errWebhook": "Token to'g'ri, lekin Telegram webhook'ni qabul qilmadi. Server manzili HTTPS orqali ochiq ekanini tekshiring.",
       "errConnect": "Botni ulab bo'lmadi. Qayta urinib ko'ring.",
       "errDelete": "Botni o'chirib bo'lmadi. Qayta urinib ko'ring.",
-      "errChannelLimit": "Tarifingizdagi kanallar limiti tugadi. Yana bitta kanal ulash uchun «To'lovlar» sahifasida tarifni yangilang."
+      "errChannelLimit": "Tarifingizdagi kanallar limiti tugadi. Yana bitta kanal ulash uchun «To'lovlar» sahifasida tarifni yangilang.",
+      "noAgents": "Avval agent kerak — mijozlarga shu kanalda aynan u javob beradi.",
+      "noAgentsCta": "Agent yaratish →"
     },
     "instagram": {
       "title": "Instagram Direct",
@@ -808,7 +810,9 @@
       "err": "Ulab bo'lmadi. Facebook sahifasiga bog'langan Instagram biznes akkount kerak.",
       "remove": "O'chirish",
       "errNotInPlan": "Start tarifida faqat Telegram mavjud. Instagram va WhatsApp Pro tarifidan boshlab ochiladi — «To'lovlar» sahifasida tarifni yangilang.",
-      "errChannelLimit": "Tarifingizdagi kanallar limiti tugadi. Yana bitta kanal ulash uchun «To'lovlar» sahifasida tarifni yangilang."
+      "errChannelLimit": "Tarifingizdagi kanallar limiti tugadi. Yana bitta kanal ulash uchun «To'lovlar» sahifasida tarifni yangilang.",
+      "noAgents": "Avval agent kerak — mijozlarga shu kanalda aynan u javob beradi.",
+      "noAgentsCta": "Agent yaratish →"
     },
     "whatsapp": {
       "title": "WhatsApp Business",
@@ -819,7 +823,9 @@
       "err": "Ulab bo'lmadi. Raqam WhatsApp Business'da ro'yxatdan o'tganini tekshiring.",
       "remove": "O'chirish",
       "errNotInPlan": "Start tarifida faqat Telegram mavjud. Instagram va WhatsApp Pro tarifidan boshlab ochiladi — «To'lovlar» sahifasida tarifni yangilang.",
-      "errChannelLimit": "Tarifingizdagi kanallar limiti tugadi. Yana bitta kanal ulash uchun «To'lovlar» sahifasida tarifni yangilang."
+      "errChannelLimit": "Tarifingizdagi kanallar limiti tugadi. Yana bitta kanal ulash uchun «To'lovlar» sahifasida tarifni yangilang.",
+      "noAgents": "Avval agent kerak — mijozlarga shu kanalda aynan u javob beradi.",
+      "noAgentsCta": "Agent yaratish →"
     },
     "bitrix24": {
       "title": "Bitrix24 CRM",
@@ -855,7 +861,9 @@
       "errNotConfigured": "Shaxsiy akkauntlarni ulash serverda hali sozlanmagan — my.telegram.org'dan TELEGRAM_API_ID va TELEGRAM_API_HASH kalitlari kerak.",
       "errGeneric": "Akkauntni ulab bo'lmadi. Qayta urinib ko'ring.",
       "errDelete": "Akkauntni o'chirib bo'lmadi. Qayta urinib ko'ring.",
-      "errChannelLimit": "Tarifingizdagi kanallar limiti tugadi. Yana bitta kanal ulash uchun «To'lovlar» sahifasida tarifni yangilang."
+      "errChannelLimit": "Tarifingizdagi kanallar limiti tugadi. Yana bitta kanal ulash uchun «To'lovlar» sahifasida tarifni yangilang.",
+      "noAgents": "Avval agent kerak — mijozlarga shu kanalda aynan u javob beradi.",
+      "noAgentsCta": "Agent yaratish →"
     },
     "widget": {
       "title": "Saytingiz uchun vidjet",
@@ -874,7 +882,9 @@
       "errCreate": "Vidjet yaratib bo'lmadi. Qayta urinib ko'ring.",
       "errSave": "Domenlarni saqlab bo'lmadi.",
       "errDelete": "Vidjetni o'chirib bo'lmadi.",
-      "errCopy": "Nusxalab bo'lmadi. Kodni qo'lda belgilang."
+      "errCopy": "Nusxalab bo'lmadi. Kodni qo'lda belgilang.",
+      "noAgents": "Avval agent kerak — mijozlarga shu kanalda aynan u javob beradi.",
+      "noAgentsCta": "Agent yaratish →"
     },
     "amocrm": {
       "title": "amoCRM",

@@ -1,5 +1,6 @@
 "use client"
 
+import { Link } from "@/i18n/routing"
 import { api } from "@/lib/api"
 import { Check, Copy, Globe, Loader2, Trash2, TriangleAlert } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -28,6 +29,12 @@ export default function WidgetConnect() {
   const [copied, setCopied] = useState("")
   const [origins, setOrigins] = useState<Record<string, string>>({})
   const [savedId, setSavedId] = useState("")
+
+  // Единственного агента подставляем сами: выбор из одного варианта — это не
+  // выбор, а лишний клик, на котором подключение канала и останавливалось.
+  useEffect(() => {
+    if (agents.length === 1 && !agentId) setAgentId(agents[0].id)
+  }, [agents, agentId])
 
   async function refresh() {
     const [a, w] = await Promise.all([api.agents.get(), api.widgets.get()])
@@ -112,6 +119,18 @@ export default function WidgetConnect() {
           <p className="text-xs text-muted-foreground">{t("desc")}</p>
         </div>
       </div>
+
+      {agents.length === 0 && (
+        // Без агента канал бесполезен: вебхук получает сообщение и отбрасывает
+        // его, потому что отвечать некому. Раньше это выражалось намертво
+        // заблокированной кнопкой без единого слова почему.
+        <p className="mb-3 flex flex-wrap items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-muted-foreground">
+          {t("noAgents")}
+          <Link href="/app/agents/new" className="font-medium text-primary hover:underline">
+            {t("noAgentsCta")}
+          </Link>
+        </p>
+      )}
 
       {widgets.length === 0 && (
         <form onSubmit={create} className="flex flex-col sm:flex-row gap-2 mb-4">

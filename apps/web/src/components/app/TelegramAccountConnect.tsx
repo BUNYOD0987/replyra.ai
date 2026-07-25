@@ -1,5 +1,6 @@
 "use client"
 
+import { Link } from "@/i18n/routing"
 import { api } from "@/lib/api"
 import { KeyRound, Loader2, ShieldAlert, Trash2, UserRound } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -45,6 +46,12 @@ export default function TelegramAccountConnect() {
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+
+  // Единственного агента подставляем сами: выбор из одного варианта — это не
+  // выбор, а лишний клик, на котором подключение канала и останавливалось.
+  useEffect(() => {
+    if (agents.length === 1 && !agentId) setAgentId(agents[0].id)
+  }, [agents, agentId])
 
   async function refresh() {
     const [a, acc] = await Promise.all([api.agents.get(), api.telegram.accounts.get()])
@@ -150,6 +157,18 @@ export default function TelegramAccountConnect() {
         <ShieldAlert className="h-4 w-4 shrink-0 text-warning mt-0.5" strokeWidth={1.5} />
         <p className="text-[11px] leading-relaxed text-muted-foreground">{t("warning")}</p>
       </div>
+
+      {agents.length === 0 && (
+        // Без агента канал бесполезен: вебхук получает сообщение и отбрасывает
+        // его, потому что отвечать некому. Раньше это выражалось намертво
+        // заблокированной кнопкой без единого слова почему.
+        <p className="mb-3 flex flex-wrap items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-muted-foreground">
+          {t("noAgents")}
+          <Link href="/app/agents/new" className="font-medium text-primary hover:underline">
+            {t("noAgentsCta")}
+          </Link>
+        </p>
+      )}
 
       {!configured ? (
         <p className="text-xs text-muted-foreground mb-4">{t("errNotConfigured")}</p>
