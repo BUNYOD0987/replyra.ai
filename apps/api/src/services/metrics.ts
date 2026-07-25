@@ -157,6 +157,21 @@ export async function getAvgResponseLatencySec(
   return v == null ? null : Math.round(v * 10) / 10
 }
 
+/**
+ * Уникальные собеседники за окно. Отдельно от getKpiCounts, потому что на
+ * аналитике окно выбирает пользователь, а тянуть ради одного числа весь
+ * пакет KPI незачем.
+ */
+export async function getWindowContacts(workspaceId: string, days: number): Promise<number> {
+  const rows = await db.execute(sql`
+    select count(distinct external_chat_id)::int as n
+    from conversations
+    where workspace_id = ${workspaceId}
+      and started_at >= now() - (${days} || ' days')::interval
+  `)
+  return (rows as unknown as Array<{ n: number }>)[0]?.n ?? 0
+}
+
 /** Zero-filled daily conversation counts over the last `days`, oldest→newest. */
 export async function getConversationTrend(
   workspaceId: string,

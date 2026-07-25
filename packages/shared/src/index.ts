@@ -8,6 +8,7 @@ export {
   type BillingPeriodMonths,
   PLANS,
   PAID_PLANS,
+  ASSIGNABLE_PLANS,
   VOICE_PLANS,
   BILLING_PERIOD_DAYS,
   BILLING_PERIODS,
