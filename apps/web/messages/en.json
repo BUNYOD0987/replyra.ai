@@ -1010,7 +1010,9 @@
     "queueNoFailed": "No failed jobs — delivery is clean",
     "queueEmpty": "No jobs in this state",
     "queueRetry": "Retry",
-    "queueAttempts": "attempts: {n}"
+    "queueAttempts": "attempts: {n}",
+    "adminNotRegistered": "No such user yet. Ask them to sign up with this address first — otherwise the rights go to whoever claims the address first.",
+    "addAdminError": "Could not add the admin. Please try again."
   },
   "conversationsB": {
     "title": "Conversations",

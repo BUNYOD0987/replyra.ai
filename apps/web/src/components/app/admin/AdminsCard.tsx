@@ -24,6 +24,7 @@ export default function AdminsCard() {
   const [admins, setAdmins] = useState<AdminRow[]>([])
   const [email, setEmail] = useState("")
   const [busy, setBusy] = useState(false)
+  const [addError, setAddError] = useState("")
 
   // useCallback, чтобы load можно было честно указать в зависимостях эффекта:
   // обычная функция пересоздаётся каждый рендер, и линтер справедливо ругался.
@@ -57,9 +58,18 @@ export default function AdminsCard() {
       })
       if (res.ok) {
         setEmail("")
+        setAddError("")
         await load()
+      } else {
+        // Раньше отказ проходил бесшумно: поле оставалось заполненным, а
+        // владелец считал, что админ добавлен.
+        const payload = (await res.json().catch(() => null)) as { error?: string } | null
+        setAddError(
+          payload?.error === "user_not_registered" ? t("adminNotRegistered") : t("addAdminError"),
+        )
       }
     } catch {
+      setAddError(t("addAdminError"))
       // оставляем ввод — можно повторить
     } finally {
       setBusy(false)
@@ -105,6 +115,12 @@ export default function AdminsCard() {
           {busy ? "…" : t("adminsAdd")}
         </button>
       </div>
+
+      {addError && (
+        <p role="alert" className="px-6 pb-3 -mt-2 text-xs text-destructive">
+          {addError}
+        </p>
+      )}
 
       {admins.length === 0 ? (
         <p className="px-6 pb-6 text-sm text-muted-foreground">{t("adminsEmpty")}</p>
