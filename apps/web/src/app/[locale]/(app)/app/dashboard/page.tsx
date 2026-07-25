@@ -106,15 +106,21 @@ export default async function DashboardPage({
             delta={chatsDelta ?? undefined}
             insight={chatsInsight}
           />
+          {/* Подпись описывает, ЧТО за число, а не выдуманную динамику.
+              Здесь стояло «Без изменений за период» — на обеих плитках и
+              всегда, независимо от данных. Владелец, у которого контакты
+              выросли с нуля до двух, читал под ними «без изменений» и делал
+              вывод, что агент не работает. Дельту для этих величин никто не
+              считает, поэтому и говорить о ней нечего. */}
           <KpiCard
             label={t("stats.leads")}
             value={String(kpis.contacts)}
-            insight={t("insights.flat")}
+            insight={t("insights.contactsWindow")}
           />
           <KpiCard
             label={t("stats.agents")}
             value={String(kpis.activeAgents)}
-            insight={t("insights.flat")}
+            insight={t("insights.agentsNow")}
           />
           <KpiCard
             label={t("stats.response")}

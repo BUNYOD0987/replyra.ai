@@ -221,7 +221,9 @@
       "down": "Trending down — needs attention",
       "flat": "No change this period",
       "latency": "Average agent response time",
-      "first": "First data — nothing to compare with yet"
+      "first": "First data — nothing to compare with yet",
+      "contactsWindow": "Distinct people over 7 days",
+      "agentsNow": "Answering customers right now"
     },
     "chart": {
       "title": "Conversations",
