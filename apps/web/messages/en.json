@@ -894,7 +894,7 @@
       "desc": "One line of code puts a chat on your site that answers from your own documents.",
       "agentPh": "Choose an agent…",
       "create": "Create widget",
-      "snippetLabel": "Paste before </body>",
+      "snippetLabel": "Paste the code just before the closing body tag",
       "snippetHint": "Works on any site — WordPress, Tilda, hand-built. Same snippet everywhere.",
       "copy": "Copy",
       "copied": "Copied",
