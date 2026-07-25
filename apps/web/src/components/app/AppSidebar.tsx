@@ -1,5 +1,6 @@
 "use client"
 
+import SidebarQuota from "@/components/app/SidebarQuota"
 import Logo from "@/components/layout/Logo"
 import {
   Sidebar,
@@ -200,6 +201,10 @@ export default function AppSidebar({
       </SidebarContent>
 
       <SidebarFooter>
+        {/* Остаток сообщений — то, из-за чего агент замолкает. Держим на виду,
+            а не прячем на странице «Оплаты»: у Zowy на этом месте баланс, и
+            это единственное, в чём их сайдбар объективно сильнее. */}
+        <SidebarQuota />
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
