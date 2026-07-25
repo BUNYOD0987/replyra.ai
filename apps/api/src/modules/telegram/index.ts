@@ -9,6 +9,7 @@ import {
   TelegramError,
   connectBot,
   deleteBot,
+  findExistingBotByToken,
   getBotRecord,
   listBots,
   markBotNoAgent,
@@ -61,7 +62,14 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
     "/bots",
     async ({ user, body, set }) => {
       const ws = await requireUserWorkspace(user.id)
-      const limitCheck = await checkChannelLimit(ws.id, "telegram")
+      // Лимит каналов проверяем только для НОВОГО подключения. Переподключение
+      // своего же бота (сменить агента, обновить токен после /revoke) новых
+      // каналов не добавляет, а на Free и Start с лимитом в один канал
+      // упиралось в «лимит исчерпан» и становилось невозможным.
+      const already = await findExistingBotByToken(ws.id, body.token)
+      const limitCheck = already
+        ? { allowed: true, used: 0, limit: 0, reason: undefined }
+        : await checkChannelLimit(ws.id, "telegram")
       if (!limitCheck.allowed) {
         set.status = 403
         return {
