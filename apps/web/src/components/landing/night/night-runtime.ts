@@ -166,8 +166,8 @@ export function initNight(
       "Тон, языки, правила эскалации на оператора. Без единой строки кода.":
         "Ohang, tillar, operatorga uzatish qoidalari. Bitta ham kod satrisiz.",
       "Подключите каналы": "Kanallarni ulang",
-      "Telegram, Instagram, сайт. Агент отвечает везде и сразу, 24/7.":
-        "Telegram, Instagram, sayt. Agent hamma joyda va darhol javob beradi, 24/7.",
+      "Telegram и чат на сайте — за пару минут. Instagram и WhatsApp подключим, когда Meta одобрит доступ.":
+        "Telegram va saytdagi chat — bir necha daqiqada. Instagram va WhatsApp'ni Meta ruxsat bergach ulaymiz.",
       "Тарифы от нуля до Enterprise": "Noldan Enterprise’gacha tariflar",
       "Начните бесплатно. Платите, когда понадобится больше.":
         "Bepul boshlang. Koʻproq kerak boʻlganda toʻlaysiz.",
@@ -217,14 +217,14 @@ export function initNight(
       "Как родной. Интерфейс, примеры и ответы ИИ — на естественном узбекском, латиницей.":
         "Ona tilidek. Interfeys, misollar va AI javoblari — tabiiy oʻzbek tilida, lotin yozuvida.",
       "Где хранятся мои данные?": "Maʼlumotlarim qayerda saqlanadi?",
-      "В защищённом облаке, доступ — только у вас. На тарифе Enterprise данные размещаются на серверах в Узбекистане — как требует закон «О персональных данных» (ЗРУ-547).":
-        "Himoyalangan bulutda, kirish faqat sizda. Enterprise tarifida maʼlumotlar Oʻzbekistondagi serverlarda joylashadi — «Shaxsga doir maʼlumotlar toʻgʻrisida»gi qonun (OʻRQ-547) talab qilganidek.",
+      "В защищённом облаке в Европе, доступ — только у вас. Размещение на серверах в Узбекистане, как требует закон «О персональных данных» (ЗРУ-547), доступно на Enterprise по договору.":
+        "Yevropadagi himoyalangan bulutda, kirish faqat sizda. «Shaxsga doir maʼlumotlar toʻgʻrisida»gi qonun (OʻRQ-547) talab qilganidek Oʻzbekistondagi serverlarda joylashtirish — Enterprise tarifida shartnoma asosida.",
       "Можно платить через Click и Payme?": "Click va Payme orqali toʻlash mumkinmi?",
-      "Да. Поддерживаются все местные платёжные системы.":
-        "Ha. Barcha mahalliy toʻlov tizimlari qoʻllab-quvvatlanadi.",
+      "Да, Click и Payme. Приём оплат сейчас в подключении — до его завершения тариф активируем вручную, напишите нам.":
+        "Ha, Click va Payme. Toʻlovlarni qabul qilish hozir ulanmoqda — tugagunicha tarifni qoʻlda faollashtiramiz, bizga yozing.",
       "Работает как Telegram-бот?": "Telegram-bot sifatida ishlaydimi?",
-      "Да — Telegram, WhatsApp, Instagram и виджет сайта одновременно.":
-        "Ha — Telegram, WhatsApp, Instagram va sayt vidjeti bir vaqtda.",
+      "Да. Сегодня работают Telegram и чат на сайте. Instagram и WhatsApp подключим, как только Meta одобрит доступ.":
+        "Ha. Bugun Telegram va saytdagi chat ishlaydi. Instagram va WhatsApp — Meta ruxsat bergan zahoti.",
       "Что в бесплатном тарифе?": "Bepul tarifda nima bor?",
       "Один агент, 500 сообщений в месяц и один канал — бесплатно, без ограничения по времени.":
         "Bitta agent, oyiga 500 ta xabar va bitta kanal — bepul, vaqt cheklovisiz.",
@@ -252,8 +252,8 @@ export function initNight(
       Вечер: "Kechqurun",
       "Вы уже дома. Клиент только вспомнил про заказ.":
         "Siz uydasiz. Mijoz esa endi buyurtmani esladi.",
-      "Replyra отвечает вашим клиентам в Telegram, Instagram и WhatsApp — на узбекском, русском и английском. Круглосуточно, по вашему прайсу и правилам.":
-        "Replyra mijozlaringizga Telegram, Instagram va WhatsApp'da javob beradi — oʻzbek, rus va ingliz tillarida. Kechayu kunduz, sizning narxlaringiz va qoidalaringiz boʻyicha.",
+      "Replyra отвечает вашим клиентам в Telegram и в чате на сайте — на узбекском, русском и английском. Круглосуточно, по вашему прайсу и правилам.":
+        "Replyra mijozlaringizga Telegram'da va saytdagi chatda javob beradi — oʻzbek, rus va ingliz tillarida. Kechayu kunduz, sizning narxlaringiz va qoidalaringiz boʻyicha.",
     },
     en: {
       "Ташкент. Рабочий день закончился…": "Tashkent. The workday is over…",
@@ -361,8 +361,8 @@ export function initNight(
       "Тон, языки, правила эскалации на оператора. Без единой строки кода.":
         "Tone, languages, escalation rules to a human. Without a line of code.",
       "Подключите каналы": "Connect the channels",
-      "Telegram, Instagram, сайт. Агент отвечает везде и сразу, 24/7.":
-        "Telegram, Instagram, website. The agent answers everywhere at once, 24/7.",
+      "Telegram и чат на сайте — за пару минут. Instagram и WhatsApp подключим, когда Meta одобрит доступ.":
+        "Telegram and the chat on your site — in a couple of minutes. Instagram and WhatsApp once Meta approves access.",
       "Тарифы от нуля до Enterprise": "Plans from zero to Enterprise",
       "Начните бесплатно. Платите, когда понадобится больше.":
         "Start free. Pay when you need more.",
@@ -412,14 +412,14 @@ export function initNight(
       "Как родной. Интерфейс, примеры и ответы ИИ — на естественном узбекском, латиницей.":
         "Like a native language. The interface, the examples and the AI replies are in natural Uzbek, in Latin script.",
       "Где хранятся мои данные?": "Where is my data stored?",
-      "В защищённом облаке, доступ — только у вас. На тарифе Enterprise данные размещаются на серверах в Узбекистане — как требует закон «О персональных данных» (ЗРУ-547).":
-        "In a secured cloud, accessible only to you. On the Enterprise plan the data is hosted on servers in Uzbekistan, as the personal data law (ZRU-547) requires.",
+      "В защищённом облаке в Европе, доступ — только у вас. Размещение на серверах в Узбекистане, как требует закон «О персональных данных» (ЗРУ-547), доступно на Enterprise по договору.":
+        "In a secured cloud in Europe, accessible only to you. Hosting on servers in Uzbekistan, as the personal data law (ZRU-547) requires, is available on Enterprise by agreement.",
       "Можно платить через Click и Payme?": "Can I pay with Click and Payme?",
-      "Да. Поддерживаются все местные платёжные системы.":
-        "Yes. All local payment systems are supported.",
+      "Да, Click и Payme. Приём оплат сейчас в подключении — до его завершения тариф активируем вручную, напишите нам.":
+        "Yes — Click and Payme. Payment acceptance is being connected; until it is live we activate your plan manually, just message us.",
       "Работает как Telegram-бот?": "Does it work as a Telegram bot?",
-      "Да — Telegram, WhatsApp, Instagram и виджет сайта одновременно.":
-        "Yes — Telegram, WhatsApp, Instagram and the website widget at the same time.",
+      "Да. Сегодня работают Telegram и чат на сайте. Instagram и WhatsApp подключим, как только Meta одобрит доступ.":
+        "Yes. Telegram and the website chat work today. Instagram and WhatsApp will follow once Meta approves access.",
       "Что в бесплатном тарифе?": "What’s in the free plan?",
       "Один агент, 500 сообщений в месяц и один канал — бесплатно, без ограничения по времени.":
         "One agent, 500 messages a month and one channel — free, with no time limit.",
@@ -447,8 +447,8 @@ export function initNight(
       Вечер: "Evening",
       "Вы уже дома. Клиент только вспомнил про заказ.":
         "You’re already home. The customer has just remembered the order.",
-      "Replyra отвечает вашим клиентам в Telegram, Instagram и WhatsApp — на узбекском, русском и английском. Круглосуточно, по вашему прайсу и правилам.":
-        "Replyra answers your customers on Telegram, Instagram and WhatsApp — in Uzbek, Russian and English. Around the clock, by your price list and your rules.",
+      "Replyra отвечает вашим клиентам в Telegram и в чате на сайте — на узбекском, русском и английском. Круглосуточно, по вашему прайсу и правилам.":
+        "Replyra answers your customers on Telegram and in the chat on your site — in Uzbek, Russian and English. Around the clock, by your price list and your rules.",
     },
   }
   var I18N_HTML = {
@@ -478,7 +478,7 @@ export function initNight(
         "Магазин открывается. Заявки уже ждут.",
       ],
       toasts: [
-        "<b>Новая заявка</b> · Instagram Direct",
+        "<b>Новая заявка</b> · Виджет сайта",
         "02:34 · клиент из Чиланзара получил ответ за <b>4 секунды</b>",
         "<b>Запись на 9:00</b> — пока вы спали",
       ],
@@ -513,7 +513,7 @@ export function initNight(
         "Doʻkon ochilyapti. Arizalar allaqachon kutmoqda.",
       ],
       toasts: [
-        "<b>Yangi ariza</b> · Instagram Direct",
+        "<b>Yangi ariza</b> · Sayt vidjeti",
         "02:34 · Chilonzordagi mijoz <b>4 soniyada</b> javob oldi",
         "<b>9:00 ga yozildi</b> — siz uxlaganingizda",
       ],
@@ -548,7 +548,7 @@ export function initNight(
         "The shop opens. The leads are already waiting.",
       ],
       toasts: [
-        "<b>New lead</b> · Instagram Direct",
+        "<b>New lead</b> · Website widget",
         "02:34 · a customer in Chilanzar got an answer in <b>4 seconds</b>",
         "<b>Booked for 9:00</b> — while you slept",
       ],
@@ -1366,9 +1366,11 @@ export function initNight(
 
   var capAt = [0, 0.18, 0.42, 0.66, 0.9]
   var pillAt = [
+    // Ярлык канала в ночном нарративе. Instagram и WhatsApp отсюда убраны:
+    // сцена выглядит как живая работа канала, а они ещё не подключены.
     [0, "Telegram"],
-    [0.24, "Instagram Direct"],
-    [0.47, "WhatsApp"],
+    [0.24, "Виджет сайта"],
+    [0.47, "Telegram"],
     [0.8, null],
   ]
   // [время появления, typing-начало для агентских]
