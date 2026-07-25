@@ -281,7 +281,9 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
   timers.push(setInterval(tick, 10000));
 
   /* ---------- каналы по кругу ---------- */
-  var CHANNELS = ["Telegram", "Instagram Direct", "WhatsApp", "Виджет сайта"];
+  // Только каналы, которые действительно отвечают клиенту сегодня. Крутить
+  // здесь Instagram и WhatsApp — обещать то, чего нет: Meta App не создан.
+  var CHANNELS = ["Telegram", "Виджет сайта"];
   var ci = 0;
   if (!reduced) {
     timers.push(setInterval(function () {

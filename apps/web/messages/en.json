@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Replyra.AI — AI chatbot platform",
-    "description": "Build, test, and launch AI agents for your business. Connect to Telegram, WhatsApp, and your website. Built for the Uzbekistan market.",
+    "description": "Build, test, and launch AI agents for your business. Connect Telegram and the chat on your website. Uzbek, Russian and English — around the clock.",
     "ogTagline": "AI agents for business. In Uzbek, Russian and English.",
     "langLabel": "Language"
   },
@@ -90,15 +90,15 @@
       },
       "3": {
         "q": "Where is my data stored?",
-        "a": "In a secured cloud, accessible only to you. On the Enterprise plan the data is hosted on servers in Uzbekistan, as the personal data law (ZRU-547) requires."
+        "a": "In a secured cloud in Europe, accessible only to you. Hosting on servers in Uzbekistan, as the personal data law (ZRU-547) requires, is available on Enterprise by agreement."
       },
       "4": {
         "q": "Can I pay with Click and Payme?",
-        "a": "Yes. All local payment systems are supported."
+        "a": "Yes — Click and Payme. Payment acceptance is being connected; until it is live we activate your plan manually, just message us."
       },
       "5": {
         "q": "Does it work as a Telegram bot?",
-        "a": "Yes — Telegram, WhatsApp, Instagram and the website widget at the same time."
+        "a": "Yes. Telegram and the website chat work today. Instagram and WhatsApp will follow once Meta approves access."
       },
       "6": {
         "q": "What's in the free plan?",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Replyra.AI — Sun'iy intellekt chatbot platformasi",
-    "description": "Korxonangiz uchun AI agentlarni yaratish, boshqarish va Telegram, WhatsApp va saytga ulash. O'zbekiston bozori uchun yaratilgan.",
+    "description": "Korxonangiz uchun AI agentlarni yaratish, boshqarish va Telegram hamda saytdagi chatga ulash. Oʻzbek, rus va ingliz tillarida — kechayu kunduz.",
     "ogTagline": "Biznes uchun AI agentlar. O'zbek, rus va ingliz tillarida.",
     "langLabel": "Til"
   },
@@ -90,15 +90,15 @@
       },
       "3": {
         "q": "Maʼlumotlarim qayerda saqlanadi?",
-        "a": "Himoyalangan bulutda, kirish faqat sizda. Enterprise tarifida maʼlumotlar Oʻzbekistondagi serverlarda joylashadi — «Shaxsga doir maʼlumotlar toʻgʻrisida»gi qonun (OʻRQ-547) talab qilganidek."
+        "a": "Yevropadagi himoyalangan bulutda, kirish faqat sizda. «Shaxsga doir maʼlumotlar toʻgʻrisida»gi qonun (OʻRQ-547) talab qilganidek Oʻzbekistondagi serverlarda joylashtirish — Enterprise tarifida shartnoma asosida."
       },
       "4": {
         "q": "Click va Payme orqali toʻlash mumkinmi?",
-        "a": "Ha. Barcha mahalliy toʻlov tizimlari qoʻllab-quvvatlanadi."
+        "a": "Ha, Click va Payme. Toʻlovlarni qabul qilish hozir ulanmoqda — tugagunicha tarifni qoʻlda faollashtiramiz, bizga yozing."
       },
       "5": {
         "q": "Telegram-bot sifatida ishlaydimi?",
-        "a": "Ha — Telegram, WhatsApp, Instagram va sayt vidjeti bir vaqtda."
+        "a": "Ha. Bugun Telegram va saytdagi chat ishlaydi. Instagram va WhatsApp — Meta ruxsat bergan zahoti."
       },
       "6": {
         "q": "Bepul tarifda nima bor?",
