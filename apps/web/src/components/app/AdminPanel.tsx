@@ -5,6 +5,7 @@ import { Activity, Building2, MessagesSquare, Users, Wallet } from "lucide-react
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 import AdminsCard from "./admin/AdminsCard"
+import QueuesHealthCard from "./admin/QueuesHealthCard"
 import SupportTab from "./admin/SupportTab"
 import WorkspacesTab from "./admin/WorkspacesTab"
 import type {
@@ -395,21 +396,7 @@ export default function AdminPanel() {
       {/* Управление support-админами — только developer */}
       <AdminsCard />
 
-      {/* System health → Bull Board (separate admin surface, admin-gated on the API) */}
-      <div className="flex items-center justify-between rounded-2xl border bg-card p-6 shadow-xs">
-        <div>
-          <h2 className="text-sm font-semibold text-foreground">{t("health")}</h2>
-          <p className="mt-1 text-xs text-muted-foreground">{t("healthDesc")}</p>
-        </div>
-        <a
-          href={`${API}/admin/queues`}
-          target="_blank"
-          rel="noreferrer"
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-        >
-          {t("openQueues")}
-        </a>
-      </div>
+      <QueuesHealthCard />
     </div>
   )
 }

@@ -973,7 +973,20 @@
     "noAgentsYet": "Агентов пока нет",
     "agentActive": "включён",
     "agentDraft": "черновик",
-    "agentPaused": "на паузе"
+    "agentPaused": "на паузе",
+    "healthLoading": "Проверяю доставку…",
+    "healthLoadError": "Не удалось получить состояние очередей",
+    "healthOk": "Доставка сообщений идёт без ошибок",
+    "healthWaiting": "В очереди {n} — обычно это значит, что воркер не забирает задачи",
+    "healthFailed": "Задач упало: {n} — сообщения клиентов не дошли до агента",
+    "healthRedisDown": "Redis недоступен — очереди не отвечают",
+    "healthRefresh": "Обновить",
+    "healthAdvanced": "Подробно",
+    "healthUnknown": "нет связи",
+    "healthColFailed": "упало",
+    "healthColWaiting": "ждёт",
+    "healthColActive": "в работе",
+    "healthColCompleted": "выполнено"
   },
   "conversationsB": {
     "title": "Диалоги",

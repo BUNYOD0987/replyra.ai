@@ -973,7 +973,20 @@
     "noAgentsYet": "No agents yet",
     "agentActive": "active",
     "agentDraft": "draft",
-    "agentPaused": "paused"
+    "agentPaused": "paused",
+    "healthLoading": "Checking delivery…",
+    "healthLoadError": "Could not read queue state",
+    "healthOk": "Messages are being delivered without errors",
+    "healthWaiting": "{n} queued — usually means the worker is not picking jobs up",
+    "healthFailed": "{n} jobs failed — customer messages did not reach the agent",
+    "healthRedisDown": "Redis unreachable — queues are not responding",
+    "healthRefresh": "Refresh",
+    "healthAdvanced": "Details",
+    "healthUnknown": "no connection",
+    "healthColFailed": "failed",
+    "healthColWaiting": "waiting",
+    "healthColActive": "active",
+    "healthColCompleted": "completed"
   },
   "conversationsB": {
     "title": "Conversations",

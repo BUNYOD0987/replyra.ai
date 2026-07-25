@@ -1,4 +1,5 @@
 import { db, schema } from "@replyra/db"
+import { QUEUE, getQueue } from "@replyra/queues"
 import { PLANS, type PlanId, getPlan } from "@replyra/shared"
 import { and, count, desc, eq, gte, sql } from "drizzle-orm"
 import { Elysia, t } from "elysia"
@@ -549,6 +550,48 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
         .from(schema.platformErrors)
         .orderBy(desc(schema.platformErrors.createdAt))
         .limit(100)
+    },
+    { auth: true },
+  )
+
+  /**
+   * Состояние очередей — то же, что Bull Board, но своими данными и в своём
+   * интерфейсе. Bull Board остаётся для глубокой отладки (повторить задачу,
+   * посмотреть payload), а на этот вопрос — «жива ли доставка сообщений
+   * прямо сейчас» — должен отвечать сам кабинет, без ухода на чужую панель.
+   *
+   * failed>0 в telegram-inbound значит, что сообщения клиентов не дошли до
+   * агента; waiting, который не убывает, значит, что воркер лежит.
+   */
+  .get(
+    "/queues-health",
+    async ({ user, set }) => {
+      if (!isDeveloperEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      const names = Object.values(QUEUE)
+      const queues = await Promise.all(
+        names.map(async (name) => {
+          try {
+            const c = await getQueue(name).getJobCounts()
+            return {
+              name,
+              active: c.active ?? 0,
+              waiting: c.waiting ?? 0,
+              failed: c.failed ?? 0,
+              delayed: c.delayed ?? 0,
+              completed: c.completed ?? 0,
+              ok: true,
+            }
+          } catch {
+            // Redis недоступен — очередь не «пустая», она НЕИЗВЕСТНА. Ноль
+            // здесь выглядел бы как «всё спокойно», что ровно наоборот.
+            return { name, active: 0, waiting: 0, failed: 0, delayed: 0, completed: 0, ok: false }
+          }
+        }),
+      )
+      return { queues }
     },
     { auth: true },
   )
