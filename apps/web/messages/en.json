@@ -448,7 +448,8 @@
     "connect": "Connect",
     "amoConnectedTitle": "amoCRM connected",
     "amoConnectedDesc": "Every new chat customer becomes a deal automatically. The pipeline and its stages live in your amoCRM — view them there.",
-    "amoOpen": "Open the pipeline in amoCRM"
+    "amoOpen": "Open the pipeline in amoCRM",
+    "unreachable": "Bitrix24 is unreachable right now — the funnel may be incomplete. Leads are still being created and will appear once the portal responds."
   },
   "integrationsB": {
     "title": "Integrations",

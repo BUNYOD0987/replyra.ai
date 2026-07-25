@@ -1,7 +1,7 @@
 import { db, schema } from "@replyra/db"
 import { telegramOutboundPayload } from "@replyra/queues"
 import { TELEGRAM_TEXT_LIMIT, chunkText, decryptSecret } from "@replyra/shared"
-import { type Job, Worker } from "bullmq"
+import { DelayedError, type Job, Worker } from "bullmq"
 import { eq } from "drizzle-orm"
 import { Bot, GrammyError } from "grammy"
 import { sendChunksWithLedger } from "../services/send-ledger"
@@ -66,8 +66,18 @@ export function makeOutboundProcessor(getWorker: () => Worker) {
         } catch (e) {
           if (e instanceof GrammyError && e.error_code === 429) {
             const retryMs = (e.parameters?.retry_after ?? 1) * 1000
-            await getWorker().rateLimit(retryMs)
-            throw Worker.RateLimitError()
+            // Ограничение Telegram почти всегда относится к КОНКРЕТНОМУ чату
+            // (частые сообщения одному человеку), а rateLimit() тормозит весь
+            // воркер: один болтливый диалог задерживал доставку ответов всем
+            // клиентам платформы. Короткие паузы (до 30 с) переносим на
+            // конкретную задачу, а глобально притормаживаем только при
+            // серьёзном ограничении — там оно и правда общее для бота.
+            if (retryMs > 30_000) {
+              await getWorker().rateLimit(retryMs)
+              throw Worker.RateLimitError()
+            }
+            await job.moveToDelayed(Date.now() + retryMs, job.token)
+            throw new DelayedError()
           }
           // Ошибки, которые ретраями не лечатся, и раньше уходили в пять
           // попыток с экспонентой, а потом в тишину:

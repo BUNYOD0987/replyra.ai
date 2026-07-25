@@ -448,7 +448,8 @@
     "connect": "Ulash",
     "amoConnectedTitle": "amoCRM ulangan",
     "amoConnectedDesc": "Chatdagi har bir yangi mijoz avtomatik bitimga aylanadi. Voronka va bosqichlar sizning amoCRM'ingizda — ularni o'sha yerda ko'ring.",
-    "amoOpen": "amoCRM'da voronkani ochish"
+    "amoOpen": "amoCRM'da voronkani ochish",
+    "unreachable": "Bitrix24 hozir mavjud emas — voronka to'liq bo'lmasligi mumkin. Lidlar yaratilishda davom etadi va portal javob berganda shu yerda paydo bo'ladi."
   },
   "integrationsB": {
     "title": "Integratsiyalar",

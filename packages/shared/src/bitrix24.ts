@@ -76,6 +76,15 @@ export async function validateWebhook(webhookUrl: string): Promise<void> {
 }
 
 /** Create a lead in Bitrix24. Returns the new lead id as a string. */
+/** Канал Replyra → встроенный источник Bitrix24. */
+const B24_SOURCE: Record<string, string> = {
+  telegram: "TELEGRAM",
+  instagram: "INSTAGRAM",
+  whatsapp: "WHATSAPP",
+  widget: "WEB",
+  web: "WEB",
+}
+
 export async function createLead(webhookUrl: string, fields: B24LeadFields): Promise<string> {
   const phone = fields.phone ? [{ VALUE: fields.phone, VALUE_TYPE: "MOBILE" }] : []
   // crm.lead.add answers `{"result": 3, ...}` — the new lead id is the value of
@@ -89,7 +98,11 @@ export async function createLead(webhookUrl: string, fields: B24LeadFields): Pro
       NAME: fields.name || "Unknown",
       PHONE: phone,
       COMMENTS: fields.comment ?? "",
-      SOURCE_ID: "WEB" as const, // B24's built-in "Web" source id
+      // Источник по каналу, а не жёсткий «WEB». В канбане все лиды выглядели
+      // одинаково — «WEB», — и владелец не мог понять, откуда к нему приходят
+      // клиенты: из Telegram, с сайта или из Instagram. Значения — встроенные
+      // справочники Bitrix24; неизвестный канал остаётся WEB.
+      SOURCE_ID: B24_SOURCE[fields.source ?? ""] ?? "WEB",
       UF_CRM_CHANNEL: fields.source, // custom field — ignored if not defined
     },
     params: { REGISTER_SONET_EVENT: "N" },
