@@ -49,11 +49,16 @@ export default async function DashboardPage({
     )
   }
 
-  const { kpis, setup, trend, channels, activity, recentConversations } = data
+  const { kpis, trend, channels, activity, recentConversations } = data
+  // setup появился в API позже веба, а деплоятся они раздельно: Vercel
+  // выкатывает фронт сразу после push, API — вручную через deploy.sh. Пока
+  // прод-API старый, поля просто нет, и `setup.channels` уронил бы дашборд
+  // всем. Нет поля — ведём себя как раньше, без онбординга.
+  const setup = (data as { setup?: { agents: number; knowledge: number; channels: number } }).setup
   // Пустое рабочее пространство: показывать метрики и график не по чему, и
   // четыре нуля выглядят как сломанный продукт. Пока не пришёл первый диалог,
   // дашборд — это инструкция к запуску, а не отчёт.
-  const isFresh = kpis.chats === 0 && setup.channels === 0
+  const isFresh = Boolean(setup) && kpis.chats === 0 && setup?.channels === 0
   const fmtLatency = kpis.avgLatencySec == null ? "—" : `${kpis.avgLatencySec}s`
   const chatsInsight =
     kpis.deltas.chats > 0
@@ -73,7 +78,7 @@ export default async function DashboardPage({
     <div className="space-y-6">
       <PageHeader title={t("welcome", { name: user.name ?? "" })} subtitle={t("subtitle")} />
 
-      {(setup.agents === 0 || setup.knowledge === 0 || setup.channels === 0) && (
+      {setup && (setup.agents === 0 || setup.knowledge === 0 || setup.channels === 0) && (
         <OnboardingChecklist locale={locale} setup={setup} />
       )}
 
