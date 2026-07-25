@@ -1062,7 +1062,9 @@
     "errReply": "Yuborib bo'lmadi. Qayta urinib ko'ring.",
     "errUnreachable": "Bu kanalga paneldan yozib bo'lmaydi: sayt mehmoni faqat sahifa ochiq turganda javob oladi.",
     "channel_web": "Panelda",
-    "channel_widget": "Sayt"
+    "channel_widget": "Sayt",
+    "noOutboundWarn": "Saytdagi chatga paneldan yozib bo'lmaydi: tashrifchi javoblarni faqat sahifa ochiq turganda oladi. Suhbatni o'z zimmangizga olsangiz, u javobsiz qoladi — botni javob berishga qoldirgan ma'qul.",
+    "noOutboundPh": "Bu kanal paneldan xabar qabul qilmaydi"
   },
   "errorPage": {
     "title": "Nimadir noto'g'ri ketdi",

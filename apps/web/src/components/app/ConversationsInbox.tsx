@@ -103,6 +103,12 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
   const active = items.find((i) => i.id === openId)
   const activeStatus = openId ? (statuses[openId] ?? active?.status ?? "active") : "active"
   const humanInCharge = activeStatus === "handoff"
+  // Каналы, куда из панели дописать нельзя: посетитель сайта и проверки в
+  // Playground живут только пока открыта страница, обратного адреса у них нет.
+  // Раньше владелец узнавал об этом ПОСЛЕ того, как перехватил диалог и
+  // напечатал ответ: бот к тому моменту уже замолчал, а сообщение так никуда
+  // и не уходило — клиент оставался вообще без ответа.
+  const noOutbound = active?.channel === "widget" || active?.channel === "web"
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
@@ -177,6 +183,7 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
                   {humanInCharge ? t("resumeAi") : t("takeOver")}
                 </button>
               </div>
+              {noOutbound && <p className="mt-2 text-[11px] text-warning">{t("noOutboundWarn")}</p>}
             </div>
 
             {loading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
@@ -214,19 +221,20 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
             </div>
 
             <form onSubmit={sendReply} className="mt-4 border-t border-border pt-3">
-              {humanInCharge && (
+              {humanInCharge && !noOutbound && (
                 <p className="mb-2 text-[11px] text-muted-foreground">{t("handoffHint")}</p>
               )}
               <div className="flex gap-2">
                 <input
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  placeholder={t("replyPh")}
+                  disabled={noOutbound}
+                  placeholder={noOutbound ? t("noOutboundPh") : t("replyPh")}
                   className="h-10 flex-1 rounded-lg bg-accent/50 border border-border px-3 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-primary/40"
                 />
                 <button
                   type="submit"
-                  disabled={sending || !draft.trim()}
+                  disabled={sending || noOutbound || !draft.trim()}
                   className="h-10 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-40 flex items-center gap-2"
                 >
                   {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}

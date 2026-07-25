@@ -1062,7 +1062,9 @@
     "errReply": "Couldn't send. Please try again.",
     "errUnreachable": "This channel can't be written to from the panel: a website visitor only receives answers while the page is open.",
     "channel_web": "In-app",
-    "channel_widget": "Website"
+    "channel_widget": "Website",
+    "noOutboundWarn": "You can't write into the site chat from here: the visitor only receives replies while their page is open. Taking over leaves them with nothing — better to let the bot answer.",
+    "noOutboundPh": "This channel does not accept messages from the panel"
   },
   "errorPage": {
     "title": "Something went wrong",
