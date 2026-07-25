@@ -45,10 +45,26 @@ const app = new Elysia()
     cors({
       // Same reasoning as trustedOrigins in lib/auth.ts: a credentialed CORS
       // allowance for localhost is a free hole in production with no upside.
-      origin: [
-        WEB_URL,
-        ...(process.env.NODE_ENV === "production" ? [] : ["http://localhost:3000"]),
-      ],
+      //
+      // Виджет — исключение, и без него канал «чат на сайте» не работает
+      // вообще. Он живёт на ЧУЖОМ сайте, то есть его origin заведомо не наш;
+      // браузер перед POST шлёт preflight, глобальный плагин отвечал на него
+      // раньше модуля и без Access-Control-Allow-Origin — запрос блокировался
+      // ещё до отправки. Через curl это незаметно: он не делает preflight.
+      // Публичные маршруты /widget/* пропускаем на уровне CORS, а решение
+      // «этому сайту можно» принимает сам модуль по allowedOrigins виджета
+      // (widget/index.ts: originAllowed → 403).
+      origin: (request) => {
+        const path = new URL(request.url).pathname
+        if (path.startsWith("/widget/")) return true
+        const origin = request.headers.get("origin")
+        if (!origin) return true
+        const allowed = [
+          WEB_URL,
+          ...(process.env.NODE_ENV === "production" ? [] : ["http://localhost:3000"]),
+        ]
+        return allowed.includes(origin)
+      },
       credentials: true,
       allowedHeaders: ["Content-Type", "Authorization"],
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],

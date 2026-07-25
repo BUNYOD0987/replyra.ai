@@ -40,15 +40,12 @@ function visitorKey(request: Request, sessionId: string): string {
   return `${ip}:${sessionId.slice(0, 24)}`
 }
 
-/** CORS for the public pair — the caller is the customer's own website. */
-function corsHeaders(origin: string | null): Record<string, string> {
-  return {
-    "Access-Control-Allow-Origin": origin ?? "*",
-    "Access-Control-Allow-Headers": "Content-Type",
-    "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-    Vary: "Origin",
-  }
-}
+// CORS для публичной пары маршрутов ставит глобальный плагин: он пропускает
+// /widget/* с ЛЮБОГО origin, потому что виджет по определению живёт на чужом
+// сайте. Раньше заголовки дублировались — плагин ставил свои, модуль свои, и
+// значение склеивалось в «https://shop.uz, https://shop.uz». Такой заголовок
+// браузер отвергает целиком, то есть попытка починить CORS вручную ломала
+// ровно то, что чинила. Решение о доступе принимает originAllowed ниже.
 
 const GREETING_FALLBACK = {
   ru: "Здравствуйте! Чем могу помочь?",
@@ -72,12 +69,7 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
   )
 
   /* ── Public: appearance ─────────────────────────────────────── */
-  .options("/:key/config", ({ request, set }) => {
-    Object.assign(set.headers, corsHeaders(request.headers.get("origin")))
-    return ""
-  })
   .get("/:key/config", async ({ params, request, set }) => {
-    Object.assign(set.headers, corsHeaders(request.headers.get("origin")))
     const w = await getWidgetByKey(params.key)
     if (!w || w.status !== "active") {
       set.status = 404
@@ -99,18 +91,12 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
   })
 
   /* ── Public: one visitor message → streamed answer ──────────── */
-  .options("/:key/message", ({ request, set }) => {
-    Object.assign(set.headers, corsHeaders(request.headers.get("origin")))
-    return ""
-  })
   .post(
     "/:key/message",
     async ({ params, body, request, set }) => {
       const origin = request.headers.get("origin")
-      const cors = corsHeaders(origin)
       const fail = (status: number, error: string) => {
         set.status = status
-        Object.assign(set.headers, cors)
         return { error }
       }
 
@@ -244,7 +230,11 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
 
       return new Response(stream, {
         headers: {
-          ...cors,
+          // Плагин CORS не трогает «сырой» Response, поэтому здесь заголовок
+          // ставим сами — и ровно один раз: именно дублирование с плагином
+          // склеивало значение в «origin, origin» и блокировало ответ.
+          "access-control-allow-origin": origin ?? "*",
+          vary: "Origin",
           "content-type": "text/event-stream; charset=utf-8",
           "cache-control": "no-cache, no-transform",
           connection: "keep-alive",
