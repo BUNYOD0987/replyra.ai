@@ -797,7 +797,9 @@
       "errWebhook": "Token is valid, but Telegram rejected the webhook. Make sure your server is reachable over HTTPS, then retry.",
       "errConnect": "Could not connect the bot. Please try again.",
       "errDelete": "Could not remove the bot. Please try again.",
-      "errChannelLimit": "Your plan's channel limit is reached. Upgrade on the Billing page to connect another channel."
+      "errChannelLimit": "Your plan's channel limit is reached. Upgrade on the Billing page to connect another channel.",
+      "noAgents": "You need an agent first — it is what answers customers in this channel.",
+      "noAgentsCta": "Create an agent →"
     },
     "instagram": {
       "title": "Instagram Direct",
@@ -808,7 +810,9 @@
       "err": "Could not connect. You need an Instagram business account linked to a Facebook Page.",
       "remove": "Remove",
       "errNotInPlan": "The Start plan includes Telegram only. Instagram and WhatsApp open from the Pro plan — upgrade on the Billing page.",
-      "errChannelLimit": "Your plan's channel limit is reached. Upgrade on the Billing page to connect another channel."
+      "errChannelLimit": "Your plan's channel limit is reached. Upgrade on the Billing page to connect another channel.",
+      "noAgents": "You need an agent first — it is what answers customers in this channel.",
+      "noAgentsCta": "Create an agent →"
     },
     "whatsapp": {
       "title": "WhatsApp Business",
@@ -819,7 +823,9 @@
       "err": "Could not connect. Check that the number is registered with WhatsApp Business.",
       "remove": "Remove",
       "errNotInPlan": "The Start plan includes Telegram only. Instagram and WhatsApp open from the Pro plan — upgrade on the Billing page.",
-      "errChannelLimit": "Your plan's channel limit is reached. Upgrade on the Billing page to connect another channel."
+      "errChannelLimit": "Your plan's channel limit is reached. Upgrade on the Billing page to connect another channel.",
+      "noAgents": "You need an agent first — it is what answers customers in this channel.",
+      "noAgentsCta": "Create an agent →"
     },
     "bitrix24": {
       "title": "Bitrix24 CRM",
@@ -855,7 +861,9 @@
       "errNotConfigured": "Personal accounts aren't configured on the server yet — it needs TELEGRAM_API_ID and TELEGRAM_API_HASH from my.telegram.org.",
       "errGeneric": "Couldn't connect the account. Please try again.",
       "errDelete": "Couldn't disconnect the account. Please try again.",
-      "errChannelLimit": "Your plan's channel limit is reached. Upgrade on the Billing page to connect another channel."
+      "errChannelLimit": "Your plan's channel limit is reached. Upgrade on the Billing page to connect another channel.",
+      "noAgents": "You need an agent first — it is what answers customers in this channel.",
+      "noAgentsCta": "Create an agent →"
     },
     "widget": {
       "title": "Widget for your website",
@@ -874,7 +882,9 @@
       "errCreate": "Couldn't create the widget. Please try again.",
       "errSave": "Couldn't save the domains.",
       "errDelete": "Couldn't delete the widget.",
-      "errCopy": "Couldn't copy. Select the code manually."
+      "errCopy": "Couldn't copy. Select the code manually.",
+      "noAgents": "You need an agent first — it is what answers customers in this channel.",
+      "noAgentsCta": "Create an agent →"
     },
     "amocrm": {
       "title": "amoCRM",
