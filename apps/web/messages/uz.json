@@ -894,7 +894,7 @@
       "desc": "Bitta qator kod — va saytda hujjatlaringiz asosida javob beradigan chat paydo bo'ladi.",
       "agentPh": "Agentni tanlang…",
       "create": "Vidjet yaratish",
-      "snippetLabel": "</body> dan oldin joylashtiring",
+      "snippetLabel": "Kodni yopiluvchi body tegidan oldin joylashtiring",
       "snippetHint": "Har qanday saytda ishlaydi: WordPress, Tilda yoki o'zingiz yozgani — kod bitta.",
       "copy": "Nusxalash",
       "copied": "Nusxalandi",
