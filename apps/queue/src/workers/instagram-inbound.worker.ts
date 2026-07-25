@@ -32,6 +32,18 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
     .limit(1)
   if (!agent) return { ok: true } // agent removed — drop the message
 
+  // «Приостановить» в кабинете должно означать «замолчал», а не только
+  // сменить цвет бейджа: статус писался в БД и не читался ни одним каналом —
+  // остановленный агент продолжал отвечать клиентам и списывать квоту.
+  // Сообщение всё равно сохраняем в транскрипт: владелец должен видеть, что
+  // ему писали, пока агент стоял на паузе.
+  if (agent.status === "paused") {
+    console.warn(
+      `[queue] агент на паузе — автоответ не отправлен. workspace=${d.workspaceId} agent=${d.agentId} channel=instagram`,
+    )
+    return { ok: true }
+  }
+
   const conv = await loadInstagramConversation(d.workspaceId, d.agentId, d.senderId, d.senderName)
 
   // A workflow handoff node parked this conversation with a human. Keep the

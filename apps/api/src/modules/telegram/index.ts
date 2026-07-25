@@ -3,6 +3,7 @@ import { decryptSecret } from "@replyra/shared"
 import { Elysia, t } from "elysia"
 import { Bot, webhookCallback } from "grammy"
 import type { UserFromGetMe } from "grammy/types"
+import { activateAgentOnChannelConnect } from "../../services/agents"
 import { checkChannelLimit } from "../../services/plan-limits"
 import {
   TelegramError,
@@ -69,6 +70,8 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
       }
       try {
         const row = await connectBot(ws.id, body.agentId ?? null, body.token)
+        // Канал подключён — агент перестаёт быть черновиком.
+        await activateAgentOnChannelConnect(ws.id, body.agentId ?? null)
         set.status = 201
         return { id: row.id, botUsername: row.botUsername, status: row.status }
       } catch (e) {
@@ -137,6 +140,7 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
         }
       }
       try {
+        await activateAgentOnChannelConnect(ws.id, body.agentId ?? null)
         return await startLogin(ws.id, body.agentId ?? null, body.phone.trim())
       } catch (e) {
         set.status = 400

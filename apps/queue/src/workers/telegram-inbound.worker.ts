@@ -48,6 +48,21 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     return { ok: true }
   }
 
+  // «Приостановить» в кабинете должно означать «замолчал», а не только
+  // сменить цвет бейджа: статус писался в БД и не читался ни одним каналом —
+  // остановленный агент продолжал отвечать клиентам и списывать квоту.
+  // Сообщение всё равно сохраняем в транскрипт: владелец должен видеть, что
+  // ему писали, пока агент стоял на паузе.
+  if (agent.status === "paused") {
+    await loadTelegramConversation(d.workspaceId, d.agentId, d.chatId, d.contactName)
+      .then((c) => saveTelegramMessage(c.id, "user", d.text))
+      .catch(() => {})
+    console.warn(
+      `[queue] агент на паузе — автоответ не отправлен. workspace=${d.workspaceId} agent=${d.agentId} channel=telegram`,
+    )
+    return { ok: true }
+  }
+
   const conv = await loadTelegramConversation(d.workspaceId, d.agentId, d.chatId, d.contactName)
 
   // A workflow handoff node parked this conversation with a human. Keep the

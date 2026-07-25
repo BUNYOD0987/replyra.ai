@@ -111,3 +111,28 @@ export async function deleteAgent(workspaceId: string, agentId: string): Promise
     .delete(schema.agents)
     .where(and(eq(schema.agents.id, agentId), eq(schema.agents.workspaceId, workspaceId)))
 }
+
+/**
+ * Подключили канал — агент больше не черновик.
+ *
+ * Агент создаётся со статусом "draft" и никем не переводился в "active":
+ * карточка показывала «Черновик», пока агент уже отвечал живым клиентам.
+ * Статус «приостановлен» сознательно не трогаем — владелец выключил его сам,
+ * и подключение канала не должно молча включать агента обратно.
+ */
+export async function activateAgentOnChannelConnect(
+  workspaceId: string,
+  agentId: string | null,
+): Promise<void> {
+  if (!agentId) return
+  await db
+    .update(schema.agents)
+    .set({ status: "active", updatedAt: new Date() })
+    .where(
+      and(
+        eq(schema.agents.id, agentId),
+        eq(schema.agents.workspaceId, workspaceId),
+        eq(schema.agents.status, "draft"),
+      ),
+    )
+}
