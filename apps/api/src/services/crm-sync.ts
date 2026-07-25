@@ -33,10 +33,15 @@ export async function syncLeadIfNew(
     source: conversation.channel,
   }
 
-  const webhookUrl = await getWebhookUrl(conversation.workspaceId)
-  const amo = webhookUrl ? null : await getAmoCredentials(conversation.workspaceId)
-
   try {
+    // Расшифровка внутри try, а не до него: decryptSecret бросает на
+    // повреждённом шифротексте и при смене ENCRYPTION_KEY. Раньше эти два
+    // вызова стояли ВНЕ try, и ошибка улетала необработанным промисом — в
+    // Bun это валит процесс API целиком. То есть испорченная CRM-запись
+    // одного клиента роняла сервер для всех.
+    const webhookUrl = await getWebhookUrl(conversation.workspaceId)
+    const amo = webhookUrl ? null : await getAmoCredentials(conversation.workspaceId)
+
     let leadId: string
     if (webhookUrl) {
       leadId = await createLead(webhookUrl, fields)

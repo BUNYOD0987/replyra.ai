@@ -105,7 +105,15 @@ export function widgetScript(apiUrl: string): string {
   fetch(API + "/widget/" + encodeURIComponent(key) + "/config")
     .then(function (r) { return r.ok ? r.json() : null })
     .then(function (c) {
-      if (!c) return
+      // Виджет удалён, поставлен на паузу или домен не в списке разрешённых —
+      // сервер отвечает 404/403. Раньше скрипт просто оставлял на сайте
+      // клиента пузырь с заголовком «Chat», который на любое сообщение
+      // отвечал тишиной: посетитель писал в никуда и уходил, считая, что его
+      // проигнорировали. Нет конфига — нет и кнопки.
+      if (!c) {
+        if (host && host.parentNode) host.parentNode.removeChild(host)
+        return
+      }
       cfg.accent = c.accentColor || cfg.accent
       cfg.title = c.title || cfg.title
       css()
