@@ -54,6 +54,36 @@ const GREETING_FALLBACK = {
   en: "Hello! How can I help?",
 } as const
 
+/**
+ * Что видит ПОСЕТИТЕЛЬ сайта, когда ответить нельзя.
+ *
+ * Раньше любой отказ сервера скрипт показывал одним значком «⚠»: у владельца
+ * закончились сообщения — посетитель видел «⚠», агент на паузе — «⚠», слишком
+ * частые сообщения — снова «⚠». Человек на сайте магазина не понимал, что
+ * произошло, и уходил. На странице цен при этом обещано прямо обратное:
+ * «Лимит закончился — агент вежливо передаст диалог вам».
+ */
+const WIDGET_ERRORS = {
+  ru: {
+    quota: "Извините, сейчас я не могу ответить. Оставьте сообщение — вам ответит менеджер.",
+    busy: "Слишком много сообщений подряд. Подождите немного и напишите снова.",
+    paused: "Сейчас с вами общается менеджер — он скоро ответит.",
+    generic: "Не получилось отправить сообщение. Попробуйте ещё раз через минуту.",
+  },
+  uz: {
+    quota: "Kechirasiz, hozir javob bera olmayman. Xabar qoldiring — menejer javob beradi.",
+    busy: "Juda ko'p xabar yubordingiz. Biroz kuting va yana yozing.",
+    paused: "Hozir siz bilan menejer suhbatlashmoqda — u tez orada javob beradi.",
+    generic: "Xabar yuborilmadi. Bir daqiqadan so'ng yana urinib ko'ring.",
+  },
+  en: {
+    quota: "Sorry, I can't reply right now. Leave a message and a manager will get back to you.",
+    busy: "Too many messages at once. Please wait a moment and try again.",
+    paused: "A manager is handling this chat — they will reply shortly.",
+    generic: "Could not send the message. Please try again in a minute.",
+  },
+} as const
+
 export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
   /* ── Public: the script the customer pastes ─────────────────── */
   .get(
@@ -88,6 +118,10 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
       greeting: w.greeting || GREETING_FALLBACK[lang] || GREETING_FALLBACK.en,
       inputPlaceholder:
         lang === "ru" ? "Напишите сообщение…" : lang === "en" ? "Type a message…" : "Xabar yozing…",
+      // Тексты отказов приезжают вместе с конфигом: скрипт виджета живёт на
+      // чужом сайте и не имеет доступа к нашим локалям, а посетителю магазина
+      // нужна фраза на его языке, а не код ошибки.
+      errors: WIDGET_ERRORS[lang] ?? WIDGET_ERRORS.en,
     }
   })
 
