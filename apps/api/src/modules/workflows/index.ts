@@ -1,5 +1,5 @@
 import { db, schema } from "@replyra/db"
-import { parseWorkflowGraph } from "@replyra/shared"
+import { graphCanReply, parseWorkflowGraph } from "@replyra/shared"
 import { Elysia, t } from "elysia"
 import { clampLimit } from "../../lib/query"
 import { getAgent } from "../../services/agents"
@@ -51,6 +51,13 @@ export const workflowsModule = new Elysia({ prefix: "/workflows", tags: ["workfl
         if (!parsed.ok) {
           set.status = 422
           return { error: "invalid_graph", detail: parsed.error }
+        }
+        // Наличия «Старта» мало. Включённый сценарий перехватывает обычный
+        // автоответ целиком, поэтому граф, из которого не дотянуться ни до
+        // одной отвечающей ноды, — это выключенный бот, а не сценарий.
+        if (!graphCanReply(parsed.graph)) {
+          set.status = 422
+          return { error: "graph_cannot_reply" }
         }
       }
       // Флип тумблера — событие для журнала действий: именно оно меняет,

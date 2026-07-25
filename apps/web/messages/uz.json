@@ -407,7 +407,8 @@
         "completed": "Yakunlandi",
         "failed": "Xato"
       }
-    }
+    },
+    "runtimeCannotReply": "Ssenariy hech kimga javob bermaydi: «Start»dan AI, xabar yoki operatorga uzatishga yo'l yo'q. Yoqsangiz, bot jim qoladi."
   },
   "crmB": {
     "title": "CRM",
