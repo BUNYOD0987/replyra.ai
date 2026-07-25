@@ -20,7 +20,7 @@ SSH_KEY="${SSH_KEY:-$HOME/.ssh/replyra_hetzner}"
 SSH=(ssh -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new "$SERVER")
 COMPOSE="docker compose --env-file .env.prod -f deploy/docker-compose.prod.yml"
 
-echo "→ Засеваю демо-базу для $OWNER_EMAIL…"
+echo "→ Засеваю демо-базу для ${OWNER_EMAIL}…"
 OUT=$("${SSH[@]}" "cd $DIR && $COMPOSE run --rm api sh -c 'cd /app && bun run scripts/seed-demo.ts $OWNER_EMAIL'")
 echo "$OUT"
 
