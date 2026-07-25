@@ -11,6 +11,9 @@ export type AgentConfig = {
   workspaceId: string
   agentId: string
   ragEnabled: boolean
+  /** Выжимка из базы знаний, найденная ДО обращения к модели. Слабые модели
+   *  не зовут searchKnowledge сами — см. knowledge-context.ts. */
+  knowledgeContext?: string | null
 }
 
 /**
@@ -21,7 +24,9 @@ export type AgentConfig = {
 export function buildAgent(cfg: AgentConfig) {
   return new ToolLoopAgent({
     model: cfg.model ?? DEFAULT_MODEL,
-    instructions: cfg.systemPrompt,
+    instructions: cfg.knowledgeContext
+      ? `${cfg.systemPrompt}\n\n${cfg.knowledgeContext}`
+      : cfg.systemPrompt,
     temperature: cfg.temperature,
     tools: buildTools({ workspaceId: cfg.workspaceId, ragEnabled: cfg.ragEnabled }),
     stopWhen: isStepCount(8),

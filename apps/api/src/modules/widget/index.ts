@@ -1,4 +1,4 @@
-import { buildAgent, defaultAgentSystemPrompt } from "@replyra/ai"
+import { buildAgent, buildKnowledgeContext, defaultAgentSystemPrompt } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import { and, asc, eq } from "drizzle-orm"
 import { Elysia, t } from "elysia"
@@ -181,6 +181,12 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
         .limit(1)
 
       const model = await getWorkspaceModel(w.workspaceId)
+      // Контекст ищем сами, не надеясь на tool-call: на слабых моделях
+      // (free/start) агент просто не звал searchKnowledge и отвечал
+      // «уточните у нас» при том, что ответ лежал в документе.
+      const knowledgeContext = kb
+        ? await buildKnowledgeContext({ workspaceId: w.workspaceId, query: text })
+        : null
       const result = await buildAgent({
         model,
         systemPrompt:
@@ -195,6 +201,7 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
         workspaceId: w.workspaceId,
         agentId: w.agentId,
         ragEnabled: Boolean(kb),
+        knowledgeContext,
       }).stream({
         messages: history.map((m) => ({
           role: m.role === "assistant" ? ("assistant" as const) : ("user" as const),

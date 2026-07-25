@@ -1,4 +1,4 @@
-import { buildAgent, defaultAgentSystemPrompt } from "@replyra/ai"
+import { buildAgent, buildKnowledgeContext, defaultAgentSystemPrompt } from "@replyra/ai"
 import type { Agent } from "@replyra/db/schema"
 import { getPlanModel } from "@replyra/shared"
 import { createAgentUIStreamResponse, validateUIMessages } from "ai"
@@ -63,6 +63,13 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(au
     let tokensIn = 0
     let tokensOut = 0
 
+    const ragOn = await hasKnowledge(ws.id)
+    // См. widget/index.ts: контекст добавляем до модели, а не после её
+    // решения вызвать инструмент.
+    const knowledgeContext = ragOn
+      ? await buildKnowledgeContext({ workspaceId: ws.id, query: firstText })
+      : null
+
     return createAgentUIStreamResponse({
       agent: buildAgent({
         // Model follows the workspace PLAN (quota.planId), not the agent's
@@ -72,7 +79,8 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(au
         temperature: agent.temperature / 100, // DB stores 0..100
         workspaceId: ws.id,
         agentId: agent.id,
-        ragEnabled: await hasKnowledge(ws.id), // KB tool only if sources are ready
+        ragEnabled: ragOn, // KB tool only if sources are ready
+        knowledgeContext,
       }),
       uiMessages,
       abortSignal: request.signal,
