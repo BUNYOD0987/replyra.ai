@@ -30,6 +30,7 @@ import { whatsappModule } from "./modules/whatsapp"
 import { widgetAdminModule, widgetModule } from "./modules/widget"
 import { workflowsModule } from "./modules/workflows"
 import { recordPlatformError } from "./services/ops"
+import { WorkspaceError } from "./services/workspace"
 
 const WEB_URL = process.env.WEB_URL ?? "http://localhost:3000"
 const PORT = Number(process.env.PORT ?? 3002)
@@ -89,7 +90,11 @@ const app = new Elysia()
     // до разбора кода значило печатать «ошибку» на каждый заход пользователя
     // без воркспейса и слать то же самое в Sentry. Сначала разбираем
     // ожидаемое, шумим только на действительно неожиданном.
-    if (error instanceof Error && error.message === "NO_WORKSPACE") {
+    // Сравниваем КОД, а не текст: WorkspaceError бросается с code
+    // "NO_WORKSPACE", а message у неё — «User has no workspace». Ветка не
+    // срабатывала никогда, и пользователь без воркспейса получал 500 вместо
+    // осмысленного 403, по которому кабинет умеет отправить его на вход.
+    if (error instanceof WorkspaceError && error.code === "NO_WORKSPACE") {
       set.status = 403
       return { error: "no_workspace" }
     }

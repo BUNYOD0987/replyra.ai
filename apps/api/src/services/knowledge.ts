@@ -2,9 +2,30 @@ import { db, schema } from "@replyra/db"
 import { type IngestionPayload, QUEUE, getQueue } from "@replyra/queues"
 import { and, asc, desc, eq, isNull } from "drizzle-orm"
 
+/**
+ * Поставить источник в очередь на обработку.
+ *
+ * Если постановка не удалась (Redis недоступен, очередь закрыта), источник
+ * навсегда оставался в статусе «Обработка»: строка в базе есть, задачи нет,
+ * никто её больше не создаст. Владелец видел вечный спиннер и не понимал, чего
+ * ждёт. Помечаем такой источник ошибкой с причиной — тогда он хотя бы виден
+ * как сломанный и его можно удалить и добавить заново.
+ */
 async function enqueue(sourceId: string, workspaceId: string) {
   const payload: IngestionPayload = { sourceId, workspaceId }
-  await getQueue(QUEUE.ingestion).add("ingest", payload)
+  try {
+    await getQueue(QUEUE.ingestion).add("ingest", payload)
+  } catch (e) {
+    console.error(`[knowledge] не удалось поставить в очередь ${sourceId}:`, e)
+    await db
+      .update(schema.knowledgeSources)
+      .set({
+        status: "error",
+        metaJson: JSON.stringify({ error: "enqueue_failed" }),
+      })
+      .where(eq(schema.knowledgeSources.id, sourceId))
+      .catch(() => {})
+  }
 }
 
 export async function createTextSource(workspaceId: string, name: string, text: string) {

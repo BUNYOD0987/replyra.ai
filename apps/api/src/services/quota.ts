@@ -21,11 +21,32 @@ export type QuotaCheck = {
   remaining: number
 }
 
+/**
+ * Начало расчётного окна квоты.
+ *
+ * Для платного тарифа — начало ОПЛАЧЕННОГО периода (periodEnd минус месяц),
+ * а не 1-е число календарного месяца. Две шкалы не совпадали: клиент платил
+ * 20-го, счётчик обнулялся 1-го — значит первый оплаченный месяц он получал
+ * укороченным, а потом сразу двойную порцию. Для бесплатного тарифа
+ * оплаченного периода нет, там честное календарное начало месяца.
+ */
+function usageWindowStart(periodEnd: Date | null): Date {
+  if (!periodEnd) return startOfMonth()
+  const start = new Date(periodEnd)
+  start.setMonth(start.getMonth() - 1)
+  // Период уже истёк (подписка не продлена) — считаем от календарного месяца,
+  // иначе окно уехало бы в прошлое и квота выглядела бы нетронутой.
+  return start.getTime() > Date.now() ? startOfMonth() : start
+}
+
 /** Count of AI replies (usage_events with kind='message') this billing month.
  *  Each reply records qty=1 — the plan quota ("xabar/oy") meters by message,
  *  not tokens. Token totals live in messages.tokensIn/tokensOut for analytics. */
-export async function getMonthUsage(workspaceId: string): Promise<number> {
-  const periodStart = startOfMonth()
+export async function getMonthUsage(
+  workspaceId: string,
+  periodEnd: Date | null = null,
+): Promise<number> {
+  const periodStart = usageWindowStart(periodEnd)
   const rows = await db
     .select({ total: sql<number>`coalesce(sum(${schema.usageEvents.qty}), 0)::int` })
     .from(schema.usageEvents)
@@ -44,7 +65,7 @@ export async function getMonthUsage(workspaceId: string): Promise<number> {
  */
 export async function checkQuota(workspaceId: string): Promise<QuotaCheck> {
   const sub = await getWorkspaceSubscription(workspaceId)
-  const used = await getMonthUsage(workspaceId)
+  const used = await getMonthUsage(workspaceId, sub.periodEnd)
   const quota = sub.messageQuota ?? 0
 
   if (quota === 0) {

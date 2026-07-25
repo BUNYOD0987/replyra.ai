@@ -228,6 +228,32 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     history,
   )
 
+  // Пустой ответ модели — не ответ. Раньше он всё равно сохранялся, списывал
+  // сообщение из квоты и уходил в исходящую очередь, где Telegram отклонял
+  // пустой текст: клиент не получал ничего, владелец видел пустую реплику в
+  // переписке и минус сообщение с тарифа. Такое бывает при жёстком лимите
+  // токенов и на моделях с длинным «рассуждением».
+  if (!reply.text.trim()) {
+    console.warn(
+      `[queue] модель вернула пустой ответ — квота не списана. workspace=${d.workspaceId} conversation=${conv.id}`,
+    )
+    const emptyFallback: TelegramOutboundPayload = {
+      ...carrier,
+      chatId: d.chatId,
+      conversationId: conv.id,
+      text: QUOTA_REPLY,
+    }
+    const savedEmpty = await saveTelegramMessage(conv.id, "assistant", QUOTA_REPLY, {
+      dedupeKey: `${jobKey}:empty`,
+    })
+    if (savedEmpty.inserted) {
+      await getQueue(QUEUE.telegramOutbound).add("outbound", emptyFallback, {
+        jobId: `empty-${job.id}`,
+      })
+    }
+    return { ok: true }
+  }
+
   // Deliver exactly what was persisted. On a stall/retry the reply is
   // regenerated (temperature>0), but the assistant row is already saved, so
   // `saved.text` is the FIRST reply — enqueue that, not the fresh one, or the
