@@ -407,7 +407,8 @@
         "completed": "Completed",
         "failed": "Failed"
       }
-    }
+    },
+    "runtimeCannotReply": "This scenario would answer no one: there is no path from Start to an AI, message or handoff node. Enabling it would silence the bot."
   },
   "crmB": {
     "title": "CRM",

@@ -3,6 +3,8 @@
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react"
 import ReactFlow, {
   Background,
+  Handle,
+  Position,
   Controls,
   MiniMap,
   ReactFlowProvider,
@@ -107,8 +109,35 @@ function CustomNode({ data, selected }: NodeProps) {
       }}
       className="px-4 py-2.5 rounded-xl border-2 text-xs font-medium flex items-center gap-2 min-w-[120px] transition-all"
     >
+      {/* Точки соединения. Без них ReactFlow не даёт НАЧАТЬ перетаскивание
+          связи и не рисует уже существующие рёбра: конструктор выглядел
+          рабочим, но соединить два узла было физически невозможно, а
+          сохранённый граф открывался рассыпанным. */}
+      {d.nodeType !== "start" && (
+        <Handle type="target" position={Position.Left} style={{ width: 10, height: 10 }} />
+      )}
       <span className="text-sm">{def?.icon}</span>
       {d.label}
+      {d.nodeType === "condition" ? (
+        // Условие ветвится на два выхода. Подписи обязательны: иначе владелец
+        // не знает, какая ветка сработает при «да».
+        <>
+          <Handle
+            id="true"
+            type="source"
+            position={Position.Right}
+            style={{ top: "30%", width: 10, height: 10, background: "var(--primary)" }}
+          />
+          <Handle
+            id="false"
+            type="source"
+            position={Position.Right}
+            style={{ top: "70%", width: 10, height: 10 }}
+          />
+        </>
+      ) : (
+        <Handle type="source" position={Position.Right} style={{ width: 10, height: 10 }} />
+      )}
     </div>
   )
 }
@@ -154,6 +183,7 @@ function FlowEditorInner({
   // the stored value) — only the toggle does, so a debounce can't flip it.
   const [enabled, setEnabled] = useState(initialEnabled)
   const [toggleError, setToggleError] = useState(false)
+  const [toggleErrorCode, setToggleErrorCode] = useState<"invalid" | "cannotReply">("invalid")
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Node edit panel state
@@ -213,8 +243,13 @@ function FlowEditorInner({
       enabled: next,
     })
     if (error) {
-      // 422 invalid_graph (no start node etc.) or network failure.
+      // 422 invalid_graph (нет «Старта») или graph_cannot_reply (из старта не
+      // дотянуться ни до одной отвечающей ноды). Второе важно назвать своими
+      // словами: такой сценарий не «не сохранился», а выключил бы ответы
+      // вообще — обычный автоответ он перехватывает целиком.
+      const code = (error.value as { error?: string } | undefined)?.error
       setEnabled(!next)
+      setToggleErrorCode(code === "graph_cannot_reply" ? "cannotReply" : "invalid")
       setToggleError(true)
     }
   }
@@ -314,7 +349,7 @@ function FlowEditorInner({
         <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
           {toggleError && (
             <span className="text-[11px] text-destructive bg-background/80 px-2.5 py-1 rounded-full">
-              {t("runtimeError")}
+              {toggleErrorCode === "cannotReply" ? t("runtimeCannotReply") : t("runtimeError")}
             </span>
           )}
           <button

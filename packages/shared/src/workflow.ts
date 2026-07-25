@@ -101,15 +101,35 @@ export function parseWorkflowGraph(nodesJson: string, edgesJson: string): Parsed
     })
   }
 
-  const out = new Map<string, string[]>()
+  // Ветка условия определяется порядком рёбер (первое = «да»), но порядок
+  // зависит от того, в каком порядке владелец их нарисовал. Редактор теперь
+  // помечает выходы условия sourceHandle "true"/"false" — если пометка есть,
+  // она главнее порядка: иначе «да» и «нет» менялись местами от того, какую
+  // связь провели первой.
+  const out = new Map<string, Array<{ target: string; branch?: string }>>()
   for (const e of rawEdges) {
     if (typeof e !== "object" || e === null) continue
-    const { source, target } = e as { source?: unknown; target?: unknown }
+    const { source, target, sourceHandle } = e as {
+      source?: unknown
+      target?: unknown
+      sourceHandle?: unknown
+    }
     if (typeof source !== "string" || typeof target !== "string") continue
     if (!nodes.has(source) || !nodes.has(target)) continue // dangling edge
     const list = out.get(source) ?? []
-    list.push(target)
+    list.push({ target, branch: typeof sourceHandle === "string" ? sourceHandle : undefined })
     out.set(source, list)
+  }
+  const ordered = new Map<string, string[]>()
+  for (const [source, list] of out) {
+    const marked = list.some((x) => x.branch === "true" || x.branch === "false")
+    const sorted = marked
+      ? [...list].sort((a, b) => (a.branch === "true" ? -1 : b.branch === "true" ? 1 : 0))
+      : list
+    ordered.set(
+      source,
+      sorted.map((x) => x.target),
+    )
   }
 
   let startId: string | undefined
@@ -121,7 +141,7 @@ export function parseWorkflowGraph(nodesJson: string, edgesJson: string): Parsed
   }
   if (!startId) return { ok: false, error: "no start node" }
 
-  return { ok: true, graph: { nodes, out, startId } }
+  return { ok: true, graph: { nodes, out: ordered, startId } }
 }
 
 /** Outgoing target ids of a node, in branch order. */
@@ -169,4 +189,30 @@ export function clampDelaySeconds(raw: string | undefined): number {
   const n = Math.floor(Number(raw))
   if (!Number.isFinite(n) || n <= 0) return 0
   return Math.min(n, MAX_DELAY_SECONDS)
+}
+
+/** Ноды, которые действительно что-то делают для клиента: отвечают или зовут человека. */
+const REPLYING_NODES = new Set(["ai", "message", "handoff"])
+
+/**
+ * Достижима ли из старта хотя бы одна нода, которая ответит клиенту.
+ *
+ * Включённый сценарий ПЕРЕХВАТЫВАЕТ обычный автоответ: inbound-воркер ставит
+ * workflow-джобу и выходит, запасного пути нет. Поэтому граф «только Старт»
+ * (а до появления точек соединения другой было и не построить) молча
+ * выключал ответы вообще: клиент писал в Telegram и не получал ничего, а прогон
+ * помечался «завершён». Проверяем это ДО включения, а не на живом клиенте.
+ */
+export function graphCanReply(graph: WorkflowGraph): boolean {
+  const seen = new Set<string>()
+  const stack = [graph.startId]
+  while (stack.length > 0) {
+    const id = stack.pop()
+    if (!id || seen.has(id)) continue
+    seen.add(id)
+    const node = graph.nodes.get(id)
+    if (node && REPLYING_NODES.has(node.type)) return true
+    for (const next of nextNodeIds(graph, id)) stack.push(next)
+  }
+  return false
 }
