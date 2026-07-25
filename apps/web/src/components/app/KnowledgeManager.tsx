@@ -11,6 +11,8 @@ type Source = {
   type: string
   name: string
   status: string
+  /** Причина ошибки лежит здесь — без неё красный статус ничего не объясняет. */
+  metaJson?: string | null
   createdAt: string | Date
 }
 type Chunk = { chunkIndex: number; content: string }
@@ -154,6 +156,41 @@ export default function KnowledgeManager() {
         setAddError(failed(error))
         return
       }
+      await refresh()
+    } catch {
+      setAddError(t("errAddFailed"))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /**
+   * Человеческая причина отказа. Раньше владелец видел красное «Ошибка» и не
+   * мог узнать, что именно не так — недоступная ссылка, битый PDF или пустая
+   * страница, — а значит и починить не мог.
+   */
+  function errorReason(src: Source): string {
+    try {
+      const meta = JSON.parse(src.metaJson ?? "{}") as { error?: string }
+      const code = meta.error
+      if (!code) return ""
+      const known: Record<string, string> = {
+        no_pages_read: t("errNoPages"),
+        enqueue_failed: t("errEnqueue"),
+        file_missing: t("errFileMissing"),
+      }
+      return known[code] ?? code
+    } catch {
+      return ""
+    }
+  }
+
+  async function reingest(id: string) {
+    setBusy(true)
+    setAddError("")
+    try {
+      const { error } = await api.knowledge.sources({ id }).reingest.post()
+      if (error) setAddError(t("errAddFailed"))
       await refresh()
     } catch {
       setAddError(t("errAddFailed"))
@@ -306,9 +343,23 @@ export default function KnowledgeManager() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-medium text-foreground truncate">{s.name}</div>
-                <div className="text-xs text-muted-foreground">{s.type}</div>
+                <div className="text-xs text-muted-foreground">
+                  {s.type}
+                  {s.status === "error" && errorReason(s) && (
+                    <span className="ml-1.5 text-destructive">· {errorReason(s)}</span>
+                  )}
+                </div>
               </div>
               <StatusBadge status={s.status} />
+              {s.status === "error" && (
+                <button
+                  type="button"
+                  onClick={() => reingest(s.id)}
+                  className="text-xs text-primary hover:underline"
+                >
+                  {t("retryIngest")}
+                </button>
+              )}
               {s.status === "ready" && (
                 <button
                   type="button"

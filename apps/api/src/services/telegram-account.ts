@@ -134,7 +134,12 @@ function telegramErrorCode(e: unknown): string {
   if (/PHONE_CODE_INVALID|PHONE_CODE_EMPTY/.test(msg)) return "code_invalid"
   if (/PHONE_CODE_EXPIRED/.test(msg)) return "code_expired"
   if (/PASSWORD_HASH_INVALID/.test(msg)) return "password_invalid"
-  if (/FLOOD_WAIT/.test(msg)) return "flood_wait"
+  // GramJS не оставляет строку FLOOD_WAIT в message: он превращает ошибку в
+  // FloodWaitError с текстом «A wait of N seconds is required» и полем
+  // seconds. Матч по тексту не срабатывал никогда — человек видел общую
+  // ошибку вместо «Telegram просит подождать N секунд».
+  if (typeof (e as { seconds?: unknown }).seconds === "number") return "flood_wait"
+  if (/FLOOD_WAIT|A wait of \d+ seconds/i.test(msg)) return "flood_wait"
   return "login_failed"
 }
 

@@ -12,13 +12,19 @@ export function escapeLikePattern(input: string): string {
 }
 
 /**
- * Extract up to 5 lowercase keywords (>3 chars) from a free-text query.
- * Used by the keyword fallback in RAG retrieval.
+ * До пяти ключевых слов (>3 символов) из свободного вопроса. Используется
+ * запасным поиском RAG, когда семантика нашла мало.
+ *
+ * Пунктуация снимается, иначе слово из вопроса не совпадает с тем же словом в
+ * документе: «доставка?» искалось вместе со знаком вопроса и не находило
+ * «доставка» в прайсе. Люди пишут с вопросительными знаками, кавычками и
+ * запятыми — то есть запасной поиск чаще всего и промахивался.
  */
 export function extractKeywords(query: string): string[] {
   return query
     .toLowerCase()
-    .split(/\s+/)
+    .split(/[\s.,!?;:()"'«»—–-]+/)
+    .map((w) => w.trim())
     .filter((w) => w.length > 3)
     .slice(0, 5)
 }

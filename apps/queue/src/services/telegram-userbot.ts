@@ -99,7 +99,12 @@ function errCode(e: unknown): string {
     "PHONE_NUMBER_BANNED",
   ]
   for (const k of known) if (msg.includes(k)) return k
-  const flood = msg.match(/FLOOD_WAIT_(\d+)/)
+  // То же самое в воркере: секунды приезжают полем seconds у FloodWaitError,
+  // а регексп по FLOOD_WAIT_N не находил ничего — и повторные попытки
+  // подключения били в уже разозлённый Telegram вместо того, чтобы подождать.
+  const seconds = (e as { seconds?: unknown }).seconds
+  if (typeof seconds === "number") return `FLOOD_WAIT_${seconds}`
+  const flood = msg.match(/FLOOD_WAIT_(\d+)/) ?? msg.match(/A wait of (\d+) seconds/i)
   if (flood) return `FLOOD_WAIT_${flood[1]}`
   return "connect_failed"
 }

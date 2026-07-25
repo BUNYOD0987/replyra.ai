@@ -366,7 +366,11 @@
     "importSiteHint": "We read this site's pages (up to 30) and build a knowledge base from them. Usually takes a minute.",
     "errInvalidUrl": "That link did not work. Check the address — it must open in a browser.",
     "errFileTooLarge": "The file is over 10 MB. Split it or paste it as text.",
-    "errAddFailed": "Could not add the source. Please try again."
+    "errAddFailed": "Could not add the source. Please try again.",
+    "retryIngest": "Retry",
+    "errNoPages": "could not read a single page",
+    "errEnqueue": "processing did not start",
+    "errFileMissing": "file not found"
   },
   "workflowB": {
     "title": "Agent playbooks",

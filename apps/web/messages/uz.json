@@ -366,7 +366,11 @@
     "importSiteHint": "Shu saytning sahifalarini (30 tagacha) o'qib, ulardan bilimlar bazasini yig'amiz. Odatda bir daqiqa oladi.",
     "errInvalidUrl": "Havola to'g'ri kelmadi. Manzilni tekshiring — u brauzerda ochilishi kerak.",
     "errFileTooLarge": "Fayl 10 MB dan katta. Uni bo'ling yoki matn ko'rinishida yuklang.",
-    "errAddFailed": "Manbani qo'shib bo'lmadi. Qayta urinib ko'ring."
+    "errAddFailed": "Manbani qo'shib bo'lmadi. Qayta urinib ko'ring.",
+    "retryIngest": "Qayta urinish",
+    "errNoPages": "birorta ham sahifani o'qib bo'lmadi",
+    "errEnqueue": "ishlov berish boshlanmadi",
+    "errFileMissing": "fayl topilmadi"
   },
   "workflowB": {
     "title": "Agent stsenariylari",

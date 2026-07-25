@@ -147,12 +147,17 @@ export async function getConversation(
     .limit(1)
   if (!conv) return null
 
-  const rows = await db
-    .select()
-    .from(schema.messages)
-    .where(eq(schema.messages.conversationId, conversationId))
-    .orderBy(schema.messages.createdAt)
-    .limit(500)
+  // Последние 500, а не первые: длинный диалог открывался на своём начале, и
+  // оператор, взявший разговор на себя, не видел, о чём человек спрашивает
+  // сейчас — приходилось листать вниз через всю историю.
+  const rows = (
+    await db
+      .select()
+      .from(schema.messages)
+      .where(eq(schema.messages.conversationId, conversationId))
+      .orderBy(desc(schema.messages.createdAt))
+      .limit(500)
+  ).reverse()
 
   const messages = rows.map((m) => ({
     id: m.id,
