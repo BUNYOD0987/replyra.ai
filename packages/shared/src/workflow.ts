@@ -216,3 +216,41 @@ export function graphCanReply(graph: WorkflowGraph): boolean {
   }
   return false
 }
+
+/**
+ * Есть ли в графе цикл, достижимый из старта.
+ *
+ * Движок с циклом не справляется по построению: он идёт по рёбрам вперёд, и
+ * единственная защита — бюджет в MAX_WORKFLOW_STEPS шагов. Для клиента это
+ * выглядит так: он пишет в Telegram, включённый сценарий перехватывает
+ * автоответ, прогон крутит петлю полсотни раз и падает с «step budget
+ * exceeded». Ответа человек не получает вообще, а владелец видит только
+ * красный прогон в истории — уже после того, как клиент ушёл.
+ *
+ * Собрать петлю в редакторе легко: соединить «Условие» обратно на ветку выше.
+ * Поэтому цикл ловим при включении — там, где его ещё можно поправить.
+ */
+export function graphHasCycle(graph: WorkflowGraph): boolean {
+  // Обход в глубину с тремя состояниями: 0 — не видели, 1 — в текущей ветке,
+  // 2 — ветка полностью разобрана. Ребро в ноду из состояния 1 и есть цикл.
+  const state = new Map<string, 0 | 1 | 2>()
+  const stack: Array<{ id: string; entered: boolean }> = [{ id: graph.startId, entered: false }]
+  while (stack.length > 0) {
+    const frame = stack.pop()
+    if (!frame) continue
+    if (frame.entered) {
+      state.set(frame.id, 2)
+      continue
+    }
+    const seen = state.get(frame.id) ?? 0
+    if (seen === 1) return true
+    if (seen === 2) continue
+    state.set(frame.id, 1)
+    stack.push({ id: frame.id, entered: true })
+    for (const next of nextNodeIds(graph, frame.id)) {
+      if ((state.get(next) ?? 0) === 1) return true
+      stack.push({ id: next, entered: false })
+    }
+  }
+  return false
+}

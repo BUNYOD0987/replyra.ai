@@ -1,5 +1,5 @@
 import { db, schema } from "@replyra/db"
-import { graphCanReply, parseWorkflowGraph } from "@replyra/shared"
+import { graphCanReply, graphHasCycle, parseWorkflowGraph } from "@replyra/shared"
 import { Elysia, t } from "elysia"
 import { clampLimit } from "../../lib/query"
 import { getAgent } from "../../services/agents"
@@ -65,6 +65,13 @@ export const workflowsModule = new Elysia({ prefix: "/workflows", tags: ["workfl
         if (!graphCanReply(parsed.graph)) {
           set.status = 422
           return { error: "graph_cannot_reply" }
+        }
+        // Петля в графе движку не по зубам: он крутит её до бюджета в 50 шагов
+        // и валит прогон. Клиент при этом не получает ответа вовсе, а владелец
+        // узнаёт об этом из красной строки в истории — когда уже поздно.
+        if (graphHasCycle(parsed.graph)) {
+          set.status = 422
+          return { error: "graph_has_cycle" }
         }
       }
       // Флип тумблера — событие для журнала действий: именно оно меняет,
