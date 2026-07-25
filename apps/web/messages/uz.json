@@ -1010,7 +1010,9 @@
     "queueNoFailed": "Yiqilgan vazifa yo'q — yetkazish toza ketmoqda",
     "queueEmpty": "Bu holatda vazifa yo'q",
     "queueRetry": "Qayta urinish",
-    "queueAttempts": "urinishlar: {n}"
+    "queueAttempts": "urinishlar: {n}",
+    "adminNotRegistered": "Bunday foydalanuvchi hali ro'yxatdan o'tmagan. Avval shu manzilga akkaunt yaratsin — aks holda huquqlar manzilni birinchi egallaganga tegadi.",
+    "addAdminError": "Adminni qo'shib bo'lmadi. Qayta urinib ko'ring."
   },
   "conversationsB": {
     "title": "Suhbatlar",

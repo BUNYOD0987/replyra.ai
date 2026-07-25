@@ -1,5 +1,5 @@
 import { db, schema } from "@replyra/db"
-import { desc, eq } from "drizzle-orm"
+import { desc, eq, sql } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { isDeveloperEmail } from "../../lib/admin"
 import { authPlugin } from "../auth/plugin"
@@ -36,6 +36,20 @@ export const adminsModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
       if (!EMAIL_RE.test(email)) {
         set.status = 400
         return { error: "invalid_email" }
+      }
+      // Права выдаются на адрес, а подтверждения почты в системе нет: пока
+      // такого пользователя не существует, запись в platform_admins — это
+      // приглашение для любого, кто зарегистрируется на этот адрес первым.
+      // Поэтому выдаём права только СУЩЕСТВУЮЩЕМУ аккаунту: тогда адрес уже
+      // занят человеком, которому мы их и даём.
+      const [existing] = await db
+        .select({ id: schema.user.id })
+        .from(schema.user)
+        .where(eq(sql`lower(${schema.user.email})`, email))
+        .limit(1)
+      if (!existing) {
+        set.status = 404
+        return { error: "user_not_registered" }
       }
       await db
         .insert(schema.platformAdmins)
