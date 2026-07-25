@@ -70,14 +70,12 @@ const CONFIG_FIELDS: Record<
   string,
   { key: string; type: "textarea" | "input" | "select" | "number"; options?: string[] }[]
 > = {
-  ai: [
-    { key: "prompt", type: "textarea" },
-    {
-      key: "model",
-      type: "select",
-      options: ["gemini-2.5-flash", "gemini-2.5-pro", "gpt-4o-mini"],
-    },
-  ],
+  // Поле «Модель» убрано. Оно предлагало gemini-2.5-flash / gemini-2.5-pro /
+  // gpt-4o-mini — ни одной из этих моделей в платформе нет, — и при этом
+  // ничего не делало: модель всегда берётся из тарифа воркспейса
+  // (getWorkspaceModel). То есть владелец выбирал несуществующее и получал
+  // ощущение, что настройка не работает. Так и было.
+  ai: [{ key: "prompt", type: "textarea" }],
   message: [{ key: "text", type: "textarea" }],
   condition: [{ key: "expression", type: "input" }],
   delay: [{ key: "seconds", type: "number" }],

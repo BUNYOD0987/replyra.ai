@@ -1,4 +1,5 @@
 import { beforeEach, expect, mock, test } from "bun:test"
+import * as aiActual from "@replyra/ai"
 import * as schema from "@replyra/db/schema"
 import * as queuesActual from "@replyra/queues"
 import type { Job } from "bullmq"
@@ -83,11 +84,18 @@ mock.module("../src/services/quota", () => ({
 }))
 
 const aiCalls: Record<string, unknown>[] = []
+// Спред реального модуля, а не голый объект: воркер импортирует ещё
+// buildKnowledgeContext и defaultAgentSystemPrompt, и голый мок ломал файл
+// целиком с ошибкой про «отсутствующий экспорт» у пакета, который его имеет.
+// Ровно на этом уже спотыкался telegram-inbound.test.ts.
 mock.module("@replyra/ai", () => ({
+  ...aiActual,
   generateAgentReply: async (cfg: Record<string, unknown>) => {
     aiCalls.push(cfg)
     return { text: "javob", usage: { inputTokens: 10, outputTokens: 5 } }
   },
+  // База знаний в этих тестах не участвует — пре-ретрив не должен ходить в БД.
+  buildKnowledgeContext: async () => null,
 }))
 
 const addCalls: Array<{ queue: string; name: string; data: unknown; opts: unknown }> = []
@@ -218,8 +226,11 @@ test("ai node: node prompt overrides, plan model, node-keyed usage + outbound", 
       ]),
     ),
   ]
-  selectResults[1] = [{ id: "a1", name: "Agent", systemPrompt: "stored", temperature: 70 }]
-  selectResults[2] = [{ id: "kb1" }]
+  // [1] — статус диалога: processWorkflow читает его перед выполнением, чтобы
+  // не дописывать реплику в диалог, который уже забрал оператор.
+  selectResults[1] = [{ status: "active" }]
+  selectResults[2] = [{ id: "a1", name: "Agent", systemPrompt: "stored", temperature: 70 }]
+  selectResults[3] = [{ id: "kb1" }]
 
   await processWorkflow(makeJob("job-4"))
 
@@ -371,4 +382,31 @@ test("unknown node type is walked through (newer builder than engine)", async ()
   await processWorkflow(makeJob("job-11"))
   expect(stepLogs()).toEqual(["start:ok", "hologram:skipped", "message:ok"])
   expect(saveCalls[0]?.[2]).toBe("жив")
+})
+
+/**
+ * Нода «Задержка» ставит продолжение сценария на минуты и часы вперёд. За это
+ * время оператор мог забрать диалог себе — и раньше статус при возобновлении
+ * не проверялся вовсе: человек уже вёл разговор сам, а бот через час дописывал
+ * свою реплику поверх. Для клиента это два разных собеседника в одном чате.
+ */
+test("отложенный сегмент не пишет в диалог, забранный оператором", async () => {
+  selectCall = 0
+  saveCalls.length = 0
+  aiCalls.length = 0
+  selectResults[0] = [
+    wfRow(
+      nodesJson([
+        ["s", "start"],
+        ["a", "ai", { prompt: "Отвечай" }],
+      ]),
+      edgesJson([["s", "a"]]),
+    ),
+  ]
+  selectResults[1] = [{ status: "handoff" }]
+
+  await processWorkflow(makeJob("job-handoff"))
+
+  expect(aiCalls.length).toBe(0)
+  expect(saveCalls.length).toBe(0)
 })

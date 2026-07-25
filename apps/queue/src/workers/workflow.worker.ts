@@ -1,4 +1,4 @@
-import { generateAgentReply } from "@replyra/ai"
+import { buildKnowledgeContext, defaultAgentSystemPrompt, generateAgentReply } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import {
   QUEUE,
@@ -106,9 +106,10 @@ async function finishRun(
     .where(eq(schema.workflowRuns.id, runId))
 }
 
-/** Default Uzbek system prompt — mirrors the direct channel path. */
-const defaultPrompt = (agentName: string) =>
-  `Siz "${agentName}" — mijozlarga yordam beruvchi AI-agentsiz. O'zbek tilida javob bering.`
+// Локальная заглушка промпта удалена: она была захардкожена на узбекский и
+// ничего не знала ни про язык агента, ни про язык клиента. Сценарий отвечал
+// по-узбекски человеку, который писал по-русски, — тогда как прямой путь
+// давно использует общий defaultAgentSystemPrompt с определением языка.
 
 export async function processWorkflow(job: Job): Promise<{ ok: true }> {
   const d = workflowExecutePayload.parse(job.data)
@@ -130,6 +131,18 @@ export async function processWorkflow(job: Job): Promise<{ ok: true }> {
   // already returned, so there is no direct-path fallback for this message;
   // an explicit off-switch mid-flight means "stop auto-replying".
   if (!wf || !wf.enabled) return { ok: true }
+
+  // Диалог мог уйти оператору, пока сегмент ждал в отложенной очереди: нода
+  // «Задержка» ставит продолжение на минуты и часы вперёд. Раньше статус
+  // диалога при возобновлении не проверялся вовсе — человек уже вёл разговор
+  // сам, а бот через час дописывал свою реплику поверх. Для клиента это
+  // выглядит как два разных собеседника в одном чате.
+  const [conv] = await db
+    .select({ status: schema.conversations.status })
+    .from(schema.conversations)
+    .where(eq(schema.conversations.id, d.conversationId))
+    .limit(1)
+  if (conv?.status === "handoff") return { ok: true }
 
   // Run row: deterministic id so a retried job reuses it (no phantom runs).
   // The update after covers the retry-after-failure case (failed → running).
@@ -226,14 +239,34 @@ export async function processWorkflow(job: Job): Promise<{ ok: true }> {
           // (the builder's model dropdown predates plan-tied models and is
           // deliberately ignored).
           const prompt = node.config.prompt?.trim()
+          // Тот же путь, что и у прямого ответа: выжимка из базы знаний
+          // ищется заранее (слабые модели не зовут инструмент сами), а
+          // системный промпт по умолчанию знает про язык агента и язык
+          // клиента. Раньше AI-нода отвечала общими словами и по-узбекски —
+          // сценарий работал заметно хуже обычного автоответа.
+          const customerText = String(vars.text ?? "")
+          const knowledgeContext = kb
+            ? await buildKnowledgeContext({
+                workspaceId: d.workspaceId,
+                query: customerText,
+              }).catch(() => null)
+            : null
           const reply = await generateAgentReply(
             {
               model: await getWorkspaceModel(d.workspaceId),
-              systemPrompt: prompt || agent.systemPrompt || defaultPrompt(agent.name),
+              systemPrompt:
+                prompt ||
+                agent.systemPrompt ||
+                defaultAgentSystemPrompt({
+                  name: agent.name,
+                  language: agent.language,
+                  customerMessage: customerText,
+                }),
               temperature: agent.temperature / 100,
               workspaceId: d.workspaceId,
               agentId: d.agentId,
               ragEnabled: Boolean(kb),
+              knowledgeContext,
             },
             history,
           )
