@@ -16,6 +16,36 @@ export class TelegramError extends Error {
  * Validate the token via getMe, store it encrypted, and register the Telegram
  * webhook (with a secret token). Returns the created bot row.
  */
+/**
+ * Есть ли уже такой бот в этом воркспейсе — по username из getMe.
+ *
+ * Нужно, чтобы отличить новое подключение от переподключения: лимит каналов
+ * должен считаться только для нового. Иначе на Free и Start с лимитом в один
+ * канал переподключить СВОЕГО же бота (сменить агента, обновить токен после
+ * /revoke) было невозможно — сервер отвечал «лимит исчерпан», хотя новых
+ * каналов не добавляется.
+ */
+export async function findExistingBotByToken(
+  workspaceId: string,
+  token: string,
+): Promise<TelegramBot | null> {
+  const me = await fetch(`https://api.telegram.org/bot${token}/getMe`)
+    .then((r) => r.json())
+    .catch(() => ({ ok: false }))
+  if (!me.ok) return null
+  const [row] = await db
+    .select()
+    .from(schema.telegramBots)
+    .where(
+      and(
+        eq(schema.telegramBots.workspaceId, workspaceId),
+        eq(schema.telegramBots.botUsername, me.result.username),
+      ),
+    )
+    .limit(1)
+  return row ?? null
+}
+
 export async function connectBot(
   workspaceId: string,
   agentId: string | null,
@@ -76,10 +106,21 @@ export async function connectBot(
     .catch(() => ({ ok: false }))
   if (!set.ok) {
     if (existing) {
-      // Pre-existing row: don't delete the user's bot over a failed re-register.
+      // Откатываем строку целиком, а не просто ставим status="error".
+      //
+      // Новый секрет записывался в БД ДО setWebhook. Если регистрация не
+      // прошла (сеть, 5xx Telegram, временно недоступный API_PUBLIC_URL), у
+      // Telegram оставался СТАРЫЙ секрет, а в базе лежал новый — и вебхук
+      // начинал отбрасывать все входящие как чужие. То есть неудачная попытка
+      // переподключения ломала бота, который до этого прекрасно работал.
       await db
         .update(schema.telegramBots)
-        .set({ status: "error" })
+        .set({
+          agentId: existing.agentId,
+          botTokenEncrypted: existing.botTokenEncrypted,
+          webhookSecret: existing.webhookSecret,
+          status: existing.status,
+        })
         .where(eq(schema.telegramBots.id, row.id))
     } else {
       await db.delete(schema.telegramBots).where(eq(schema.telegramBots.id, row.id))

@@ -69,6 +69,32 @@ export function makeOutboundProcessor(getWorker: () => Worker) {
             await getWorker().rateLimit(retryMs)
             throw Worker.RateLimitError()
           }
+          // Ошибки, которые ретраями не лечатся, и раньше уходили в пять
+          // попыток с экспонентой, а потом в тишину:
+          //
+          // 401 — токен отозван или перевыпущен через @BotFather. Канал мёртв
+          //       навсегда, но в кабинете бот светился зелёным «active», и
+          //       владелец не знал, что клиенты остались без ответов.
+          // 403 — клиент заблокировал бота. Это нормально: он имеет право,
+          //       и это не поломка канала.
+          // 400 chat not found — чат удалён.
+          if (e instanceof GrammyError && e.error_code === 401) {
+            await db
+              .update(schema.telegramBots)
+              .set({ status: "invalid_token" })
+              .where(eq(schema.telegramBots.id, d.botId ?? ""))
+            console.error(
+              `[queue] telegram: токен отозван — бот помечен invalid_token. bot=${d.botId}`,
+            )
+            return
+          }
+          if (e instanceof GrammyError && (e.error_code === 403 || e.error_code === 400)) {
+            console.warn(
+              `[queue] telegram: доставка невозможна (${e.error_code} ${e.description}). ` +
+                `conversation=${d.conversationId}`,
+            )
+            return
+          }
           throw e
         }
       },
