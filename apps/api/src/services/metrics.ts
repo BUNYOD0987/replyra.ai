@@ -38,7 +38,13 @@ export async function getKpiCounts(
       (select count(*) from agents where workspace_id = ${workspaceId})::int as setup_agents,
       (select count(*) from knowledge_sources
          where workspace_id = ${workspaceId} and status = 'ready')::int as setup_knowledge,
+      -- Все таблицы подключений, а не две из пяти: с личным номером,
+      -- Instagram или WhatsApp онбординг продолжал требовать «подключите
+      -- канал», хотя канал уже работал.
       ((select count(*) from telegram_bots where workspace_id = ${workspaceId})
+       + (select count(*) from telegram_accounts where workspace_id = ${workspaceId})
+       + (select count(*) from instagram_accounts where workspace_id = ${workspaceId})
+       + (select count(*) from whatsapp_accounts where workspace_id = ${workspaceId})
        + (select count(*) from widgets where workspace_id = ${workspaceId}))::int as setup_channels,
       (select count(distinct external_chat_id) from conversations
          where workspace_id = ${workspaceId}

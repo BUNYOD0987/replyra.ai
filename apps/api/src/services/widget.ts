@@ -93,12 +93,41 @@ export async function getWidgetByKey(publicKey: string): Promise<Widget | null> 
  * it. A non-empty list is matched by exact origin: a substring match would let
  * `shop.uz.attacker.com` through.
  */
+/**
+ * Приводит запись владельца к origin: «example.uz», «https://example.uz/»,
+ * «http://example.uz/catalog» → «https://example.uz».
+ *
+ * Поле в кабинете свободное, без валидации и подсказок, а сравнение шло
+ * строгим равенством строк. Владелец писал домен так, как привык, — и виджет
+ * молча переставал отвечать на его же сайте с ответом 403, который посетитель
+ * никогда не увидит.
+ */
+function toHost(raw: string): string | null {
+  const v = raw.trim().replace(/\/+$/, "")
+  if (!v) return null
+  try {
+    // Сравниваем по ХОСТУ, а не по origin: список владельца — это «мои
+    // домены», а не «мои протоколы». Он вписывает example.uz или
+    // http://example.uz/catalog по привычке, браузер присылает
+    // https://example.uz — и при сравнении по origin виджет замолкал.
+    // www-вариант того же домена схлопываем сюда же.
+    const host = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`).host.toLowerCase()
+    return host.startsWith("www.") ? host.slice(4) : host
+  } catch {
+    return null
+  }
+}
+
 export function originAllowed(widget: Widget, origin: string | null): boolean {
   const allowed = widget.allowedOrigins
     .split(",")
-    .map((o) => o.trim().replace(/\/+$/, ""))
-    .filter(Boolean)
+    .map(toHost)
+    .filter((h): h is string => Boolean(h))
   if (allowed.length === 0) return true
   if (!origin) return false
-  return allowed.includes(origin.replace(/\/+$/, ""))
+  const actual = toHost(origin)
+  if (!actual) return false
+  // Строгое равенство хостов: подстрочное сравнение пропустило бы
+  // shop.uz.attacker.com.
+  return allowed.includes(actual)
 }

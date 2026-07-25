@@ -57,7 +57,9 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(au
         ?.filter((p) => p.type === "text")
         .map((p) => ("text" in p ? p.text : ""))
         .join(" ") ?? ""
-    void syncLeadIfNew(conversation, firstText)
+    // .catch обязателен: без него любой отказ CRM становится необработанным
+    // промисом, а это в Bun завершает процесс.
+    void syncLeadIfNew(conversation, firstText).catch(() => {})
 
     // AI SDK v7 `onFinish` carries no usage; accumulate it from step results.
     let tokensIn = 0
