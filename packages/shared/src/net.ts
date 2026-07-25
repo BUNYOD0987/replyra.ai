@@ -188,6 +188,11 @@ export async function safeFetch(
         out.set(c, off)
         off += c.byteLength
       }
+      // Content-Type цепляем к массиву как необязательное свойство: менять
+      // сигнатуру ради него значило бы править все вызовы, а нужен он только
+      // ингестии — чтобы выбрать парсер по типу ответа, а не по суффиксу URL.
+      ;(out as Uint8Array & { contentType?: string }).contentType =
+        res.headers.get("content-type") ?? ""
       return out
     }
     throw new Error("too_many_redirects")

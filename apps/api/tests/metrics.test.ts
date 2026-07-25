@@ -20,8 +20,16 @@ test("pctDelta computes rounded percent change", () => {
   expect(pctDelta(80, 100)).toBe(-20)
 })
 
-test("pctDelta returns 0 when previous is 0 (no divide-by-zero)", () => {
-  expect(pctDelta(50, 0)).toBe(0)
+/**
+ * previous = 0 → null, а не 0.
+ *
+ * Раньше возвращался ноль, и первая неделя работы бота — рост с нуля до сотни
+ * диалогов — подписывалась в кабинете «+0% · Без изменений за период». Ровно
+ * тот момент, когда владельцу важнее всего увидеть результат. null означает
+ * «сравнивать не с чем», и интерфейс показывает «Первые данные».
+ */
+test("pctDelta возвращает null, когда сравнивать не с чем", () => {
+  expect(pctDelta(50, 0)).toBe(null)
 })
 
 test("GET /metrics/overview requires auth", async () => {

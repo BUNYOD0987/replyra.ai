@@ -220,7 +220,8 @@
       "up": "Trending up over the last 14 days",
       "down": "Trending down — needs attention",
       "flat": "No change this period",
-      "latency": "Average agent response time"
+      "latency": "Average agent response time",
+      "first": "First data — nothing to compare with yet"
     },
     "chart": {
       "title": "Conversations",
@@ -318,7 +319,8 @@
     "send": "Send",
     "testMode": "test mode",
     "error": "Something went wrong. Please try again.",
-    "emptyHint": "Start a conversation with your agent — type a message."
+    "emptyHint": "Start a conversation with your agent — type a message.",
+    "errorQuota": "Plan messages ran out — the agent will not answer. Change the plan on the Billing page."
   },
   "knowledge": {
     "title": "Knowledge Base",
@@ -404,7 +406,8 @@
       "expression": "Condition expression",
       "seconds": "Delay (seconds)",
       "url": "URL",
-      "method": "HTTP method"
+      "method": "HTTP method",
+      "department": "Department"
     },
     "runs": {
       "title": "Runs",
@@ -536,7 +539,8 @@
     "periodYear": "Yearly",
     "perMonthEq": "≈ {price} UZS/mo",
     "payUnavailable": "Card payment is not connected yet. Message us on Telegram — we will activate the plan manually.",
-    "payFailed": "Could not start the payment. Try again or message us."
+    "payFailed": "Could not start the payment. Try again or message us.",
+    "paidUntil": "Paid until {date}"
   },
   "settingsB": {
     "title": "Settings",

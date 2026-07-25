@@ -220,7 +220,8 @@
       "up": "Oxirgi 14 kunda o'sish",
       "down": "Pasayish — e'tibor kerak",
       "flat": "Bu davrda o'zgarish yo'q",
-      "latency": "Agentning o'rtacha javob vaqti"
+      "latency": "Agentning o'rtacha javob vaqti",
+      "first": "Birinchi ma'lumotlar — hozircha taqqoslash uchun narsa yo'q"
     },
     "chart": {
       "title": "Suhbatlar",
@@ -318,7 +319,8 @@
     "send": "Yuborish",
     "testMode": "test rejimi",
     "error": "Xatolik yuz berdi. Qayta urinib ko‘ring.",
-    "emptyHint": "Agent bilan suhbatni boshlang — xabar yozing."
+    "emptyHint": "Agent bilan suhbatni boshlang — xabar yozing.",
+    "errorQuota": "Tarif bo'yicha xabarlar tugadi — agent javob bermayapti. «To'lovlar» sahifasida tarifni o'zgartiring."
   },
   "knowledge": {
     "title": "Bilimlar bazasi",
@@ -404,7 +406,8 @@
       "expression": "Shart ifodasi",
       "seconds": "Kechikish (soniya)",
       "url": "URL",
-      "method": "HTTP metod"
+      "method": "HTTP metod",
+      "department": "Bo'lim"
     },
     "runs": {
       "title": "Ishga tushirishlar",
@@ -536,7 +539,8 @@
     "periodYear": "Yillik",
     "perMonthEq": "≈ {price} so‘m/oy",
     "payUnavailable": "Karta orqali to'lov hali ulanmagan. Telegram orqali yozing — tarifni qo'lda faollashtiramiz.",
-    "payFailed": "To'lovni boshlab bo'lmadi. Qayta urinib ko'ring yoki bizga yozing."
+    "payFailed": "To'lovni boshlab bo'lmadi. Qayta urinib ko'ring yoki bizga yozing.",
+    "paidUntil": "{date} gacha toʻlangan"
   },
   "settingsB": {
     "title": "Sozlamalar",
