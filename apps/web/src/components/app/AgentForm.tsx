@@ -6,7 +6,7 @@ import { api } from "@/lib/api"
 import { toDbTemperature, toSliderTemperature } from "@/lib/temperature"
 import type { Agent } from "@replyra/db/schema"
 import { ArrowRight, Loader2 } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 
 type Props = {
@@ -22,6 +22,7 @@ type Props = {
 const PROMPT_TEMPLATES = ["shop", "food", "services"] as const
 
 export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Props) {
+  const locale = useLocale()
   const t = useTranslations("agents")
   const tCommon = useTranslations("common")
   const router = useRouter()
@@ -96,7 +97,11 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
           <select
             id="agent-language"
             name="language"
-            defaultValue={agent?.language ?? "uz"}
+            // Для НОВОГО агента — язык интерфейса владельца, а не жёсткий
+            // «uz»: зарегистрировавшийся на русском видел в форме
+            // «O'zbek (lotin)» и, не заметив, создавал агента с чужим
+            // запасным языком. При редактировании остаётся выбор агента.
+            defaultValue={agent?.language ?? (["uz", "ru", "en"].includes(locale) ? locale : "uz")}
             className="w-full rounded-xl bg-accent/50 border border-border px-4 py-3 text-sm text-foreground focus:outline-none focus:border-primary/60"
           >
             <option value="uz">O'zbek (lotin)</option>
