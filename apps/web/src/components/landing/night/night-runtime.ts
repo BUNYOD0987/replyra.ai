@@ -1125,8 +1125,14 @@ export function initNight(
       )
     } else demoAgent(step, next, run)
   }
+  /* Спросили живого агента — сценарный диалог больше не имеет права
+     перебивать. Наблюдатель за видимостью срабатывает с задержкой в 500 мс, и
+     если посетитель дотянулся до чипа раньше (клавиатурой, ссылкой #demo,
+     быстрым скроллом), отложенный старт затирал НАСТОЯЩИЙ ответ подставным
+     диалогом — ровно то место, ради которого лендинг и написан. */
+  var liveAsked = false
   function startDemo() {
-    if (!demoChat) return
+    if (!demoChat || liveAsked) return
     demoRun++
     demoChat.innerHTML = ""
     demoPlay(0, demoRun)
@@ -1157,6 +1163,7 @@ export function initNight(
   var demoChips = document.getElementById("demoAskChips")
   function askLive(q, chip) {
     if (chip.classList.contains("busy")) return
+    liveAsked = true
     demoRun++
     var run = demoRun
     demoChat.innerHTML = ""
@@ -1177,7 +1184,7 @@ export function initNight(
         if (run !== demoRun || disposed) return
         typing.remove()
         chip.classList.remove("busy")
-        if (!d || !d.text) { startDemo(); return }
+        if (!d || !d.text) { liveAsked = false; startDemo(); return }
         var b = demoBubble("dm-agent", null)
         b.innerHTML = '<span class="dm-label">Replyra</span><span class="dm-txt"></span><span class="dm-caret"></span>'
         var txt = b.querySelector(".dm-txt"), caret = b.querySelector(".dm-caret")
@@ -1195,6 +1202,9 @@ export function initNight(
         if (run !== demoRun || disposed) return
         typing.remove()
         chip.classList.remove("busy")
+        // Живой ответ не состоялся — возвращаем сценарий, иначе в окне
+        // остались бы вопрос посетителя и пустота под ним.
+        liveAsked = false
         startDemo()
       })
   }
