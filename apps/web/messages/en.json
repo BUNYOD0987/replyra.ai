@@ -424,7 +424,8 @@
         "failed": "Failed"
       }
     },
-    "runtimeCannotReply": "This scenario would answer no one: there is no path from Start to an AI, message or handoff node. Enabling it would silence the bot."
+    "runtimeCannotReply": "This scenario would answer no one: there is no path from Start to an AI, message or handoff node. Enabling it would silence the bot.",
+    "runtimeCycle": "The flow has a loop: a connection goes back to a step that already ran. It spins in circles and stops without answering the customer. Remove the backward connection."
   },
   "crmB": {
     "title": "CRM",

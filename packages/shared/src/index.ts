@@ -36,6 +36,7 @@ export {
   clampDelaySeconds,
   evaluateCondition,
   graphCanReply,
+  graphHasCycle,
   interpolateTemplate,
   nextNodeIds,
   parseWorkflowGraph,

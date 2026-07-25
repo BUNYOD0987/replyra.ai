@@ -424,7 +424,8 @@
         "failed": "Xato"
       }
     },
-    "runtimeCannotReply": "Ssenariy hech kimga javob bermaydi: «Start»dan AI, xabar yoki operatorga uzatishga yo'l yo'q. Yoqsangiz, bot jim qoladi."
+    "runtimeCannotReply": "Ssenariy hech kimga javob bermaydi: «Start»dan AI, xabar yoki operatorga uzatishga yo'l yo'q. Yoqsangiz, bot jim qoladi.",
+    "runtimeCycle": "Ssenariyda halqa bor: bog'lanish allaqachon bo'lgan qadamga qaytadi. Bunday ssenariy aylanaverib, mijozga javob bermay uziladi. Orqaga qaytaruvchi bog'lanishni olib tashlang."
   },
   "crmB": {
     "title": "CRM",

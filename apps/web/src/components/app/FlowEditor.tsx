@@ -181,7 +181,9 @@ function FlowEditorInner({
   // the stored value) — only the toggle does, so a debounce can't flip it.
   const [enabled, setEnabled] = useState(initialEnabled)
   const [toggleError, setToggleError] = useState(false)
-  const [toggleErrorCode, setToggleErrorCode] = useState<"invalid" | "cannotReply">("invalid")
+  const [toggleErrorCode, setToggleErrorCode] = useState<"invalid" | "cannotReply" | "cycle">(
+    "invalid",
+  )
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Node edit panel state
@@ -241,13 +243,20 @@ function FlowEditorInner({
       enabled: next,
     })
     if (error) {
-      // 422 invalid_graph (нет «Старта») или graph_cannot_reply (из старта не
-      // дотянуться ни до одной отвечающей ноды). Второе важно назвать своими
-      // словами: такой сценарий не «не сохранился», а выключил бы ответы
-      // вообще — обычный автоответ он перехватывает целиком.
+      // 422 invalid_graph (нет «Старта»), graph_cannot_reply (из старта не
+      // дотянуться ни до одной отвечающей ноды) или graph_has_cycle (связь
+      // замкнута назад). Последние два важно назвать своими словами: такой
+      // сценарий не «не сохранился», а оставил бы клиента без ответа —
+      // обычный автоответ включённый сценарий перехватывает целиком.
       const code = (error.value as { error?: string } | undefined)?.error
       setEnabled(!next)
-      setToggleErrorCode(code === "graph_cannot_reply" ? "cannotReply" : "invalid")
+      setToggleErrorCode(
+        code === "graph_cannot_reply"
+          ? "cannotReply"
+          : code === "graph_has_cycle"
+            ? "cycle"
+            : "invalid",
+      )
       setToggleError(true)
     }
   }
@@ -347,7 +356,11 @@ function FlowEditorInner({
         <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
           {toggleError && (
             <span className="text-[11px] text-destructive bg-background/80 px-2.5 py-1 rounded-full">
-              {toggleErrorCode === "cannotReply" ? t("runtimeCannotReply") : t("runtimeError")}
+              {toggleErrorCode === "cannotReply"
+                ? t("runtimeCannotReply")
+                : toggleErrorCode === "cycle"
+                  ? t("runtimeCycle")
+                  : t("runtimeError")}
             </span>
           )}
           <button
