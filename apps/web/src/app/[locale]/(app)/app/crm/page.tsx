@@ -40,10 +40,16 @@ export default async function CrmPage({
     Array<{ id: string; name: string; title: string; phone: string | null; source: string | null }>
   > = {}
   let connected = false
+  let crmUnreachable = false
 
   if (conn) {
     connected = true
-    const { data } = await api.bitrix24.leads.get({ query: { limit: "50" } })
+    const { data, error: leadsError } = await api.bitrix24.leads.get({ query: { limit: "50" } })
+    // Портал недоступен (сменился пароль вебхука, Bitrix лежит, сеть) — API
+    // честно отвечает 502, а страница проглатывала ошибку и рисовала пустую
+    // воронку. Владелец смотрел на «ноль лидов» и думал, что клиентов нет,
+    // хотя лиды создавались и лежали в его же CRM.
+    crmUnreachable = Boolean(leadsError)
     const leads =
       (
         data as {
@@ -124,6 +130,14 @@ export default async function CrmPage({
         </div>
       ) : (
         <>
+          {crmUnreachable && (
+            <p
+              role="alert"
+              className="mb-4 rounded-xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+            >
+              {t("unreachable")}
+            </p>
+          )}
           {/* No demo badge here: this branch renders leads fetched live from
               the customer's own Bitrix24 portal. Labelling real CRM data as
               "sample data" told the one page with genuine records not to be

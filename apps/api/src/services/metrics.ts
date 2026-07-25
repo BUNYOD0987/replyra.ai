@@ -134,13 +134,23 @@ export async function getAvgResponseLatencySec(
         m.role,
         lead(m.role) over (
           partition by m.conversation_id order by m.created_at
-        ) as next_role
+        ) as next_role,
+        lead(m.parts_json) over (
+          partition by m.conversation_id order by m.created_at
+        ) as next_parts
       from messages m
       join conversations c on c.id = m.conversation_id
       where c.workspace_id = ${workspaceId}
         and m.created_at > now() - (${days} || ' days')::interval
     ) t
-    where t.role = 'user' and t.next_role = 'assistant'
+    -- Только автоответы агента. Ответы живого оператора попадали в ту же
+    -- метрику и растягивали её на часы: владелец видел «среднее время ответа
+    -- 3 часа» и делал вывод, что бот медленный, хотя бот отвечал за секунды —
+    -- это человек отвечал через полдня. Операторские реплики помечены
+    -- флагом operator в parts_json.
+    where t.role = 'user'
+      and t.next_role = 'assistant'
+      and t.next_parts not like '%"operator":true%'
   `)
   const first = (rows as unknown as Array<{ avg_sec: number | null }>)[0]
   const v = first?.avg_sec
