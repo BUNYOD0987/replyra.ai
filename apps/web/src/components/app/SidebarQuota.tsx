@@ -2,7 +2,10 @@
 
 import { Link } from "@/i18n/routing"
 import { api } from "@/lib/api"
-import { useTranslations } from "next-intl"
+// Из подпути /plans, а не из barrel: индекс @replyra/shared реэкспортирует
+// net.ts (node:dns), который не собирается в клиентский компонент.
+import { getPlan } from "@replyra/shared/plans"
+import { useLocale, useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 
 type Sub = { plan: string; messageQuota: number; usage: number }
@@ -19,6 +22,7 @@ type Sub = { plan: string; messageQuota: number; usage: number }
  */
 export default function SidebarQuota() {
   const t = useTranslations("app")
+  const locale = useLocale() as "uz" | "ru" | "en"
   const [sub, setSub] = useState<Sub | null>(null)
 
   useEffect(() => {
@@ -50,7 +54,13 @@ export default function SidebarQuota() {
         <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
           {t("quotaLabel")}
         </span>
-        <span className="text-[11px] font-medium capitalize text-foreground">{sub.plan}</span>
+        {/* Название из справочника тарифов, а не сырой id: в сайдбаре стояло
+            «Free», а на странице «Оплата» тот же тариф назывался «Start» —
+            владелец видел два разных слова про одно и то же и не понимал,
+            какой у него тариф на самом деле. */}
+        <span className="text-[11px] font-medium text-foreground">
+          {getPlan(sub.plan)?.name[locale] ?? sub.plan}
+        </span>
       </div>
 
       {unlimited ? (

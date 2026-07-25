@@ -221,7 +221,9 @@
       "down": "Pasayish — e'tibor kerak",
       "flat": "Bu davrda o'zgarish yo'q",
       "latency": "Agentning o'rtacha javob vaqti",
-      "first": "Birinchi ma'lumotlar — hozircha taqqoslash uchun narsa yo'q"
+      "first": "Birinchi ma'lumotlar — hozircha taqqoslash uchun narsa yo'q",
+      "contactsWindow": "7 kun ichidagi turli suhbatdoshlar",
+      "agentsNow": "Hozir mijozlarga javob bermoqda"
     },
     "chart": {
       "title": "Suhbatlar",
