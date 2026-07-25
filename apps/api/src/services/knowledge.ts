@@ -132,6 +132,11 @@ export async function listSources(workspaceId: string) {
       type: schema.knowledgeSources.type,
       name: schema.knowledgeSources.name,
       status: schema.knowledgeSources.status,
+      // Причина ошибки лежит в metaJson и никуда не отдавалась: владелец видел
+      // красный статус «Ошибка» и не мог узнать, что именно не так —
+      // недоступная ссылка, битый PDF или пустая страница. Чинить вслепую он,
+      // разумеется, не мог.
+      metaJson: schema.knowledgeSources.metaJson,
       createdAt: schema.knowledgeSources.createdAt,
     })
     .from(schema.knowledgeSources)
@@ -213,4 +218,27 @@ export async function resolveKnowledgeGap(workspaceId: string, id: string): Prom
     .update(schema.knowledgeGaps)
     .set({ resolvedAt: new Date() })
     .where(and(eq(schema.knowledgeGaps.id, id), eq(schema.knowledgeGaps.workspaceId, workspaceId)))
+}
+
+/**
+ * Поставить источник в очередь заново.
+ *
+ * Ошибка обработки чаще всего временная: сайт лежал, шлюз эмбеддингов ответил
+ * 429, документ был занят. Раньше единственным выходом было удалить источник и
+ * добавить заново — то есть заново искать файл или ссылку.
+ */
+export async function reingestSource(workspaceId: string, sourceId: string): Promise<boolean> {
+  const [src] = await db
+    .update(schema.knowledgeSources)
+    .set({ status: "pending" })
+    .where(
+      and(
+        eq(schema.knowledgeSources.id, sourceId),
+        eq(schema.knowledgeSources.workspaceId, workspaceId),
+      ),
+    )
+    .returning({ id: schema.knowledgeSources.id })
+  if (!src) return false
+  await enqueue(sourceId, workspaceId)
+  return true
 }

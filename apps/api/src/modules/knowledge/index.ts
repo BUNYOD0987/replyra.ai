@@ -10,6 +10,7 @@ import {
   getChunks,
   listKnowledgeGaps,
   listSources,
+  reingestSource,
   resolveKnowledgeGap,
 } from "../../services/knowledge"
 import { requireUserWorkspace } from "../../services/workspace"
@@ -121,6 +122,21 @@ export const knowledgeModule = new Elysia({
       const ws = await requireUserWorkspace(user.id)
       await deleteSource(ws.id, params.id)
       set.status = 204
+    },
+    { auth: true, params: t.Object({ id: t.String() }) },
+  )
+
+  /** Повторить обработку источника, упавшего с ошибкой. */
+  .post(
+    "/sources/:id/reingest",
+    async ({ user, params, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      const ok = await reingestSource(ws.id, params.id)
+      if (!ok) {
+        set.status = 404
+        return { error: "source_not_found" }
+      }
+      return { ok: true }
     },
     { auth: true, params: t.Object({ id: t.String() }) },
   )
