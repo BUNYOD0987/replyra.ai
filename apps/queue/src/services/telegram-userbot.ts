@@ -58,6 +58,41 @@ const holdKey = (accountId: string, chatId: string) => `tg:hold:${accountId}:${c
 const PEER_TTL_SECONDS = 60 * 60 * 24 * 60
 const peerKey = (accountId: string, chatId: string) => `tg:peer:${accountId}:${chatId}`
 
+/**
+ * Докат пропущенного за время, пока воркер лежал.
+ *
+ * У бота Telegram копит апдейты и отдаёт их вебхуком после возвращения. У
+ * личного аккаунта такого нет: MTProto шлёт события только в живой сокет, а
+ * состояние апдейтов (pts/date) живёт в памяти клиента и в session-строку не
+ * попадает. Значит каждый деплой и каждый рестарт — это дыра: клиент написал,
+ * пока контейнер поднимался, и его сообщение не увидел никто. Для бизнеса,
+ * который продаёт с личного номера, это молча потерянный заказ.
+ *
+ * Поэтому после подключения мы сами перечитываем личные диалоги и добираем
+ * входящие новее отметки. Отметка двигается на каждом обработанном сообщении,
+ * так что короткий рестарт добирает ровно пропуск.
+ */
+const CATCHUP_TTL_SECONDS = 60 * 60 * 24 * 60
+const catchupKey = (accountId: string) => `tg:catchup:${accountId}`
+/** Глубже суток не добираем: отвечать на вчерашнее поздно и неуместно. */
+const CATCHUP_MAX_AGE_SECONDS = 24 * 60 * 60
+const CATCHUP_DIALOGS = 50
+const CATCHUP_PER_DIALOG = 20
+
+/**
+ * С какой секунды добирать. null — не добирать вообще.
+ *
+ * Первое подключение (отметки нет) обязано вернуть null: иначе агент при
+ * подключении номера разом ответил бы на все переписки за сутки — включая те,
+ * на которые владелец давно ответил сам.
+ */
+export function catchUpSince(rawMarker: string | null, nowSec: number): number | null {
+  if (rawMarker === null) return null
+  const marker = Number(rawMarker)
+  if (!Number.isFinite(marker) || marker <= 0) return null
+  return Math.max(marker, nowSec - CATCHUP_MAX_AGE_SECONDS)
+}
+
 type Session = {
   client: TelegramClient
   workspaceId: string
@@ -141,6 +176,7 @@ async function handleIncoming(accountId: string, session: Session, event: unknow
     isPrivate?: boolean
     message?: {
       id?: number
+      date?: number
       message?: string
       media?: unknown
       out?: boolean
@@ -212,6 +248,45 @@ async function handleIncoming(accountId: string, session: Session, event: unknow
   await getQueue(QUEUE.telegramInbound).add("inbound", payload, {
     jobId: `tga:${accountId}:${msg.id ?? 0}`,
   })
+
+  // Отметка «досюда разобрано» — по ней докат после рестарта знает, откуда
+  // начинать, и не переспрашивает то, на что уже ответили.
+  const at = msg.date ?? Math.floor(Date.now() / 1000)
+  await connection.set(catchupKey(accountId), String(at), "EX", CATCHUP_TTL_SECONDS).catch(() => {})
+}
+
+/** Забрать входящие, пришедшие пока воркер был недоступен. Best-effort. */
+async function catchUpAccount(accountId: string, session: Session): Promise<void> {
+  const nowSec = Math.floor(Date.now() / 1000)
+  const raw = await connection.get(catchupKey(accountId)).catch(() => null)
+  const since = catchUpSince(raw, nowSec)
+  if (since === null) {
+    // Первое подключение: фиксируем точку отсчёта и ничего не разгребаем.
+    await connection
+      .set(catchupKey(accountId), String(nowSec), "EX", CATCHUP_TTL_SECONDS)
+      .catch(() => {})
+    return
+  }
+
+  const dialogs = await session.client.getDialogs({ limit: CATCHUP_DIALOGS })
+  let processed = 0
+  for (const d of dialogs) {
+    if (!d.isUser) continue
+    const last = d.message as { date?: number; out?: boolean } | undefined
+    if (!last || (last.date ?? 0) <= since) continue
+    // Последним писал владелец — значит он уже ответил сам. Догонять здесь
+    // нечего, а поздний автоответ поверх живого диалога только навредит.
+    if (last.out) continue
+
+    const messages = await session.client.getMessages(d.entity, { limit: CATCHUP_PER_DIALOG })
+    for (const m of [...messages].reverse()) {
+      const at = (m as { date?: number }).date ?? 0
+      if (at <= since) continue
+      await handleIncoming(accountId, session, { isPrivate: true, message: m })
+      processed++
+    }
+  }
+  if (processed > 0) console.log("[userbot] докат:", processed, "сообщений, account", accountId)
 }
 
 /** The owner typed in a chat themselves → the agent yields it to them. */
@@ -281,6 +356,13 @@ async function connectAccount(row: typeof schema.telegramAccounts.$inferSelect):
   sessions.set(row.id, session)
   if (row.status !== "active" || row.lastError) await markAccount(row.id, "active", null)
   console.log("[userbot] listening on account", row.id)
+
+  // После того как живой поток уже подключён: сообщение, пришедшее прямо
+  // сейчас, поймает обработчик, а докат добавит пропущенное. Пересечение
+  // безвредно — jobId детерминирован по (аккаунт, id сообщения).
+  await catchUpAccount(row.id, session).catch((e) =>
+    console.error("[userbot] докат не удался, account", row.id, errCode(e)),
+  )
 }
 
 async function disconnectAccount(accountId: string): Promise<void> {
@@ -450,4 +532,12 @@ async function inputPeer(accountId: string, chatId: string, client: TelegramClie
 }
 
 /** Test seam: the worker's account branch is exercised without a real client. */
-export const __testing = { sessions, holdKey, peerKey, mediaKindOf, errCode, isTerminal }
+export const __testing = {
+  sessions,
+  holdKey,
+  peerKey,
+  catchupKey,
+  mediaKindOf,
+  errCode,
+  isTerminal,
+}
