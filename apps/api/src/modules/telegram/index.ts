@@ -266,6 +266,31 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
       // Without it those updates match no handler, the webhook 200s, and the
       // customer is left with silence.
       bot.on("message", async (ctx) => {
+        // Подпись к фото или документу — это обычный вопрос клиента: «сколько
+        // стоит вот это платье?» с фотографией. Раньше текст подписи молча
+        // выбрасывался (text: ""), в транскрипт попадал литерал «[photo]», в
+        // CRM уходил тот же мусор, а клиент получал «умею читать только
+        // текстовые сообщения» — на заданный по-русски вопрос.
+        //
+        // Само вложение мы по-прежнему не понимаем и честно об этом скажем,
+        // если кроме него ничего нет. Но если человек написал словами — надо
+        // отвечать на слова.
+        const caption = ctx.message.caption?.trim()
+        if (caption) {
+          await enqueue(
+            {
+              botId: rec.id,
+              workspaceId: rec.workspaceId,
+              agentId,
+              chatId: String(ctx.chat.id),
+              text: caption,
+              contactName: ctx.from?.first_name,
+              kind: "text",
+            },
+            ctx.update.update_id,
+          )
+          return
+        }
         await enqueue(
           {
             botId: rec.id,

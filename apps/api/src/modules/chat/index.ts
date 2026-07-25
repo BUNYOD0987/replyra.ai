@@ -66,8 +66,12 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(au
     const ragOn = await hasKnowledge(ws.id)
     // См. widget/index.ts: контекст добавляем до модели, а не после её
     // решения вызвать инструмент.
+    // Сбой поиска по базе знаний не должен стоить клиенту ответа. Внутри —
+    // обращение к эмбеддинг-модели через шлюз: любой 429, 5xx или таймаут
+    // валил задачу целиком, и сообщение оставалось без ответа вообще.
+    // Правильная деградация — ответить без базы знаний, а не промолчать.
     const knowledgeContext = ragOn
-      ? await buildKnowledgeContext({ workspaceId: ws.id, query: firstText })
+      ? await buildKnowledgeContext({ workspaceId: ws.id, query: firstText }).catch(() => null)
       : null
 
     return createAgentUIStreamResponse({

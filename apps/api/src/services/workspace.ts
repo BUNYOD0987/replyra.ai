@@ -1,12 +1,21 @@
 import { db, schema } from "@replyra/db"
-import { eq } from "drizzle-orm"
+import { asc, eq } from "drizzle-orm"
 
-/** Get the workspace owned by a user. Returns null if none. */
+/**
+ * Рабочее пространство владельца. Всегда САМОЕ РАННЕЕ, а не «какое вернёт БД».
+ *
+ * Предположение «у пользователя ровно один воркспейс» нарушает сам проект:
+ * scripts/seed-demo.ts заводит второй, «Replyra Demo», на того же владельца.
+ * Без ORDER BY порядок строк решает планировщик, и после сида кабинет мог
+ * молча переключиться на демо-воркспейс: свои агенты, диалоги и база знаний
+ * пропадали из интерфейса, а действия уходили в чужие данные.
+ */
 export async function getUserWorkspace(userId: string) {
   const rows = await db
     .select()
     .from(schema.workspaces)
     .where(eq(schema.workspaces.ownerId, userId))
+    .orderBy(asc(schema.workspaces.createdAt))
     .limit(1)
   return rows[0] ?? null
 }
