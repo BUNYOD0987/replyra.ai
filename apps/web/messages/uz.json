@@ -298,7 +298,9 @@
     "errors": {
       "generic": "Agentni saqlab bo'lmadi — qayta urinib ko'ring",
       "agentLimit": "Tarifingizda mavjud agentlar soni: {limit}. Ko'proq yaratish uchun «To'lovlar» sahifasida tarifni yangilang."
-    }
+    },
+    "deleteChannelsWarn": "Agent bilan birga ulangan kanallar ({n}) ishlamay qoladi — bot, raqam yoki vidjet javobsiz qoladi.",
+    "deleteAnyway": "Baribir o'chirish"
   },
   "promptStudio": {
     "title": "Prompt Studio",

@@ -11,6 +11,7 @@ import {
   deleteBot,
   getBotRecord,
   listBots,
+  markBotNoAgent,
 } from "../../services/telegram"
 import {
   TelegramAccountError,
@@ -199,7 +200,22 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
     "/webhook/:botId",
     async ({ params, request, set }) => {
       const rec = await getBotRecord(params.botId)
-      if (!rec || !rec.agentId) return new Response(null, { status: 404 })
+      if (!rec) return new Response(null, { status: 404 })
+
+      // Бот остался без агента — обычно потому, что агента удалили: внешний
+      // ключ telegram_bots.agent_id объявлен ON DELETE SET NULL. Раньше здесь
+      // молча отдавался 404: Telegram ретраил и выбрасывал сообщения, клиент
+      // не получал ничего, в кабинете бот светился зелёным «active», а в логах
+      // не оставалось ни строки — return стоял до всякого логирования.
+      //
+      // 200, а не 404: на 404 Telegram будет ретраить, а чинить тут нечего —
+      // отвечать физически некому. Помечаем бота, чтобы поломка стала видна
+      // владельцу вместо тишины.
+      if (!rec.agentId) {
+        await markBotNoAgent(params.botId)
+        console.warn(`[api] telegram: бот без агента — сообщение отброшено. bot=${params.botId}`)
+        return new Response(null, { status: 200 })
+      }
 
       // Secret-token check BEFORE decrypt — reject unauthorized callers before
       // any AES work or token exposure.

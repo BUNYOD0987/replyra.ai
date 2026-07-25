@@ -306,7 +306,14 @@ export async function getWorkspaceSubscription(workspaceId: string) {
     .from(schema.subscriptions)
     .where(eq(schema.subscriptions.workspaceId, workspaceId))
     .limit(1)
-  if (rows[0] && rows[0].status === "active") return rows[0]
+  // Подписка действует до periodEnd, а не вечно. periodEnd записывался при
+  // активации и не читался НИГДЕ: оплата за один месяц давала платный тариф
+  // навсегда — ни джобы истечения, ни перевода в expired в коде нет. Проверяем
+  // срок здесь, в единственной точке, через которую доступ к тарифу и
+  // спрашивают: истекла — возвращаем free-дефолт, как будто платежа не было.
+  const sub = rows[0]
+  const notExpired = !sub?.periodEnd || sub.periodEnd.getTime() > Date.now()
+  if (sub && sub.status === "active" && notExpired) return sub
   // Default: free tier
   return {
     workspaceId,
