@@ -23,6 +23,12 @@ export async function loadTelegramConversation(
     .limit(1)
   if (rows[0]) return rows[0]
 
+  // ON CONFLICT + повторный SELECT вместо голого INSERT: воркер работает с
+  // concurrency 4, и два сообщения одного клиента приходят параллельно — оба
+  // не находят диалог и оба вставляют. Раньше получалось два диалога на
+  // одного человека: раздвоенная история (агент не помнит, что было минуту
+  // назад) и два лида в CRM. Уникальный индекс теперь этого не допустит,
+  // а DO NOTHING превращает гонку в обычное «уже создано».
   const [created] = await db
     .insert(schema.conversations)
     .values({
@@ -32,8 +38,24 @@ export async function loadTelegramConversation(
       externalChatId: chatId,
       contactName,
     })
+    .onConflictDoNothing()
     .returning()
-  return created
+  if (created) return created
+
+  // Вставку выиграл параллельный обработчик — читаем то, что он создал.
+  const [existing] = await db
+    .select()
+    .from(schema.conversations)
+    .where(
+      and(
+        eq(schema.conversations.workspaceId, workspaceId),
+        eq(schema.conversations.agentId, agentId),
+        eq(schema.conversations.channel, "telegram"),
+        eq(schema.conversations.externalChatId, chatId),
+      ),
+    )
+    .limit(1)
+  return existing
 }
 
 /** Last N messages as model messages (oldest → newest). */
