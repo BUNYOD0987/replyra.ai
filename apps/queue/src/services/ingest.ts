@@ -29,8 +29,36 @@ export async function extractSourceText(
     // SSRF-safe: validates target resolves to a public IP, re-validates
     // redirects, caps body size.
     const buf = await safeFetch(meta.url ?? "")
-    if ((meta.url ?? "").toLowerCase().endsWith(".pdf")) return pdfToText(buf)
-    return htmlToText(new TextDecoder().decode(buf))
+    const contentType = (buf as Uint8Array & { contentType?: string }).contentType ?? ""
+
+    // Тип содержимого берём из ответа, а не из суффикса ссылки. Прайс по
+    // адресу /price или /download?id=7 — обычное дело, и такой PDF раньше
+    // декодировался как UTF-8: в базу знаний попадала бинарная каша, источник
+    // получал статус «Готов», а агент отвечал по мусору.
+    if (contentType.includes("pdf") || (meta.url ?? "").toLowerCase().endsWith(".pdf")) {
+      return pdfToText(buf)
+    }
+
+    // Кодировка из заголовка: узбекские и русские сайты на windows-1251 и
+    // koi8-r ещё живы, а жёсткий UTF-8 превращал их текст в вопросительные
+    // знаки — и это тоже уходило в базу со статусом «Готов».
+    const charset = /charset=([\w-]+)/i.exec(contentType)?.[1]?.toLowerCase()
+    const decode = (cs?: string) => {
+      try {
+        return new TextDecoder(cs || "utf-8").decode(buf)
+      } catch {
+        return new TextDecoder().decode(buf)
+      }
+    }
+    const html = decode(charset)
+    // Если в заголовке кодировки нет, её мог объявить сам документ.
+    if (!charset) {
+      const metaCharset = /<meta[^>]+charset=["\']?([\w-]+)/i.exec(html.slice(0, 2048))?.[1]
+      if (metaCharset && metaCharset.toLowerCase() !== "utf-8") {
+        return htmlToText(decode(metaCharset.toLowerCase()))
+      }
+    }
+    return htmlToText(html)
   }
 
   // A whole website from one link — the fastest path a customer has from

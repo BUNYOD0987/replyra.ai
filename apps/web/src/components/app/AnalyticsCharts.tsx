@@ -36,7 +36,7 @@ export type AnalyticsKpis = {
   contacts: number
   activeAgents: number
   avgLatencySec: number | null
-  deltas: { chats: number }
+  deltas: { chats: number | null }
 }
 
 /** Дельта окна по средним за день. null — сравнивать не с чем. */

@@ -35,7 +35,7 @@ type OverviewData = {
     contacts: number
     activeAgents: number
     avgLatencySec: number | null
-    deltas: { chats: number }
+    deltas: { chats: number | null }
   }
   /** Что уже настроено — дашборд рисует по этому онбординг вместо нулей. */
   setup: { agents: number; knowledge: number; channels: number }
@@ -106,7 +106,8 @@ export const metricsModule = new Elysia({ prefix: "/metrics", tags: ["metrics"] 
           contacts: t.Number(),
           activeAgents: t.Number(),
           avgLatencySec: t.Union([t.Number(), t.Null()]),
-          deltas: t.Object({ chats: t.Number() }),
+          // null = сравнивать не с чем (в прошлом периоде было ноль).
+          deltas: t.Object({ chats: t.Union([t.Number(), t.Null()]) }),
         }),
         setup: t.Object({
           agents: t.Number(),

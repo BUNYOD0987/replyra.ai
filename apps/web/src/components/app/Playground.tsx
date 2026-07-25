@@ -98,7 +98,15 @@ export default function Playground({
             </div>
           </div>
         )}
-        {error && (
+        {/* Квота — отдельный случай, а не «попробуйте ещё раз»: пробовать
+            бесполезно, пока не сменён тариф. Раньше владелец видел общий совет
+            и жал отправку снова и снова. */}
+        {error && /402|quota/i.test(error.message) && (
+          <p className="flex items-center gap-1.5 text-xs text-destructive">
+            <AlertCircle className="h-3.5 w-3.5" /> {t("errorQuota")}
+          </p>
+        )}
+        {error && !/402|quota/i.test(error.message) && (
           <div className="flex items-center gap-1.5 text-[11px] text-red-400/80">
             <AlertCircle className="h-3.5 w-3.5" /> {t("error")}
           </div>

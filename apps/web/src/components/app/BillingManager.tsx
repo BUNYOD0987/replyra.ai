@@ -28,6 +28,8 @@ type Sub = {
   status: string
   messageQuota: number
   usage: number
+  /** Дата окончания оплаченного периода; null у бесплатного тарифа. */
+  periodEnd?: string | null
 }
 
 export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" }) {
@@ -129,7 +131,25 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
           <span className="text-xs text-muted-foreground uppercase tracking-wider">
             {t("currentPlan")}
           </span>
-          <div className="mt-2 text-3xl font-bold text-foreground capitalize">{sub.plan}</div>
+          {/* Название из справочника тарифов, а не сырой английский id: на
+              карточках ниже тариф называется «Start», а здесь показывалось
+              «Free» — два разных слова про одно и то же. */}
+          <div className="mt-2 text-3xl font-bold text-foreground">
+            {plans.find((p) => p.id === sub.plan)?.name[locale] ?? sub.plan}
+          </div>
+          {sub.periodEnd && (
+            // До какой даты оплачено — этого в кабинете не было нигде, хотя
+            // после окончания периода агент переходит на бесплатный тариф и
+            // может замолчать на середине месяца.
+            <div className="mt-1 text-sm text-muted-foreground">
+              {t("paidUntil", {
+                date: new Date(sub.periodEnd).toLocaleDateString(
+                  locale === "en" ? "en-US" : "ru-RU",
+                  { day: "2-digit", month: "long", year: "numeric" },
+                ),
+              })}
+            </div>
+          )}
           <div className="mt-6 max-w-md">
             <div className="flex justify-between text-sm mb-2">
               <span className="text-foreground/80">{t("messages")}</span>

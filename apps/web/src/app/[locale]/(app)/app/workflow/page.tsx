@@ -49,9 +49,14 @@ export default async function WorkflowPage({
 
   const { data: wf } = await api.workflows.get({ query: { agentId: agent.id } })
 
+  // Пустой массив — это НЕ сохранённый граф. Автосохранение записывает "[]"
+  // при первом же открытии страницы, и дальше владелец видел чистый холст без
+  // подсказки, с чего начать: заготовка Старт → AI → Финиш показывалась
+  // ровно один раз в жизни и исчезала навсегда.
+  const savedNodes: Node[] = wf && "nodesJson" in wf && wf.nodesJson ? JSON.parse(wf.nodesJson) : []
   const initialNodes: Node[] =
-    wf && "nodesJson" in wf && wf.nodesJson
-      ? JSON.parse(wf.nodesJson)
+    savedNodes.length > 0
+      ? savedNodes
       : [
           {
             id: "start-1",

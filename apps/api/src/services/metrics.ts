@@ -1,8 +1,15 @@
 import { db, schema } from "@replyra/db"
 import { and, count, countDistinct, desc, eq, gte, lt, sql } from "drizzle-orm"
 
-export function pctDelta(current: number, previous: number): number {
-  if (previous === 0) return 0
+/**
+ * Изменение в процентах. null, когда сравнивать не с чем.
+ *
+ * Раньше при previous = 0 возвращался 0, и первая неделя работы бота — рост с
+ * нуля до сотни диалогов — подписывалась «+0% · Без изменений за период».
+ * Ровно тот момент, когда владельцу важнее всего увидеть результат.
+ */
+export function pctDelta(current: number, previous: number): number | null {
+  if (previous === 0) return null
   return Math.round(((current - previous) / previous) * 100)
 }
 
@@ -100,7 +107,7 @@ async function getConversationPeriodCount(
   return row?.n ?? 0
 }
 
-export async function getChatDelta(workspaceId: string): Promise<number> {
+export async function getChatDelta(workspaceId: string): Promise<number | null> {
   const [cur, prev] = await Promise.all([
     getConversationPeriodCount(workspaceId, 14, 0),
     getConversationPeriodCount(workspaceId, 28, 14),
@@ -146,16 +153,20 @@ export async function getConversationTrend(
   days = 14,
 ): Promise<{ day: string; count: number }[]> {
   const rows = await db.execute(sql`
+    -- Дни режем по времени Ташкента, а не по UTC: разница пять часов, поэтому
+    -- вечерние и ночные диалоги (а это как раз то, чем продукт торгует —
+    -- «бизнес спит, агент работает») уходили во вчерашний столбик, и график
+    -- показывал провал там, где был пик.
     select to_char(d.day, 'YYYY-MM-DD') as day,
            coalesce(count(c.id), 0)::int as count
     from generate_series(
-      (now() - (${days - 1} || ' days')::interval)::date,
-      now()::date,
+      ((now() at time zone 'Asia/Tashkent') - (${days - 1} || ' days')::interval)::date,
+      (now() at time zone 'Asia/Tashkent')::date,
       '1 day'
     ) as d(day)
     left join conversations c
       on c.workspace_id = ${workspaceId}
-     and c.started_at::date = d.day
+     and (c.started_at at time zone 'Asia/Tashkent')::date = d.day
     group by d.day
     order by d.day
   `)

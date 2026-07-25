@@ -69,12 +69,18 @@ export default async function DashboardPage({
   // дашборд — это инструкция к запуску, а не отчёт.
   const isFresh = Boolean(setup) && kpis.chats === 0 && setup?.channels === 0
   const fmtLatency = kpis.avgLatencySec == null ? "—" : `${kpis.avgLatencySec}s`
+  // null означает «в прошлом периоде не было ничего»: рост с нуля до сотни
+  // диалогов раньше подписывался «+0% · Без изменений за период» — ровно
+  // тогда, когда владельцу важнее всего увидеть результат.
+  const chatsDelta = kpis.deltas.chats
   const chatsInsight =
-    kpis.deltas.chats > 0
-      ? t("insights.up")
-      : kpis.deltas.chats < 0
-        ? t("insights.down")
-        : t("insights.flat")
+    chatsDelta == null
+      ? t("insights.first")
+      : chatsDelta > 0
+        ? t("insights.up")
+        : chatsDelta < 0
+          ? t("insights.down")
+          : t("insights.flat")
 
   const channelLabels: Record<string, string> = {
     web: t("channels.web"),
@@ -97,7 +103,7 @@ export default async function DashboardPage({
           <KpiCard
             label={t("stats.chats")}
             value={String(kpis.chats)}
-            delta={kpis.deltas.chats}
+            delta={chatsDelta ?? undefined}
             insight={chatsInsight}
           />
           <KpiCard
