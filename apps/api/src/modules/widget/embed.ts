@@ -36,6 +36,14 @@ export function widgetScript(apiUrl: string): string {
   document.body.appendChild(host)
 
   var cfg = { accent: "#d8a13a", title: "Chat", greeting: "" }
+  // Тексты отказов приезжают из /config вместе с языком агента. До ответа
+  // конфига держим английский: пустая строка здесь означала бы пустой пузырь.
+  var errs = {
+    quota: "Sorry, I can't reply right now. Leave a message and a manager will get back to you.",
+    busy: "Too many messages at once. Please wait a moment and try again.",
+    paused: "A manager is handling this chat — they will reply shortly.",
+    generic: "Could not send the message. Please try again in a minute.",
+  }
 
   var style = document.createElement("style")
   root.appendChild(style)
@@ -116,6 +124,7 @@ export function widgetScript(apiUrl: string): string {
       }
       cfg.accent = c.accentColor || cfg.accent
       cfg.title = c.title || cfg.title
+      if (c.errors) errs = c.errors
       css()
       wrap.querySelector(".ttl").textContent = cfg.title
       input.placeholder = c.inputPlaceholder || "..."
@@ -141,7 +150,14 @@ export function widgetScript(apiUrl: string): string {
       body: JSON.stringify({ sessionId: sid, text: text }),
     })
       .then(function (res) {
-        if (!res.ok || !res.body) throw new Error("http " + res.status)
+        // Отказ сервера — это НЕ «что-то сломалось»: у владельца кончились
+        // сообщения, агента поставили на паузу, посетитель пишет слишком
+        // часто. Раньше всё это превращалось в один значок «⚠», и человек на
+        // сайте магазина уходил, не поняв, что произошло.
+        if (res.status === 402) throw new Error("quota")
+        if (res.status === 429) throw new Error("busy")
+        if (res.status === 409 || res.status === 202) throw new Error("paused")
+        if (!res.ok || !res.body) throw new Error("generic")
         var reader = res.body.getReader()
         var dec = new TextDecoder()
         var buf = ""
@@ -175,8 +191,10 @@ export function widgetScript(apiUrl: string): string {
         }
         return pump()
       })
-      .catch(function () {
-        if (!acc) bubble.textContent = "\\u26a0"
+      .catch(function (e) {
+        if (acc) return // часть ответа уже дошла — обрывать её текстом ошибки хуже
+        var m = e && e.message
+        bubble.textContent = errs[m] || errs.generic
       })
       .finally(function () {
         busy = false
