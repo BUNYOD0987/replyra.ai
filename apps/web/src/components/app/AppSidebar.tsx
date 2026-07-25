@@ -52,7 +52,15 @@ const NAV: NavGroup[] = [
     items: [
       { href: "/app/knowledge", icon: BookOpen, labelKey: "knowledge" },
       { href: "/app/workflow", icon: Workflow, labelKey: "workflow" },
-      { href: "/app/calls", icon: Phone, labelKey: "calls" },
+      // «Звонки» — за флагом, как IG/WA на странице интеграций. Голосовой
+      // канал не подключён: нет номера телефона и нет способа включить его у
+      // агента. Пункт в основной навигации вёл на страницу «канал не
+      // подключён» — тупик на видном месте. Вернётся вместе с каналом:
+      // NEXT_PUBLIC_VOICE_READY=true. Сама страница остаётся доступной по
+      // прямой ссылке — историю звонков она показывает честно.
+      ...(process.env.NEXT_PUBLIC_VOICE_READY === "true"
+        ? [{ href: "/app/calls", icon: Phone, labelKey: "calls" }]
+        : []),
       { href: "/app/crm", icon: Users, labelKey: "crm" },
       { href: "/app/integrations", icon: Plug, labelKey: "integrations" },
       { href: "/app/analytics", icon: BarChart3, labelKey: "analytics" },
