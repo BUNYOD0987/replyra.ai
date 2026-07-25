@@ -1067,5 +1067,11 @@
       "desc": "A Telegram bot or the chat on your website. After this the agent starts answering customers.",
       "cta": "Connect a channel"
     }
+  },
+  "app": {
+    "quotaLabel": "Messages",
+    "quotaLeft": "left",
+    "quotaUnlimited": "Unlimited",
+    "quotaOut": "Quota spent — the agent is silent"
   }
 }
