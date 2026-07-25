@@ -6,6 +6,7 @@ import PageHeader from "@/components/app/PageHeader"
 import WorkflowRuns from "@/components/app/WorkflowRuns"
 import { serverApi } from "@/lib/api-server"
 import { getUser } from "@/lib/auth-server"
+import { resolveWorkflowGraph } from "@/lib/workflow-graph"
 import { Workflow as WorkflowIcon } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { redirect } from "next/navigation"
@@ -51,40 +52,38 @@ export default async function WorkflowPage({
 
   // Пустой массив — это НЕ сохранённый граф. Автосохранение записывает "[]"
   // при первом же открытии страницы, и дальше владелец видел чистый холст без
-  // подсказки, с чего начать: заготовка Старт → AI → Финиш показывалась
-  // ровно один раз в жизни и исчезала навсегда.
-  const savedNodes: Node[] = wf && "nodesJson" in wf && wf.nodesJson ? JSON.parse(wf.nodesJson) : []
-  const initialNodes: Node[] =
-    savedNodes.length > 0
-      ? savedNodes
-      : [
-          {
-            id: "start-1",
-            type: "custom",
-            position: { x: 80, y: 200 },
-            data: { label: t("nodes.start"), nodeType: "start" },
-          },
-          {
-            id: "ai-1",
-            type: "custom",
-            position: { x: 320, y: 200 },
-            data: { label: t("nodes.ai"), nodeType: "ai" },
-          },
-          {
-            id: "finish-1",
-            type: "custom",
-            position: { x: 560, y: 200 },
-            data: { label: t("nodes.finish"), nodeType: "finish" },
-          },
-        ]
-
-  const initialEdges: Edge[] =
-    wf && "edgesJson" in wf && wf.edgesJson
-      ? JSON.parse(wf.edgesJson)
-      : [
-          { id: "e1", source: "start-1", target: "ai-1", animated: true },
-          { id: "e2", source: "ai-1", target: "finish-1", animated: true },
-        ]
+  // подсказки, с чего начать. То же правило обязано решать и судьбу связей:
+  // раньше их выбирали по отдельному условию, и заготовка приезжала без
+  // единой стрелки (см. resolveWorkflowGraph).
+  const { nodes: initialNodes, edges: initialEdges } = resolveWorkflowGraph(
+    wf && "nodesJson" in wf ? wf : null,
+    {
+      nodes: [
+        {
+          id: "start-1",
+          type: "custom",
+          position: { x: 80, y: 200 },
+          data: { label: t("nodes.start"), nodeType: "start" },
+        },
+        {
+          id: "ai-1",
+          type: "custom",
+          position: { x: 320, y: 200 },
+          data: { label: t("nodes.ai"), nodeType: "ai" },
+        },
+        {
+          id: "finish-1",
+          type: "custom",
+          position: { x: 560, y: 200 },
+          data: { label: t("nodes.finish"), nodeType: "finish" },
+        },
+      ],
+      edges: [
+        { id: "e1", source: "start-1", target: "ai-1", animated: true },
+        { id: "e2", source: "ai-1", target: "finish-1", animated: true },
+      ],
+    },
+  )
 
   return (
     <div>
