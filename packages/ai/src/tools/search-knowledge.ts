@@ -2,6 +2,7 @@ import { db, schema } from "@replyra/db"
 import { tool } from "ai"
 import { inArray, sql } from "drizzle-orm"
 import { z } from "zod"
+import { recordGap } from "../knowledge-gaps"
 import { retrieveChunks } from "../rag"
 
 /**
@@ -83,28 +84,3 @@ export const searchKnowledge = (workspaceId: string) =>
  * smarter clustering would be nicer and would also make the list unpredictable
  * — the owner should recognise their customers' own words.
  */
-function normalizeQuery(q: string): string {
-  return q
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 200)
-}
-
-async function recordGap(workspaceId: string, query: string): Promise<void> {
-  const normalized = normalizeQuery(query)
-  if (normalized.length < 3) return
-  await db
-    .insert(schema.knowledgeGaps)
-    .values({ workspaceId, query: query.slice(0, 500), normalized })
-    .onConflictDoUpdate({
-      target: [schema.knowledgeGaps.workspaceId, schema.knowledgeGaps.normalized],
-      set: {
-        askedCount: sql`${schema.knowledgeGaps.askedCount} + 1`,
-        lastAskedAt: new Date(),
-        // Asked again after being marked handled → it is not handled.
-        resolvedAt: null,
-      },
-    })
-}

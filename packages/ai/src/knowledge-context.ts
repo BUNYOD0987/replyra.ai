@@ -1,5 +1,6 @@
 import { db, schema } from "@replyra/db"
 import { inArray } from "drizzle-orm"
+import { recordGap } from "./knowledge-gaps"
 import { retrieveChunks } from "./rag"
 
 /**
@@ -36,7 +37,13 @@ export async function buildKnowledgeContext(args: {
     topK: args.topK ?? 4,
     minSimilarity: 0.15,
   })
-  if (chunks.length === 0) return null
+  if (chunks.length === 0) {
+    // Клиент спросил то, чего нет в документах. Это и есть материал для
+    // раздела «О чём спрашивают, а ответа нет» — единственный способ для
+    // владельца узнать, чего не хватает в его базе.
+    void recordGap(args.workspaceId, query).catch(() => {})
+    return null
+  }
 
   // Имя документа рядом с фрагментом: агент может на него сослаться, а
   // владелец — проверить и поправить источник, если ответ оказался неверным.

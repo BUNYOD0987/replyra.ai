@@ -231,10 +231,11 @@
     "channels": {
       "title": "Channels",
       "empty": "No conversations yet",
-      "web": "Website widget",
+      "web": "Playground (test)",
       "telegram": "Telegram",
       "instagram": "Instagram",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "widget": "Website chat"
     },
     "recent": {
       "title": "Recent conversations",

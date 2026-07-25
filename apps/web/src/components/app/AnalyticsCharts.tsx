@@ -186,7 +186,13 @@ export default function AnalyticsCharts({
   /* Идентичность канала фиксирована токенами (globals.css: chart-2 = Telegram,
      chart-3 = WhatsApp, chart-4 = Website — «Never cycled»), а не позицией. */
   const CHANNEL_META: Record<string, { label: string; color: string }> = {
-    web: { label: td("channels.web"), color: "var(--chart-4)" },
+    // «web» — это диалоги из Playground, то есть проверки самого владельца, а
+    // не клиенты. Отдельно от него — «widget», настоящий чат на сайте: раньше
+    // он в разбивке не появлялся вовсе, а его место занимал Playground под
+    // подписью «Виджет на сайте». Владелец видел собственные тесты вместо
+    // клиентов и делал по ним выводы.
+    web: { label: td("channels.web"), color: "var(--chart-5)" },
+    widget: { label: td("channels.widget"), color: "var(--chart-4)" },
     telegram: { label: td("channels.telegram"), color: "var(--chart-2)" },
     instagram: { label: td("channels.instagram"), color: "var(--chart-1)" },
     whatsapp: { label: td("channels.whatsapp"), color: "var(--chart-3)" },

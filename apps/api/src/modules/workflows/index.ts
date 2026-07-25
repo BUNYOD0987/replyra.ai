@@ -44,9 +44,16 @@ export const workflowsModule = new Elysia({ prefix: "/workflows", tags: ["workfl
         set.status = 404
         return { error: "agent_not_found" }
       }
-      // Enabling gates on a runnable graph — otherwise the runtime would only
-      // discover a broken graph as a failed run on a live customer message.
-      if (body.enabled) {
+      // Проверяем граф всегда, когда сохранённый сценарий ОКАЖЕТСЯ включённым,
+      // а не только когда тумблер щёлкают прямо сейчас.
+      //
+      // Автосохранение редактора шлёт nodes/edges без поля enabled, и проверка
+      // не срабатывала: включённый сценарий можно было довести до состояния
+      // «ни одной отвечающей ноды» простым редактированием. Тумблер при этом
+      // остаётся «Активен» — и бот молча перестаёт отвечать клиентам.
+      const current = await getWorkflow(ws.id, body.agentId)
+      const willBeEnabled = body.enabled ?? current?.enabled ?? false
+      if (willBeEnabled) {
         const parsed = parseWorkflowGraph(body.nodesJson, body.edgesJson)
         if (!parsed.ok) {
           set.status = 422
@@ -62,7 +69,7 @@ export const workflowsModule = new Elysia({ prefix: "/workflows", tags: ["workfl
       }
       // Флип тумблера — событие для журнала действий: именно оно меняет,
       // как агент отвечает живым клиентам.
-      const prev = await getWorkflow(ws.id, body.agentId)
+      const prev = current
       const saved = await saveWorkflow(ws.id, body.agentId, {
         nodesJson: body.nodesJson,
         edgesJson: body.edgesJson,
