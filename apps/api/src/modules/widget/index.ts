@@ -3,7 +3,7 @@ import { db, schema } from "@replyra/db"
 import { and, asc, eq } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { createDailyLimiter } from "../../lib/daily-limiter"
-import { getAgent } from "../../services/agents"
+import { activateAgentOnChannelConnect, getAgent } from "../../services/agents"
 import { persistMessage } from "../../services/chat"
 import { syncLeadIfNew } from "../../services/crm-sync"
 import { checkQuota, getWorkspaceModel } from "../../services/quota"
@@ -109,6 +109,10 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
 
       const agent = await getAgent(w.workspaceId, w.agentId)
       if (!agent) return fail(404, "agent_not_found")
+      // Пауза должна останавливать ВСЕ каналы, включая чат на сайте: иначе
+      // «Приостановить» выключает бота, но виджет продолжает отвечать и жечь
+      // квоту владельца.
+      if (agent.status === "paused") return fail(409, "agent_paused")
 
       // The owner's plan is what pays for this, so it gates the widget exactly
       // as it gates every other channel.
@@ -277,6 +281,8 @@ export const widgetAdminModule = new Elysia({ prefix: "/widgets", tags: ["widget
         set.status = 404
         return { error: "agent_not_found" }
       }
+      // Канал подключён — агент перестаёт быть черновиком.
+      await activateAgentOnChannelConnect(ws.id, body.agentId)
       set.status = 201
       return createWidget(ws.id, body.agentId, {
         title: body.title ?? "",
