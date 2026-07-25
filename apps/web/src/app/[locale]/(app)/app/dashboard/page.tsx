@@ -3,6 +3,7 @@ import ChannelsCard from "@/components/app/ChannelsCard"
 import DashboardChart from "@/components/app/DashboardChart"
 import EmptyState from "@/components/app/EmptyState"
 import KpiCard from "@/components/app/KpiCard"
+import OnboardingChecklist from "@/components/app/OnboardingChecklist"
 import PageHeader from "@/components/app/PageHeader"
 import RecentConversations from "@/components/app/RecentConversations"
 import RetryButton from "@/components/app/RetryButton"
@@ -48,7 +49,11 @@ export default async function DashboardPage({
     )
   }
 
-  const { kpis, trend, channels, activity, recentConversations } = data
+  const { kpis, setup, trend, channels, activity, recentConversations } = data
+  // Пустое рабочее пространство: показывать метрики и график не по чему, и
+  // четыре нуля выглядят как сломанный продукт. Пока не пришёл первый диалог,
+  // дашборд — это инструкция к запуску, а не отчёт.
+  const isFresh = kpis.chats === 0 && setup.channels === 0
   const fmtLatency = kpis.avgLatencySec == null ? "—" : `${kpis.avgLatencySec}s`
   const chatsInsight =
     kpis.deltas.chats > 0
@@ -68,74 +73,84 @@ export default async function DashboardPage({
     <div className="space-y-6">
       <PageHeader title={t("welcome", { name: user.name ?? "" })} subtitle={t("subtitle")} />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard
-          label={t("stats.chats")}
-          value={String(kpis.chats)}
-          delta={kpis.deltas.chats}
-          insight={chatsInsight}
-        />
-        <KpiCard
-          label={t("stats.leads")}
-          value={String(kpis.contacts)}
-          insight={t("insights.flat")}
-        />
-        <KpiCard
-          label={t("stats.agents")}
-          value={String(kpis.activeAgents)}
-          insight={t("insights.flat")}
-        />
-        <KpiCard
-          label={t("stats.response")}
-          value={fmtLatency}
-          deltaGoodWhenUp={false}
-          insight={t("insights.latency")}
-        />
-      </div>
+      {(setup.agents === 0 || setup.knowledge === 0 || setup.channels === 0) && (
+        <OnboardingChecklist locale={locale} setup={setup} />
+      )}
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <DashboardChart initialData={trend} />
-        </div>
-        <div className="space-y-4">
-          <ChannelsCard
-            title={t("channels.title")}
-            emptyLabel={t("channels.empty")}
-            channels={channels}
-            labels={channelLabels}
+      {isFresh ? null : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <KpiCard
+            label={t("stats.chats")}
+            value={String(kpis.chats)}
+            delta={kpis.deltas.chats}
+            insight={chatsInsight}
           />
-          <ActivityFeed
-            title={t("recentActivity")}
-            emptyLabel={t("activity.emptyActivity")}
-            items={activity}
-            formatTime={(iso) => format.relativeTime(new Date(iso))}
-            render={(a) =>
-              a.type === "agentCreated"
-                ? t("activity.agentCreated", { name: a.label })
-                : a.type === "docUploaded"
-                  ? t("activity.docUploaded", { name: a.label })
-                  : t("activity.conversationStarted", {
-                      name: a.label || a.channel || "",
-                    })
-            }
+          <KpiCard
+            label={t("stats.leads")}
+            value={String(kpis.contacts)}
+            insight={t("insights.flat")}
+          />
+          <KpiCard
+            label={t("stats.agents")}
+            value={String(kpis.activeAgents)}
+            insight={t("insights.flat")}
+          />
+          <KpiCard
+            label={t("stats.response")}
+            value={fmtLatency}
+            deltaGoodWhenUp={false}
+            insight={t("insights.latency")}
           />
         </div>
-      </div>
+      )}
 
-      <RecentConversations
-        title={t("recent.title")}
-        viewAllLabel={t("recent.viewAll")}
-        emptyLabel={t("recent.empty")}
-        columns={{
-          contact: t("recent.contact"),
-          channel: t("recent.channel"),
-          agent: t("recent.agent"),
-          status: t("recent.status"),
-          time: t("recent.time"),
-        }}
-        items={recentConversations}
-        formatTime={(iso) => format.relativeTime(new Date(iso))}
-      />
+      {isFresh ? null : (
+        <div className="grid gap-4 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <DashboardChart initialData={trend} />
+          </div>
+          <div className="space-y-4">
+            <ChannelsCard
+              title={t("channels.title")}
+              emptyLabel={t("channels.empty")}
+              channels={channels}
+              labels={channelLabels}
+            />
+            <ActivityFeed
+              title={t("recentActivity")}
+              emptyLabel={t("activity.emptyActivity")}
+              items={activity}
+              formatTime={(iso) => format.relativeTime(new Date(iso))}
+              render={(a) =>
+                a.type === "agentCreated"
+                  ? t("activity.agentCreated", { name: a.label })
+                  : a.type === "docUploaded"
+                    ? t("activity.docUploaded", { name: a.label })
+                    : t("activity.conversationStarted", {
+                        name: a.label || a.channel || "",
+                      })
+              }
+            />
+          </div>
+        </div>
+      )}
+
+      {isFresh ? null : (
+        <RecentConversations
+          title={t("recent.title")}
+          viewAllLabel={t("recent.viewAll")}
+          emptyLabel={t("recent.empty")}
+          columns={{
+            contact: t("recent.contact"),
+            channel: t("recent.channel"),
+            agent: t("recent.agent"),
+            status: t("recent.status"),
+            time: t("recent.time"),
+          }}
+          items={recentConversations}
+          formatTime={(iso) => format.relativeTime(new Date(iso))}
+        />
+      )}
     </div>
   )
 }

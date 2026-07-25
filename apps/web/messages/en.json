@@ -1007,5 +1007,26 @@
     "desc": "The page didn't load. Refreshing usually helps — if it doesn't, tell us and we'll look into it.",
     "retry": "Retry",
     "code": "Error code"
+  },
+  "onboarding": {
+    "title": "Launch your agent in three steps",
+    "subtitle": "No customers have written yet, so there is nothing to report here. Start from here.",
+    "progress": "{done} of {total} done",
+    "done": "Done",
+    "s1": {
+      "title": "Create an agent",
+      "desc": "A name, a language and a couple of sentences about your business. Takes a minute.",
+      "cta": "Create an agent"
+    },
+    "s2": {
+      "title": "Upload your knowledge",
+      "desc": "Price list, FAQ, delivery terms — as a file, a link or plain text. The agent answers from these instead of making things up.",
+      "cta": "Add knowledge"
+    },
+    "s3": {
+      "title": "Connect a channel",
+      "desc": "A Telegram bot or the chat on your website. After this the agent starts answering customers.",
+      "cta": "Connect a channel"
+    }
   }
 }

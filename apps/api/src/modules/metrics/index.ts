@@ -37,6 +37,8 @@ type OverviewData = {
     avgLatencySec: number | null
     deltas: { chats: number }
   }
+  /** Что уже настроено — дашборд рисует по этому онбординг вместо нулей. */
+  setup: { agents: number; knowledge: number; channels: number }
   trend: { day: string; count: number }[]
   channels: { channel: string; count: number }[]
   activity: {
@@ -83,6 +85,11 @@ export const metricsModule = new Elysia({ prefix: "/metrics", tags: ["metrics"] 
           avgLatencySec,
           deltas: { chats: pctDelta(kpis.chatsCur, kpis.chatsPrev) },
         },
+        setup: {
+          agents: kpis.setupAgents,
+          knowledge: kpis.setupKnowledge,
+          channels: kpis.setupChannels,
+        },
         trend,
         channels,
         activity,
@@ -100,6 +107,11 @@ export const metricsModule = new Elysia({ prefix: "/metrics", tags: ["metrics"] 
           activeAgents: t.Number(),
           avgLatencySec: t.Union([t.Number(), t.Null()]),
           deltas: t.Object({ chats: t.Number() }),
+        }),
+        setup: t.Object({
+          agents: t.Number(),
+          knowledge: t.Number(),
+          channels: t.Number(),
         }),
         trend: trendSchema,
         channels: t.Array(t.Object({ channel: t.String(), count: t.Number() })),

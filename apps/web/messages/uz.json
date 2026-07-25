@@ -1007,5 +1007,26 @@
     "desc": "Sahifa ochilmadi. Odatda yangilash yordam beradi — agar yo'q bo'lsa, bizga yozing, hal qilamiz.",
     "retry": "Yangilash",
     "code": "Xato kodi"
+  },
+  "onboarding": {
+    "title": "Agentni uch qadamda ishga tushiring",
+    "subtitle": "Mijozlar hali yozmagan — bu yerda koʻrsatadigan narsa yoʻq. Shundan boshlang.",
+    "progress": "{total} tadan {done} tasi tayyor",
+    "done": "Tayyor",
+    "s1": {
+      "title": "Agent yarating",
+      "desc": "Nomi, tili va biznesingiz haqida bir-ikki jumla. Bir daqiqa vaqt oladi.",
+      "cta": "Agent yaratish"
+    },
+    "s2": {
+      "title": "Bilimlarni yuklang",
+      "desc": "Narxlar, FAQ, yetkazib berish shartlari — fayl, havola yoki matn koʻrinishida. Agent oʻylab topmay, shular boʻyicha javob beradi.",
+      "cta": "Bilim qoʻshish"
+    },
+    "s3": {
+      "title": "Kanalni ulang",
+      "desc": "Telegram-bot yoki saytingizdagi chat. Shundan soʻng agent mijozlarga javob bera boshlaydi.",
+      "cta": "Kanalni ulash"
+    }
   }
 }

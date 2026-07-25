@@ -22,11 +22,24 @@ export async function getKpiCounts(
   activeAgents: number
   chatsCur: number
   chatsPrev: number
+  /** Готовность рабочего пространства — для онбординга на пустом дашборде. */
+  setupAgents: number
+  setupKnowledge: number
+  setupChannels: number
 }> {
   const rows = await db.execute(sql`
     select
       (select count(*) from conversations where workspace_id = ${workspaceId})::int as chats,
       (select count(*) from agents where workspace_id = ${workspaceId} and status = 'active')::int as active_agents,
+      -- Три счётчика ниже отвечают на вопрос «настроен ли воркспейс вообще».
+      -- Новый пользователь видел четыре нуля и пустой график — ни одного
+      -- указания, что делать дальше. Считаем здесь же, чтобы дашборд не делал
+      -- ради этого три дополнительных запроса.
+      (select count(*) from agents where workspace_id = ${workspaceId})::int as setup_agents,
+      (select count(*) from knowledge_sources
+         where workspace_id = ${workspaceId} and status = 'ready')::int as setup_knowledge,
+      ((select count(*) from telegram_bots where workspace_id = ${workspaceId})
+       + (select count(*) from widgets where workspace_id = ${workspaceId}))::int as setup_channels,
       (select count(distinct external_chat_id) from conversations
          where workspace_id = ${workspaceId}
            and started_at >= now() - (${contactsDays} || ' days')::interval)::int as contacts,
@@ -45,6 +58,9 @@ export async function getKpiCounts(
       contacts: number
       chats_cur: number
       chats_prev: number
+      setup_agents: number
+      setup_knowledge: number
+      setup_channels: number
     }>
   )[0]
   return {
@@ -53,6 +69,9 @@ export async function getKpiCounts(
     activeAgents: r?.active_agents ?? 0,
     chatsCur: r?.chats_cur ?? 0,
     chatsPrev: r?.chats_prev ?? 0,
+    setupAgents: r?.setup_agents ?? 0,
+    setupKnowledge: r?.setup_knowledge ?? 0,
+    setupChannels: r?.setup_channels ?? 0,
   }
 }
 
