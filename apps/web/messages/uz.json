@@ -986,7 +986,18 @@
     "healthColFailed": "yiqildi",
     "healthColWaiting": "kutmoqda",
     "healthColActive": "ishlanmoqda",
-    "healthColCompleted": "bajarildi"
+    "healthColCompleted": "bajarildi",
+    "queuesTitle": "Vazifalar navbati",
+    "queuesDesc": "Mijoz xabarlari bilan hozir nima bo'layotgani",
+    "queueState_failed": "Yiqilganlar",
+    "queueState_waiting": "Kutayotganlar",
+    "queueState_active": "Ishlanmoqda",
+    "queueState_delayed": "Kechiktirilgan",
+    "queueState_completed": "Bajarilgan",
+    "queueNoFailed": "Yiqilgan vazifa yo'q — yetkazish toza ketmoqda",
+    "queueEmpty": "Bu holatda vazifa yo'q",
+    "queueRetry": "Qayta urinish",
+    "queueAttempts": "urinishlar: {n}"
   },
   "conversationsB": {
     "title": "Suhbatlar",

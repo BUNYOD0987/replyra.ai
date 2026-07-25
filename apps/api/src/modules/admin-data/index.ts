@@ -595,3 +595,77 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
     },
     { auth: true },
   )
+
+  /**
+   * Задачи одной очереди по состоянию — данные для своей страницы очередей.
+   *
+   * Bull Board делает то же самое, но это отдельное приложение с чужим
+   * оформлением; отладка доставки должна жить внутри продукта.
+   *
+   * `data` обрезается: в payload лежит текст сообщения клиента, и вываливать
+   * его целиком в интерфейс поддержки незачем — для понимания, что за задача,
+   * хватает начала.
+   */
+  .get(
+    "/queues/:name/jobs",
+    async ({ user, params, query, set }) => {
+      if (!isDeveloperEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      const name = params.name as (typeof QUEUE)[keyof typeof QUEUE]
+      if (!Object.values(QUEUE).includes(name)) {
+        set.status = 404
+        return { error: "unknown_queue" }
+      }
+      const state = (query.state ?? "failed") as
+        | "failed"
+        | "waiting"
+        | "active"
+        | "completed"
+        | "delayed"
+      const limit = Math.min(Number(query.limit ?? 25), 100)
+
+      const jobs = await getQueue(name).getJobs([state], 0, limit - 1, false)
+      return {
+        jobs: jobs.filter(Boolean).map((j) => ({
+          id: String(j.id),
+          name: j.name,
+          attempts: j.attemptsMade,
+          at: j.timestamp ?? null,
+          finishedAt: j.finishedOn ?? null,
+          failedReason: j.failedReason ? String(j.failedReason).slice(0, 300) : null,
+          preview: JSON.stringify(j.data ?? {}).slice(0, 200),
+        })),
+      }
+    },
+    {
+      auth: true,
+      params: t.Object({ name: t.String() }),
+      query: t.Object({ state: t.Optional(t.String()), limit: t.Optional(t.String()) }),
+    },
+  )
+
+  /** Повторить упавшую задачу — то, ради чего раньше уходили в Bull Board. */
+  .post(
+    "/queues/:name/jobs/:id/retry",
+    async ({ user, params, set }) => {
+      if (!isDeveloperEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      const name = params.name as (typeof QUEUE)[keyof typeof QUEUE]
+      if (!Object.values(QUEUE).includes(name)) {
+        set.status = 404
+        return { error: "unknown_queue" }
+      }
+      const job = await getQueue(name).getJob(params.id)
+      if (!job) {
+        set.status = 404
+        return { error: "not_found" }
+      }
+      await job.retry()
+      return { ok: true }
+    },
+    { auth: true, params: t.Object({ name: t.String(), id: t.String() }) },
+  )

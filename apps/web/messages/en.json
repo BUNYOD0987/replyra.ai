@@ -986,7 +986,18 @@
     "healthColFailed": "failed",
     "healthColWaiting": "waiting",
     "healthColActive": "active",
-    "healthColCompleted": "completed"
+    "healthColCompleted": "completed",
+    "queuesTitle": "Job queues",
+    "queuesDesc": "What is happening to customer messages right now",
+    "queueState_failed": "Failed",
+    "queueState_waiting": "Waiting",
+    "queueState_active": "Active",
+    "queueState_delayed": "Delayed",
+    "queueState_completed": "Completed",
+    "queueNoFailed": "No failed jobs — delivery is clean",
+    "queueEmpty": "No jobs in this state",
+    "queueRetry": "Retry",
+    "queueAttempts": "attempts: {n}"
   },
   "conversationsB": {
     "title": "Conversations",
