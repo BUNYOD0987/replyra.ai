@@ -245,7 +245,12 @@
       "time": "Faollik",
       "empty": "Hozircha suhbatlar yo'q",
       "viewAll": "Barcha suhbatlar"
-    }
+    },
+    "quotaOutTitle": "Xabarlar tugadi — agent endi mijozlarga javob bermayapti",
+    "quotaOutDesc": "Mijozlar faqat «operator bog'lanadi» degan javobni oladi. Agent yana ishlashi uchun tarifni o'zgartiring.",
+    "quotaSoonTitle": "Xabarlar tugab qolmoqda",
+    "quotaSoonDesc": "{left} ta qoldi. Tugagach, agent javob bermay qo'yadi.",
+    "quotaCta": "Tariflarga"
   },
   "agents": {
     "title": "AI Agentlar",
@@ -355,7 +360,10 @@
     "gapsError": "Ro'yxatni yuklab bo'lmadi.",
     "importSite": "Butun saytni import qilish",
     "addUrlOnly": "Faqat shu sahifa",
-    "importSiteHint": "Shu saytning sahifalarini (30 tagacha) o'qib, ulardan bilimlar bazasini yig'amiz. Odatda bir daqiqa oladi."
+    "importSiteHint": "Shu saytning sahifalarini (30 tagacha) o'qib, ulardan bilimlar bazasini yig'amiz. Odatda bir daqiqa oladi.",
+    "errInvalidUrl": "Havola to'g'ri kelmadi. Manzilni tekshiring — u brauzerda ochilishi kerak.",
+    "errFileTooLarge": "Fayl 10 MB dan katta. Uni bo'ling yoki matn ko'rinishida yuklang.",
+    "errAddFailed": "Manbani qo'shib bo'lmadi. Qayta urinib ko'ring."
   },
   "workflowB": {
     "title": "Agent stsenariylari",
@@ -525,7 +533,9 @@
     "periodMonth": "Oylik",
     "periodQuarter": "3 oy",
     "periodYear": "Yillik",
-    "perMonthEq": "≈ {price} so‘m/oy"
+    "perMonthEq": "≈ {price} so‘m/oy",
+    "payUnavailable": "Karta orqali to'lov hali ulanmagan. Telegram orqali yozing — tarifni qo'lda faollashtiramiz.",
+    "payFailed": "To'lovni boshlab bo'lmadi. Qayta urinib ko'ring yoki bizga yozing."
   },
   "settingsB": {
     "title": "Sozlamalar",

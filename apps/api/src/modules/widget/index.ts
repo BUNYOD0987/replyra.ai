@@ -6,6 +6,7 @@ import { createDailyLimiter } from "../../lib/daily-limiter"
 import { activateAgentOnChannelConnect, getAgent } from "../../services/agents"
 import { persistMessage } from "../../services/chat"
 import { syncLeadIfNew } from "../../services/crm-sync"
+import { checkChannelLimit } from "../../services/plan-limits"
 import { checkQuota, getWorkspaceModel } from "../../services/quota"
 import {
   createWidget,
@@ -151,6 +152,16 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
       await persistMessage(conversation.id, "user", [{ type: "text", text }])
       void syncLeadIfNew(conversation, text).catch(() => {})
 
+      // Оператор забрал диалог себе — «Взять на себя» в кабинете или нода
+      // handoff в сценарии. Три канала из четырёх это уважают, а виджет не
+      // проверял статус вовсе: человек пишет клиенту сам, и одновременно ему
+      // отвечает агент. Хуже, чем молчание: клиент получает два разных ответа
+      // на один вопрос. Сообщение сохраняем — оператор должен его увидеть.
+      if (conversation.status === "handoff") {
+        set.status = 202
+        return { handoff: true }
+      }
+
       // Prior turns, so the visitor can say "and how much is delivery?".
       const history = await db
         .select()
@@ -292,6 +303,14 @@ export const widgetAdminModule = new Elysia({ prefix: "/widgets", tags: ["widget
       if (!agent) {
         set.status = 404
         return { error: "agent_not_found" }
+      }
+      // Виджет — канал, значит подчиняется лимиту тарифа, как и остальные.
+      // Раньше POST /widgets не спрашивал тариф вообще: на Start с одним
+      // каналом можно было держать бота и сколько угодно виджетов сверху.
+      const limit = await checkChannelLimit(ws.id, "widget")
+      if (!limit.allowed) {
+        set.status = 402
+        return { error: "channel_limit_reached", used: limit.used, limit: limit.limit }
       }
       // Канал подключён — агент перестаёт быть черновиком.
       await activateAgentOnChannelConnect(ws.id, body.agentId)

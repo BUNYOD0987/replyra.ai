@@ -29,7 +29,7 @@ export async function checkAgentLimit(workspaceId: string): Promise<LimitCheck> 
   return { allowed: used < limit, used, limit }
 }
 
-export type ChannelKind = "telegram" | "instagram" | "whatsapp"
+export type ChannelKind = "telegram" | "instagram" | "whatsapp" | "widget"
 
 /**
  * Канал = одно подключение, через которое пишут клиенты: Telegram-бот,
@@ -46,16 +46,24 @@ export async function checkChannelLimit(
 ): Promise<LimitCheck & { reason?: "channel_not_in_plan" }> {
   const sub = await getWorkspaceSubscription(workspaceId)
   const plan = PLANS[sub.plan as PlanId] ?? PLANS.free
-  if (plan.allowedChannels === "telegram" && kind !== "telegram") {
+  // Виджет исключён из ограничения «только Telegram» сознательно: чат на
+  // сайте мы продаём на лендинге как доступный сегодня, в том числе на
+  // бесплатном тарифе. Ограничение касается Instagram и WhatsApp.
+  if (plan.allowedChannels === "telegram" && kind !== "telegram" && kind !== "widget") {
     return { allowed: false, used: 0, limit: plan.channelLimit, reason: "channel_not_in_plan" }
   }
   const limit = planLimits(sub.plan).channels
   if (limit === 0) return { allowed: true, used: 0, limit: 0 }
+  // Виджет сайта — такой же канал: он принимает сообщения клиентов и тратит
+  // ту же квоту. В подсчёте его не было, поэтому лимит каналов обходился —
+  // на Start с «одним каналом» можно было держать бота и сколько угодно
+  // виджетов сверху.
   const tables = [
     schema.telegramBots,
     schema.telegramAccounts,
     schema.instagramAccounts,
     schema.whatsappAccounts,
+    schema.widgets,
   ] as const
   const counts = await Promise.all(
     tables.map((t) =>

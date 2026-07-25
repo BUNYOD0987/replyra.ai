@@ -245,7 +245,12 @@
       "time": "Activity",
       "empty": "No conversations yet",
       "viewAll": "View all"
-    }
+    },
+    "quotaOutTitle": "Messages ran out — the agent no longer answers customers",
+    "quotaOutDesc": "Customers only get «an operator will contact you». Change the plan to bring the agent back.",
+    "quotaSoonTitle": "Messages are running out",
+    "quotaSoonDesc": "{left} left. When they run out, the agent stops answering.",
+    "quotaCta": "See plans"
   },
   "agents": {
     "title": "AI Agents",
@@ -355,7 +360,10 @@
     "gapsError": "Couldn't load the list.",
     "importSite": "Import the whole site",
     "addUrlOnly": "This page only",
-    "importSiteHint": "We read this site's pages (up to 30) and build a knowledge base from them. Usually takes a minute."
+    "importSiteHint": "We read this site's pages (up to 30) and build a knowledge base from them. Usually takes a minute.",
+    "errInvalidUrl": "That link did not work. Check the address — it must open in a browser.",
+    "errFileTooLarge": "The file is over 10 MB. Split it or paste it as text.",
+    "errAddFailed": "Could not add the source. Please try again."
   },
   "workflowB": {
     "title": "Agent playbooks",
@@ -525,7 +533,9 @@
     "periodMonth": "Monthly",
     "periodQuarter": "3 months",
     "periodYear": "Yearly",
-    "perMonthEq": "≈ {price} UZS/mo"
+    "perMonthEq": "≈ {price} UZS/mo",
+    "payUnavailable": "Card payment is not connected yet. Message us on Telegram — we will activate the plan manually.",
+    "payFailed": "Could not start the payment. Try again or message us."
   },
   "settingsB": {
     "title": "Settings",

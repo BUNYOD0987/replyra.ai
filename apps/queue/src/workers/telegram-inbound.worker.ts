@@ -24,6 +24,13 @@ const UNSUPPORTED_REPLY =
   "Kechirasiz, men hozircha faqat matnli xabarlarni o'qiy olaman. " +
   "Iltimos, savolingizni matn ko'rinishida yozing."
 
+/** Отправляется покупателю, когда у владельца кончились сообщения по тарифу.
+ *  Молчание для покупателя выглядит как «магазин меня игнорирует» — он не
+ *  знает и не должен знать про чужие лимиты. Обещаем человека, а не тишину. */
+const QUOTA_REPLY =
+  "Rahmat xabaringiz uchun! Hozir operatorimiz siz bilan bog'lanadi. " +
+  "Спасибо за сообщение! Оператор свяжется с вами в ближайшее время."
+
 /** Inbound Telegram message → agent reply → persist → enqueue outbound. */
 export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   const d = telegramInboundPayload.parse(job.data)
@@ -115,6 +122,24 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     console.warn(
       `[queue] quota exceeded — no reply sent. workspace=${d.workspaceId} conversation=${conv.id} channel=telegram`,
     )
+    // Покупателю всё-таки отвечаем — один раз на диалог. Он написал живому
+    // бизнесу и получил тишину: для него это не «лимит тарифа», а «мне не
+    // ответили». Дедуп по conversation, чтобы не слать это на каждое
+    // следующее сообщение.
+    const saved = await saveTelegramMessage(conv.id, "assistant", QUOTA_REPLY, {
+      dedupeKey: `quota:${conv.id}`,
+    })
+    if (saved.inserted) {
+      const quotaReply: TelegramOutboundPayload = {
+        ...carrier,
+        chatId: d.chatId,
+        conversationId: conv.id,
+        text: QUOTA_REPLY,
+      }
+      await getQueue(QUEUE.telegramOutbound).add("outbound", quotaReply, {
+        jobId: `quota-${conv.id}`,
+      })
+    }
     return { ok: true }
   }
 

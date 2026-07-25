@@ -40,6 +40,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
   const [plans, setPlans] = useState<Plan[]>([])
   const [sub, setSub] = useState<Sub | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
+  const [payError, setPayError] = useState("")
   const [loadError, setLoadError] = useState(false)
   const [period, setPeriod] = useState<BillingPeriodMonths>(1)
 
@@ -72,10 +73,21 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
 
   async function pay(planId: string, provider: "payme" | "click") {
     setBusy(`${planId}:${provider}`)
+    setPayError("")
     try {
       const { data, error } = await api.billing.checkout.post({ planId, provider, period })
-      if (error || !data?.checkoutUrl) return
+      if (error || !data?.checkoutUrl) {
+        // Ошибка проглатывалась молча: спиннер гас, ничего не происходило, и
+        // человек жал кнопку снова и снова. Причём это не редкий случай, а
+        // штатное состояние прода — боевых мерчант-ключей ещё нет, и API
+        // отвечает billing_not_configured.
+        const code = (error?.value as { error?: string } | undefined)?.error
+        setPayError(code === "billing_not_configured" ? t("payUnavailable") : t("payFailed"))
+        return
+      }
       window.location.href = data.checkoutUrl // redirect to provider checkout
+    } catch {
+      setPayError(t("payFailed"))
     } finally {
       setBusy(null)
     }
@@ -88,6 +100,14 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
 
   return (
     <div className="space-y-8">
+      {payError && (
+        <p
+          role="alert"
+          className="rounded-xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+        >
+          {payError}
+        </p>
+      )}
       {loadError && (
         <div
           role="alert"

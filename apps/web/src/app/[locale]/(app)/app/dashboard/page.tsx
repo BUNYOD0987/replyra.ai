@@ -5,6 +5,7 @@ import EmptyState from "@/components/app/EmptyState"
 import KpiCard from "@/components/app/KpiCard"
 import OnboardingChecklist from "@/components/app/OnboardingChecklist"
 import PageHeader from "@/components/app/PageHeader"
+import QuotaBanner from "@/components/app/QuotaBanner"
 import RecentConversations from "@/components/app/RecentConversations"
 import RetryButton from "@/components/app/RetryButton"
 import { serverApi } from "@/lib/api-server"
@@ -27,7 +28,13 @@ export default async function DashboardPage({
   const format = await getFormatter()
 
   const api = await serverApi()
-  const { data, error } = await api.metrics.overview.get()
+  // Параллельно: подписка нужна для предупреждения о квоте, и ждать её
+  // последовательно значит добавить целый round-trip к первому экрану.
+  const [{ data, error }, subRes] = await Promise.all([
+    api.metrics.overview.get(),
+    api.billing.subscription.get(),
+  ])
+  const sub = subRes.data as { messageQuota: number; usage: number } | undefined
   if (error) {
     // Only auth failures go to login; anything else is an API problem.
     // Number() cast: Eden's per-route error union only statically includes
@@ -40,6 +47,8 @@ export default async function DashboardPage({
     return (
       <div className="space-y-6">
         <PageHeader title={t("welcome", { name: user.name ?? "" })} subtitle={t("subtitle")} />
+
+        {sub && <QuotaBanner locale={locale} quota={sub.messageQuota} usage={sub.usage} />}
         <EmptyState
           icon={<AlertCircle className="h-6 w-6" />}
           title={tc("loadError")}
