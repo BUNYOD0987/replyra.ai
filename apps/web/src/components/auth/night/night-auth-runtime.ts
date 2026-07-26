@@ -48,6 +48,7 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
       "Нет аккаунта?": "Hisobingiz yo‘qmi?",
       "Уже есть аккаунт?": "Hisobingiz bormi?",
       "Минимум 8 символов": "Kamida 8 ta belgi",
+      "Забыли пароль? Напишите нам — восстановим доступ": "Parolni unutdingizmi? Bizga yozing — kirishni tiklaymiz",
       "Продолжая, вы соглашаетесь с": "Davom etib, siz",
       "публичной офертой": "ommaviy oferta",
       "и": "va",
@@ -81,6 +82,7 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
       "Нет аккаунта?": "Don’t have an account?",
       "Уже есть аккаунт?": "Already have an account?",
       "Минимум 8 символов": "At least 8 characters",
+      "Забыли пароль? Напишите нам — восстановим доступ": "Forgot your password? Message us and we will restore access",
       "Продолжая, вы соглашаетесь с": "By continuing, you agree to the",
       "публичной офертой": "public offer",
       "и": "and",
@@ -203,6 +205,7 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
     $("nameField").hidden = !signup;
     $("pwHint").hidden = !signup;
     $("agree").hidden = !signup;
+    $("forgot").hidden = signup;
     passInput.setAttribute("autocomplete", signup ? "new-password" : "current-password");
     clearMessages();
     if (animate && !reduced) {

@@ -222,6 +222,12 @@ html:has(.auth-night), .auth-night { margin: 0; min-height: 100%; }
 }
 .auth-night .link:hover { border-bottom-color: var(--gold); }
 .auth-night .agree { margin: 4px 0 0; font-size: 0.82rem; color: var(--muted); text-align: center; }
+/* Тупик «забыл пароль» — сброса по почте в продукте нет, поэтому ведём в
+   живой канал поддержки. Ссылка стоит над сообщением об ошибке: именно там
+   человек оказывается после неудачной попытки войти. */
+.auth-night .forgot { margin: 6px 0 0; font-size: 0.85rem; text-align: center; }
+.auth-night .forgot a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.auth-night .forgot a:hover { color: var(--ink); }
 
 /* появление */
 @media (prefers-reduced-motion: no-preference) {

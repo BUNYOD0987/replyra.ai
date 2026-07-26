@@ -6,7 +6,7 @@ const COLS = [
   {
     title: "product",
     items: [
-      { key: "industries", href: "/#industries" },
+      { key: "industries", href: "/#gallery" },
       { key: "pricing", href: "/#pricing" },
       { key: "faq", href: "/#faq" },
     ],

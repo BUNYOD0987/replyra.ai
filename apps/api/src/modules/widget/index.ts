@@ -267,8 +267,14 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
               controller.enqueue(encoder.encode(`data: ${JSON.stringify({ delta })}\n\n`))
             }
           } catch {
+            // Посетителю сайта магазина — фраза на его языке, а не код.
+            // Скрипт виджета печатает ev.error как есть, поэтому в чате
+            // появлялась строка «generation_failed»: человек видел ошибку
+            // разработчика в переписке с продавцом.
+            const lang = (agent?.language ?? "uz") as keyof typeof WIDGET_ERRORS
+            const errors = WIDGET_ERRORS[lang] ?? WIDGET_ERRORS.en
             controller.enqueue(
-              encoder.encode(`data: ${JSON.stringify({ error: "generation_failed" })}\n\n`),
+              encoder.encode(`data: ${JSON.stringify({ error: errors.generic })}\n\n`),
             )
           }
           // Persist AFTER the stream so the transcript matches what was shown,
