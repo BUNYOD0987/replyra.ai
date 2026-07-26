@@ -88,7 +88,7 @@ export default function NightAuth({
       className={`auth-night ${fontClass}`}
       // Статичная строка из night-auth-html.ts (наш генератор), не пользовательский ввод.
       // biome-ignore lint/security/noDangerouslySetInnerHtml: разметка — наша константа из генератора
-      dangerouslySetInnerHTML={{ __html: nightAuthHtml(locale) }}
+      dangerouslySetInnerHTML={{ __html: nightAuthHtml(locale, mode) }}
     />
   )
 }
