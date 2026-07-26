@@ -1,4 +1,5 @@
 export { chunkText, TELEGRAM_TEXT_LIMIT, META_TEXT_LIMIT } from "./chunk"
+export { stripMarkdown } from "./plain-text"
 export { encryptSecret, decryptSecret, generateWebhookSecret } from "./crypto"
 export { assertPublicUrl, safeFetch, isPrivateIp, type SafeFetchInit } from "./net"
 export {
