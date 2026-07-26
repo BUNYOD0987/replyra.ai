@@ -816,7 +816,7 @@ export function initNight(
       })
   }
   if (API_URL && demoAsk && demoChips && demoChat) {
-    fetch(API_URL + "/demo/questions")
+    fetch(API_URL + "/demo/questions?locale=" + encodeURIComponent(initialLang || "uz"))
       .then(function (r) { if (!r.ok) throw 0; return r.json() })
       .then(function (d) {
         if (disposed || !d || !d.questions || !d.questions.length) return

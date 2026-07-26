@@ -3,7 +3,7 @@ import { db, schema } from "@replyra/db"
 import { and, eq, inArray } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { createDailyLimiter } from "../../lib/daily-limiter"
-import { DEMO_QUESTIONS, buildDemoSystemPrompt } from "./prompt"
+import { DEMO_QUESTIONS, buildDemoSystemPrompt, demoQuestionsFor } from "./prompt"
 
 /**
  * Public, unauthenticated RAG demo for the landing hero: "ask the agent a
@@ -95,7 +95,7 @@ function clientIp(request: Request): string {
 export const demoModule = new Elysia({ prefix: "/demo" })
   .get(
     "/questions",
-    async () => ({
+    async ({ query }) => ({
       // `enabled` означает «демо реально ответит», а не «переменная задана».
       // Раньше здесь был только Boolean(DEMO_WORKSPACE_ID) — и в проде,
       // где переменная есть, а база знаний после переезда с Neon уехала
@@ -103,9 +103,16 @@ export const demoModule = new Elysia({ prefix: "/demo" })
       // 503 demo_empty, а пользователь видел молчание и подставной
       // скриптовый диалог. Флаг обязан знать про засеянные источники.
       enabled: await isDemoReady(),
-      questions: Object.entries(DEMO_QUESTIONS).map(([id, q]) => ({ id, text: q.text })),
+      // Порядок зависит от локали страницы: на /en первыми идут английские
+      // вопросы. Раньше ответ был одинаковым для всех, и англоязычный
+      // посетитель видел только узбекские и русские — при том что английский
+      // заявлен одним из трёх языков продукта.
+      questions: demoQuestionsFor(query.locale ?? "uz"),
     }),
-    { detail: { summary: "Landing demo: available questions", tags: ["demo"] } },
+    {
+      query: t.Object({ locale: t.Optional(t.String()) }),
+      detail: { summary: "Landing demo: available questions", tags: ["demo"] },
+    },
   )
   .post(
     "/ask",

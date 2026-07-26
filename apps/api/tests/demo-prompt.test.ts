@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { DEMO_QUESTIONS, buildDemoSystemPrompt } from "../src/modules/demo/prompt"
+import { DEMO_QUESTIONS, buildDemoSystemPrompt, demoQuestionsFor } from "../src/modules/demo/prompt"
 
 /**
  * Язык ответа демо прибит к вопросу детерминированно, а не «на языке вопроса»:
@@ -9,8 +9,16 @@ import { DEMO_QUESTIONS, buildDemoSystemPrompt } from "../src/modules/demo/promp
 describe("landing demo prompt", () => {
   test("у каждого вопроса задан язык ответа", () => {
     for (const q of Object.values(DEMO_QUESTIONS)) {
-      expect(["ru", "uz"]).toContain(q.lang)
+      expect(["ru", "uz", "en"]).toContain(q.lang)
     }
+  })
+
+  test("английский вопрос → явная директива отвечать по-английски", () => {
+    // Локаль /en заявляет английский одним из трёх языков продукта, но все
+    // вопросы демо были узбекскими и русскими: англоязычный посетитель не
+    // видел ни одного ответа на своём языке.
+    const system = buildDemoSystemPrompt(DEMO_QUESTIONS.deliveryEn.lang, "КОНТЕКСТ-ЗАГЛУШКА")
+    expect(system).toContain("ONLY in English")
   })
 
   test("русский вопрос → явная директива отвечать по-русски", () => {
@@ -28,5 +36,33 @@ describe("landing demo prompt", () => {
   test("контекст попадает в промпт", () => {
     const system = buildDemoSystemPrompt("ru", "цена доставки 25 000 сум")
     expect(system).toContain("цена доставки 25 000 сум")
+  })
+})
+
+/**
+ * Порядок вопросов зависит от языка страницы.
+ *
+ * Смесь языков — это и есть демонстрация мультиязычности, поэтому вопросы не
+ * фильтруются. Но начинать надо с языка, на котором человек читает страницу:
+ * иначе на /en первыми шли узбекские, и посетитель уходил, решив, что
+ * английского здесь нет.
+ */
+describe("demoQuestionsFor", () => {
+  test("первыми идут вопросы на языке страницы", () => {
+    expect(demoQuestionsFor("en")[0].id).toBe("deliveryEn")
+    expect(demoQuestionsFor("ru")[0].id).toBe("delivery")
+    expect(demoQuestionsFor("uz")[0].id).toBe("hours")
+  })
+
+  test("ни один вопрос не теряется", () => {
+    for (const loc of ["uz", "ru", "en", "чепуха"]) {
+      expect(demoQuestionsFor(loc).length).toBe(Object.keys(DEMO_QUESTIONS).length)
+    }
+  })
+
+  test("неизвестная локаль не роняет список", () => {
+    // На лендинг можно прийти по адресу с чем угодно в префиксе — список
+    // вопросов не должен от этого пустеть.
+    expect(demoQuestionsFor("kk")[0].id).toBe("hours")
   })
 })
