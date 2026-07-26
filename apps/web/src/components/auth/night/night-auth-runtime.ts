@@ -10,6 +10,9 @@ export type NightAuthOpts = {
   mode: "login" | "signup"
   submit: (mode: "login" | "signup", data: { name: string; email: string; password: string }) => Promise<string | null>
   onModeChange?: (mode: "login" | "signup") => void
+  /** Смена языка — навигация в ту же страницу под новой локалью. Без неё
+   *  переключатель переводит текст на месте, и адрес со ссылками разъезжаются. */
+  onLocale?: (locale: string) => void
 }
 
 export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => void {
@@ -45,7 +48,10 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
       "Нет аккаунта?": "Hisobingiz yo‘qmi?",
       "Уже есть аккаунт?": "Hisobingiz bormi?",
       "Минимум 8 символов": "Kamida 8 ta belgi",
-      "Продолжая, вы соглашаетесь с условиями использования": "Davom etib, foydalanish shartlariga rozilik bildirasiz",
+      "Продолжая, вы соглашаетесь с": "Davom etib, siz",
+      "публичной офертой": "ommaviy oferta",
+      "и": "va",
+      "политикой конфиденциальности": "maxfiylik siyosatiga rozilik bildirasiz",
       "Агент на смене прямо сейчас": "Agent hozir navbatchilikda",
       "Replyra отвечает вашим клиентам, пока вы входите в аккаунт": "Siz kirayotganingizda Replyra mijozlaringizga javob beradi",
       "Неверные данные. Проверьте и попробуйте снова.": "Ma’lumotlar noto‘g‘ri. Tekshirib qayta urinib ko‘ring.",
@@ -75,7 +81,10 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
       "Нет аккаунта?": "Don’t have an account?",
       "Уже есть аккаунт?": "Already have an account?",
       "Минимум 8 символов": "At least 8 characters",
-      "Продолжая, вы соглашаетесь с условиями использования": "By continuing, you agree to the terms of use",
+      "Продолжая, вы соглашаетесь с": "By continuing, you agree to the",
+      "публичной офертой": "public offer",
+      "и": "and",
+      "политикой конфиденциальности": "privacy policy",
       "Агент на смене прямо сейчас": "The agent is on shift right now",
       "Replyra отвечает вашим клиентам, пока вы входите в аккаунт": "Replyra answers your customers while you sign in",
       "Неверные данные. Проверьте и попробуйте снова.": "Invalid details. Check and try again.",
@@ -139,6 +148,11 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
 
   /* ---------- переключатель языка ---------- */
   var LANGS = ["uz", "ru", "en"];
+  // Контейнер очищаем перед сборкой: init может отработать по той же разметке
+  // повторно (React переиспользует узел, когда строка innerHTML не изменилась),
+  // и тогда кнопки языка удваивались. Живым оставался только последний
+  // комплект — нажатие на видимый первый молча ничего не делало.
+  $("lang").textContent = "";
   LANGS.forEach(function (l) {
     var b = document.createElement("button");
     b.type = "button";
@@ -147,7 +161,17 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
     b.setAttribute("data-lang", l);
     if (l !== "ru") b.setAttribute("lang", l);
     b.addEventListener("click", function () {
-      setLang(l === LANG ? LANGS[(LANGS.indexOf(LANG) + 1) % LANGS.length] : l);
+      var next = l === LANG ? LANGS[(LANGS.indexOf(LANG) + 1) % LANGS.length] : l;
+      // Переход, а не перевод на месте. Локаль живёт не только в подписях:
+      // при переводе на месте адрес, заголовок вкладки и ссылки оставались
+      // прежними — выбрав English, человек видел английскую форму, узбекский
+      // заголовок вкладки, а «публичная оферта» и логотип уводили обратно в /uz.
+      // Подправить их из скрипта нельзя: Next перехватывает history и
+      // перерисовывает разметку из исходной строки, затирая правки (тот же
+      // эффект описан у переключателя вход/регистрация). Навигация делает
+      // сервер, адрес, заголовок и ссылки согласованными по построению.
+      if (opts && typeof opts.onLocale === "function") opts.onLocale(next);
+      else setLang(next);
     });
     $("lang").appendChild(b);
   });
@@ -161,7 +185,6 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
     });
     localize();
     setMode(mode, false);
-    try { sessionStorage.rplLoginLang = l; } catch (e) {}
   }
   document.documentElement.lang = "ru";
 
@@ -364,9 +387,9 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
   else (function frame(time) { if (disposed) return; requestAnimationFrame(frame); draw(time); })(0);
 
   /* ---------- язык из сессии и фокус на десктопе ---------- */
-  var startLang = initialLang;
-  try { if (sessionStorage.rplLoginLang) startLang = sessionStorage.rplLoginLang; } catch (e) {}
-  if (startLang !== "ru") setLang(startLang);
+  // Язык берём из адреса (его отдал сервер). Хранилище сессии здесь только
+  // разъезжалось с URL: страница /uz показывалась по-английски.
+  if (initialLang !== "ru") setLang(initialLang);
   if (matchMedia("(min-width: 900px)").matches && matchMedia("(pointer: fine)").matches) {
     setTimeout(function () { emailInput.focus({ preventScroll: true }); }, reduced ? 0 : 800);
   }
