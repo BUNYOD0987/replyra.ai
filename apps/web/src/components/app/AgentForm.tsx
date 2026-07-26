@@ -158,6 +158,13 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
           placeholder={t("fields.promptPlaceholder")}
           className="w-full rounded-xl bg-accent/50 border border-border px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/60 resize-none"
         />
+        {/* Заготовка содержит «НАЗВАНИЕ» — место, куда владелец вписывает своё.
+            Незаполненным оно уезжает к КЛИЕНТАМ: агент так и представляется
+            магазином «НАЗВАНИЕ». Предупреждаем прямо под полем, пока это ещё
+            можно поправить. */}
+        {/\bНАЗВАНИЕ\b|«NOMI»|«NAME»/.test(prompt) && (
+          <p className="text-[11px] text-warning">{t("fields.promptPlaceholderLeft")}</p>
+        )}
       </div>
 
       <div className="space-y-1.5">
