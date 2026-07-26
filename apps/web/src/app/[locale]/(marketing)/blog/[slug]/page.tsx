@@ -15,14 +15,16 @@ import { MDXRemote } from "next-mdx-remote/rsc"
 import { notFound } from "next/navigation"
 
 export function generateStaticParams() {
-  return routing.locales.flatMap((locale) => getPosts().map((p) => ({ locale, slug: p.slug })))
+  return routing.locales.flatMap((locale) =>
+    getPosts(locale).map((p) => ({ locale, slug: p.slug })),
+  )
 }
 
 export async function generateMetadata({
   params,
 }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params
-  const post = getPost(slug)
+  const post = getPost(slug, locale)
   if (!post) return {}
   return buildPageMetadata({
     locale,
@@ -39,7 +41,7 @@ export default async function BlogPost({
 }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params
   setRequestLocale(locale)
-  const post = getPost(slug)
+  const post = getPost(slug, locale)
   if (!post) notFound()
   const t = await getTranslations("blogUi")
   const fmt = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" })

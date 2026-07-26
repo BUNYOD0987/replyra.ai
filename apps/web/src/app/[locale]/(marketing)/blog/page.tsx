@@ -19,7 +19,7 @@ export default async function BlogIndex({ params }: { params: Promise<{ locale: 
   const { locale } = await params
   setRequestLocale(locale)
   const t = await getTranslations("blogUi")
-  const posts = getPosts()
+  const posts = getPosts(locale)
   const fmt = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" })
   return (
     <div>
