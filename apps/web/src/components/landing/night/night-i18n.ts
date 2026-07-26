@@ -13,6 +13,7 @@
  */
 export const I18N: Record<string, Record<string, string>> = {
   uz: {
+    "— скоро": "— tez orada",
     "Язык интерфейса": "Interfeys tili",
     // Подписи для программ чтения с экрана и поисковиков: alt и aria-label
     // оставались русскими на /uz и /en, потому что браузерный переводчик
@@ -182,8 +183,8 @@ export const I18N: Record<string, Record<string, string>> = {
     "Как родной. Интерфейс, примеры и ответы ИИ — на естественном узбекском, латиницей.":
       "Ona tilidek. Interfeys, misollar va AI javoblari — tabiiy oʻzbek tilida, lotin yozuvida.",
     "Где хранятся мои данные?": "Maʼlumotlarim qayerda saqlanadi?",
-    "В защищённом облаке в Европе, доступ — только у вас. Размещение на серверах в Узбекистане, как требует закон «О персональных данных» (ЗРУ-547), доступно на Enterprise по договору.":
-      "Yevropadagi himoyalangan bulutda, kirish faqat sizda. «Shaxsga doir maʼlumotlar toʻgʻrisida»gi qonun (OʻRQ-547) talab qilganidek Oʻzbekistondagi serverlarda joylashtirish — Enterprise tarifida shartnoma asosida.",
+    "В защищённом облаке в Европе. Чтобы агент отвечал, текст сообщения уходит ИИ-провайдеру (Google, OpenAI) — только текст диалога, без ваших логинов и платёжных данных. Размещение на серверах в Узбекистане, как требует закон «О персональных данных» (ЗРУ-547), доступно на Enterprise по договору.":
+      "Yevropadagi himoyalangan bulutda. Agent javob berishi uchun xabar matni AI-provayderga (Google, OpenAI) yuboriladi — faqat suhbat matni, loginlaringiz va toʻlov maʼlumotlaringizsiz. «Shaxsiy maʼlumotlar toʻgʻrisida»gi qonun (ZRU-547) talab qilganidek Oʻzbekistondagi serverlarda joylashtirish Enterprise tarifida shartnoma boʻyicha mavjud.",
     "Можно платить через Click и Payme?": "Click va Payme orqali toʻlash mumkinmi?",
     "Да, Click и Payme. Приём оплат сейчас в подключении — до его завершения тариф активируем вручную, напишите нам.":
       "Ha, Click va Payme. Toʻlovlarni qabul qilish hozir ulanmoqda — tugagunicha tarifni qoʻlda faollashtiramiz, bizga yozing.",
@@ -221,6 +222,7 @@ export const I18N: Record<string, Record<string, string>> = {
       "Replyra mijozlaringizga Telegram'da va saytdagi chatda javob beradi — oʻzbek, rus va ingliz tillarida. Kechayu kunduz, sizning narxlaringiz va qoidalaringiz boʻyicha.",
   },
   en: {
+    "— скоро": "— coming soon",
     "Язык интерфейса": "Interface language",
     // Подписи для программ чтения с экрана и поисковиков: alt и aria-label
     // оставались русскими на /uz и /en, потому что браузерный переводчик
@@ -387,8 +389,8 @@ export const I18N: Record<string, Record<string, string>> = {
     "Как родной. Интерфейс, примеры и ответы ИИ — на естественном узбекском, латиницей.":
       "Like a native language. The interface, the examples and the AI replies are in natural Uzbek, in Latin script.",
     "Где хранятся мои данные?": "Where is my data stored?",
-    "В защищённом облаке в Европе, доступ — только у вас. Размещение на серверах в Узбекистане, как требует закон «О персональных данных» (ЗРУ-547), доступно на Enterprise по договору.":
-      "In a secured cloud in Europe, accessible only to you. Hosting on servers in Uzbekistan, as the personal data law (ZRU-547) requires, is available on Enterprise by agreement.",
+    "В защищённом облаке в Европе. Чтобы агент отвечал, текст сообщения уходит ИИ-провайдеру (Google, OpenAI) — только текст диалога, без ваших логинов и платёжных данных. Размещение на серверах в Узбекистане, как требует закон «О персональных данных» (ЗРУ-547), доступно на Enterprise по договору.":
+      "In a secure cloud in Europe. For the agent to answer, the message text goes to an AI provider (Google, OpenAI) — the conversation text only, never your logins or payment details. Hosting on servers in Uzbekistan, as the personal data law (ZRU-547) requires, is available on Enterprise by contract.",
     "Можно платить через Click и Payme?": "Can I pay with Click and Payme?",
     "Да, Click и Payme. Приём оплат сейчас в подключении — до его завершения тариф активируем вручную, напишите нам.":
       "Yes — Click and Payme. Payment acceptance is being connected; until it is live we activate your plan manually, just message us.",

@@ -34,8 +34,9 @@ export const AUTH_I18N: Record<string, Record<string, string>> = {
     "Неверные данные. Проверьте и попробуйте снова.":
       "Ma’lumotlar noto‘g‘ri. Tekshirib qayta urinib ko‘ring.",
     "Неверный email или пароль.": "Email yoki parol noto‘g‘ri.",
-    "Слишком много попыток. Подождите минуту и попробуйте снова.":
-      "Juda ko‘p urinish. Bir daqiqa kuting va qayta urinib ko‘ring.",
+    "Слишком много неудачных попыток. Вход в этот аккаунт временно закрыт — попробуйте через 15 минут.":
+      "Juda koʻp muvaffaqiyatsiz urinish. Bu hisobga kirish vaqtincha yopildi — 15 daqiqadan soʻng urinib koʻring.",
+
     "Этот email уже зарегистрирован.": "Bu email allaqachon ro‘yxatdan o‘tgan.",
     "Нет соединения. Проверьте интернет и попробуйте снова.":
       "Aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring.",
@@ -72,8 +73,9 @@ export const AUTH_I18N: Record<string, Record<string, string>> = {
       "Replyra answers your customers while you sign in",
     "Неверные данные. Проверьте и попробуйте снова.": "Invalid details. Check and try again.",
     "Неверный email или пароль.": "Wrong email or password.",
-    "Слишком много попыток. Подождите минуту и попробуйте снова.":
-      "Too many attempts. Wait a minute and try again.",
+    "Слишком много неудачных попыток. Вход в этот аккаунт временно закрыт — попробуйте через 15 минут.":
+      "Too many failed attempts. Sign-in for this account is locked for 15 minutes.",
+
     "Этот email уже зарегистрирован.": "This email is already registered.",
     "Нет соединения. Проверьте интернет и попробуйте снова.":
       "No connection. Check your internet and try again.",
