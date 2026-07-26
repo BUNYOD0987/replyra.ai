@@ -1,6 +1,6 @@
 "use client"
 
-import { useRouter } from "@/i18n/routing"
+import { usePathname, useRouter } from "@/i18n/routing"
 import { signIn, signUp } from "@/lib/auth-client"
 import { safeNextPath } from "@/lib/auth-redirect"
 import { useEffect, useRef } from "react"
@@ -24,6 +24,7 @@ export default function NightAuth({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const router = useRouter()
+  const pathname = usePathname()
 
   useEffect(() => {
     if (!ref.current) return
@@ -68,8 +69,18 @@ export default function NightAuth({
       // Переключение формы — на месте, URL не трогаем: Next перехватывает
       // history.replaceState и перерисовывал бы страницу, затирая переключение.
       // Прямые /login и /signup работают через проп mode.
+      //
+      // А вот смена ЯЗЫКА — настоящая навигация. Перевод на месте оставлял
+      // адрес, заголовок вкладки и ссылки в прежней локали: выбрав English,
+      // человек соглашался с «публичной офертой», ведущей на узбекскую
+      // страницу. ?next= сохраняем — иначе после входа терялся deep-link,
+      // ради которого человека сюда и отправили.
+      onLocale: (next: string) => {
+        const search = window.location.search
+        router.replace(`${pathname}${search}`, { locale: next as "uz" | "ru" | "en" })
+      },
     })
-  }, [locale, mode, router])
+  }, [locale, mode, router, pathname])
 
   return (
     <div
