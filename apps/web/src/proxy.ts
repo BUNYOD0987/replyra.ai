@@ -29,6 +29,11 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(loginUrl)
   }
 
+  // Путь для страницы 404: она рендерится ВНЕ сегмента [locale], провайдера
+  // переводов там нет, а заголовков с исходным адресом Next больше не отдаёт.
+  // Без этого «не найдено» показывалось по-узбекски и человеку, пришедшему на
+  // /ru/... — то есть на не своём языке в момент, когда он и так растерян.
+  res.headers.set("x-replyra-path", pathname)
   return res
 }
 
