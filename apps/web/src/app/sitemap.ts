@@ -7,19 +7,26 @@ const BASE = SITE_URL
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date()
-  const entries: { path: string; lastModified: Date }[] = [
-    ...["", "/about", "/contacts", "/blog", "/privacy", "/terms"].map((p) => ({
-      path: p,
-      lastModified: now,
-    })),
-    ...getPosts().map((p) => ({
-      path: `/blog/${p.slug}`,
-      lastModified: new Date(p.date),
-    })),
-  ]
+  const staticPages: { path: string; lastModified: Date }[] = [
+    "",
+    "/about",
+    "/contacts",
+    "/blog",
+    "/privacy",
+    "/terms",
+  ].map((p) => ({ path: p, lastModified: now }))
 
+  // Статьи собираем ДЛЯ КАЖДОЙ локали отдельно: набор может отличаться, когда
+  // перевода ещё нет. Общий список приводил бы к записям в карте сайта на
+  // страницы, которых в этой локали не существует.
   return routing.locales.flatMap((locale) =>
-    entries.map((e) => ({
+    [
+      ...staticPages,
+      ...getPosts(locale).map((p) => ({
+        path: `/blog/${p.slug}`,
+        lastModified: new Date(p.date),
+      })),
+    ].map((e) => ({
       url: `${BASE}/${locale}${e.path}`,
       lastModified: e.lastModified,
       changeFrequency: e.path === "" ? ("weekly" as const) : ("monthly" as const),

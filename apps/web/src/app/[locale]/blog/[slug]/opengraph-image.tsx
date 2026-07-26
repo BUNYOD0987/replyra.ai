@@ -13,7 +13,9 @@ export default async function OgImage({
   params: Promise<{ locale: string; slug: string }>
 }) {
   const { locale, slug } = await params
-  const post = getPost(slug)
+  // Локаль обязательна: иначе картинка для ссылки на /uz/blog/... уходила бы
+  // в соцсети с русским заголовком.
+  const post = getPost(slug, locale)
   const manrope = await readFile(path.join(process.cwd(), "src/lib/og/Manrope-ExtraBold.ttf"))
   const fullTitle = post?.meta.title ?? "Replyra.AI"
   // satori не поддерживает -webkit-line-clamp — обрезаем заранее (~3 строки по 58px)

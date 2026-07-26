@@ -6,17 +6,24 @@ export const dynamic = "force-static"
 const pages = (path: string) => ["uz", "ru", "en"].map((l) => `${SITE_URL}/${l}${path}`).join(" | ")
 
 // Цены и факты синхронизированы с messages pricing.* — при изменении обновить вручную.
+//
+// Доступность каналов и оплаты формулируем ровно так же, как на лендинге и в
+// FAQ. Здесь стояло «Channels: Telegram, Instagram, WhatsApp» и «Payments:
+// Click and Payme» без оговорок — а сайт в тех же местах честно пишет «скоро»
+// и «в подключении». Этот файл читают ИИ-ассистенты, чтобы рассказывать о
+// продукте: на вопрос «а WhatsApp у них есть?» они отвечали «да», и человек
+// приходил регистрироваться за тем, чего пока нет.
 const BODY = `# Replyra.AI
 
-> Replyra.AI is a SaaS platform for building AI customer-service agents for businesses in Uzbekistan. Agents chat with customers on Telegram, Instagram and website widgets — in Uzbek, Russian and English — and hand off complex cases to human operators with full conversation history.
+> Replyra.AI is a SaaS platform for building AI customer-service agents for businesses in Uzbekistan. Agents chat with customers on Telegram and website chat widgets — in Uzbek, Russian and English — and hand off complex cases to human operators with full conversation history.
 
 ## Facts
 
 - Languages: Uzbek (first-class, Latin script), Russian, English. The agent replies in the language the customer writes in.
-- Channels: Telegram, Instagram, WhatsApp, website chat widget.
+- Channels available today: Telegram (bot or the owner's personal number) and the website chat widget. Instagram Direct and WhatsApp Business are built but not yet live — they open once Meta approves access.
 - Setup: no-code builder; knowledge base from uploaded documents or URLs; ~15 minutes from sign-up to a working agent.
 - Pricing (UZS/month): Start — 0 (1 agent, 500 messages); Pro — 790,000 (8 agents, 5,000 messages); Business — 2,490,000 (20 agents, 15,000 messages, RAG knowledge base, CRM); Enterprise — custom (data residency in Uzbekistan per law ZRU-547, white-label).
-- Payments: Click and Payme (local payment systems of Uzbekistan).
+- Payments: Click and Payme (local payment systems of Uzbekistan); card acceptance is still being connected, so paid plans are activated manually on request.
 
 ## Pages
 
