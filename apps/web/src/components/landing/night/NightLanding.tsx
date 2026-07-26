@@ -1,5 +1,6 @@
 "use client"
 
+import { usePathname, useRouter } from "@/i18n/routing"
 import { useEffect, useRef } from "react"
 import { nightExtraI18n, nightHtml } from "./night-html"
 import { initNight } from "./night-runtime"
@@ -21,14 +22,19 @@ export default function NightLanding({
   fontClass: string
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  const router = useRouter()
+  const pathname = usePathname()
 
   useEffect(() => {
     if (!ref.current) return
     return initNight(ref.current, locale, {
       apiUrl: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002",
       extraI18n: nightExtraI18n(),
+      // Смена языка — переход, а не подмена текста: разметка приезжает с
+      // сервера уже переведённой, и переводить в браузере больше нечего.
+      onLocale: (next: string) => router.replace(pathname, { locale: next as "uz" | "ru" | "en" }),
     })
-  }, [locale])
+  }, [locale, router, pathname])
 
   return (
     <div
