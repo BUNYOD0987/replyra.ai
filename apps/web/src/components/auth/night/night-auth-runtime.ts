@@ -5,6 +5,8 @@
 
 /* eslint-disable */
 // @ts-nocheck — портированный JS концепта, типизация переписала бы его без пользы.
+import { AUTH_I18N } from "./night-auth-i18n"
+
 export type NightAuthOpts = {
   locale: string
   mode: "login" | "signup"
@@ -35,76 +37,7 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
   var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- словарь: ключ — русская строка ---------- */
-  var I18N = {
-    uz: {
-      "С возвращением": "Xush kelibsiz",
-      "Войдите, чтобы продолжить в Replyra.AI": "Replyra.AI'ga kirishingiz bilan davom eting",
-      "Создайте аккаунт": "Hisob yarating",
-      "Соберите первого ИИ-агента за 15 минут": "Birinchi AI agentingizni 15 daqiqada quring",
-      "Имя": "Ism",
-      "Пароль": "Parol",
-      "Войти": "Kirish",
-      "Зарегистрироваться": "Ro‘yxatdan o‘tish",
-      "Нет аккаунта?": "Hisobingiz yo‘qmi?",
-      "Уже есть аккаунт?": "Hisobingiz bormi?",
-      "Минимум 8 символов": "Kamida 8 ta belgi",
-      "Забыли пароль? Напишите нам — восстановим доступ": "Parolni unutdingizmi? Bizga yozing — kirishni tiklaymiz",
-      "Продолжая, вы соглашаетесь с": "Davom etib, siz",
-      "публичной офертой": "ommaviy oferta",
-      "и": "va",
-      "политикой конфиденциальности": "maxfiylik siyosatiga rozilik bildirasiz",
-      "Агент на смене прямо сейчас": "Agent hozir navbatchilikda",
-      "Replyra отвечает вашим клиентам, пока вы входите в аккаунт": "Siz kirayotganingizda Replyra mijozlaringizga javob beradi",
-      "Неверные данные. Проверьте и попробуйте снова.": "Ma’lumotlar noto‘g‘ri. Tekshirib qayta urinib ko‘ring.",
-      "Неверный email или пароль.": "Email yoki parol noto‘g‘ri.",
-      "Слишком много попыток. Подождите минуту и попробуйте снова.": "Juda ko‘p urinish. Bir daqiqa kuting va qayta urinib ko‘ring.",
-      "Этот email уже зарегистрирован.": "Bu email allaqachon ro‘yxatdan o‘tgan.",
-      "Нет соединения. Проверьте интернет и попробуйте снова.": "Aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring.",
-      "Произошла ошибка. Попробуйте снова.": "Xatolik yuz berdi. Qaytadan urinib ko‘ring.",
-      "Это макет: форма ничего не отправляет.": "Bu maket: forma hech narsa yubormaydi.",
-      "Показать пароль": "Parolni ko‘rsatish",
-      "Скрыть пароль": "Parolni yashirish",
-      "Включён Caps Lock": "Caps Lock yoqilgan",
-      "вы@компания.uz": "siz@kompaniya.uz",
-      "Дильноза Каримова": "Dilnoza Karimova",
-      "Виджет сайта": "Sayt vidjeti",
-      "Язык интерфейса": "Interfeys tili"
-    },
-    en: {
-      "С возвращением": "Welcome back",
-      "Войдите, чтобы продолжить в Replyra.AI": "Sign in to continue to Replyra.AI",
-      "Создайте аккаунт": "Create your account",
-      "Соберите первого ИИ-агента за 15 минут": "Build your first AI agent in 15 minutes",
-      "Имя": "Name",
-      "Пароль": "Password",
-      "Войти": "Sign in",
-      "Зарегистрироваться": "Sign up",
-      "Нет аккаунта?": "Don’t have an account?",
-      "Уже есть аккаунт?": "Already have an account?",
-      "Минимум 8 символов": "At least 8 characters",
-      "Забыли пароль? Напишите нам — восстановим доступ": "Forgot your password? Message us and we will restore access",
-      "Продолжая, вы соглашаетесь с": "By continuing, you agree to the",
-      "публичной офертой": "public offer",
-      "и": "and",
-      "политикой конфиденциальности": "privacy policy",
-      "Агент на смене прямо сейчас": "The agent is on shift right now",
-      "Replyra отвечает вашим клиентам, пока вы входите в аккаунт": "Replyra answers your customers while you sign in",
-      "Неверные данные. Проверьте и попробуйте снова.": "Invalid details. Check and try again.",
-      "Неверный email или пароль.": "Wrong email or password.",
-      "Слишком много попыток. Подождите минуту и попробуйте снова.": "Too many attempts. Wait a minute and try again.",
-      "Этот email уже зарегистрирован.": "This email is already registered.",
-      "Нет соединения. Проверьте интернет и попробуйте снова.": "No connection. Check your internet and try again.",
-      "Произошла ошибка. Попробуйте снова.": "An error occurred. Please try again.",
-      "Это макет: форма ничего не отправляет.": "This is a mockup: the form sends nothing.",
-      "Показать пароль": "Show password",
-      "Скрыть пароль": "Hide password",
-      "Включён Caps Lock": "Caps Lock is on",
-      "вы@компания.uz": "you@company.uz",
-      "Дильноза Каримова": "Dilnoza Karimova",
-      "Виджет сайта": "Website widget",
-      "Язык интерфейса": "Interface language"
-    }
-  };
+  var I18N = AUTH_I18N
   var LANG = "ru";
   var initialLang = (opts && opts.locale) || "ru";
   function t(ru) { var d = I18N[LANG]; return (d && d[ru]) || ru; }
