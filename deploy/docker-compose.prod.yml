@@ -93,7 +93,13 @@ services:
       BACKUP_KEEP_DAYS: "7"
       BACKUP_KEEP_WEEKS: "4"
       BACKUP_KEEP_MONTHS: "6"
-      POSTGRES_EXTRA_OPTS: "--clean --if-exists"
+      # -Z 6 — собственное сжатие pg_dump. Без него образ для ОДНОЙ базы пишет
+      # обычный текст (gzip у него только в ветке pg_dumpall), но имя файла
+      # оставляет .sql.gz. Восстановление очевидной командой
+      # `gunzip -c дамп.sql.gz | psql` падало с «not in gzip format» — то есть
+      # в момент аварии выяснилось бы, что резервная копия не открывается
+      # привычным способом.
+      POSTGRES_EXTRA_OPTS: "--clean --if-exists -Z 6"
     volumes:
       - /opt/replyra/backups:/backups
     depends_on:

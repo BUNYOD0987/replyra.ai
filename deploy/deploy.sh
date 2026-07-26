@@ -34,11 +34,22 @@ fi
 "${SSH[@]}" "mkdir -p $DIR $DIR/backups"
 
 # 2. Код. Исключаем всё локальное и ЛЮБЫЕ env-файлы — секреты едут шагом 3.
+#
+# backups — ОБЯЗАТЕЛЬНОЕ исключение. Шаг 1 создаёт этот каталог, но в репозитории
+# его нет, и --delete сносил его на КАЖДОМ деплое. Контейнер ночных дампов
+# оставался с пустым монтированием и падал каждую ночь с «can't create directory
+# /backups/last/»: за всё время не появилось ни одного файла. После ухода с Neon
+# это единственная копия всех данных клиентов — потеря тома означала бы потерю
+# аккаунтов, переписок, баз знаний и подписок без возможности восстановления.
 rsync -az --delete \
   -e "ssh -i $SSH_KEY -o StrictHostKeyChecking=accept-new" \
   --exclude .git --exclude node_modules --exclude .next --exclude .turbo \
-  --exclude '.env*' --exclude '*.log' \
+  --exclude '.env*' --exclude '*.log' --exclude backups \
   ./ "$SERVER:$DIR/"
+
+# Подстраховка: каталог должен существовать и после rsync, иначе Docker
+# смонтирует пустоту, а ошибку мы увидим только через сутки.
+"${SSH[@]}" "mkdir -p $DIR/backups"
 
 # 3. Секреты: локальный .env.deploy → серверный .env.prod.
 if [ -f .env.deploy ]; then
