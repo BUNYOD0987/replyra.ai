@@ -825,7 +825,12 @@
       "errDelete": "Could not remove the bot. Please try again.",
       "errChannelLimit": "Your plan's channel limit is reached. Upgrade on the Billing page to connect another channel.",
       "noAgents": "You need an agent first — it is what answers customers in this channel.",
-      "noAgentsCta": "Create an agent →"
+      "noAgentsCta": "Create an agent →",
+      "statusActive": "working",
+      "statusInvalidToken": "token revoked — the bot is silent",
+      "statusNoAgent": "agent deleted — nobody left to answer",
+      "statusUnknown": "not working",
+      "statusFixHint": "Customers are writing and getting nothing back. Reconnect the bot with a fresh token from @BotFather."
     },
     "instagram": {
       "title": "Instagram Direct",

@@ -1,6 +1,6 @@
 import { db, schema } from "@replyra/db"
 import type { Conversation } from "@replyra/db/schema"
-import { createAmoLead, createLead, decryptSecret } from "@replyra/shared"
+import { b24LeadTitle, createAmoLead, createLead, decryptSecret } from "@replyra/shared"
 import { and, eq, isNull } from "drizzle-orm"
 
 /**
@@ -36,9 +36,14 @@ export async function syncLeadIfNew(
   if (claim.length === 0) return
 
   const fields = {
-    name: conversation.contactName ?? "Foydalanuvchi",
+    // Посетитель виджета не представляется — имени просто нет. Здесь стояла
+    // узбекская заглушка «Foydalanuvchi», и в русской CRM владельца все
+    // анонимные лиды приходили с этим словом: отличить их друг от друга было
+    // нельзя, а выглядело как ошибка. Пустое имя честнее — CRM покажет
+    // заголовок лида, в котором уже есть канал.
+    name: conversation.contactName ?? "",
     comment: firstMessageText.slice(0, 1000),
-    title: `${conversation.channel} — ${conversation.contactName ?? "suhbat"}`,
+    title: b24LeadTitle(conversation.channel, conversation.contactName),
     source: conversation.channel,
   }
 

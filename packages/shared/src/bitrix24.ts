@@ -77,6 +77,28 @@ export async function validateWebhook(webhookUrl: string): Promise<void> {
 
 /** Create a lead in Bitrix24. Returns the new lead id as a string. */
 /** Канал Replyra → встроенный источник Bitrix24. */
+/**
+ * Название канала для карточки лида.
+ *
+ * В заголовок подставлялся сырой идентификатор из базы, и менеджер в CRM видел
+ * «widget — suhbat»: половина по-английски, половина по-узбекски. Названия
+ * держим по-русски — CRM у наших клиентов ведётся на русском, и лид читает
+ * человек, а не программа.
+ */
+export const B24_CHANNEL_LABEL: Record<string, string> = {
+  telegram: "Telegram",
+  widget: "Чат на сайте",
+  web: "Playground",
+  instagram: "Instagram",
+  whatsapp: "WhatsApp",
+}
+
+/** Заголовок лида: канал и имя, если клиент представился. */
+export function b24LeadTitle(channel: string, contactName?: string | null): string {
+  const label = B24_CHANNEL_LABEL[channel] ?? channel
+  return contactName ? `${label} — ${contactName}` : `${label} — новый клиент`
+}
+
 const B24_SOURCE: Record<string, string> = {
   telegram: "TELEGRAM",
   instagram: "INSTAGRAM",
@@ -95,7 +117,11 @@ export async function createLead(webhookUrl: string, fields: B24LeadFields): Pro
   const raw = await b24Call<number | string>(webhookUrl, "crm.lead.add", {
     fields: {
       TITLE: fields.title ?? `Lead from ${fields.source ?? "chat"}`,
-      NAME: fields.name || "Unknown",
+      // Клиент из чата на сайте не представляется. Здесь стояло «Unknown» —
+      // и в CRM владельца все анонимные лиды выглядели одинаково, английским
+      // словом посреди русских карточек. Пустое поле честнее: канал и время
+      // уже есть в заголовке лида, а имя менеджер впишет сам, когда спросит.
+      NAME: fields.name || "",
       PHONE: phone,
       COMMENTS: fields.comment ?? "",
       // Источник по каналу, а не жёсткий «WEB». В канбане все лиды выглядели

@@ -1,5 +1,5 @@
-import { expect, test } from "bun:test"
-import { leadIdFromAddResult, parseLeads } from "../src/bitrix24"
+import { describe, expect, test } from "bun:test"
+import { b24LeadTitle, leadIdFromAddResult, parseLeads } from "../src/bitrix24"
 
 test("reads the leads Bitrix24 actually returns (result is the array itself)", () => {
   // The shape below is exactly what crm.lead.list answers, after b24Call has
@@ -59,4 +59,29 @@ test("crm.lead.add: the id IS the result, not result.id", () => {
   expect(leadIdFromAddResult({ id: 7 })).toBe("7")
   expect(leadIdFromAddResult(null)).toBe("")
   expect(leadIdFromAddResult(undefined)).toBe("")
+})
+
+/**
+ * Карточку лида читает человек — менеджер в CRM, а не программа.
+ *
+ * В заголовок подставлялся сырой идентификатор канала из базы, и получалось
+ * «widget — suhbat»: половина по-английски, половина по-узбекски. Имя
+ * анонимного посетителя подменялось словом «Foydalanuvchi», а глубже — ещё и
+ * «Unknown»: все безымянные лиды выглядели одинаково и не по-русски.
+ */
+describe("b24LeadTitle", () => {
+  test("канал называется словом, а не ключом из базы", () => {
+    expect(b24LeadTitle("widget", null)).toBe("Чат на сайте — новый клиент")
+    expect(b24LeadTitle("telegram", "Санжар")).toBe("Telegram — Санжар")
+  })
+
+  test("незнакомый канал не ломает заголовок", () => {
+    // Канал может появиться раньше, чем название для него: лид всё равно
+    // должен доехать до CRM.
+    expect(b24LeadTitle("viber", "Азиз")).toBe("viber — Азиз")
+  })
+
+  test("пустое имя не превращается в заглушку", () => {
+    expect(b24LeadTitle("widget", "")).toBe("Чат на сайте — новый клиент")
+  })
 })
