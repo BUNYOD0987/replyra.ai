@@ -11,6 +11,15 @@ type Agent = { id: string; name: string }
 
 /** The API distinguishes these; showing one generic message for all of them
  *  sent people to re-check a token that was never the problem. */
+/** Статус бота человеческими словами. Карточка печатала сырое значение из
+ *  базы — «invalid_token», «no_agent», — и владелец видел отладочную строку
+ *  вместо объяснения, почему клиенты перестали получать ответы. */
+const STATUS_KEY: Record<string, string> = {
+  active: "statusActive",
+  invalid_token: "statusInvalidToken",
+  no_agent: "statusNoAgent",
+}
+
 const ERROR_KEY: Record<string, string> = {
   channel_limit_reached: "errChannelLimit",
   invalid_token: "errInvalidToken",
@@ -142,8 +151,11 @@ export default function TelegramConnect() {
               <span
                 className={`text-[11px] ${b.status === "active" ? "text-success" : "text-destructive"}`}
               >
-                · {b.status}
+                · {t((STATUS_KEY[b.status] ?? "statusUnknown") as never)}
               </span>
+              {b.status !== "active" && (
+                <p className="mt-1 text-[11px] text-muted-foreground">{t("statusFixHint")}</p>
+              )}
             </div>
             <button
               type="button"

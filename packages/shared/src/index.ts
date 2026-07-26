@@ -24,6 +24,8 @@ export {
 } from "./plans"
 export {
   type B24LeadFields,
+  B24_CHANNEL_LABEL,
+  b24LeadTitle,
   type B24Lead,
   validateWebhook,
   createLead,

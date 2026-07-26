@@ -825,7 +825,12 @@
       "errDelete": "Botni o'chirib bo'lmadi. Qayta urinib ko'ring.",
       "errChannelLimit": "Tarifingizdagi kanallar limiti tugadi. Yana bitta kanal ulash uchun «To'lovlar» sahifasida tarifni yangilang.",
       "noAgents": "Avval agent kerak — mijozlarga shu kanalda aynan u javob beradi.",
-      "noAgentsCta": "Agent yaratish →"
+      "noAgentsCta": "Agent yaratish →",
+      "statusActive": "ishlayapti",
+      "statusInvalidToken": "token bekor qilingan — bot javob bermaydi",
+      "statusNoAgent": "agent oʻchirilgan — javob beradigan hech kim yoʻq",
+      "statusUnknown": "ishlamayapti",
+      "statusFixHint": "Mijozlar yozmoqda, lekin javob olmayapti. Botni @BotFather dan olingan yangi token bilan qayta ulang."
     },
     "instagram": {
       "title": "Instagram Direct",
