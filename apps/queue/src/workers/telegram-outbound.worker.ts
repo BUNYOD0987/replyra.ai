@@ -1,6 +1,6 @@
 import { db, schema } from "@replyra/db"
 import { telegramOutboundPayload } from "@replyra/queues"
-import { TELEGRAM_TEXT_LIMIT, chunkText, decryptSecret } from "@replyra/shared"
+import { TELEGRAM_TEXT_LIMIT, chunkText, decryptSecret, stripMarkdown } from "@replyra/shared"
 import { DelayedError, type Job, Worker } from "bullmq"
 import { eq } from "drizzle-orm"
 import { Bot, GrammyError } from "grammy"
@@ -20,7 +20,10 @@ export function makeOutboundProcessor(getWorker: () => Worker) {
     // out as several messages. They are sent sequentially inside this one job:
     // fanning chunks out as separate jobs would let the outbound worker's
     // concurrency deliver them out of order.
-    const chunks = chunkText(d.text, TELEGRAM_TEXT_LIMIT)
+    // Мы шлём без parse_mode, поэтому любая разметка доедет до клиента как
+    // есть: «*   **Атлас:** 85 000 сум». Правило в системном промпте это и так
+    // запрещает, но модели дрейфуют — чистим перед отправкой.
+    const chunks = chunkText(stripMarkdown(d.text), TELEGRAM_TEXT_LIMIT)
 
     // Personal account (MTProto): delivered by the long-lived client the queue
     // process holds. Its own ledger prefix keeps the idempotency keys of the

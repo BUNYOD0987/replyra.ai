@@ -1,5 +1,6 @@
 import { buildAgent, buildKnowledgeContext, defaultAgentSystemPrompt } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
+import { stripMarkdown } from "@replyra/shared"
 import { and, desc, eq } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { createDailyLimiter } from "../../lib/daily-limiter"
@@ -282,10 +283,16 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
           // every other channel.
           if (full) {
             const usage = await Promise.resolve(result.usage).catch(() => null)
-            await persistMessage(conversation.id, "assistant", [{ type: "text", text: full }], {
-              tokensIn: usage?.inputTokens ?? 0,
-              tokensOut: usage?.outputTokens ?? 0,
-            }).catch(() => {})
+            await persistMessage(
+              conversation.id,
+              "assistant",
+              // В переписке кабинета владелец должен видеть то же, что клиент.
+              [{ type: "text", text: stripMarkdown(full) }],
+              {
+                tokensIn: usage?.inputTokens ?? 0,
+                tokensOut: usage?.outputTokens ?? 0,
+              },
+            ).catch(() => {})
             await db
               .insert(schema.usageEvents)
               .values({ workspaceId: w.workspaceId, kind: "message", qty: 1 })
