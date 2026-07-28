@@ -488,9 +488,10 @@ p {
   .nav-burger {
     display: inline-flex;
   }
-  /* выпадающее меню — скруглённая glass-панель под плавающей капсулой.
-     Фон почти непрозрачный: при 0.94 без сработавшего backdrop-filter
-     (старые браузеры, часть WebView) сквозь панель читался хиро-заголовок. */
+  /* выпадающее меню — скруглённая панель под плавающей капсулой.
+     Фон непрозрачный намеренно: любой alpha-вариант зависит от
+     backdrop-filter, а он рендерится не во всех WebView — сквозь панель
+     читался хиро-заголовок. */
   .nav.menu-open .nav-links {
     display: flex;
     flex-direction: column;
@@ -500,7 +501,7 @@ p {
     left: 16px;
     right: 16px;
     padding: 6px 22px 12px;
-    background: rgba(9, 14, 26, 0.98);
+    background: rgb(9, 14, 26);
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
     border: 1px solid rgba(233, 238, 248, 0.12);
