@@ -192,8 +192,8 @@ export const I18N: Record<string, Record<string, string>> = {
     "Да. Сегодня работают Telegram и чат на сайте. Instagram и WhatsApp подключим, как только Meta одобрит доступ.":
       "Ha. Bugun Telegram va saytdagi chat ishlaydi. Instagram va WhatsApp — Meta ruxsat bergan zahoti.",
     "Что в бесплатном тарифе?": "Bepul tarifda nima bor?",
-    "Один агент, 500 сообщений в месяц и один канал — бесплатно, без ограничения по времени.":
-      "Bitta agent, oyiga 500 ta xabar va bitta kanal — bepul, vaqt cheklovisiz.",
+    "Один агент, 500 сообщений в месяц, Telegram-бот и чат на сайте — бесплатно, без ограничения по времени.":
+      "Bitta agent, oyiga 500 ta xabar, Telegram-bot va saytdagi chat — bepul, vaqt cheklovisiz.",
     "Идите спать. Агент на смене.": "Boring, uxlang. Agent navbatchilikda.",
     "Запуск за 15 минут. Карта не нужна, отмена в любой момент.":
       "15 daqiqada ishga tushadi. Karta kerak emas, istalgan vaqtda bekor qilasiz.",
@@ -398,8 +398,8 @@ export const I18N: Record<string, Record<string, string>> = {
     "Да. Сегодня работают Telegram и чат на сайте. Instagram и WhatsApp подключим, как только Meta одобрит доступ.":
       "Yes. Telegram and the website chat work today. Instagram and WhatsApp will follow once Meta approves access.",
     "Что в бесплатном тарифе?": "What’s in the free plan?",
-    "Один агент, 500 сообщений в месяц и один канал — бесплатно, без ограничения по времени.":
-      "One agent, 500 messages a month and one channel — free, with no time limit.",
+    "Один агент, 500 сообщений в месяц, Telegram-бот и чат на сайте — бесплатно, без ограничения по времени.":
+      "One agent, 500 messages a month, a Telegram bot and website chat — free, with no time limit.",
     "Идите спать. Агент на смене.": "Go to sleep. The agent is on shift.",
     "Запуск за 15 минут. Карта не нужна, отмена в любой момент.":
       "Live in 15 minutes. No card needed, cancel anytime.",
