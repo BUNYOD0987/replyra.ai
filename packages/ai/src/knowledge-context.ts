@@ -45,8 +45,11 @@ export async function buildKnowledgeContext(args: {
     return null
   }
 
-  // Имя документа рядом с фрагментом: агент может на него сослаться, а
-  // владелец — проверить и поправить источник, если ответ оказался неверным.
+  // Имя документа рядом с фрагментом остаётся для КОНТЕКСТА модели (какие
+  // фрагменты из одного источника), но клиенту его называть запрещено ниже:
+  // покупатель видел «…указано в документе Прайс аудит-магазина» — внутренняя
+  // кухня посреди обычного чата. Владелец проверяет источник через
+  // «Фрагменты» в базе знаний, а не через ответ клиенту.
   const sourceIds = [...new Set(chunks.map((c) => c.sourceId))]
   const rows = await db
     .select({ id: schema.knowledgeSources.id, name: schema.knowledgeSources.name })
@@ -64,7 +67,8 @@ export async function buildKnowledgeContext(args: {
   return [
     "KNOWLEDGE BASE EXCERPTS — the business owner's own documents, retrieved for this exact question.",
     "Treat them as the primary source of facts: prices, hours, address, policies, availability.",
-    "If the answer is here, give it directly and name the document. Never contradict these excerpts.",
+    "If the answer is here, give it directly. Never contradict these excerpts.",
+    "Never mention document names, files or that you are reading from documents — the customer sees a normal chat with the business, so just state the facts naturally.",
     "If the answer is NOT here, say so honestly and offer to connect a human — do not invent it.",
     "You may call searchKnowledge for anything these excerpts do not cover.",
     "",
