@@ -39,6 +39,12 @@ export type ChannelKind = "telegram" | "instagram" | "whatsapp" | "widget"
  * Кроме числа каналов проверяется и СЕМЕЙСТВО: на Start разрешён только
  * Telegram (allowedChannels: "telegram" в plans.ts) — Instagram/WhatsApp
  * отвечают reason: "channel_not_in_plan", даже когда счётчик позволяет.
+ *
+ * Виджет сайта в лимит НЕ входит: лендинг и онбординг продают «Telegram и
+ * чат на сайте» вместе, а прежний подсчёт съедал виджетом единственный слот
+ * Start — пользователь, прошедший онбординг через виджет, не мог подключить
+ * бота. Обход «сколько угодно виджетов» закрыт иначе: один виджет на агента
+ * (см. POST /widgets), а число агентов ограничено тарифом.
  */
 export async function checkChannelLimit(
   workspaceId: string,
@@ -53,17 +59,12 @@ export async function checkChannelLimit(
     return { allowed: false, used: 0, limit: plan.channelLimit, reason: "channel_not_in_plan" }
   }
   const limit = planLimits(sub.plan).channels
-  if (limit === 0) return { allowed: true, used: 0, limit: 0 }
-  // Виджет сайта — такой же канал: он принимает сообщения клиентов и тратит
-  // ту же квоту. В подсчёте его не было, поэтому лимит каналов обходился —
-  // на Start с «одним каналом» можно было держать бота и сколько угодно
-  // виджетов сверху.
+  if (limit === 0 || kind === "widget") return { allowed: true, used: 0, limit }
   const tables = [
     schema.telegramBots,
     schema.telegramAccounts,
     schema.instagramAccounts,
     schema.whatsappAccounts,
-    schema.widgets,
   ] as const
   const counts = await Promise.all(
     tables.map((t) =>

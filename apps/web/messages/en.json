@@ -102,7 +102,7 @@
       },
       "6": {
         "q": "What's in the free plan?",
-        "a": "One agent, 500 messages a month and one channel — free, with no time limit."
+        "a": "One agent, 500 messages a month, a Telegram bot and website chat — free, with no time limit."
       }
     }
   },
@@ -248,7 +248,10 @@
       "status": "Status",
       "time": "Activity",
       "empty": "No conversations yet",
-      "viewAll": "View all"
+      "viewAll": "View all",
+      "statusActive": "Bot replying",
+      "statusHandoff": "With operator",
+      "statusClosed": "Closed"
     },
     "quotaOutTitle": "Messages ran out — the agent no longer answers customers",
     "quotaOutDesc": "Customers only get «an operator will contact you». Change the plan to bring the agent back.",

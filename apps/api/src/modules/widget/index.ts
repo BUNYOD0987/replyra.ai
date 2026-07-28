@@ -351,13 +351,23 @@ export const widgetAdminModule = new Elysia({ prefix: "/widgets", tags: ["widget
         set.status = 404
         return { error: "agent_not_found" }
       }
-      // Виджет — канал, значит подчиняется лимиту тарифа, как и остальные.
-      // Раньше POST /widgets не спрашивал тариф вообще: на Start с одним
-      // каналом можно было держать бота и сколько угодно виджетов сверху.
+      // Виджет не тратит слот канала (лендинг обещает «Telegram и чат на
+      // сайте» вместе), но и не безлимитен: один виджет на агента, а число
+      // агентов уже ограничено тарифом. checkChannelLimit остаётся ради
+      // семейного правила allowedChannels.
       const limit = await checkChannelLimit(ws.id, "widget")
       if (!limit.allowed) {
         set.status = 402
         return { error: "channel_limit_reached", used: limit.used, limit: limit.limit }
+      }
+      const [existing] = await db
+        .select({ id: schema.widgets.id })
+        .from(schema.widgets)
+        .where(and(eq(schema.widgets.workspaceId, ws.id), eq(schema.widgets.agentId, body.agentId)))
+        .limit(1)
+      if (existing) {
+        set.status = 409
+        return { error: "widget_already_exists" }
       }
       // Канал подключён — агент перестаёт быть черновиком.
       await activateAgentOnChannelConnect(ws.id, body.agentId)

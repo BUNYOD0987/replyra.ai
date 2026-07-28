@@ -61,7 +61,7 @@ export const PLANS: Record<PlanId, Plan> = {
     features: {
       uz: [
         "1 ta agent",
-        "1 kanal — Telegram",
+        "Telegram-bot + saytdagi chat",
         "500 xabar/oy",
         "AI-model: Gemini 3.1 Flash-Lite",
         "Bilimlar bazasi va CRM",
@@ -69,7 +69,7 @@ export const PLANS: Record<PlanId, Plan> = {
       ],
       ru: [
         "1 агент",
-        "1 канал — Telegram",
+        "Telegram-бот + чат на сайте",
         "500 сообщений/мес",
         "ИИ-модель: Gemini 3.1 Flash-Lite",
         "База знаний и CRM",
@@ -77,7 +77,7 @@ export const PLANS: Record<PlanId, Plan> = {
       ],
       en: [
         "1 agent",
-        "1 channel — Telegram",
+        "Telegram bot + website chat",
         "500 messages/mo",
         "AI model: Gemini 3.1 Flash-Lite",
         "Knowledge base & CRM",
@@ -222,7 +222,7 @@ export const PLANS: Record<PlanId, Plan> = {
     features: {
       uz: [
         "1 ta agent",
-        "1 kanal — Telegram",
+        "Telegram-bot + saytdagi chat",
         "500 xabar/oy",
         "AI-model: Gemini 3.1 Flash-Lite",
         "Bilimlar bazasi va CRM",
@@ -230,7 +230,7 @@ export const PLANS: Record<PlanId, Plan> = {
       ],
       ru: [
         "1 агент",
-        "1 канал — Telegram",
+        "Telegram-бот + чат на сайте",
         "500 сообщений/мес",
         "ИИ-модель: Gemini 3.1 Flash-Lite",
         "База знаний и CRM",
@@ -238,7 +238,7 @@ export const PLANS: Record<PlanId, Plan> = {
       ],
       en: [
         "1 agent",
-        "1 channel — Telegram",
+        "Telegram bot + website chat",
         "500 messages/mo",
         "AI model: Gemini 3.1 Flash-Lite",
         "Knowledge base & CRM",

@@ -102,7 +102,7 @@
       },
       "6": {
         "q": "Bepul tarifda nima bor?",
-        "a": "Bitta agent, oyiga 500 ta xabar va bitta kanal — bepul, vaqt cheklovisiz."
+        "a": "Bitta agent, oyiga 500 ta xabar, Telegram-bot va saytdagi chat — bepul, vaqt cheklovisiz."
       }
     }
   },
@@ -248,7 +248,10 @@
       "status": "Holat",
       "time": "Faollik",
       "empty": "Hozircha suhbatlar yo'q",
-      "viewAll": "Barcha suhbatlar"
+      "viewAll": "Barcha suhbatlar",
+      "statusActive": "Bot javob beradi",
+      "statusHandoff": "Operatorda",
+      "statusClosed": "Yopilgan"
     },
     "quotaOutTitle": "Xabarlar tugadi — agent endi mijozlarga javob bermayapti",
     "quotaOutDesc": "Mijozlar faqat «operator bog'lanadi» degan javobni oladi. Agent yana ishlashi uchun tarifni o'zgartiring.",
