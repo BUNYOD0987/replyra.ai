@@ -326,13 +326,17 @@ function FlowEditorInner({
   }
 
   return (
-    <div className="grid lg:grid-cols-[200px_1fr] gap-4 h-[calc(100vh-280px)] min-h-[600px]">
+    // Ниже lg сетка складывается в колонку, и фиксированная высота контейнера
+    // доставалась палитре: полотну оставалось ~88px — редактировать сценарий
+    // с телефона было физически невозможно. Поэтому на узких экранах контейнер
+    // авто-высоты, палитра — горизонтальная лента, а полотну задана своя высота.
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[200px_1fr] lg:h-[calc(100vh-280px)] lg:min-h-[600px]">
       {/* Palette */}
-      <div className="rounded-2xl border bg-card shadow-xs p-4 overflow-y-auto">
+      <div className="rounded-2xl border bg-card shadow-xs p-3 lg:p-4 shrink-0 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto">
         <p className="text-[10px] font-[var(--font-mono)] uppercase tracking-[0.2em] text-muted-foreground/70 mb-3">
           {t("palette")}
         </p>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-rows-2 grid-flow-col auto-cols-[minmax(5.5rem,1fr)] gap-2 lg:grid-rows-none lg:grid-flow-row lg:grid-cols-2 lg:auto-cols-auto">
           {NODE_DEFS.map((n) => (
             <button
               type="button"
@@ -350,10 +354,10 @@ function FlowEditorInner({
 
       {/* Canvas */}
       <div
-        className="rounded-2xl border bg-card shadow-xs overflow-hidden relative"
+        className="rounded-2xl border bg-card shadow-xs overflow-hidden relative h-[62svh] min-h-[420px] lg:h-auto lg:min-h-0"
         onKeyDown={onKeyDown}
       >
-        <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
+        <div className="absolute top-3 right-3 z-10 flex flex-wrap items-center justify-end gap-2 max-w-[calc(100%-1.5rem)]">
           {toggleError && (
             <span className="text-[11px] text-destructive bg-background/80 px-2.5 py-1 rounded-full">
               {toggleErrorCode === "cannotReply"
