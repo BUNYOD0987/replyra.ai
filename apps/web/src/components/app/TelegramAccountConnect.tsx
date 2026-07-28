@@ -182,18 +182,23 @@ export default function TelegramAccountConnect() {
             autoComplete="tel"
             className={inputCls}
           />
-          <select
-            value={agentId}
-            onChange={(e) => setAgentId(e.target.value)}
-            className="h-10 rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 cursor-pointer"
-          >
-            <option value="">{t("agentPh")}</option>
-            {agents.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
+          {/* Селектор агента показываем, только когда выбор существует:
+              с единственным агентом он подставлен автоматически, и лишний
+              контрол в форме только мешал ввести номер и нажать кнопку. */}
+          {agents.length > 1 && (
+            <select
+              value={agentId}
+              onChange={(e) => setAgentId(e.target.value)}
+              className="h-10 rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 cursor-pointer"
+            >
+              <option value="">{t("agentPh")}</option>
+              {agents.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </select>
+          )}
           <button type="submit" disabled={loading || !phone.trim() || !agentId} className={btnCls}>
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             {t("sendCode")}
