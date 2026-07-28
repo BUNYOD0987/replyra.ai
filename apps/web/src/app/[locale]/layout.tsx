@@ -84,7 +84,10 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body className={landing.variable}>
         <ServiceWorker />
         <ThemeProvider>
-          <NextIntlClientProvider locale={locale} messages={messages}>
+          {/* timeZone и здесь тоже: серверная часть берёт её из i18n/request.ts,
+              а клиентские useFormatter — из провайдера. Разъедутся — получим
+              hydration mismatch и UTC-время в диалогах. */}
+          <NextIntlClientProvider locale={locale} messages={messages} timeZone="Asia/Tashkent">
             {children}
           </NextIntlClientProvider>
         </ThemeProvider>
