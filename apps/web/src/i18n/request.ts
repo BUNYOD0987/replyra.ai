@@ -9,5 +9,9 @@ export default getRequestConfig(async ({ requestLocale }) => {
   return {
     locale,
     messages: (await import(`../../messages/${locale}.json`)).default,
+    // Без явной таймзоны format.dateTime берёт зону сервера — на Vercel это
+    // UTC, и время сообщений в «Диалогах» показывалось на 5 часов назад.
+    // Продукт целиком для Узбекистана, поэтому зона фиксированная.
+    timeZone: "Asia/Tashkent",
   }
 })
