@@ -3,7 +3,7 @@
 import { api } from "@/lib/api"
 import { Loader2, MessageSquare } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 type Item = {
   id: string
@@ -50,12 +50,20 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
   const [statuses, setStatuses] = useState<Record<string, string>>({})
   const [draft, setDraft] = useState("")
   const [sending, setSending] = useState(false)
+  const threadRef = useRef<HTMLDivElement>(null)
 
   async function open(id: string) {
     setOpenId(id)
     setMessages([])
     setError("")
     setLoading(true)
+    // Ниже lg список и переписка стоят колонкой: открытая переписка оказывается
+    // за нижней кромкой экрана, и тап по диалогу выглядит как «ничего не произошло».
+    if (window.matchMedia("(max-width: 1023.98px)").matches) {
+      requestAnimationFrame(() =>
+        threadRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      )
+    }
     try {
       const { data, error: reqError } = await api.conversations({ id }).get()
       // The 404 branch shares the success type here, so narrow on the payload
@@ -151,7 +159,10 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
         ))}
       </div>
 
-      <div className="rounded-2xl border bg-card shadow-xs p-5 min-h-[20rem]">
+      <div
+        ref={threadRef}
+        className="rounded-2xl border bg-card shadow-xs p-5 min-h-[20rem] scroll-mt-4"
+      >
         {!active ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 py-16 text-center">
             <MessageSquare className="h-6 w-6 text-muted-foreground" strokeWidth={1.5} />

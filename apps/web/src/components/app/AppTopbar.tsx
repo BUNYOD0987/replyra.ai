@@ -28,7 +28,7 @@ export default function AppTopbar() {
       <div className="flex items-center gap-2">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="sm" className="gap-1.5">
+            <Button size="sm" className="gap-1.5" aria-label={t("quickCreate")}>
               <Plus className="size-4" />
               <span className="hidden sm:inline">{t("quickCreate")}</span>
             </Button>
