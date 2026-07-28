@@ -25,6 +25,8 @@ export default function RecentConversations({
   viewAllLabel,
   emptyLabel,
   columns,
+  channelLabels,
+  statusLabels,
   items,
   formatTime,
 }: {
@@ -32,6 +34,10 @@ export default function RecentConversations({
   viewAllLabel: string
   emptyLabel: string
   columns: { contact: string; channel: string; agent: string; status: string; time: string }
+  /** Каналы и статусы приходят из БД сырыми id («widget», «active») —
+   *  без словаря владелец видел их латиницей посреди русского интерфейса. */
+  channelLabels: Record<string, string>
+  statusLabels: Record<string, string>
   items: Item[]
   formatTime: (iso: string) => string
 }) {
@@ -65,9 +71,7 @@ export default function RecentConversations({
                 <TableRow key={c.id}>
                   <TableCell className="font-medium">{c.contactName ?? "—"}</TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="capitalize">
-                      {c.channel}
-                    </Badge>
+                    <Badge variant="outline">{channelLabels[c.channel] ?? c.channel}</Badge>
                   </TableCell>
                   <TableCell className="hidden text-muted-foreground sm:table-cell">
                     {c.agentName}
@@ -77,7 +81,7 @@ export default function RecentConversations({
                       variant="outline"
                       className={c.status === "active" ? "text-success" : "text-muted-foreground"}
                     >
-                      {c.status}
+                      {statusLabels[c.status] ?? c.status}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right text-xs text-muted-foreground">
