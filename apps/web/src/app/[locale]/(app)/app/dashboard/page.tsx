@@ -154,7 +154,7 @@ export default async function DashboardPage({
                   : a.type === "docUploaded"
                     ? t("activity.docUploaded", { name: a.label })
                     : t("activity.conversationStarted", {
-                        name: a.label || a.channel || "",
+                        name: a.label || channelLabels[a.channel ?? ""] || a.channel || "",
                       })
               }
             />
@@ -173,6 +173,12 @@ export default async function DashboardPage({
             agent: t("recent.agent"),
             status: t("recent.status"),
             time: t("recent.time"),
+          }}
+          channelLabels={channelLabels}
+          statusLabels={{
+            active: t("recent.statusActive"),
+            handoff: t("recent.statusHandoff"),
+            closed: t("recent.statusClosed"),
           }}
           items={recentConversations}
           formatTime={(iso) => format.relativeTime(new Date(iso))}
