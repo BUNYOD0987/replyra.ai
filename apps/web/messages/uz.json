@@ -600,7 +600,17 @@
     "supportError": "Yuborilmadi. Yana urinib ko'ring.",
     "supportHistory": "Murojaatlaringiz",
     "supportReplyFrom": "Dasturchi javobi",
-    "supportAwaiting": "Javob kutilmoqda"
+    "supportAwaiting": "Javob kutilmoqda",
+    "deleteAccount": {
+      "title": "Hisobni oʻchirish",
+      "desc": "Hisob, agentlar, bilimlar bazasi, suhbatlar va ulangan kanallar tiklab boʻlmaydigan tarzda oʻchiriladi. Ulangan Telegram kanallari avtomatik uziladi.",
+      "start": "Hisobni oʻchirish",
+      "confirmPrompt": "Tasdiqlash uchun {email} ni kiriting",
+      "confirmLabel": "Tasdiqlash uchun emailingiz",
+      "confirmButton": "Butunlay oʻchirish",
+      "cancel": "Bekor qilish",
+      "failed": "Oʻchirib boʻlmadi — qayta urinib koʻring yoki bizga yozing"
+    }
   },
   "footer": {
     "tagline": "O'zbekiston uchun sun'iy intellekt platformasi.",

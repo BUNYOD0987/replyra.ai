@@ -600,7 +600,17 @@
     "supportError": "Couldn't send. Try again.",
     "supportHistory": "Your messages",
     "supportReplyFrom": "Developer's reply",
-    "supportAwaiting": "Awaiting reply"
+    "supportAwaiting": "Awaiting reply",
+    "deleteAccount": {
+      "title": "Delete account",
+      "desc": "Your account, agents, knowledge base, conversations and connected channels will be deleted permanently. Connected Telegram channels are disconnected automatically.",
+      "start": "Delete account",
+      "confirmPrompt": "To confirm, type {email}",
+      "confirmLabel": "Your email to confirm",
+      "confirmButton": "Delete permanently",
+      "cancel": "Cancel",
+      "failed": "Deletion failed — try again or write to us"
+    }
   },
   "footer": {
     "tagline": "The AI platform for Uzbekistan.",

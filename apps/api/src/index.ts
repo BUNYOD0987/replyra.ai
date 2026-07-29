@@ -7,6 +7,7 @@ import { sql } from "drizzle-orm"
 import { Elysia } from "elysia"
 import { isDeveloperEmail } from "./lib/admin"
 import { auth } from "./lib/auth"
+import { accountModule } from "./modules/account"
 import { adminBoard } from "./modules/admin"
 import { adminDataModule } from "./modules/admin-data"
 import { adminsModule } from "./modules/admins"
@@ -184,6 +185,7 @@ const app = new Elysia()
   .use(adminDataModule)
   .use(adminsModule)
   .use(supportModule)
+  .use(accountModule)
   .use(adminBoard)
   .listen(PORT)
 
