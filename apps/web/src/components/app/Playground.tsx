@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 import { useChat } from "@ai-sdk/react"
 import type { AgentUIMessage } from "@replyra/ai"
 import { DefaultChatTransport } from "ai"
-import { AlertCircle, Loader2, Send, Sparkles, Square } from "lucide-react"
+import { AlertCircle, Check, Copy, Loader2, RefreshCw, Send, Sparkles, Square } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
 
@@ -19,9 +19,10 @@ export default function Playground({
 }) {
   const t = useTranslations("promptStudio")
   const [input, setInput] = useState("")
+  const [copiedId, setCopiedId] = useState<string | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
 
-  const { messages, sendMessage, status, stop, error } = useChat<AgentUIMessage>({
+  const { messages, sendMessage, status, stop, error, setMessages } = useChat<AgentUIMessage>({
     transport: new DefaultChatTransport({
       api: `${API_URL}/chat`,
       credentials: "include", // send better-auth session cookie to :3002
@@ -47,6 +48,35 @@ export default function Playground({
     setInput("")
   }
 
+  function textOf(m: AgentUIMessage): string {
+    return m.parts
+      .filter((p) => p.type === "text")
+      .map((p) => (p.type === "text" ? p.text : ""))
+      .join("")
+  }
+
+  async function copy(m: AgentUIMessage) {
+    try {
+      await navigator.clipboard.writeText(textOf(m))
+      setCopiedId(m.id)
+      setTimeout(() => setCopiedId((id) => (id === m.id ? null : id)), 1600)
+    } catch {
+      // Буфер обмена закрыт политикой браузера — молча, кнопка просто не мигнёт.
+    }
+  }
+
+  /** Переспросить то же самое: настройка промпта — это цикл «поправил → тот же
+   *  вопрос → сравнил ответ», а перепечатывать вопрос вручную каждый раз мешает
+   *  сравнивать. Срезаем последний ответ агента и отправляем вопрос заново. */
+  function regenerate() {
+    if (busy) return
+    const lastUser = [...messages].reverse().find((m) => m.role === "user")
+    if (!lastUser) return
+    const lastUserIdx = messages.lastIndexOf(lastUser)
+    setMessages(messages.slice(0, lastUserIdx))
+    sendMessage({ text: textOf(lastUser) })
+  }
+
   return (
     <div className="flex flex-col h-[600px] rounded-2xl border bg-card shadow-xs overflow-hidden">
       {/* Header */}
@@ -68,15 +98,14 @@ export default function Playground({
             <p className="text-sm">{t("emptyHint")}</p>
           </div>
         )}
-        {messages.map((m) => {
-          const text = m.parts
-            .filter((p) => p.type === "text")
-            .map((p) => (p.type === "text" ? p.text : ""))
-            .join("")
+        {messages.map((m, i) => {
+          const text = textOf(m)
+          const isAgent = m.role !== "user"
+          const isLast = i === messages.length - 1
           return (
             <div
               key={m.id}
-              className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}
+              className={cn("group flex flex-col", m.role === "user" ? "items-end" : "items-start")}
             >
               <div
                 className={cn(
@@ -88,6 +117,43 @@ export default function Playground({
               >
                 {text}
               </div>
+              {/* Действия над ответом агента. На тач-устройствах hover не
+                  существует, поэтому у последнего ответа они видны всегда. */}
+              {isAgent && text && !busy && (
+                <div
+                  className={cn(
+                    "mt-1 flex items-center gap-1 transition-opacity duration-300",
+                    isLast
+                      ? "opacity-100"
+                      : "opacity-0 group-hover:opacity-100 focus-within:opacity-100",
+                  )}
+                >
+                  <button
+                    type="button"
+                    onClick={() => copy(m)}
+                    aria-label={t("copy")}
+                    title={t("copy")}
+                    className="rounded-md p-1.5 text-muted-foreground transition-colors duration-300 hover:bg-accent hover:text-foreground"
+                  >
+                    {copiedId === m.id ? (
+                      <Check className="h-3.5 w-3.5 text-success" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                  {isLast && (
+                    <button
+                      type="button"
+                      onClick={regenerate}
+                      aria-label={t("regenerate")}
+                      title={t("regenerate")}
+                      className="rounded-md p-1.5 text-muted-foreground transition-colors duration-300 hover:bg-accent hover:text-foreground"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )
         })}
