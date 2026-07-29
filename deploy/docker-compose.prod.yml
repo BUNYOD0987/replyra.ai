@@ -14,11 +14,23 @@
 #
 # API наружу не торчит (expose, не ports) — единственный вход это Caddy,
 # который сам получает и продлевает TLS.
+#
+# Логи всех сервисов ротируются (30 МБ на контейнер): без этого json-file растёт
+# без предела — диск сервера рано или поздно кончается, а закон о персональных
+# данных требует хранить не дольше нужного, тогда как записи запросов содержат
+# IP-адреса. Старые строки перезаписываются новыми, срок хранения ограничен.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 
 services:
   postgres:
     image: pgvector/pgvector:pg17
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_USER: replyra
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env.prod}
@@ -37,6 +49,7 @@ services:
       context: ..
       dockerfile: Dockerfile.api
     restart: unless-stopped
+    logging: *logging
     env_file: ../.env.prod
     environment:
       REDIS_URL: redis://redis:6379
@@ -52,6 +65,7 @@ services:
     # Тот же образ, другой entrypoint — как в render.yaml.
     image: replyra-app
     restart: unless-stopped
+    logging: *logging
     command: ["bun", "run", "/app/apps/queue/src/index.ts"]
     env_file: ../.env.prod
     environment:
@@ -68,6 +82,7 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+    logging: *logging
     # AOF: задания BullMQ переживают рестарт сервера.
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
@@ -84,6 +99,7 @@ services:
     # откажется дампить. Если тег недоступен — запасной план в спеке (host-cron).
     image: prodrigestivill/postgres-backup-local:17-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_DB: replyra
@@ -109,6 +125,7 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    logging: *logging
     ports:
       - "80:80"
       - "443:443"
