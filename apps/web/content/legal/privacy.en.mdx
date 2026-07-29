@@ -1,5 +1,5 @@
 ---
-updated: "2026-07-16"
+updated: "2026-07-29"
 ---
 
 ## 1. What data we collect
@@ -20,9 +20,11 @@ We also use anonymized usage statistics: how many conversations the agent handle
 
 ## 3. Where data is stored
 
-Data is stored on the servers we use to run the platform. We aim to choose infrastructure with latency in mind, so the agent responds quickly no matter where a customer writes from.
+Data is stored on our servers in Finland (European Union). We chose this location for speed: the database sits next to the application, so the agent answers faster.
 
-For the Enterprise tier, data is stored on servers physically located in Uzbekistan, in accordance with the Law of the Republic of Uzbekistan "On Personal Data" (ZRU-547), which requires local storage for certain categories of data.
+The Law of the Republic of Uzbekistan "On Personal Data" (ZRU-547), as amended on 26 March 2026, requires storage inside Uzbekistan only for biometric and genetic data and for data of telecom operators' subscribers. We collect none of those categories, so we may store data abroad. The hosting country provides a level of protection no lower than required: the General Data Protection Regulation (GDPR) applies across the European Union.
+
+For the Enterprise tier, hosting on servers in Uzbekistan is available by separate agreement.
 
 ## 4. Who we share data with
 
@@ -34,12 +36,24 @@ We do not sell your data to third parties and do not share it for marketing or o
 
 We use cookies for two purposes: to keep you logged in across sessions without asking for your password on every page, and to remember your locale settings — the interface language you chose on your first visit. We do not use cookies for ad tracking and do not share them with third-party ad networks.
 
-## 6. Your rights
+## 6. How long we keep data
 
-You can, at any time, request access to your data and a copy of it, correct inaccuracies in your profile, export your knowledge base and conversations in a machine-readable format, and delete your account together with all associated data.
+Account data, your knowledge base and conversations are kept while your account exists. Once it is deleted, they are removed from production systems immediately.
 
-Account deletion is irreversible: once confirmed, data is removed from production systems, and backups that may have contained it are overwritten during the normal backup rotation cycle.
+Database backups are kept for no longer than six months and are deleted as that period expires — we will not restore a deleted account from a backup.
 
-## 7. Contact
+Technical logs (request records, IP addresses) are capped in size and overwritten by newer entries as they arrive, so they are kept only briefly.
+
+Payment records — amount, date and payment number — must be retained for the periods set by the accounting laws of the Republic of Uzbekistan. They contain none of your conversations or knowledge base.
+
+## 7. Your rights
+
+You can, at any time, obtain a copy of your data, correct inaccuracies in your profile and delete your account together with all associated data. All of it is available in the app: export conversations as a file on the "CRM" page, delete individual documents in "Knowledge", delete your account in "Settings". Full instructions are on the [data deletion page](/en/data-deletion).
+
+Account deletion is irreversible: connected Telegram channels are disconnected, access tokens are erased, and data is removed from production systems. Backups that may have contained it are overwritten during the normal rotation cycle.
+
+If you believe we process your data unlawfully, you may contact the State Personalization Centre under the Cabinet of Ministers of the Republic of Uzbekistan — the competent authority for personal data.
+
+## 8. Contact
 
 For questions about this policy or how we process your data, write to hello@replyra.ai{/* sync with lib/contacts.ts */}. We prioritize responses to these requests.
