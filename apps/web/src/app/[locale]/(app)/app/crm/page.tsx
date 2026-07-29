@@ -1,3 +1,4 @@
+import LeadsExportButton from "@/components/app/LeadsExportButton"
 import PageHeader from "@/components/app/PageHeader"
 import { Link } from "@/i18n/routing"
 import { serverApi } from "@/lib/api-server"
@@ -84,6 +85,11 @@ export default async function CrmPage({
         // "New lead" was a button with no handler and no endpoint behind it.
         // Leads are created automatically from every channel; a control that
         // does nothing on click is worse than no control.
+        //
+        // Экспорт же собирается из НАШИХ диалогов, поэтому доступен во всех
+        // трёх состояниях страницы — в том числе без подключённой CRM: для
+        // бизнеса без CRM файл и ЕСТЬ его CRM.
+        action={<LeadsExportButton />}
       />
 
       {amo ? (
