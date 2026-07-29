@@ -42,7 +42,7 @@
 /*
   NOTE: DAVRA palette (--color-ink, --color-silk, --color-gold, etc.) is
   declared inside :root and .dark below — NOT in @theme. This allows
-  next-themes to swap them when toggling .dark class on <html>.
+  the theme provider to swap them when toggling .dark class on <html>.
   If they were in @theme, Tailwind v4 would lock them globally and
   override the :root/.dark cascade.
 */

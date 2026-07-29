@@ -1,6 +1,6 @@
 "use client"
 
-import { useTheme } from "next-themes"
+import { useTheme } from "@/components/layout/ThemeProvider"
 import { useEffect, useRef } from "react"
 
 /**
@@ -21,7 +21,7 @@ export default function AppBackdrop() {
     const ctx = cv?.getContext("2d")
     if (!cv || !ctx) return
 
-    // Пока next-themes не определил тему — не рисуем вовсе: эффект перезапустится.
+    // Пока провайдер темы не определил тему — не рисуем вовсе: эффект перезапустится.
     if (!resolvedTheme) return
 
     const dark = resolvedTheme === "dark"
@@ -33,7 +33,7 @@ export default function AppBackdrop() {
     let H = 0
 
     // Базовый цвет прибит к теме, а не читается из getComputedStyle: чтение
-    // гонялось с применением класса темы next-themes — канвас запоминал цвет
+    // гонялось с применением класса темы провайдером — канвас запоминал цвет
     // ПРЕДЫДУЩЕЙ темы, и тёмный интерфейс оказывался на белой подложке
     // (белый заголовок исчезал). Значения — копия --background из globals.css.
     const base = dark ? "#0a0a0a" : "#fafafa"
