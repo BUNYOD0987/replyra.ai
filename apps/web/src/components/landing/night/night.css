@@ -659,17 +659,28 @@ p {
     }
   }
 }
+/* Два слоя, а не один. Вертикальный держит верх и низ кадра, горизонтальный
+   гасит фото под текстом слева и отпускает его справа. Раньше был только
+   вертикальный, и заголовок ложился то на тёмное дерево, то на светлое окно —
+   строка читалась неровно, а на телефоне абзац попадал на освещённую дверь. */
 .hero-scrim {
   position: absolute;
   inset: 0;
   z-index: 0;
   background: linear-gradient(
-    180deg,
-    rgba(11, 18, 32, 0.55) 0%,
-    rgba(11, 18, 32, 0.05) 34%,
-    rgba(11, 18, 32, 0.24) 66%,
-    #0b1220 100%
-  );
+      100deg,
+      rgba(8, 14, 26, 0.82) 0%,
+      rgba(8, 14, 26, 0.62) 34%,
+      rgba(8, 14, 26, 0.12) 62%,
+      rgba(8, 14, 26, 0) 78%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(11, 18, 32, 0.55) 0%,
+      rgba(11, 18, 32, 0.05) 34%,
+      rgba(11, 18, 32, 0.24) 66%,
+      #0b1220 100%
+    );
 }
 .hero-content {
   position: relative;
@@ -840,6 +851,186 @@ h1 .w {
   padding: 12px 22px;
   font-size: 0.92rem;
 }
+/* Первый экран продавал софт, не показывая софта: здание, текст и кнопка
+   «посмотреть, как отвечает» — то есть доказательство обещания лежало
+   экраном ниже. Карточка ставит его рядом с обещанием и заодно занимает
+   правую половину кадра, которая ничего не делала. */
+.hero-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+}
+@media (min-width: 1080px) {
+  .hero-cols {
+    /* Текст держит две трети: с равными долями заголовок ломался на четыре
+       строки и выталкивал кнопки с первого экрана. */
+    grid-template-columns: minmax(0, 1.38fr) minmax(330px, 0.62fr);
+    gap: 48px;
+  }
+  /* Заголовок больше не во всю ширину страницы — на прежнем кегле он не
+     помещался в колонку. */
+  .hero-left h1 {
+    font-size: clamp(2.6rem, 4.2vw, 3.9rem);
+    max-width: 14ch;
+  }
+  .hero-left .hero-sub {
+    max-width: 30em;
+  }
+}
+.hero-chat {
+  display: none;
+  border: 1px solid rgba(233, 238, 248, 0.14);
+  border-radius: 22px;
+  background: rgba(9, 15, 27, 0.66);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+  max-width: 460px;
+}
+@media (min-width: 1080px) {
+  .hero-chat {
+    display: block;
+  }
+}
+.hc-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(233, 238, 248, 0.1);
+}
+.hc-ava {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-weight: 800;
+  color: #0b1220;
+  background: linear-gradient(150deg, var(--gold), #f0c987);
+}
+.hc-who {
+  flex: 1;
+  min-width: 0;
+}
+.hc-who b {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+.hc-who small {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.hc-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.hc-live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #58d18c;
+  box-shadow: 0 0 0 0 rgba(88, 209, 140, 0.6);
+  animation: hc-pulse 2.4s ease-out infinite;
+}
+@keyframes hc-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(88, 209, 140, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(88, 209, 140, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(88, 209, 140, 0);
+  }
+}
+.hc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+}
+.hc-msg {
+  max-width: 84%;
+  padding: 11px 15px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  border-radius: 16px;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: hc-pop 0.5s var(--spring) forwards;
+}
+.hc-in {
+  align-self: flex-start;
+  color: var(--ink);
+  background: rgba(233, 238, 248, 0.09);
+  border-bottom-left-radius: 6px;
+}
+.hc-out {
+  align-self: flex-end;
+  color: #0b1220;
+  background: linear-gradient(150deg, var(--gold), #f2cd93);
+  border-bottom-right-radius: 6px;
+  font-weight: 500;
+}
+@keyframes hc-pop {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hc-foot {
+  margin: 0;
+  padding: 0 20px 18px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* Вторая кнопка спорила с первой за внимание — теперь это ссылка. */
+.cta-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 0.25s;
+}
+.cta-play-ic {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(246, 183, 92, 0.5);
+  color: var(--gold);
+  transition: background-color 0.25s, border-color 0.25s, transform 0.25s var(--spring);
+}
+.cta-play-ic svg {
+  width: 17px;
+  height: 17px;
+}
+.cta-play:hover {
+  color: var(--gold);
+}
+.cta-play:hover .cta-play-ic {
+  background: rgba(246, 183, 92, 0.14);
+  border-color: var(--gold);
+  transform: scale(1.06);
+}
+
 .trust {
   display: flex;
   flex-wrap: wrap;
@@ -2235,6 +2426,45 @@ html:has(.night-root) {
   .scroll-cue {
     margin-top: 26px;
   }
+
+  /* Первый экран не помещался: заголовок в четыре строки, абзац в пять, две
+     кнопки по 90px — подсказка «листайте вниз» обрезалась краем. Экран должен
+     заканчиваться сразу после действия, оставляя намёк на продолжение. */
+  .hero-sub {
+    font-size: 1.02rem;
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+  .cta-play {
+    justify-content: center;
+    padding: 6px 4px;
+  }
+  /* Плашки в одну строку с прокруткой вместо трёх этажей. */
+  .trust {
+    margin-top: 20px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    /* край страницы, а не колонки: лента должна доезжать до самого края */
+    margin-inline: calc(var(--pad, 20px) * -1);
+    padding-inline: var(--pad, 20px);
+  }
+  .trust::-webkit-scrollbar {
+    display: none;
+  }
+  .tchip {
+    flex: none;
+    white-space: nowrap;
+  }
+  .scroll-cue {
+    margin-top: 22px;
+    font-size: 0.84rem;
+  }
+  /* Цены есть в меню — второй путеводитель на экране только спорил с первым. */
+  .hero-skip {
+    display: none;
+  }
 }
 @media (max-width: 430px) {
   .hero-clock {
@@ -2463,6 +2693,16 @@ html:has(.night-root) {
 }
 @media (prefers-reduced-motion: reduce) {
   .night-root.js .dm {
+    animation: none;
+  }
+  /* Реплики в герое проявляются с задержкой до 4.5с. Тому, кто просил меньше
+     движения, карточка иначе досталась бы пустой на несколько секунд. */
+  .hc-msg {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .hc-live i {
     animation: none;
   }
 }

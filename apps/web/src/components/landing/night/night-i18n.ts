@@ -37,6 +37,8 @@ export const I18N: Record<string, Record<string, string>> = {
     "Ташкент. Магазины закрылись час назад": "Toshkent. Doʻkonlar bir soat oldin yopildi",
     "Посмотреть, как отвечает": "Qanday javob berishini koʻrish",
     "Узбекский —": "Oʻzbek tili —",
+    "Запуск за": "Ishga tushirish —",
+    "15 минут": "15 daqiqa",
     "как родной": "ona tilidek",
     Оплата: "Toʻlov",
     "Отмена в любой момент": "Istalgan vaqtda bekor qilish",
@@ -213,6 +215,15 @@ export const I18N: Record<string, Record<string, string>> = {
     "Политика конфиденциальности": "Maxfiylik siyosati",
     "Условия использования": "Foydalanish shartlari",
     "Удаление данных": "Maʼlumotlarni oʻchirish",
+    "Пример разговора": "Suhbat namunasi",
+    "онлайн · отвечает за секунду": "onlayn · bir soniyada javob beradi",
+    "Здравствуйте! Да, по воскресеньям работаем с 10:00 до 18:00.":
+      "Assalomu alaykum! Ha, yakshanba kunlari 10:00 dan 18:00 gacha ishlaymiz.",
+    "А доставка по Ташкенту сколько?": "Toshkent boʻylab yetkazib berish qancha?",
+    "25 000 сум, 1–2 дня. От 500 000 сум — бесплатно.":
+      "25 000 soʻm, 1–2 kun. 500 000 soʻmdan boshlab — bepul.",
+    "Отвечает по загруженному прайсу, а не по скрипту":
+      "Skript boʻyicha emas, yuklangan narxlar roʻyxati boʻyicha javob beradi",
     "© 2026 Replyra · Все права защищены": "© 2026 Replyra · Barcha huquqlar himoyalangan",
     "Replyra · Ташкент ·": "Replyra · Toshkent ·",
     "Сделано в Ташкенте": "Toshkentda qilingan",
@@ -247,6 +258,8 @@ export const I18N: Record<string, Record<string, string>> = {
     "Ташкент. Магазины закрылись час назад": "Tashkent. The shops closed an hour ago",
     "Посмотреть, как отвечает": "See how it answers",
     "Узбекский —": "Uzbek —",
+    "Запуск за": "Live in",
+    "15 минут": "15 minutes",
     "как родной": "like a native",
     Оплата: "Payment",
     "Отмена в любой момент": "Cancel anytime",
@@ -420,6 +433,15 @@ export const I18N: Record<string, Record<string, string>> = {
     "Политика конфиденциальности": "Privacy policy",
     "Условия использования": "Terms of use",
     "Удаление данных": "Data deletion",
+    "Пример разговора": "Sample conversation",
+    "онлайн · отвечает за секунду": "online · answers in a second",
+    "Здравствуйте! Да, по воскресеньям работаем с 10:00 до 18:00.":
+      "Hello! Yes, we are open on Sundays from 10:00 to 18:00.",
+    "А доставка по Ташкенту сколько?": "How much is delivery in Tashkent?",
+    "25 000 сум, 1–2 дня. От 500 000 сум — бесплатно.":
+      "25,000 UZS, 1–2 days. Free on orders over 500,000 UZS.",
+    "Отвечает по загруженному прайсу, а не по скрипту":
+      "Answers from the uploaded price list, not from a script",
     "© 2026 Replyra · Все права защищены": "© 2026 Replyra · All rights reserved",
     "Replyra · Ташкент ·": "Replyra · Tashkent ·",
     "Сделано в Ташкенте": "Made in Tashkent",
