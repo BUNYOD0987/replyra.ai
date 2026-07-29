@@ -326,7 +326,10 @@
     "testMode": "test mode",
     "error": "Something went wrong. Please try again.",
     "emptyHint": "Start a conversation with your agent — type a message.",
-    "errorQuota": "Plan messages ran out — the agent will not answer. Change the plan on the Billing page."
+    "errorQuota": "Plan messages ran out — the agent will not answer. Change the plan on the Billing page.",
+    "copy": "Copy answer",
+    "copied": "Copied",
+    "regenerate": "Answer again"
   },
   "knowledge": {
     "title": "Knowledge Base",

@@ -326,7 +326,10 @@
     "testMode": "test rejimi",
     "error": "Xatolik yuz berdi. Qayta urinib ko‘ring.",
     "emptyHint": "Agent bilan suhbatni boshlang — xabar yozing.",
-    "errorQuota": "Tarif bo'yicha xabarlar tugadi — agent javob bermayapti. «To'lovlar» sahifasida tarifni o'zgartiring."
+    "errorQuota": "Tarif bo'yicha xabarlar tugadi — agent javob bermayapti. «To'lovlar» sahifasida tarifni o'zgartiring.",
+    "copy": "Javobni nusxalash",
+    "copied": "Nusxalandi",
+    "regenerate": "Qayta javob berish"
   },
   "knowledge": {
     "title": "Bilimlar bazasi",
