@@ -82,6 +82,18 @@ export default async function LocaleLayout({ children, params }: Props) {
     // навигации, внутристраничные якоря остаются плавными.
     <html lang={locale} suppressHydrationWarning data-scroll-behavior="smooth">
       <body className={landing.variable}>
+        {/* Тема применяется ДО первой отрисовки, иначе тёмная тема мигает
+            белым кадром. Скрипт живёт здесь, а не в ThemeProvider: на
+            <script> внутри клиентского дерева React 19 сыплет в консоль
+            «Encountered a script tag while rendering React component».
+            Логика и ключ replyra-theme зеркалят ThemeProvider. */}
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: статичная строка без пользовательского ввода
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{var t=localStorage.getItem("replyra-theme");var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.remove("light","dark");r.classList.add(d?"dark":"light");r.style.colorScheme=d?"dark":"light"}catch(e){}',
+          }}
+        />
         <ServiceWorker />
         <ThemeProvider>
           {/* timeZone и здесь тоже: серверная часть берёт её из i18n/request.ts,
