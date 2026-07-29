@@ -1,3 +1,4 @@
+import DeleteAccountCard from "@/components/app/DeleteAccountCard"
 import PageHeader from "@/components/app/PageHeader"
 import ProfileForm from "@/components/app/ProfileForm"
 import SupportCard from "@/components/app/SupportCard"
@@ -55,6 +56,10 @@ export default async function SettingsPage({
         </section>
 
         <SupportCard />
+
+        {/* Последней секцией и в красной рамке: удаление необратимо, ему не
+            место между профилем и поддержкой. */}
+        <DeleteAccountCard email={user?.email ?? ""} />
       </div>
     </div>
   )

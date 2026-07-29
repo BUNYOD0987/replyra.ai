@@ -31,15 +31,31 @@ export function verifyMetaSignature(rawBody: string, signature: string): boolean
   return timingSafeEqual(a, b)
 }
 
+/**
+ * Идентификатор конфигурации «Входа через Facebook для компаний». Meta перевела
+ * бизнес-сценарии (Instagram DM, WhatsApp) на этот вход: права там заданы в
+ * самой конфигурации, а не в параметре `scope`, и приложение с настроенным
+ * бизнес-входом на классический запрос отвечает отказом. Один и тот же
+ * идентификатор годится обоим каналам — конфигурация покрывает оба набора прав.
+ * Пусто = классический флоу (так работает до перевода приложения на бизнес-вход).
+ */
+export const META_LOGIN_CONFIG_ID = process.env.META_LOGIN_CONFIG_ID ?? ""
+
 /** Build the Facebook OAuth authorize URL. `scopes` differ per channel. */
 export function buildMetaOAuthUrl(scopes: string, redirectUrl: string, state: string): string {
   const params = new URLSearchParams({
     client_id: META_APP_ID,
     redirect_uri: redirectUrl,
     response_type: "code",
-    scope: scopes,
     state,
   })
+  if (META_LOGIN_CONFIG_ID) {
+    // Права берутся из конфигурации; `scope` рядом с config_id Meta игнорирует,
+    // а с ним запрос ещё и отвергается как противоречивый.
+    params.set("config_id", META_LOGIN_CONFIG_ID)
+  } else {
+    params.set("scope", scopes)
+  }
   return `https://www.facebook.com/v21.0/dialog/oauth?${params}`
 }
 
