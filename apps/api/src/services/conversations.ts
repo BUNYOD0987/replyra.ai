@@ -17,6 +17,7 @@ export type ConversationListItem = {
   channel: string
   agentName: string
   status: string
+  startedAt: string
   lastMessageAt: string
   lastMessage: string
   lastRole: string | null
@@ -47,6 +48,7 @@ export async function listConversations(
       channel: schema.conversations.channel,
       agentName: schema.agents.name,
       status: schema.conversations.status,
+      startedAt: schema.conversations.startedAt,
       lastMessageAt: schema.conversations.lastMessageAt,
     })
     .from(schema.conversations)
@@ -86,6 +88,7 @@ export async function listConversations(
     const last = lastBy.get(r.id)
     return {
       ...r,
+      startedAt: r.startedAt.toISOString(),
       lastMessageAt: r.lastMessageAt.toISOString(),
       lastMessage: last ? textFromParts(last.parts_json) : "",
       lastRole: last?.role ?? null,
@@ -134,6 +137,7 @@ export async function getConversation(
       channel: schema.conversations.channel,
       agentName: schema.agents.name,
       status: schema.conversations.status,
+      startedAt: schema.conversations.startedAt,
       lastMessageAt: schema.conversations.lastMessageAt,
     })
     .from(schema.conversations)
@@ -170,6 +174,7 @@ export async function getConversation(
   return {
     conversation: {
       ...conv,
+      startedAt: conv.startedAt.toISOString(),
       lastMessageAt: conv.lastMessageAt.toISOString(),
       lastMessage: messages.at(-1)?.text ?? "",
       lastRole: messages.at(-1)?.role ?? null,

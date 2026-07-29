@@ -456,7 +456,18 @@
     "amoConnectedTitle": "amoCRM ulangan",
     "amoConnectedDesc": "Chatdagi har bir yangi mijoz avtomatik bitimga aylanadi. Voronka va bosqichlar sizning amoCRM'ingizda — ularni o'sha yerda ko'ring.",
     "amoOpen": "amoCRM'da voronkani ochish",
-    "unreachable": "Bitrix24 hozir mavjud emas — voronka to'liq bo'lmasligi mumkin. Lidlar yaratilishda davom etadi va portal javob berganda shu yerda paydo bo'ladi."
+    "unreachable": "Bitrix24 hozir mavjud emas — voronka to'liq bo'lmasligi mumkin. Lidlar yaratilishda davom etadi va portal javob berganda shu yerda paydo bo'ladi.",
+    "export": {
+      "button": "CSV yuklab olish",
+      "error": "Yuklab bo‘lmadi — yana urinib ko‘ring",
+      "colDate": "Sana",
+      "colChannel": "Kanal",
+      "colName": "Mijoz ismi",
+      "colAgent": "Agent",
+      "colStatus": "Holat",
+      "colMessages": "Xabarlar",
+      "colLastMessage": "Oxirgi xabar"
+    }
   },
   "integrationsB": {
     "title": "Integratsiyalar",
