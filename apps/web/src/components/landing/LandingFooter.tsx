@@ -24,6 +24,9 @@ const COLS = [
     items: [
       { key: "privacy", href: "/privacy" },
       { key: "terms", href: "/terms" },
+      // Ссылка нужна на видном месте не только людям: проверяющий Meta ищет
+      // инструкцию по удалению данных именно в подвале сайта.
+      { key: "dataDeletion", href: "/data-deletion" },
     ],
   },
 ] as const

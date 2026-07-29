@@ -618,7 +618,8 @@
     "contacts": "Aloqa",
     "blog": "Blog",
     "privacy": "Maxfiylik siyosati",
-    "terms": "Foydalanish shartlari"
+    "terms": "Foydalanish shartlari",
+    "dataDeletion": "Maʼlumotlarni oʻchirish"
   },
   "about": {
     "metaDescription": "Nega biz o'zbek tili birinchi darajali bo'lgan AI agentlarni yaratamiz: Replyra missiyasi, qadriyatlari va raqamlari.",
@@ -663,7 +664,9 @@
     "termsTitle": "Foydalanish shartlari",
     "termsDescription": "Obuna shartlari, Click va Payme orqali to'lov, ruxsat etilgan foydalanish va javobgarlik.",
     "updated": "Yangilangan",
-    "draft": "Qoralama. Chop etishdan oldin yurist tekshiruvi talab qilinadi."
+    "draft": "Qoralama. Chop etishdan oldin yurist tekshiruvi talab qilinadi.",
+    "deletionTitle": "Maʼlumotlarni oʻchirish",
+    "deletionDescription": "Replyra.AI qanday maʼlumotlarni saqlaydi va ularni qanday oʻchirish mumkin — oʻzingiz yoki soʻrov orqali."
   },
   "callsB": {
     "title": "Ovozli qo'ng'iroqlar",

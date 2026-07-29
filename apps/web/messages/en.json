@@ -618,7 +618,8 @@
     "contacts": "Contacts",
     "blog": "Blog",
     "privacy": "Privacy Policy",
-    "terms": "Terms of Service"
+    "terms": "Terms of Service",
+    "dataDeletion": "Data deletion"
   },
   "about": {
     "metaDescription": "Why we build AI agents that treat Uzbek as a first-class language: Replyra's mission, values and numbers.",
@@ -663,7 +664,9 @@
     "termsTitle": "Terms of Service",
     "termsDescription": "Subscription terms, Click and Payme payments, acceptable use and liability.",
     "updated": "Updated",
-    "draft": "Draft. Requires legal review before publication."
+    "draft": "Draft. Requires legal review before publication.",
+    "deletionTitle": "Data deletion",
+    "deletionDescription": "What data Replyra.AI stores and how to delete it — yourself or on request."
   },
   "callsB": {
     "title": "Voice Calls",

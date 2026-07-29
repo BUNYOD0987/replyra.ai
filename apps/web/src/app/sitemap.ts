@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/blog",
     "/privacy",
     "/terms",
+    "/data-deletion",
   ].map((p) => ({ path: p, lastModified: now }))
 
   // Статьи собираем ДЛЯ КАЖДОЙ локали отдельно: набор может отличаться, когда
