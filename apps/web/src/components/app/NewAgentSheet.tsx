@@ -9,6 +9,7 @@ import { useState } from "react"
 
 export default function NewAgentSheet({ label }: { label: string }) {
   const t = useTranslations("agents")
+  const tc = useTranslations("common")
   const router = useRouter()
   const [open, setOpen] = useState(false)
 
@@ -18,7 +19,11 @@ export default function NewAgentSheet({ label }: { label: string }) {
         <Plus className="h-4 w-4" />
         {label}
       </SheetTrigger>
-      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+      <SheetContent
+        side="right"
+        className="w-full overflow-y-auto sm:max-w-lg"
+        closeLabel={tc("close")}
+      >
         <SheetHeader>
           <SheetTitle>{t("newTitle")}</SheetTitle>
         </SheetHeader>

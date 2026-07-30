@@ -174,6 +174,7 @@ function FlowEditorInner({
   initialEnabled: boolean
 }) {
   const t = useTranslations("workflowB")
+  const tc = useTranslations("common")
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle")
@@ -431,7 +432,11 @@ function FlowEditorInner({
           if (!open) setEditNodeId(null)
         }}
       >
-        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+        <SheetContent
+          side="right"
+          className="w-full overflow-y-auto sm:max-w-md"
+          closeLabel={tc("close")}
+        >
           {editNode && (
             <>
               <SheetHeader>

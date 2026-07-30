@@ -15,6 +15,7 @@ export default async function PlaygroundPage({
   const { locale, id } = await params
   setRequestLocale(locale)
   const t = await getTranslations("promptStudio")
+  const ta = await getTranslations("agents")
 
   const user = await getUser()
   if (!user) redirect(`/${locale}/login`)
@@ -30,7 +31,7 @@ export default async function PlaygroundPage({
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        Agents
+        {ta("title")}
       </Link>
 
       <PageHeader title={t("title")} subtitle={`${agent.name} — ${t("test")}`} />

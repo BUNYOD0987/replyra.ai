@@ -22,6 +22,10 @@ import { useState } from "react"
 export default function AgentCard({ agent }: { agent: Agent }) {
   const t = useTranslations("agents")
   const tc = useTranslations("common")
+  // Кнопка карточки и заголовок страницы, куда она ведёт, должны называться
+  // одинаково: раньше здесь было зашитое «Playground», а страница звалась
+  // «Prompt Studio» — два имени одного экрана, оба мимо словаря локалей.
+  const tp = useTranslations("promptStudio")
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -95,12 +99,12 @@ export default function AgentCard({ agent }: { agent: Agent }) {
           className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent/50 border border-border px-3 py-2 text-xs text-foreground transition-all duration-300 hover:bg-accent hover:border-primary/20"
         >
           <MessageSquare className="h-3.5 w-3.5" />
-          Playground
+          {tp("title")}
         </Link>
         <Link
           href={`/app/agents/${agent.id}/edit`}
           className="inline-flex items-center justify-center rounded-lg border border-border px-2.5 py-2 text-muted-foreground transition-all duration-300 hover:text-foreground hover:border-primary/20"
-          title={t("title")}
+          title={tc("edit")}
         >
           <Pencil className="h-3.5 w-3.5" />
         </Link>
@@ -125,7 +129,7 @@ export default function AgentCard({ agent }: { agent: Agent }) {
       </div>
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent className="max-w-sm">
+        <DialogContent className="max-w-sm" closeLabel={tc("close")}>
           <DialogHeader>
             <DialogTitle>{t("confirmDelete")}</DialogTitle>
             <DialogDescription>{t("confirmDeleteDesc", { name: agent.name })}</DialogDescription>

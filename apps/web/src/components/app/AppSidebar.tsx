@@ -110,7 +110,12 @@ export default function AppSidebar({
   }
 
   return (
-    <Sidebar collapsible="icon" variant="inset">
+    <Sidebar
+      collapsible="icon"
+      variant="inset"
+      srTitle={t("menuTitle")}
+      srDescription={t("menuDescription")}
+    >
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>

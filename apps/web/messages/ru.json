@@ -109,6 +109,7 @@
   "common": {
     "save": "Сохранить",
     "cancel": "Отмена",
+    "close": "Закрыть",
     "create": "Создать",
     "delete": "Удалить",
     "edit": "Изменить",
@@ -168,6 +169,8 @@
     "billing": "Оплаты",
     "settings": "Настройки",
     "workspace": "Рабочее пространство",
+    "menuTitle": "Меню",
+    "menuDescription": "Боковое меню кабинета",
     "groupMain": "Основное",
     "groupProduct": "Продукт",
     "groupAccount": "Аккаунт",
@@ -189,7 +192,10 @@
     "theme": "Тема",
     "light": "Светлая",
     "dark": "Тёмная",
-    "system": "Системная"
+    "system": "Системная",
+    "toggleSidebar": "Свернуть меню",
+    "switchToLight": "Переключить на светлую тему",
+    "switchToDark": "Переключить на тёмную тему"
   },
   "dashboard": {
     "title": "Панель управления",
@@ -316,7 +322,7 @@
     "deleteAnyway": "Всё равно удалить"
   },
   "promptStudio": {
-    "title": "Prompt Studio",
+    "title": "Playground",
     "subtitle": "Точно настройте характер агента",
     "preview": "Живой просмотр",
     "test": "Тест",
@@ -463,6 +469,8 @@
     "export": {
       "button": "Скачать CSV",
       "error": "Не удалось выгрузить — попробуйте ещё раз",
+      "empty": "Пока нечего выгружать — диалогов ещё нет",
+      "capped": "В файл попали последние {n} диалогов",
       "colDate": "Дата",
       "colChannel": "Канал",
       "colName": "Имя клиента",
@@ -513,7 +521,7 @@
     "statusSubtitle": "Что работает сегодня, а что ещё нет — без прикрас.",
     "status": {
       "live": "Работает",
-      "review": "На проверке в Meta",
+      "review": "Ждём доступ от Meta",
       "wip": "В разработке"
     },
     "comingSoon": {

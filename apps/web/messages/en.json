@@ -109,6 +109,7 @@
   "common": {
     "save": "Save",
     "cancel": "Cancel",
+    "close": "Close",
     "create": "Create",
     "delete": "Delete",
     "edit": "Edit",
@@ -168,6 +169,8 @@
     "billing": "Billing",
     "settings": "Settings",
     "workspace": "Workspace",
+    "menuTitle": "Menu",
+    "menuDescription": "The app's side menu",
     "groupMain": "Main",
     "groupProduct": "Product",
     "groupAccount": "Account",
@@ -189,7 +192,10 @@
     "theme": "Theme",
     "light": "Light",
     "dark": "Dark",
-    "system": "System"
+    "system": "System",
+    "toggleSidebar": "Toggle sidebar",
+    "switchToLight": "Switch to light theme",
+    "switchToDark": "Switch to dark theme"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -316,7 +322,7 @@
     "deleteAnyway": "Delete anyway"
   },
   "promptStudio": {
-    "title": "Prompt Studio",
+    "title": "Playground",
     "subtitle": "Fine-tune the agent's character",
     "preview": "Live preview",
     "test": "Test",
@@ -463,6 +469,8 @@
     "export": {
       "button": "Download CSV",
       "error": "Export failed — please try again",
+      "empty": "Nothing to export yet — no conversations",
+      "capped": "The file holds the latest {n} conversations",
       "colDate": "Date",
       "colChannel": "Channel",
       "colName": "Customer name",
@@ -513,7 +521,7 @@
     "statusSubtitle": "What works today and what doesn't — no dressing up.",
     "status": {
       "live": "Live",
-      "review": "Under Meta review",
+      "review": "Waiting on Meta access",
       "wip": "In development"
     },
     "comingSoon": {
