@@ -12,3 +12,15 @@ export function clampLimit(raw: string | undefined, fallback: number, max: numbe
   if (!Number.isFinite(n)) return fallback
   return Math.min(Math.max(n, 1), max)
 }
+
+/**
+ * Тот же разбор для `?offset=`, но ноль здесь законен — это первая страница.
+ * Верхняя граница защищает от `offset=1e18`: postgres такой bigint принимает,
+ * но сканирование до него — это запрос, который не вернётся.
+ */
+export function clampOffset(raw: string | undefined, max = 100_000): number {
+  if (raw === undefined || raw.trim() === "") return 0
+  const n = Math.floor(Number(raw))
+  if (!Number.isFinite(n)) return 0
+  return Math.min(Math.max(n, 0), max)
+}

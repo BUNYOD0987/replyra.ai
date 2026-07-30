@@ -17,24 +17,71 @@ function csvField(v: string): string {
   return `"${v.replace(/"/g, '""')}"`
 }
 
+/**
+ * Одна страница API — 200 диалогов (жёсткий потолок роута). Файл обязан
+ * содержать всё, поэтому страницы листаются до конца; PAGE_CAP — предохранитель
+ * от бесконечного цикла, а не тихая обрезка: когда он срабатывает, кнопка
+ * говорит владельцу, сколько строк попало в файл.
+ */
+const PAGE_SIZE = 200
+const PAGE_CAP = 25
+
+/** Одна страница инбокса; null — запрос не удался. */
+async function fetchPage(offset: number) {
+  const { data, error } = await api.conversations.get({
+    query: { limit: String(PAGE_SIZE), offset: String(offset) },
+  })
+  if (error || !data) return null
+  return data
+}
+
+type Lead = NonNullable<Awaited<ReturnType<typeof fetchPage>>>[number]
+
 export default function LeadsExportButton() {
   const t = useTranslations("crmB.export")
   const td = useTranslations("dashboard")
   const locale = useLocale()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
+  const [empty, setEmpty] = useState(false)
+  const [capped, setCapped] = useState(0)
 
   async function download() {
     setError(false)
+    setEmpty(false)
+    setCapped(0)
     setLoading(true)
     try {
-      const { data, error: reqError } = await api.conversations.get({
-        query: { limit: "200" },
-      })
-      if (reqError || !data) {
-        setError(true)
+      const data: Lead[] = []
+      const seen = new Set<string>()
+      let truncated = false
+      for (let page = 0; ; page++) {
+        if (page === PAGE_CAP) {
+          truncated = true
+          break
+        }
+        const chunk = await fetchPage(page * PAGE_SIZE)
+        if (chunk === null) {
+          setError(true)
+          return
+        }
+        // Отбор по id, а не слепое склеивание страниц. Если API не понимает
+        // offset (например, кабинет уже выкачен, а сервер ещё нет), вторая
+        // страница вернёт ту же первую — без этой проверки в файл уехали бы
+        // тысячи дублей вместо честного «это всё».
+        const fresh = chunk.filter((c) => !seen.has(c.id))
+        for (const c of fresh) seen.add(c.id)
+        data.push(...fresh)
+        if (chunk.length < PAGE_SIZE || fresh.length === 0) break
+      }
+
+      // Пустой файл с одними заголовками выглядит как поломка: раньше кнопка
+      // молча скачивала именно его, когда диалогов ещё не было.
+      if (data.length === 0) {
+        setEmpty(true)
         return
       }
+      if (truncated) setCapped(data.length)
 
       const channelLabels: Record<string, string> = {
         web: td("channels.web"),
@@ -105,6 +152,10 @@ export default function LeadsExportButton() {
         {t("button")}
       </button>
       {error && <p className="text-[11px] text-destructive">{t("error")}</p>}
+      {empty && <p className="text-[11px] text-muted-foreground">{t("empty")}</p>}
+      {capped > 0 && (
+        <p className="text-[11px] text-muted-foreground">{t("capped", { n: capped })}</p>
+      )}
     </div>
   )
 }

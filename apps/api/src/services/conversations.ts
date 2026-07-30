@@ -40,6 +40,7 @@ function textFromParts(partsJson: string): string {
 export async function listConversations(
   workspaceId: string,
   limit = 50,
+  offset = 0,
 ): Promise<ConversationListItem[]> {
   const rows = await db
     .select({
@@ -56,6 +57,7 @@ export async function listConversations(
     .where(eq(schema.conversations.workspaceId, workspaceId))
     .orderBy(desc(schema.conversations.lastMessageAt))
     .limit(limit)
+    .offset(offset)
 
   if (rows.length === 0) return []
 
