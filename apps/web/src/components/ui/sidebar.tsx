@@ -151,11 +151,16 @@ function Sidebar({
   collapsible = "offcanvas",
   className,
   children,
+  srTitle = "Sidebar",
+  srDescription = "Displays the mobile sidebar.",
   ...props
 }: React.ComponentProps<"div"> & {
   side?: "left" | "right"
   variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
+  /** Невидимые заголовок и описание мобильного меню — их читает скринридер. */
+  srTitle?: string
+  srDescription?: string
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
 
@@ -190,8 +195,8 @@ function Sidebar({
           side={side}
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+            <SheetTitle>{srTitle}</SheetTitle>
+            <SheetDescription>{srDescription}</SheetDescription>
           </SheetHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
         </SheetContent>
@@ -247,7 +252,18 @@ function Sidebar({
   )
 }
 
-function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<typeof Button>) {
+/**
+ * `srLabel` — подпись для скринридера. Примитив остаётся без зависимости от
+ * next-intl (его переносят из shadcn как есть), но приложение обязано передать
+ * переведённую строку: у кнопки нет видимого текста, и «Toggle Sidebar»
+ * зачитывалось по-английски в русском и узбекском кабинете.
+ */
+function SidebarTrigger({
+  className,
+  onClick,
+  srLabel = "Toggle Sidebar",
+  ...props
+}: React.ComponentProps<typeof Button> & { srLabel?: string }) {
   const { toggleSidebar } = useSidebar()
 
   return (
@@ -264,7 +280,7 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
       {...props}
     >
       <PanelLeftIcon />
-      <span className="sr-only">Toggle Sidebar</span>
+      <span className="sr-only">{srLabel}</span>
     </Button>
   )
 }

@@ -31,8 +31,13 @@ import { getTranslations, setRequestLocale } from "next-intl/server"
  *
  * Statuses are now the truth:
  *   live    — implemented and reachable today
- *   review  — implemented, blocked on Meta App Review (not on us)
+ *   review  — implemented, blocked on Meta granting access (not on us)
  *   wip     — not built yet
+ *
+ * The `review` label deliberately says "waiting on Meta access", not "under
+ * Meta review": the app has not been submitted yet (App Review is gated on
+ * Business Verification, which is gated on owning the domain). Claiming a
+ * review is in progress would be a promise we cannot back.
  */
 const CHANNELS = [
   { key: "telegram", Icon: Send, status: "live" },

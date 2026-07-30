@@ -43,6 +43,7 @@ export default function UserDetailDialog({
   onClose: () => void
 }) {
   const t = useTranslations("adminB")
+  const tc = useTranslations("common")
   const [data, setData] = useState<WorkspaceDetail | null>(null)
   const [loading, setLoading] = useState(false)
 
@@ -88,7 +89,7 @@ export default function UserDetailDialog({
         if (!o) onClose()
       }}
     >
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg" closeLabel={tc("close")}>
         <DialogHeader>
           <DialogTitle>{data?.workspace.ownerName ?? data?.workspace.name ?? "…"}</DialogTitle>
           <DialogDescription>{data?.workspace.ownerEmail ?? ""}</DialogDescription>
