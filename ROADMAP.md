@@ -5,6 +5,9 @@
 **Последнее обновление:** 2026-07-14
 **Дедлайн демо:** четверг, 2026-07-17
 
+> ⚠️ Документ исторический: планы и чек-листы ниже писались до запуска инфраструктуры.
+> **Актуальное состояние проекта — в [STATUS.md](STATUS.md)**, свежие планы — в `docs/plans/`.
+
 ---
 
 ## ✅ ЧТО УЖЕ СДЕЛАНО (бэкенд — продакшн уровня)
@@ -24,7 +27,7 @@
 | Workflow builder | ✅ Готово | ReactFlow canvas, 10 типов нод |
 | Лендинг | ✅ Готово | 13 секций, 3 языка, премиум UI |
 | i18n | ✅ Готово | UZ / RU / EN, 0 пропусков |
-| Деплой | ✅ Работает | Vercel + Render + Neon + Upstash |
+| Деплой | ✅ Работает | Vercel (web) + Hetzner: API, воркер, Postgres, Redis, Caddy в docker-compose |
 
 ---
 
@@ -219,11 +222,11 @@
 ```
 Frontend:  Next.js 16 + React 19 + Tailwind v4 + shadcn/ui
 Backend:   Elysia + better-auth + Eden Treaty
-AI:        Vercel AI Gateway (Gemini 2.5 Flash) + AI SDK v7
+AI:        Vercel AI Gateway (Gemini 3.x по тарифу) + AI SDK v7
 Voice:     Vapi.ai (+ Aisha AI для узбекского)
-БД:        PostgreSQL 17 + Neon + pgvector + Drizzle ORM
-Очереди:   BullMQ + Upstash Redis
-Хостинг:   Vercel (web) + Render (API/queue) + Neon (DB)
+БД:        PostgreSQL 17 + pgvector + Drizzle ORM (свой контейнер рядом с API)
+Очереди:   BullMQ + Redis (свой контейнер, AOF)
+Хостинг:   Vercel (web) + Hetzner (API, воркер, БД, Redis)
 Языки:     Uzbek / Russian / English
 ```
 
