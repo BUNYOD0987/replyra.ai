@@ -1,5 +1,5 @@
 import { Elysia, t } from "elysia"
-import { clampLimit } from "../../lib/query"
+import { clampLimit, clampOffset } from "../../lib/query"
 import { getConversation, listConversations } from "../../services/conversations"
 import { OperatorError, pauseAgent, resumeAgent, sendOperatorReply } from "../../services/operator"
 import { requireUserWorkspace } from "../../services/workspace"
@@ -18,9 +18,15 @@ export const conversationsModule = new Elysia({ prefix: "/conversations", tags: 
     "/",
     async ({ user, query }) => {
       const ws = await requireUserWorkspace(user.id)
-      return listConversations(ws.id, clampLimit(query.limit, 50, 200))
+      // offset нужен выгрузке лидов в CSV: страница инбокса берёт первые 200,
+      // а файл обязан содержать ВСЕ диалоги — иначе экспорт молча обрезает
+      // историю на двухсотом и владелец об этом не узнает.
+      return listConversations(ws.id, clampLimit(query.limit, 50, 200), clampOffset(query.offset))
     },
-    { auth: true, query: t.Object({ limit: t.Optional(t.String()) }) },
+    {
+      auth: true,
+      query: t.Object({ limit: t.Optional(t.String()), offset: t.Optional(t.String()) }),
+    },
   )
   .get(
     "/:id",
