@@ -1,5 +1,6 @@
 "use client"
 
+import { Skeleton } from "@/components/ui/skeleton"
 import { api } from "@/lib/api"
 import { Loader2, MessageSquare } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
@@ -33,6 +34,11 @@ const CHANNEL_LABEL: Record<string, string> = {
   whatsapp: "WhatsApp",
 }
 
+/** Клавиши перехода по списку. j/k — привычка из почтовых клиентов; список и
+ *  поле ответа стоят в разных колонках, так что с набором текста не спорят. */
+const NEXT_KEYS = new Set(["ArrowDown", "j"])
+const PREV_KEYS = new Set(["ArrowUp", "k"])
+
 /**
  * `now` comes from the server render rather than `new Date()` here: relative
  * times computed independently on both sides land a minute apart often enough
@@ -52,6 +58,7 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
   const [sending, setSending] = useState(false)
   const threadRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const rowRefs = useRef<(HTMLButtonElement | null)[]>([])
 
   // Переписка растёт вниз, а лента теперь скроллится внутри себя: без этого
   // открытый диалог показывал самое СТАРОЕ сообщение, и последнее — то самое,
@@ -87,6 +94,23 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
     } finally {
       setLoading(false)
     }
+  }
+
+  /** Стрелки и j/k водят фокус по строкам, Enter открывает нативно (это
+   *  кнопки), Esc закрывает переписку. Без этого «keyboard-first» оставался
+   *  видимой рамкой фокуса, но не навигацией. */
+  function onListKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (e.key === "Escape") {
+      setOpenId(null)
+      return
+    }
+    const forward = NEXT_KEYS.has(e.key)
+    if (!forward && !PREV_KEYS.has(e.key)) return
+    e.preventDefault()
+    const current = rowRefs.current.findIndex((el) => el === document.activeElement)
+    const step = forward ? 1 : -1
+    const next = current === -1 ? 0 : (current + step + items.length) % items.length
+    rowRefs.current[next]?.focus()
   }
 
   async function sendReply(e: React.FormEvent) {
@@ -130,6 +154,14 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
 
   const channelLabel = (channel: string) => CHANNEL_LABEL[channel] ?? t(`channel_${channel}`)
 
+  // Пустая правая панель занимает половину экрана — значит, обязана что-то
+  // сообщать. «Последнее слово за клиентом» и есть очередь на ответ.
+  const waiting = items.filter((c) => c.lastRole === "user")
+  const oldestWaiting = waiting.reduce<Item | null>(
+    (acc, c) => (!acc || new Date(c.lastMessageAt) < new Date(acc.lastMessageAt) ? c : acc),
+    null,
+  )
+
   return (
     // Высота вьюпорта, а не высота содержимого: раньше переписка занимала
     // ~600px при экране в 900 и нижняя треть страницы оставалась серой, а поле
@@ -138,7 +170,10 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
     <div className="grid gap-4 lg:h-[calc(100dvh-13rem)] lg:min-h-[26rem] lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
       {/* max-h, а не h: короткий список не должен растягиваться в высокую
           пустую карточку, длинный — скроллится внутри себя. */}
-      <div className="overflow-hidden rounded-2xl border bg-card shadow-xs lg:max-h-full lg:self-start lg:overflow-y-auto">
+      <div
+        onKeyDown={onListKeyDown}
+        className="overflow-hidden rounded-2xl border bg-card shadow-xs lg:max-h-full lg:self-start lg:overflow-y-auto"
+      >
         {items.map((c, i) => {
           const isOpen = c.id === openId
           const isHandoff = (statuses[c.id] ?? c.status) === "handoff"
@@ -146,6 +181,9 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
             <button
               key={c.id}
               type="button"
+              ref={(el) => {
+                rowRefs.current[i] = el
+              }}
               onClick={() => open(c.id)}
               aria-current={isOpen}
               // ~54px вместо ~100px: владелец живёт в этом списке весь день, и
@@ -197,12 +235,36 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
 
       <div
         ref={threadRef}
-        className="flex min-h-[20rem] flex-col overflow-hidden rounded-2xl border bg-card shadow-xs scroll-mt-4 lg:h-full"
+        // На телефоне высота тоже ограничена: без неё поле ответа уезжало за
+        // нижнюю кромку длинной переписки. 70dvh, а не полный экран — тот
+        // прыгает вместе с адресной строкой мобильного браузера.
+        className="flex h-[70dvh] min-h-[20rem] flex-col overflow-hidden rounded-2xl border bg-card shadow-xs scroll-mt-4 lg:h-full"
       >
         {!active ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-5 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
             <MessageSquare className="h-6 w-6 text-muted-foreground" strokeWidth={1.5} />
-            <p className="text-sm text-muted-foreground">{t("openTranscript")}</p>
+            {waiting.length > 0 ? (
+              <>
+                <p className="text-sm font-medium text-foreground">
+                  {t("waiting", { count: waiting.length })}
+                </p>
+                {oldestWaiting && (
+                  <p className="text-xs text-muted-foreground">
+                    {t("waitingOldest", {
+                      name: oldestWaiting.contactName ?? t("unknownContact"),
+                      time: format.relativeTime(new Date(oldestWaiting.lastMessageAt), {
+                        now: nowDate,
+                        style: "short",
+                      }),
+                    })}
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="text-sm text-foreground">{t("allAnswered")}</p>
+            )}
+            <p className="mt-3 text-xs text-muted-foreground">{t("openTranscript")}</p>
+            <p className="text-[11px] text-muted-foreground/70">{t("keyboardHint")}</p>
           </div>
         ) : (
           <>
@@ -234,7 +296,24 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
             </div>
 
             <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
-              {loading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+              {/* Каркас, а не спиннер: он показывает, ЧТО грузится, и панель не
+                  прыгает от пустоты сразу к тексту. */}
+              {loading && (
+                <output aria-busy="true" className="block space-y-3">
+                  <span className="flex flex-col items-start gap-1">
+                    <Skeleton className="h-2.5 w-24" />
+                    <Skeleton className="h-9 w-[60%] rounded-2xl" />
+                  </span>
+                  <span className="flex flex-col items-end gap-1">
+                    <Skeleton className="h-2.5 w-20" />
+                    <Skeleton className="h-14 w-[75%] rounded-2xl" />
+                  </span>
+                  <span className="flex flex-col items-start gap-1">
+                    <Skeleton className="h-2.5 w-24" />
+                    <Skeleton className="h-9 w-[50%] rounded-2xl" />
+                  </span>
+                </output>
+              )}
               {error && <p className="text-xs text-destructive">{error}</p>}
               {messages.map((m) => (
                 <div

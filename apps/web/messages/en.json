@@ -239,7 +239,10 @@
       "title": "Conversations",
       "d7": "7 days",
       "d30": "30 days",
-      "d90": "3 months"
+      "d90": "3 months",
+      "totalInRange": "{n} in {range}",
+      "emptyRange": "No conversations in {range}",
+      "emptyHint": "The line appears as soon as a customer writes."
     },
     "channels": {
       "title": "Channels",
@@ -1112,7 +1115,11 @@
     "channel_web": "In-app",
     "channel_widget": "Website",
     "noOutboundWarn": "You can't write into the site chat from here: the visitor only receives replies while their page is open. Taking over leaves them with nothing — better to let the bot answer.",
-    "noOutboundPh": "This channel does not accept messages from the panel"
+    "noOutboundPh": "This channel does not accept messages from the panel",
+    "waiting": "{count, plural, one {# conversation is waiting for a reply} other {# conversations are waiting for a reply}}",
+    "waitingOldest": "Longest without a reply — {name}, {time}",
+    "allAnswered": "Every customer has been answered",
+    "keyboardHint": "↑ ↓ to move, Enter to open, Esc to close"
   },
   "errorPage": {
     "title": "Something went wrong",
