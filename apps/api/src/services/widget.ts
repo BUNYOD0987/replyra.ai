@@ -68,10 +68,13 @@ export async function updateWidget(
   return row ?? null
 }
 
-export async function deleteWidget(workspaceId: string, id: string): Promise<void> {
-  await db
+/** @returns false, если виджета с таким id у этого воркспейса нет. */
+export async function deleteWidget(workspaceId: string, id: string): Promise<boolean> {
+  const rows = await db
     .delete(schema.widgets)
     .where(and(eq(schema.widgets.id, id), eq(schema.widgets.workspaceId, workspaceId)))
+    .returning({ id: schema.widgets.id })
+  return rows.length > 0
 }
 
 /** Resolve a widget by its public key. Read on EVERY message, deliberately:

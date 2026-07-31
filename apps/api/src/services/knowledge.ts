@@ -144,6 +144,22 @@ export async function listSources(workspaceId: string) {
     .orderBy(desc(schema.knowledgeSources.createdAt))
 }
 
+/** Принадлежит ли источник этому воркспейсу. Нужен роутам, чтобы отличать
+ *  «пусто, потому что не проиндексирован» от «пусто, потому что чужой». */
+export async function sourceBelongsTo(workspaceId: string, sourceId: string): Promise<boolean> {
+  const rows = await db
+    .select({ id: schema.knowledgeSources.id })
+    .from(schema.knowledgeSources)
+    .where(
+      and(
+        eq(schema.knowledgeSources.id, sourceId),
+        eq(schema.knowledgeSources.workspaceId, workspaceId),
+      ),
+    )
+    .limit(1)
+  return rows.length > 0
+}
+
 export async function getChunks(workspaceId: string, sourceId: string) {
   return db
     .select({
@@ -160,8 +176,10 @@ export async function getChunks(workspaceId: string, sourceId: string) {
     .orderBy(asc(schema.knowledgeChunks.chunkIndex))
 }
 
-export async function deleteSource(workspaceId: string, sourceId: string) {
-  await db
+/** @returns false, если такого источника у этого воркспейса нет — чтобы роут
+ *  ответил 404, а не сделал вид, что удаление прошло. */
+export async function deleteSource(workspaceId: string, sourceId: string): Promise<boolean> {
+  const rows = await db
     .delete(schema.knowledgeSources)
     .where(
       and(
@@ -169,7 +187,9 @@ export async function deleteSource(workspaceId: string, sourceId: string) {
         eq(schema.knowledgeSources.workspaceId, workspaceId),
       ),
     )
+    .returning({ id: schema.knowledgeSources.id })
   // knowledge_chunks cascade via FK.
+  return rows.length > 0
 }
 
 /** True if the workspace has at least one ready knowledge source. */
