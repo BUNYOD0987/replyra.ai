@@ -1,7 +1,7 @@
 import {
   NO_KNOWLEDGE_DIRECTIVE,
   buildKnowledgeContext,
-  defaultAgentSystemPrompt,
+  composeSystemPrompt,
   generateAgentReply,
 } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
@@ -259,14 +259,12 @@ export async function processWorkflow(job: Job): Promise<{ ok: true }> {
           const reply = await generateAgentReply(
             {
               model: await getWorkspaceModel(d.workspaceId),
-              systemPrompt:
-                prompt ||
-                agent.systemPrompt ||
-                defaultAgentSystemPrompt({
-                  name: agent.name,
-                  language: agent.language,
-                  customerMessage: customerText,
-                }),
+              systemPrompt: composeSystemPrompt({
+                ownPrompt: prompt || agent.systemPrompt,
+                name: agent.name,
+                language: agent.language,
+                customerMessage: customerText,
+              }),
               temperature: agent.temperature / 100,
               workspaceId: d.workspaceId,
               agentId: d.agentId,

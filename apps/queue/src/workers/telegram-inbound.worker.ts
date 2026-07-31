@@ -1,7 +1,7 @@
 import {
   NO_KNOWLEDGE_DIRECTIVE,
   buildKnowledgeContext,
-  defaultAgentSystemPrompt,
+  composeSystemPrompt,
   generateAgentReply,
 } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
@@ -217,13 +217,12 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   const reply = await generateAgentReply(
     {
       model,
-      systemPrompt:
-        agent.systemPrompt ??
-        defaultAgentSystemPrompt({
-          name: agent.name,
-          language: agent.language,
-          customerMessage: d.text,
-        }),
+      systemPrompt: composeSystemPrompt({
+        ownPrompt: agent.systemPrompt,
+        name: agent.name,
+        language: agent.language,
+        customerMessage: d.text,
+      }),
       temperature: agent.temperature / 100,
       workspaceId: d.workspaceId,
       agentId: d.agentId,

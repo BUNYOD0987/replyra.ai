@@ -54,6 +54,58 @@ const REPLY_DIRECTIVE: Record<"uz" | "ru" | "en", string> = {
   en: "REPLY IN ENGLISH ONLY NOW: the customer's last message is in English.",
 }
 
+/**
+ * Языковой блок: зеркалить язык клиента + жёсткая директива, вычисленная кодом.
+ *
+ * Вынесен отдельно, потому что нужен НЕ ТОЛЬКО дефолтному промпту. Все шесть
+ * каналов собирали системный промпт как `agent.systemPrompt ?? default(...)`,
+ * то есть собственный промпт владельца ЗАМЕНЯЛ дефолтный целиком — вместе с
+ * определением языка. А оно здесь не для красоты: язык считает код, потому что
+ * мягкой инструкции «отвечай на языке клиента» слабым моделям не хватает (см.
+ * комментарий к detectReplyLanguage — проверено на проде).
+ *
+ * Получалось, что многоязычность — главный клейм лендинга — держалась только
+ * у агентов БЕЗ своего промпта. Стоило владельцу нажать «Магазин» в форме
+ * создания, и агент оставался с одной лишь фразой «Отвечай на языке клиента»
+ * посреди русского текста, который сам же перетягивает ответ в русский.
+ *
+ * Теперь блок добавляется к любому промпту — своему, шаблонному, дефолтному.
+ */
+export function languageRules(args: {
+  language?: string | null
+  customerMessage?: string | null
+}): string {
+  const fallback = LANGUAGE_NAME[args.language ?? ""] ?? LANGUAGE_NAME.uz
+  const detected = args.customerMessage ? detectReplyLanguage(args.customerMessage) : null
+  return [
+    "MUHIM: har doim mijoz yozgan tilda javob bering (o‘zbekcha — lotin yozuvida). Mijoz tilni almashtirsa — siz ham almashing.",
+    `Til aniq bo‘lmasa, ${fallback} javob bering.`,
+    detected ? REPLY_DIRECTIVE[detected] : "",
+  ]
+    .filter(Boolean)
+    .join(" ")
+}
+
+/**
+ * Итоговый системный промпт для одного ответа.
+ *
+ * Единая точка сборки для всех каналов: собственный промпт владельца — это
+ * «кто ты и что делаешь», а языковые правила добавляются всегда и поверх.
+ * Раньше каждый канал склеивал это сам, и все шесть делали одинаковую ошибку.
+ */
+export function composeSystemPrompt(args: {
+  /** Промпт владельца (или ноды сценария). Пустой — берём дефолтный. */
+  ownPrompt?: string | null
+  name: string
+  language?: string | null
+  extraRules?: string
+  customerMessage?: string | null
+}): string {
+  const own = args.ownPrompt?.trim()
+  if (!own) return defaultAgentSystemPrompt(args)
+  return [own, args.extraRules ?? "", languageRules(args)].filter(Boolean).join("\n\n")
+}
+
 export function defaultAgentSystemPrompt(args: {
   name: string
   language?: string | null
@@ -62,16 +114,12 @@ export function defaultAgentSystemPrompt(args: {
   /** Последнее сообщение клиента — для детерминированной директивы языка. */
   customerMessage?: string | null
 }): string {
-  const fallback = LANGUAGE_NAME[args.language ?? ""] ?? LANGUAGE_NAME.uz
-  const detected = args.customerMessage ? detectReplyLanguage(args.customerMessage) : null
   return [
     `Siz "${args.name}" — O‘zbekistondagi biznes uchun mijozlarga xizmat ko‘rsatuvchi AI-yordamchisiz.`,
-    "MUHIM: har doim mijoz yozgan tilda javob bering (o‘zbekcha — lotin yozuvida). Mijoz tilni almashtirsa — siz ham almashing.",
-    `Til aniq bo‘lmasa, ${fallback} javob bering.`,
     "Samimiy, aniq va qisqa javob bering.",
     "Agar javobni bilmasangiz, buni tan oling va mijozni jonli operatorga ulanishni taklif qiling.",
     args.extraRules ?? "",
-    detected ? REPLY_DIRECTIVE[detected] : "",
+    languageRules(args),
   ]
     .filter(Boolean)
     .join(" ")

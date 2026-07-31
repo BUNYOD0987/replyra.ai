@@ -95,7 +95,9 @@ mock.module("@replyra/ai", () => ({
     return { text: "javob", usage: { inputTokens: 10, outputTokens: 5 } }
   },
   // База знаний в этих тестах не участвует — пре-ретрив не должен ходить в БД.
-  buildKnowledgeContext: async () => null,
+  // Возвращаем директиву, а не null: реальная функция теперь всегда отдаёт
+  // строку, и мок обязан повторять контракт, иначе тест зелёный на выдумке.
+  buildKnowledgeContext: async () => aiActual.NO_KNOWLEDGE_DIRECTIVE,
 }))
 
 const addCalls: Array<{ queue: string; name: string; data: unknown; opts: unknown }> = []
@@ -234,7 +236,14 @@ test("ai node: node prompt overrides, plan model, node-keyed usage + outbound", 
 
   await processWorkflow(makeJob("job-4"))
 
-  expect(aiCalls[0]?.systemPrompt).toBe("Sotuvchi bo'l")
+  // Промпт ноды главнее промпта агента («stored») — но НЕ отменяет языковые
+  // правила: раньше собственный промпт заменял системный целиком и уносил с
+  // собой определение языка, из-за чего агент со своим промптом переставал
+  // зеркалить язык клиента. Теперь ownPrompt идёт первым, правила — следом.
+  const wfPrompt = aiCalls[0]?.systemPrompt as string
+  expect(wfPrompt.startsWith("Sotuvchi bo'l")).toBe(true)
+  expect(wfPrompt).not.toContain("stored")
+  expect(wfPrompt).toContain("mijoz yozgan tilda javob bering")
   expect(aiCalls[0]?.model).toBe("test/model")
   expect(aiCalls[0]?.ragEnabled).toBe(true)
 
