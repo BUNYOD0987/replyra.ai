@@ -11,7 +11,7 @@ import {
 } from "@replyra/shared"
 import { Elysia, t } from "elysia"
 import { createCheckoutSession } from "../../services/billing"
-import { buildCheckoutUrl } from "../../services/checkout-url"
+import { buildCheckoutUrl, isProviderConfigured } from "../../services/checkout-url"
 import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
 
@@ -27,6 +27,14 @@ export const billingModule = new Elysia({ prefix: "/billing", tags: ["billing"] 
     voice: VOICE_PLANS,
     paid: PAID_PLANS,
     periods: BILLING_PERIODS,
+    // Какие способы оплаты реально готовы принять деньги. Кабинет прячет
+    // кнопки провайдеров, пока мерчант-ключей нет, и показывает вместо них
+    // ручную активацию. Флаг считается от окружения, поэтому вернуть оплату
+    // = положить ключи в .env.prod, править код не придётся.
+    payments: {
+      payme: isProviderConfigured("payme"),
+      click: isProviderConfigured("click"),
+    },
   }))
   // Authenticated: generate a checkout URL for a plan + provider
   .post(
