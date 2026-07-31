@@ -239,7 +239,10 @@
       "title": "Suhbatlar",
       "d7": "7 kun",
       "d30": "30 kun",
-      "d90": "3 oy"
+      "d90": "3 oy",
+      "totalInRange": "{range}: {n} ta",
+      "emptyRange": "{range} ichida suhbat boʻlmagan",
+      "emptyHint": "Mijoz yozishi bilan bu yerda chiziq paydo boʻladi."
     },
     "channels": {
       "title": "Kanallar",
@@ -1112,7 +1115,11 @@
     "channel_web": "Panelda",
     "channel_widget": "Sayt",
     "noOutboundWarn": "Saytdagi chatga paneldan yozib bo'lmaydi: tashrifchi javoblarni faqat sahifa ochiq turganda oladi. Suhbatni o'z zimmangizga olsangiz, u javobsiz qoladi — botni javob berishga qoldirgan ma'qul.",
-    "noOutboundPh": "Bu kanal paneldan xabar qabul qilmaydi"
+    "noOutboundPh": "Bu kanal paneldan xabar qabul qilmaydi",
+    "waiting": "{count, plural, one {# suhbat javob kutmoqda} other {# suhbat javob kutmoqda}}",
+    "waitingOldest": "Eng uzoq javobsiz — {name}, {time}",
+    "allAnswered": "Barcha mijozlar javob oldi",
+    "keyboardHint": "↑ ↓ — roʻyxat boʻylab, Enter — ochish, Esc — yopish"
   },
   "errorPage": {
     "title": "Nimadir noto'g'ri ketdi",
