@@ -2,6 +2,7 @@
 
 import { useRouter } from "@/i18n/routing"
 import { api } from "@/lib/api"
+import { TELEGRAM_URL } from "@/lib/contacts"
 // Import from the /plans subpath, NOT the barrel: the @replyra/shared index
 // re-exports net.ts (node:dns) which cannot be bundled into a client component.
 import { BILLING_PERIODS, type BillingPeriodMonths, periodDiscountPct } from "@replyra/shared/plans"
@@ -273,8 +274,13 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                   {t("currentPlan")}
                 </div>
               ) : byQuote ? (
+                /* «Свяжитесь с нами» для тарифа по запросу вело на mailto с
+                   адресом на незарегистрированном домене: письмо отбивалось, а
+                   владелец считал, что заявку отправил. Telegram-канал живой. */
                 <a
-                  href="mailto:hello@replyra.ai"
+                  href={TELEGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="mt-5 rounded-lg border border-primary/50 px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary/10 text-center"
                 >
                   {t("contactUs")}

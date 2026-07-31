@@ -1,5 +1,5 @@
 import { routing } from "@/i18n/routing"
-import { CONTACTS } from "@/lib/contacts"
+import { CONTACTS, TELEGRAM_URL } from "@/lib/contacts"
 import type { Metadata } from "next"
 
 // Домен replyra.ai пока не куплен: пока метаданные (OG-картинка, canonical,
@@ -85,12 +85,14 @@ export function orgJsonLd() {
     name: SITE_NAME,
     url: SITE_URL,
     logo: `${SITE_URL}/icon.svg`,
-    email: CONTACTS.email,
+    // Поля почты появляются, только если почта есть: schema.org с мёртвым
+    // адресом — это то, что Google покажет в выдаче и что подтянут агрегаторы.
+    ...(CONTACTS.email ? { email: CONTACTS.email } : {}),
     sameAs: [`https://t.me/${CONTACTS.telegram}`],
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer support",
-      email: CONTACTS.email,
+      ...(CONTACTS.email ? { email: CONTACTS.email } : { url: TELEGRAM_URL }),
     },
   }
 }

@@ -36,8 +36,7 @@ const BODY = `# Replyra.AI
 
 ## Contact
 
-- Email: ${CONTACTS.email}
-- Telegram: https://t.me/${CONTACTS.telegram}
+${CONTACTS.email ? `- Email: ${CONTACTS.email}\n` : ""}- Telegram: https://t.me/${CONTACTS.telegram}
 `
 
 export function GET() {
