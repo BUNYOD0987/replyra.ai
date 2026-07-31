@@ -68,3 +68,72 @@ describe("createLoginThrottle", () => {
     expect(t.retryAfter("z@b.uz", t0 + 61_000)).toBe(0)
   })
 })
+
+describe("нарастающая блокировка (аудит 31.07.2026)", () => {
+  // Раньше блокировка была фиксированной — 15 минут с первого раза. Это
+  // означало, что любой, кто знает почту владельца, десятью неверными
+  // попытками выключал человека из его собственного кабинета на четверть
+  // часа, и повторял это бесконечно. Проверено на живом API: после
+  // блокировки правильный пароль тоже получал 429.
+  const tenFails = (th: ReturnType<typeof createLoginThrottle>, at: number) => {
+    for (let i = 0; i < 10; i++) th.fail("owner@shop.uz", at)
+  }
+
+  test("первая блокировка короткая, следующие длиннее", () => {
+    const th = createLoginThrottle()
+    let now = 1_000_000
+
+    tenFails(th, now)
+    expect(th.retryAfter("owner@shop.uz", now)).toBe(30)
+
+    now += 31_000
+    tenFails(th, now)
+    expect(th.retryAfter("owner@shop.uz", now)).toBe(60)
+
+    now += 61_000
+    tenFails(th, now)
+    expect(th.retryAfter("owner@shop.uz", now)).toBe(120)
+  })
+
+  test("эскалация не растёт бесконечно — упирается в потолок", () => {
+    const th = createLoginThrottle()
+    let now = 1_000_000
+    for (let round = 0; round < 12; round++) {
+      tenFails(th, now)
+      now += th.retryAfter("owner@shop.uz", now) * 1000 + 1000
+    }
+    tenFails(th, now)
+    expect(th.retryAfter("owner@shop.uz", now)).toBe(900)
+  })
+
+  test("час тишины сбрасывает уровень: снова 30 секунд, а не 15 минут", () => {
+    const th = createLoginThrottle()
+    let now = 1_000_000
+    tenFails(th, now)
+    tenFails(th, now + 31_000)
+    expect(th.retryAfter("owner@shop.uz", now + 31_000)).toBe(60)
+
+    now += 61 * 60 * 1000
+    tenFails(th, now)
+    expect(th.retryAfter("owner@shop.uz", now)).toBe(30)
+  })
+
+  test("пауза короче часа уровень НЕ сбрасывает — иначе блокировку обходят ожиданием", () => {
+    const th = createLoginThrottle()
+    let now = 1_000_000
+    tenFails(th, now)
+    now += 10 * 60 * 1000 // ждём 10 минут, меньше часа
+    tenFails(th, now)
+    expect(th.retryAfter("owner@shop.uz", now)).toBe(60)
+  })
+
+  test("удачный вход снимает и счётчик, и эскалацию", () => {
+    const th = createLoginThrottle()
+    const now = 1_000_000
+    tenFails(th, now)
+    th.succeed("owner@shop.uz")
+    expect(th.retryAfter("owner@shop.uz", now)).toBe(0)
+    tenFails(th, now)
+    expect(th.retryAfter("owner@shop.uz", now)).toBe(30)
+  })
+})

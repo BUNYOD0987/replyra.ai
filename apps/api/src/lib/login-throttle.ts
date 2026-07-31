@@ -21,19 +21,40 @@
 const MAX_ATTEMPTS = 10
 /** За какое окно они считаются. */
 const WINDOW_MS = 15 * 60 * 1000
-/** Насколько запирается адрес после превышения. */
-const LOCK_MS = 15 * 60 * 1000
+/**
+ * Запирание НАРАСТАЮЩЕЕ, а не фиксированные 15 минут.
+ *
+ * Обратная сторона привязки к адресу (см. выше) в том, что запереть аккаунт
+ * может любой, кто знает почту владельца: десять заведомо неверных попыток —
+ * и человек не войдёт в свой кабинет. Аудит 31.07.2026 это подтвердил: после
+ * блокировки ПРАВИЛЬНЫЙ пароль тоже получал 429.
+ *
+ * Полностью убрать это нельзя, не заведя второй фактор или почту для писем —
+ * ни того, ни другого пока нет. Но цену можно перераспределить: первая
+ * блокировка длится полминуты, а не четверть часа. Владелец, забывший
+ * раскладку, ждёт 30 секунд; атакующему, чтобы держать чужой аккаунт
+ * закрытым, приходится долбить непрерывно, и каждая следующая блокировка
+ * длиннее предыдущей — то есть перебор паролей по-прежнему бессмыслен.
+ *
+ * Уровень эскалации спадает: час без единой неудачи — и счёт снова с нуля,
+ * иначе один давний инцидент навсегда оставлял бы аккаунт на 15 минутах.
+ */
+const LOCK_STEPS_MS = [30_000, 60_000, 2 * 60_000, 5 * 60_000, 10 * 60_000, 15 * 60_000]
+/** Через сколько тишины уровень эскалации забывается. */
+const ESCALATION_TTL_MS = 60 * 60 * 1000
 
-type Bucket = { attempts: number[]; lockedUntil: number }
+type Bucket = { attempts: number[]; lockedUntil: number; level: number; lastFail: number }
 
 export function createLoginThrottle(opts?: {
   maxAttempts?: number
   windowMs?: number
-  lockMs?: number
+  lockStepsMs?: number[]
+  escalationTtlMs?: number
 }) {
   const maxAttempts = opts?.maxAttempts ?? MAX_ATTEMPTS
   const windowMs = opts?.windowMs ?? WINDOW_MS
-  const lockMs = opts?.lockMs ?? LOCK_MS
+  const lockSteps = opts?.lockStepsMs ?? LOCK_STEPS_MS
+  const escalationTtl = opts?.escalationTtlMs ?? ESCALATION_TTL_MS
   const buckets = new Map<string, Bucket>()
 
   /** Один адрес — одна корзина, регистр и пробелы не должны её раздваивать. */
@@ -44,7 +65,11 @@ export function createLoginThrottle(opts?: {
     // чтобы долго живущий процесс не накапливал их бесконечно.
     for (const [key, b] of buckets) {
       const fresh = b.attempts.filter((t) => now - t < windowMs)
-      if (fresh.length === 0 && b.lockedUntil <= now) buckets.delete(key)
+      // Корзину нельзя выбрасывать, пока помним уровень эскалации: иначе
+      // атакующий сбрасывал бы его паузой в минуту и держал бы аккаунт
+      // закрытым бесконечными «первыми» блокировками по 30 секунд.
+      const forget = b.lastFail === 0 || now - b.lastFail > escalationTtl
+      if (fresh.length === 0 && b.lockedUntil <= now && forget) buckets.delete(key)
       else b.attempts = fresh
     }
   }
@@ -61,11 +86,16 @@ export function createLoginThrottle(opts?: {
     fail(email: string, now = Date.now()): void {
       prune(now)
       const key = norm(email)
-      const b = buckets.get(key) ?? { attempts: [], lockedUntil: 0 }
+      const b = buckets.get(key) ?? { attempts: [], lockedUntil: 0, level: 0, lastFail: 0 }
+      // Давно не ошибались — забываем эскалацию, иначе один прошлогодний
+      // инцидент навсегда держал бы аккаунт на максимальной блокировке.
+      if (b.lastFail && now - b.lastFail > escalationTtl) b.level = 0
+      b.lastFail = now
       b.attempts = b.attempts.filter((t) => now - t < windowMs)
       b.attempts.push(now)
       if (b.attempts.length >= maxAttempts) {
-        b.lockedUntil = now + lockMs
+        b.lockedUntil = now + (lockSteps[Math.min(b.level, lockSteps.length - 1)] ?? 0)
+        b.level += 1
         b.attempts = []
       }
       buckets.set(key, b)

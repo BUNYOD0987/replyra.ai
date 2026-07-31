@@ -9,6 +9,7 @@ import { stripMarkdown } from "@replyra/shared"
 import { and, desc, eq } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { createDailyLimiter } from "../../lib/daily-limiter"
+import { allowDaily, dailyCapForQuota } from "../../lib/redis-limiter"
 import { activateAgentOnChannelConnect, getAgent } from "../../services/agents"
 import { persistMessage } from "../../services/chat"
 import { syncLeadIfNew } from "../../services/crm-sync"
@@ -159,6 +160,28 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
       // as it gates every other channel.
       const quota = await checkQuota(w.workspaceId)
       if (!quota.allowed) return fail(402, "quota_exceeded")
+
+      // Суточный потолок на виджет — единственная защита, которая здесь
+      // работает, и вот почему остальные не работают.
+      //
+      // Лимит по посетителю ключуется парой «IP + sessionId», а sessionId
+      // приходит ИЗ ТЕЛА запроса. Проверено 31.07.2026: с одним sessionId
+      // блокировка срабатывает, с новым на каждом запросе — не срабатывает
+      // никогда. Ключ виджета публичный (он лежит в коде вставки на сайте
+      // клиента), так что посторонний выжигал МЕСЯЧНУЮ квоту магазина за
+      // минуты, после чего настоящие покупатели получали «сейчас не могу
+      // ответить» до конца месяца.
+      //
+      // Убрать sessionId из ключа и оставить IP нельзя: пока нет домена,
+      // виджет ходит через прокси Vercel (API_PUBLIC_URL), и у ВСЕХ
+      // посетителей один исходящий адрес — лимит по IP наказал бы всех
+      // разом. Когда домен купят и прокси уйдёт, к этому потолку можно будет
+      // добавить честный лимит по IP.
+      //
+      // Потолок считается от тарифа и живёт в Redis: счётчик в памяти
+      // обнулялся на каждом деплое и не существовал бы для второго экземпляра.
+      if (!(await allowDaily(`wg:${params.key}`, dailyCapForQuota(quota.quota))))
+        return fail(429, "too_many_messages")
 
       // One conversation per visitor session, so the owner reads a coherent
       // thread in the inbox instead of a pile of one-line chats.
