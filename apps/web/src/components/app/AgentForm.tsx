@@ -108,6 +108,16 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
             <option value="ru">Русский</option>
             <option value="en">English</option>
           </select>
+          {/* Подпись «Язык» без пояснения читалась как «агент говорит только
+              так» — владелец боялся, что выбрав русский, потеряет узбекских
+              покупателей. На деле поле работает ровно наоборот: агент ВСЕГДА
+              зеркалит язык клиента (язык считает код, не модель), а этот выбор
+              достаётся только сообщениям, где язык не определить — например
+              одному эмодзи. Проверено: агент с языком «uz» отвечает по-русски
+              на русский вопрос и по-английски на английский. */}
+          <p className="text-[11px] leading-snug text-muted-foreground">
+            {t("fields.languageHint")}
+          </p>
         </div>
         <div className="space-y-1.5">
           <label

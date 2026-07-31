@@ -280,7 +280,8 @@
     "fields": {
       "name": "Agent nomi",
       "namePlaceholder": "Sotuv yordamchisi",
-      "language": "Til",
+      "language": "Zaxira til",
+      "languageHint": "Agent doimo mijoz yozgan tilda javob beradi — oʻzbek, rus yoki ingliz tilida. Bu tanlov faqat xabar tili aniqlanmaganda kerak boʻladi: masalan, bitta emoji kelgan boʻlsa.",
       "voice": "Ovoz",
       "tone": "Ton",
       "toneFriendly": "Do'stona",

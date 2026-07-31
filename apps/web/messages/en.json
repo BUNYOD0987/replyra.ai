@@ -280,7 +280,8 @@
     "fields": {
       "name": "Agent name",
       "namePlaceholder": "Sales assistant",
-      "language": "Language",
+      "language": "Fallback language",
+      "languageHint": "The agent always replies in the customer's language — Uzbek, Russian or English. This choice is used only when the message language cannot be detected: a single emoji, for example.",
       "voice": "Voice",
       "tone": "Tone",
       "toneFriendly": "Friendly",
