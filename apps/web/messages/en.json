@@ -580,6 +580,7 @@
     "periodYear": "Yearly",
     "perMonthEq": "≈ {price} UZS/mo",
     "payUnavailable": "Card payment is not connected yet. Message us on Telegram — we will activate the plan manually.",
+    "payManual": "Activate manually",
     "payFailed": "Could not start the payment. Try again or message us.",
     "paidUntil": "Paid until {date}"
   },

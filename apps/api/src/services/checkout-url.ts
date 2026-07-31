@@ -49,6 +49,26 @@ export function buildCheckoutUrl(
 }
 
 /**
+ * Готов ли провайдер принимать деньги ПРЯМО СЕЙЧАС.
+ *
+ * Нужно, чтобы кабинет не показывал кнопки «Payme» и «Click», пока мерчант-ключей
+ * нет. Раньше кнопки стояли всегда: человек выбирал тариф, жал «Payme», ждал
+ * спиннер и получал ошибку — упирался в тупик там, где мы заранее знали, что
+ * оплата не пройдёт. Код оплаты при этом остаётся на месте целиком: как только
+ * ключи появятся в окружении, кнопки вернутся сами, без единой правки.
+ *
+ * Условие зеркалит requireCred ниже — вне production он подставляет заглушку
+ * "test", поэтому там провайдер считается готовым и локальная разработка с
+ * тестами не меняется.
+ */
+export function isProviderConfigured(provider: "payme" | "click"): boolean {
+  if (process.env.NODE_ENV !== "production") return true
+  return provider === "payme"
+    ? Boolean(process.env.PAYME_MERCHANT_ID)
+    : Boolean(process.env.CLICK_SERVICE_ID && process.env.CLICK_MERCHANT_USER_ID)
+}
+
+/**
  * A merchant credential. In production a missing value is fatal — never emit a
  * sandbox link that looks like a real checkout but cannot take money. In dev it
  * falls back to a "test" placeholder so local flows still build a URL.

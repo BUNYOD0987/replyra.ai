@@ -46,6 +46,9 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
   const [payError, setPayError] = useState("")
   const [loadError, setLoadError] = useState(false)
   const [period, setPeriod] = useState<BillingPeriodMonths>(1)
+  // Пустой массив = оплата картой не подключена. Приходит из API, считается
+  // от наличия мерчант-ключей — код оплаты при этом остаётся на месте.
+  const [providers, setProviders] = useState<Array<"payme" | "click">>([])
 
   const load = useCallback(async () => {
     try {
@@ -62,7 +65,19 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
         return
       }
       setLoadError(false)
-      if (p.data) setPlans(p.data.plans as Plan[])
+      if (p.data) {
+        setPlans(p.data.plans as Plan[])
+        const pay = (p.data as { payments?: { payme: boolean; click: boolean } }).payments
+        // Поля может не быть, пока прод-API старее веба: они деплоятся
+        // раздельно. Нет поля — ведём себя как раньше, показываем обе кнопки.
+        setProviders(
+          pay
+            ? ([pay.payme && "payme", pay.click && "click"].filter(Boolean) as Array<
+                "payme" | "click"
+              >)
+            : ["payme", "click"],
+        )
+      }
       if (s.data) setSub(s.data as Sub)
     } catch {
       // Network failure (Eden throws on fetch rejection)
@@ -285,9 +300,24 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                 >
                   {t("contactUs")}
                 </a>
+              ) : paid && providers.length === 0 ? (
+                /* Мерчант-ключей нет — кнопка провайдера может только привести
+                   в тупик: спиннер, потом ошибка. Пока оплата не подключена,
+                   единственный честный путь — ручная активация, о которой уже
+                   написано в FAQ на лендинге. */
+                <a
+                  href={TELEGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 rounded-lg border border-primary/50 px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary/10 text-center"
+                >
+                  {t("payManual")}
+                </a>
               ) : paid ? (
-                <div className="mt-5 grid grid-cols-2 gap-2">
-                  {(["payme", "click"] as const).map((prov) => (
+                <div
+                  className={`mt-5 grid gap-2 ${providers.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}
+                >
+                  {providers.map((prov) => (
                     <button
                       key={prov}
                       type="button"
@@ -313,7 +343,12 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
         })}
       </div>
 
-      <p className="text-xs text-muted-foreground">{t("payNote")}</p>
+      {/* Подпись обязана совпадать с тем, что человек видит на кнопках.
+          Раньше здесь всегда стояло «Оплата через Payme или Click. Тестовый
+          режим» — при том что режим не тестовый, а оплаты нет вовсе. */}
+      <p className="text-xs text-muted-foreground">
+        {providers.length === 0 ? t("payUnavailable") : t("payNote")}
+      </p>
     </div>
   )
 }

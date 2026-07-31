@@ -580,6 +580,7 @@
     "periodYear": "Yillik",
     "perMonthEq": "≈ {price} so‘m/oy",
     "payUnavailable": "Karta orqali to'lov hali ulanmagan. Telegram orqali yozing — tarifni qo'lda faollashtiramiz.",
+    "payManual": "Qoʻlda faollashtirish",
     "payFailed": "To'lovni boshlab bo'lmadi. Qayta urinib ko'ring yoki bizga yozing.",
     "paidUntil": "{date} gacha toʻlangan"
   },
