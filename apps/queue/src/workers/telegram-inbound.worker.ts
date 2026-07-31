@@ -1,4 +1,9 @@
-import { buildKnowledgeContext, defaultAgentSystemPrompt, generateAgentReply } from "@replyra/ai"
+import {
+  NO_KNOWLEDGE_DIRECTIVE,
+  buildKnowledgeContext,
+  defaultAgentSystemPrompt,
+  generateAgentReply,
+} from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import {
   QUEUE,
@@ -206,9 +211,9 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   const knowledgeContext = kb
     ? await buildKnowledgeContext({ workspaceId: d.workspaceId, query: d.text }).catch((e) => {
         console.warn(`[queue] база знаний недоступна, отвечаем без неё: ${(e as Error).message}`)
-        return null
+        return NO_KNOWLEDGE_DIRECTIVE
       })
-    : null
+    : NO_KNOWLEDGE_DIRECTIVE
   const reply = await generateAgentReply(
     {
       model,
