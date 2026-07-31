@@ -1,4 +1,9 @@
-import { buildAgent, buildKnowledgeContext, defaultAgentSystemPrompt } from "@replyra/ai"
+import {
+  NO_KNOWLEDGE_DIRECTIVE,
+  buildAgent,
+  buildKnowledgeContext,
+  defaultAgentSystemPrompt,
+} from "@replyra/ai"
 import type { Agent } from "@replyra/db/schema"
 import { getPlanModel } from "@replyra/shared"
 import { createAgentUIStreamResponse, validateUIMessages } from "ai"
@@ -73,8 +78,10 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(au
     // валил задачу целиком, и сообщение оставалось без ответа вообще.
     // Правильная деградация — ответить без базы знаний, а не промолчать.
     const knowledgeContext = ragOn
-      ? await buildKnowledgeContext({ workspaceId: ws.id, query: firstText }).catch(() => null)
-      : null
+      ? await buildKnowledgeContext({ workspaceId: ws.id, query: firstText }).catch(
+          () => NO_KNOWLEDGE_DIRECTIVE,
+        )
+      : NO_KNOWLEDGE_DIRECTIVE
 
     return createAgentUIStreamResponse({
       agent: buildAgent({

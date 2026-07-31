@@ -1,4 +1,9 @@
-import { buildKnowledgeContext, defaultAgentSystemPrompt, generateAgentReply } from "@replyra/ai"
+import {
+  NO_KNOWLEDGE_DIRECTIVE,
+  buildKnowledgeContext,
+  defaultAgentSystemPrompt,
+  generateAgentReply,
+} from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import {
   QUEUE,
@@ -249,8 +254,8 @@ export async function processWorkflow(job: Job): Promise<{ ok: true }> {
             ? await buildKnowledgeContext({
                 workspaceId: d.workspaceId,
                 query: customerText,
-              }).catch(() => null)
-            : null
+              }).catch(() => NO_KNOWLEDGE_DIRECTIVE)
+            : NO_KNOWLEDGE_DIRECTIVE
           const reply = await generateAgentReply(
             {
               model: await getWorkspaceModel(d.workspaceId),

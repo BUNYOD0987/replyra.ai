@@ -23,13 +23,56 @@ import { retrieveChunks } from "./rag"
  * Побочно это и быстрее, и дешевле: один шаг вместо двух, без лишнего круга
  * tool-loop.
  */
+/**
+ * Что получает агент, когда фактов о бизнесе нет.
+ *
+ * Раньше в этом случае он не получал НИЧЕГО: функция возвращала null, и все
+ * запреты «не выдумывай» оставались внутри ветки, где документы нашлись. То
+ * есть ровно там, где риск максимальный — база пустая или вопрос мимо неё —
+ * агент оставался без единого ограничения и отвечал общими знаниями модели.
+ *
+ * Воспроизведено 31.07.2026: виджет подключён к агенту с нулём источников,
+ * вопрос «работаете ли в воскресенье?» — ответ «работаем ежедневно, без
+ * выходных, с 10:00 до 20:00». Всё выдумано, уверенным тоном, голосом чужого
+ * магазина, его покупателю. Это ровно то, чего лендинг обещает не делать
+ * («отвечает по загруженному прайсу, а не выдумывает»), и попасть в такое
+ * состояние легко: подключение канала само переводит агента в активные, а
+ * наличие знаний при этом не проверяется.
+ *
+ * Последняя строка обязательна. Без неё запрет получается слишком широким:
+ * на «привет» агент начинал бы обещать «уточнить у коллеги», и продукт
+ * выглядел бы сломанным там, где никаких фактов не требуется.
+ *
+ * Служебный текст на английском — как и в ветке с найденными фрагментами:
+ * язык ОТВЕТА задаётся отдельной директивой.
+ */
+export const NO_KNOWLEDGE_DIRECTIVE = [
+  "NO BUSINESS FACTS AVAILABLE — the owner's documents contain nothing that answers this message.",
+  // Голый запрет «не упоминай документы» слабая модель бесплатного тарифа
+  // (gemini-3.1-flash-lite) игнорировала: в живой проверке отвечала «в наших
+  // документах нет информации». Готовая замена работает надёжнее запрета —
+  // модели проще подставить фразу, чем удержать отрицание.
+  'You are an employee of this business, not a system. The words "documents", "file", "knowledge base", "database" must never appear in your reply. Instead of "I have no information in the documents" say exactly: "мне нужно уточнить это у коллеги" (ru) / "buni hamkasbimdan aniqlashim kerak" (uz) / "I need to check this with a colleague" (en).',
+  "You therefore do not know this business's prices, discounts, working hours, address, delivery terms, stock, warranty or any other specific condition.",
+  "Do NOT guess and do NOT fall back on what is typical for similar businesses: never state a number, a time, an address or a condition you did not read in the documents.",
+  "If the customer asks for such a fact, say plainly that you will check with a colleague, and offer to connect a human.",
+  // Тот же запрет, что и в ветке с найденными фрагментами. Без него он тут не
+  // действовал, и в живой проверке агент ответил «нет информации в наших
+  // документах» — покупателю магазина не должно быть видно, что за ответами
+  // стоит чья-то база знаний. Он пришёл в чат магазина, а не в нашу админку.
+  "Never mention documents, files, a knowledge base or that you look anything up — say it as a person would: you need to check with a colleague.",
+  "Greetings, thanks, small talk and general questions about how you can help need no documents — answer those normally and warmly.",
+].join("\n")
+
 export async function buildKnowledgeContext(args: {
   workspaceId: string
   query: string
   topK?: number
-}): Promise<string | null> {
+}): Promise<string> {
   const query = args.query?.trim()
-  if (!query) return null
+  // Пустой запрос (одни эмодзи, стикер) — фактов всё равно нет, а значит и
+  // выдумывать их нельзя: возвращаем запрет, а не пустоту.
+  if (!query) return NO_KNOWLEDGE_DIRECTIVE
 
   const chunks = await retrieveChunks({
     workspaceId: args.workspaceId,
@@ -42,7 +85,7 @@ export async function buildKnowledgeContext(args: {
     // раздела «О чём спрашивают, а ответа нет» — единственный способ для
     // владельца узнать, чего не хватает в его базе.
     void recordGap(args.workspaceId, query).catch(() => {})
-    return null
+    return NO_KNOWLEDGE_DIRECTIVE
   }
 
   // Имя документа рядом с фрагментом остаётся для КОНТЕКСТА модели (какие

@@ -1,4 +1,9 @@
-import { buildAgent, buildKnowledgeContext, defaultAgentSystemPrompt } from "@replyra/ai"
+import {
+  NO_KNOWLEDGE_DIRECTIVE,
+  buildAgent,
+  buildKnowledgeContext,
+  defaultAgentSystemPrompt,
+} from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import { stripMarkdown } from "@replyra/shared"
 import { and, desc, eq } from "drizzle-orm"
@@ -233,8 +238,10 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
       // валил задачу целиком, и сообщение оставалось без ответа вообще.
       // Правильная деградация — ответить без базы знаний, а не промолчать.
       const knowledgeContext = kb
-        ? await buildKnowledgeContext({ workspaceId: w.workspaceId, query: text }).catch(() => null)
-        : null
+        ? await buildKnowledgeContext({ workspaceId: w.workspaceId, query: text }).catch(
+            () => NO_KNOWLEDGE_DIRECTIVE,
+          )
+        : NO_KNOWLEDGE_DIRECTIVE
       const result = await buildAgent({
         model,
         systemPrompt:
