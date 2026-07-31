@@ -2,9 +2,8 @@ import {
   NO_KNOWLEDGE_DIRECTIVE,
   buildAgent,
   buildKnowledgeContext,
-  defaultAgentSystemPrompt,
+  composeSystemPrompt,
 } from "@replyra/ai"
-import type { Agent } from "@replyra/db/schema"
 import { getPlanModel } from "@replyra/shared"
 import { createAgentUIStreamResponse, validateUIMessages } from "ai"
 import { Elysia, t } from "elysia"
@@ -16,10 +15,9 @@ import { checkQuota } from "../../services/quota"
 import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
 
-/** Fallback Uzbek system prompt when an agent has none configured. */
-function defaultPrompt(agent: Agent, customerMessage?: string): string {
-  return defaultAgentSystemPrompt({ name: agent.name, language: agent.language, customerMessage })
-}
+// Локальная обёртка defaultPrompt удалена: сборка системного промпта теперь
+// одна на все каналы (composeSystemPrompt), и собственный промпт агента больше
+// не отменяет языковые правила.
 
 export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(authPlugin).post(
   "/",
@@ -88,7 +86,12 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(au
         // Model follows the workspace PLAN (quota.planId), not the agent's
         // stored choice — higher plan, more capable model.
         model: getPlanModel(quota.planId),
-        systemPrompt: agent.systemPrompt ?? defaultPrompt(agent, firstText),
+        systemPrompt: composeSystemPrompt({
+          ownPrompt: agent.systemPrompt,
+          name: agent.name,
+          language: agent.language,
+          customerMessage: firstText,
+        }),
         temperature: agent.temperature / 100, // DB stores 0..100
         workspaceId: ws.id,
         agentId: agent.id,

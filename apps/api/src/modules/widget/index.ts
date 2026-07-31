@@ -2,7 +2,7 @@ import {
   NO_KNOWLEDGE_DIRECTIVE,
   buildAgent,
   buildKnowledgeContext,
-  defaultAgentSystemPrompt,
+  composeSystemPrompt,
 } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import { stripMarkdown } from "@replyra/shared"
@@ -244,14 +244,13 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
         : NO_KNOWLEDGE_DIRECTIVE
       const result = await buildAgent({
         model,
-        systemPrompt:
-          agent.systemPrompt ??
-          defaultAgentSystemPrompt({
-            name: agent.name,
-            language: agent.language,
-            extraRules: "Faqat bilimlar bazasidagi ma'lumotga tayaning.",
-            customerMessage: text,
-          }),
+        systemPrompt: composeSystemPrompt({
+          ownPrompt: agent.systemPrompt,
+          name: agent.name,
+          language: agent.language,
+          extraRules: "Faqat bilimlar bazasidagi ma'lumotga tayaning.",
+          customerMessage: text,
+        }),
         temperature: agent.temperature / 100,
         workspaceId: w.workspaceId,
         agentId: w.agentId,
