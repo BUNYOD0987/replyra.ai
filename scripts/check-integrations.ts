@@ -1,3 +1,4 @@
+import net from "node:net"
 import { eq, sql } from "drizzle-orm"
 // Относительные пути: scripts/ не входит ни в один workspace (см. seed-demo.ts).
 import { db, schema } from "../packages/db/src/index"
@@ -155,6 +156,54 @@ try {
   add("Продукт", "База знаний", "fail", err(e))
 }
 
+/*
+ * Агент в эфире без базы знаний.
+ *
+ * Проверено экспериментом 31.07: виджет подключён к агенту с нулём источников,
+ * вопрос «работаете в воскресенье?» — ответ «работаем ежедневно, без выходных,
+ * с 10:00 до 20:00». Всё выдумано. Подключение канала переводит агента из
+ * черновика в активные (activateAgentOnChannelConnect), наличие знаний при
+ * этом не проверяется, а чеклист на панели советует, но не мешает пропустить
+ * шаг. Клиент получает бота, который уверенно врёт про его собственный магазин
+ * — ровно то, чего лендинг обещает не делать.
+ *
+ * Это не поломка интеграции, поэтому строка живёт в «Продукте», но увидеть её
+ * важнее половины остального вывода.
+ */
+try {
+  const channelTables = [
+    schema.widgets,
+    schema.telegramBots,
+    schema.telegramAccounts,
+    schema.instagramAccounts,
+    schema.whatsappAccounts,
+  ] as const
+  const withChannel = new Set<string>()
+  for (const table of channelTables) {
+    const rows = (await db.select().from(table)) as Array<{ workspaceId?: string }>
+    for (const row of rows) if (row.workspaceId) withChannel.add(row.workspaceId)
+  }
+  const withKnowledge = new Set(
+    (
+      await db
+        .select({ workspaceId: schema.knowledgeSources.workspaceId })
+        .from(schema.knowledgeSources)
+        .where(eq(schema.knowledgeSources.status, "ready"))
+    ).map((r) => r.workspaceId),
+  )
+  const blind = [...withChannel].filter((id) => !withKnowledge.has(id))
+  add(
+    "Продукт",
+    "Агенты в эфире без знаний",
+    blind.length === 0 ? "ok" : "fail",
+    blind.length === 0
+      ? "нет: у каждого воркспейса с подключённым каналом есть база знаний"
+      : `воркспейсов: ${blind.length} — канал подключён, знаний нет, агент будет выдумывать ответы`,
+  )
+} catch (e) {
+  add("Продукт", "Агенты в эфире без знаний", "fail", err(e))
+}
+
 /* ── 4. Telegram ───────────────────────────────────────────────── */
 
 try {
@@ -226,6 +275,100 @@ try {
   add("Канал", "Telegram", "fail", err(e))
 }
 
+/* ── 4b. Telegram: личные аккаунты (MTProto) ───────────────────── */
+
+/*
+ * Этой секции не было вовсе, и дыру было не видно именно поэтому: в выводе
+ * скрипта строки нет — значит и вопроса не возникает. А интеграция особая.
+ *
+ * Во-первых, сессию держит ВОРКЕР, а надпись «настроено/не настроено» рисует
+ * API по тем же переменным. Если ключи доедут только в один контейнер, кабинет
+ * покажет форму входа, а логин будет молча падать — или наоборот.
+ *
+ * Во-вторых, MTProto ходит НЕ по https://api.telegram.org, а сырым TCP на
+ * 149.154.0.0/16:443. Это другой сетевой путь: бот может работать, а личный
+ * аккаунт не подключится, если хостер режет именно эти адреса.
+ */
+
+const mtprotoId = Number(env("TELEGRAM_API_ID") ?? 0)
+const mtprotoHash = env("TELEGRAM_API_HASH") ?? ""
+const mtprotoOn = mtprotoId > 0 && mtprotoHash.length > 0
+add(
+  "Канал",
+  "Telegram: личные аккаунты",
+  mtprotoOn ? "ok" : "warn",
+  mtprotoOn
+    ? `TELEGRAM_API_ID и TELEGRAM_API_HASH заданы (api_id ${mtprotoId})`
+    : "TELEGRAM_API_ID/TELEGRAM_API_HASH не заданы — кабинет покажет «не настроено», вход по номеру недоступен",
+)
+
+if (mtprotoOn) {
+  /** Сырой TCP до датацентра: fetch сюда не годится, MTProto не HTTP. */
+  const tcpOk = (host: string, port: number, ms = 6000) =>
+    new Promise<boolean>((resolve) => {
+      const socket = new net.Socket()
+      const done = (v: boolean) => {
+        socket.destroy()
+        resolve(v)
+      }
+      socket.setTimeout(ms)
+      socket.once("connect", () => done(true))
+      socket.once("timeout", () => done(false))
+      socket.once("error", () => done(false))
+      socket.connect(port, host)
+    })
+
+  // Боевые DC2 и DC4: клиент сам выберет нужный по номеру телефона, но если
+  // недоступны оба — недоступен и вход.
+  const dcs = ["149.154.167.50", "149.154.167.51"]
+  const reach = await Promise.all(dcs.map((ip) => tcpOk(ip, 443)))
+  const alive = dcs.filter((_, i) => reach[i])
+  add(
+    "Канал",
+    "Telegram: MTProto DC",
+    alive.length > 0 ? "ok" : "fail",
+    alive.length > 0
+      ? `TCP 443 открыт: ${alive.join(", ")}`
+      : `ни один датацентр недоступен (${dcs.join(", ")}) — вход по номеру не пройдёт`,
+  )
+}
+
+try {
+  const accounts = await db.select().from(schema.telegramAccounts)
+  if (accounts.length === 0) {
+    add(
+      "Канал",
+      "Telegram: подключённые номера",
+      "warn",
+      "ни одного личного аккаунта — вход по номеру ещё не делали",
+    )
+  }
+  for (const acc of accounts) {
+    // Номер маскируем: в выводе скрипта он ничем не полезнее последних цифр,
+    // а сам вывод люди пересылают друг другу.
+    const who = acc.tgUsername ? `@${acc.tgUsername}` : `…${acc.phone.slice(-4)}`
+    let sessionOk = true
+    try {
+      decryptSecret(acc.sessionEncrypted)
+    } catch {
+      sessionOk = false
+    }
+    const problems = [
+      !sessionOk && "сессия не расшифровывается (ENCRYPTION_KEY сменился?)",
+      acc.status !== "active" && `статус: ${acc.status}`,
+      acc.lastError && `последняя ошибка: ${acc.lastError}`,
+    ].filter(Boolean)
+    add(
+      "Канал",
+      `Telegram-аккаунт ${who}`,
+      problems.length > 0 ? "fail" : "ok",
+      problems.length > 0 ? problems.join(" | ") : "статус active, сессия читается",
+    )
+  }
+} catch (e) {
+  add("Канал", "Telegram: подключённые номера", "fail", err(e))
+}
+
 /* ── 5. Meta: Instagram + WhatsApp ─────────────────────────────── */
 
 const fbId = env("FB_APP_ID")
@@ -239,6 +382,19 @@ add(
   metaConfigured
     ? "FB_APP_ID / FB_APP_SECRET / META_VERIFY_TOKEN заданы"
     : `не настроен: ${[!fbId && "FB_APP_ID", !fbSecret && "FB_APP_SECRET", !metaVerify && "META_VERIFY_TOKEN"].filter(Boolean).join(", ")} — OAuth и вебхуки не поднимутся`,
+)
+
+// Отдельной строкой, потому что три ключа выше могут быть заданы, а кнопка
+// «Подключить Instagram» всё равно не начнёт вход: Facebook Login for Business
+// требует id конфигурации входа. Проверка «Meta App настроен: ✅» это скрывала.
+const metaLoginCfg = env("META_LOGIN_CONFIG_ID")
+add(
+  "Канал",
+  "Meta: конфигурация входа",
+  metaLoginCfg ? "ok" : "fail",
+  metaLoginCfg
+    ? "META_LOGIN_CONFIG_ID задан"
+    : "META_LOGIN_CONFIG_ID не задан — кнопки «Подключить Instagram/WhatsApp» не начнут вход через Facebook",
 )
 
 for (const [label, table] of [
