@@ -21,13 +21,20 @@ export default function ContactsPage({ params }: { params: Promise<{ locale: str
   const { locale } = use(params)
   setRequestLocale(locale)
   const t = useTranslations("contacts")
+  // Почта показывается, только если она есть. Пока домен не куплен,
+  // CONTACTS.email === null, и строка «Email» пропадает целиком — страница
+  // «Напишите нам» не должна звать писать на адрес, который отбивается.
   const channels = [
-    {
-      label: t("emailLabel"),
-      desc: t("emailDesc"),
-      value: CONTACTS.email,
-      href: `mailto:${CONTACTS.email}`,
-    },
+    ...(CONTACTS.email
+      ? [
+          {
+            label: t("emailLabel"),
+            desc: t("emailDesc"),
+            value: CONTACTS.email,
+            href: `mailto:${CONTACTS.email}`,
+          },
+        ]
+      : []),
     {
       label: t("tgLabel"),
       desc: t("tgDesc"),
