@@ -231,6 +231,10 @@
       "contactsWindow": "Distinct people over 7 days",
       "agentsNow": "Answering customers right now"
     },
+    "units": {
+      "sec": "s",
+      "min": "min"
+    },
     "chart": {
       "title": "Conversations",
       "d7": "7 days",
@@ -1118,8 +1122,9 @@
   },
   "onboarding": {
     "title": "Launch your agent in three steps",
-    "subtitle": "No customers have written yet, so there is nothing to report here. Start from here.",
+    "subtitle": "Three steps before the agent starts answering customers on its own.",
     "progress": "{done} of {total} done",
+    "remaining": "Still to do: {step}",
     "done": "Done",
     "s1": {
       "title": "Create an agent",

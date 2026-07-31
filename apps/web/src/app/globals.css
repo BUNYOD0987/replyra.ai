@@ -67,6 +67,14 @@
   --destructive-foreground: #fafafa;
   --success: #16a34a;
   --success-foreground: #fafafa;
+  /* Статус «диалог ведёт человек». Токена не существовало вовсе: код в
+     ConversationsInbox уже год писал text-warning и bg-warning/15, Tailwind
+     молча выбрасывал несуществующие утилиты, и бейдж «передан человеку» был
+     бесцветным — на экране он ничем не отличался от обычной подписи.
+     Оранжевый, а не янтарный: янтарь занят брендом (--primary), и точка
+     статуса рядом с золотым интерфейсом читалась бы как часть оформления. */
+  --warning: #c2410c;
+  --warning-foreground: #fafafa;
   --border: #e5e5e5;
   --input: #e5e5e5;
   --ring: #c9962e;
@@ -144,6 +152,8 @@
   --destructive-foreground: #0a0a0a;
   --success: #3ddc84;
   --success-foreground: #0a0a0a;
+  --warning: #ff8f4d;
+  --warning-foreground: #0a0a0a;
   --border: rgba(255, 255, 255, 0.1);
   --input: rgba(255, 255, 255, 0.12);
   --ring: #e8b14c;
@@ -286,6 +296,8 @@ body {
   --color-muted-foreground: var(--muted-foreground);
   --color-destructive: var(--destructive);
   --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

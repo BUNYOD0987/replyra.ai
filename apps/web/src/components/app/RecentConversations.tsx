@@ -77,9 +77,20 @@ export default function RecentConversations({
                     {c.agentName}
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">
+                    {/* «У оператора» красился как «Закрыт» — приглушённым
+                        серым. Это две противоположные вещи: закрытый диалог не
+                        требует ничего, перехваченный ждёт ответа человека, а
+                        подзаголовок страницы обещает показать «где нужно ваше
+                        внимание». */}
                     <Badge
                       variant="outline"
-                      className={c.status === "active" ? "text-success" : "text-muted-foreground"}
+                      className={
+                        c.status === "active"
+                          ? "text-success"
+                          : c.status === "handoff"
+                            ? "text-warning"
+                            : "text-muted-foreground"
+                      }
                     >
                       {statusLabels[c.status] ?? c.status}
                     </Badge>
