@@ -14,9 +14,11 @@ export default function ChannelsCard({
   const total = channels.reduce((s, c) => s + c.count, 0)
 
   return (
-    <Card>
+    // Тише графика намеренно: это боковая сводка, а не второй главный блок.
+    // С одинаковой тенью и плотностью фона они спорили за внимание поровну.
+    <Card className="gap-4 bg-card/60 py-5 shadow-none">
       <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
+        <CardTitle className="text-sm">{title}</CardTitle>
       </CardHeader>
       <CardContent>
         {total === 0 ? (

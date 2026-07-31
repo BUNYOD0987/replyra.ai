@@ -68,7 +68,15 @@ export default async function DashboardPage({
   // четыре нуля выглядят как сломанный продукт. Пока не пришёл первый диалог,
   // дашборд — это инструкция к запуску, а не отчёт.
   const isFresh = Boolean(setup) && kpis.chats === 0 && setup?.channels === 0
-  const fmtLatency = kpis.avgLatencySec == null ? "—" : `${kpis.avgLatencySec}s`
+  // Суффикс был зашит латинской «s» — в русском и узбекском интерфейсе на
+  // плитке стояло «120s». Заодно минуты: две минуты читаются как «2 мин», а
+  // не как трёхзначное число секунд, которое надо делить в уме.
+  const latency =
+    kpis.avgLatencySec == null
+      ? { value: "—", unit: undefined }
+      : kpis.avgLatencySec < 60
+        ? { value: String(kpis.avgLatencySec), unit: t("units.sec") }
+        : { value: String(Math.round(kpis.avgLatencySec / 60)), unit: t("units.min") }
   // null означает «в прошлом периоде не было ничего»: рост с нуля до сотни
   // диалогов раньше подписывался «+0% · Без изменений за период» — ровно
   // тогда, когда владельцу важнее всего увидеть результат.
@@ -95,11 +103,14 @@ export default async function DashboardPage({
       <PageHeader title={t("welcome", { name: user.name ?? "" })} subtitle={t("subtitle")} />
 
       {setup && (setup.agents === 0 || setup.knowledge === 0 || setup.channels === 0) && (
-        <OnboardingChecklist locale={locale} setup={setup} />
+        <OnboardingChecklist locale={locale} setup={setup} compact={kpis.chats > 0} />
       )}
 
       {isFresh ? null : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        // Одна полоса вместо четырёх карточек: gap-px поверх фона-рамки рисует
+        // волосяные разделители, поэтому метрики читаются как шапка сводки, а
+        // не как четыре блока, равных по весу графику и таблице ниже.
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border lg:grid-cols-4">
           <KpiCard
             label={t("stats.chats")}
             value={String(kpis.chats)}
@@ -124,7 +135,8 @@ export default async function DashboardPage({
           />
           <KpiCard
             label={t("stats.response")}
-            value={fmtLatency}
+            value={latency.value}
+            unit={latency.unit}
             deltaGoodWhenUp={false}
             insight={t("insights.latency")}
           />

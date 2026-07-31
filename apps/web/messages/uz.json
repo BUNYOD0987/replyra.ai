@@ -231,6 +231,10 @@
       "contactsWindow": "7 kun ichidagi turli suhbatdoshlar",
       "agentsNow": "Hozir mijozlarga javob bermoqda"
     },
+    "units": {
+      "sec": "s",
+      "min": "daq"
+    },
     "chart": {
       "title": "Suhbatlar",
       "d7": "7 kun",
@@ -1118,8 +1122,9 @@
   },
   "onboarding": {
     "title": "Agentni uch qadamda ishga tushiring",
-    "subtitle": "Mijozlar hali yozmagan — bu yerda koʻrsatadigan narsa yoʻq. Shundan boshlang.",
+    "subtitle": "Agent mijozlarga o'zi javob bera boshlashi uchun uchta qadam.",
     "progress": "{total} tadan {done} tasi tayyor",
+    "remaining": "Qoldi: {step}",
     "done": "Tayyor",
     "s1": {
       "title": "Agent yarating",

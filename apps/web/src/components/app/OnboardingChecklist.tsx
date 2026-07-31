@@ -17,9 +17,12 @@ import Link from "next/link"
 export default async function OnboardingChecklist({
   locale,
   setup,
+  compact = false,
 }: {
   locale: string
   setup: { agents: number; knowledge: number; channels: number }
+  /** Диалоги уже идут — тогда это строка-напоминание, а не половина экрана. */
+  compact?: boolean
 }) {
   const t = await getTranslations("onboarding")
 
@@ -51,6 +54,29 @@ export default async function OnboardingChecklist({
   ]
   const doneCount = steps.filter((s) => s.done).length
   const nextIndex = steps.findIndex((s) => !s.done)
+  const next = nextIndex === -1 ? null : steps[nextIndex]
+
+  // Три карточки в столбик занимали на телефоне ~1200px до первой цифры:
+  // владелец открывал панель посмотреть, сколько сегодня написали, и упирался
+  // в туториал, который наполовину прошёл. Когда диалоги уже идут, настройка
+  // — это напоминание в одну строку, а не первый экран.
+  if (compact && next) {
+    return (
+      <section className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-2.5">
+        <span className="text-sm text-foreground">{t("remaining", { step: next.title })}</span>
+        <span className="text-xs tabular-nums text-muted-foreground">
+          {t("progress", { done: doneCount, total: steps.length })}
+        </span>
+        <Link
+          href={next.href}
+          className="ml-auto inline-flex items-center gap-1.5 rounded text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+        >
+          {next.cta}
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      </section>
+    )
+  }
 
   return (
     <section className="rounded-2xl border bg-card p-6 shadow-xs">

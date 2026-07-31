@@ -3,7 +3,7 @@
 import { api } from "@/lib/api"
 import { Loader2, MessageSquare } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 type Item = {
   id: string
@@ -51,6 +51,16 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
   const [draft, setDraft] = useState("")
   const [sending, setSending] = useState(false)
   const threadRef = useRef<HTMLDivElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+
+  // Переписка растёт вниз, а лента теперь скроллится внутри себя: без этого
+  // открытый диалог показывал самое СТАРОЕ сообщение, и последнее — то самое,
+  // на которое надо отвечать — оставалось за нижней кромкой ленты.
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el || messages.length === 0) return
+    el.scrollTop = el.scrollHeight
+  }, [messages])
 
   async function open(id: string) {
     setOpenId(id)
@@ -118,65 +128,91 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
   // и не уходило — клиент оставался вообще без ответа.
   const noOutbound = active?.channel === "widget" || active?.channel === "web"
 
+  const channelLabel = (channel: string) => CHANNEL_LABEL[channel] ?? t(`channel_${channel}`)
+
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-      <div className="rounded-2xl border bg-card shadow-xs overflow-hidden">
-        {items.map((c, i) => (
-          <button
-            key={c.id}
-            type="button"
-            onClick={() => open(c.id)}
-            aria-current={c.id === openId}
-            className={`flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-accent/50 ${
-              i !== items.length - 1 ? "border-b border-border" : ""
-            } ${c.id === openId ? "bg-accent/60" : ""}`}
-          >
-            <span className="h-10 w-10 shrink-0 rounded-full bg-primary/15 grid place-items-center text-sm font-semibold text-primary">
-              {(c.contactName ?? "?").charAt(0).toUpperCase()}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-2">
-                <span className="truncate text-sm font-medium text-foreground">
-                  {c.contactName ?? t("unknownContact")}
-                </span>
-                <span className="rounded bg-accent px-1.5 py-0.5 text-[10px] text-muted-foreground">
-                  {CHANNEL_LABEL[c.channel] ?? t(`channel_${c.channel}`)}
-                </span>
-                {c.status === "handoff" && (
-                  <span className="rounded bg-warning/15 px-1.5 py-0.5 text-[10px] text-warning">
-                    {t("statusHandoff")}
+    // Высота вьюпорта, а не высота содержимого: раньше переписка занимала
+    // ~600px при экране в 900 и нижняя треть страницы оставалась серой, а поле
+    // ответа висело посередине — в мессенджерах оно всегда внизу. Теперь обе
+    // колонки скроллятся внутри себя, а композер прижат к нижней кромке.
+    <div className="grid gap-4 lg:h-[calc(100dvh-13rem)] lg:min-h-[26rem] lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+      {/* max-h, а не h: короткий список не должен растягиваться в высокую
+          пустую карточку, длинный — скроллится внутри себя. */}
+      <div className="overflow-hidden rounded-2xl border bg-card shadow-xs lg:max-h-full lg:self-start lg:overflow-y-auto">
+        {items.map((c, i) => {
+          const isOpen = c.id === openId
+          const isHandoff = (statuses[c.id] ?? c.status) === "handoff"
+          return (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => open(c.id)}
+              aria-current={isOpen}
+              // ~54px вместо ~100px: владелец живёт в этом списке весь день, и
+              // на экран влезало всего шесть диалогов. Полоса слева вместо
+              // еле заметной заливки — выделение читалось только в светлой теме.
+              className={`relative flex w-full items-start gap-3 px-3 py-2.5 text-left transition-colors before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:content-[''] hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/60 ${
+                i !== items.length - 1 ? "border-b border-border" : ""
+              } ${isOpen ? "bg-accent before:bg-primary" : "before:bg-transparent"}`}
+            >
+              <span className="relative mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
+                {(c.contactName ?? "?").charAt(0).toUpperCase()}
+                {/* Точка вместо текстового бейджа: «передан человеку» — самая
+                    длинная подпись в наборе, она переносилась на две строки и
+                    выдавливала имя в многоточие уже на 1440px. */}
+                {isHandoff && (
+                  <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-warning ring-2 ring-card">
+                    <span className="sr-only">{t("statusHandoff")}</span>
                   </span>
                 )}
               </span>
-              <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                {c.lastMessage}
+              <span className="min-w-0 flex-1">
+                <span className="flex items-baseline gap-2">
+                  <span
+                    className={`min-w-0 flex-1 truncate text-[13px] ${
+                      isOpen ? "font-semibold text-foreground" : "font-medium text-foreground"
+                    }`}
+                  >
+                    {c.contactName ?? t("unknownContact")}
+                  </span>
+                  <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">
+                    {/* short, а не narrow: narrow в русском даёт «-1 ч» —
+                        минус перед числом читается как ошибка вёрстки. */}
+                    {format.relativeTime(new Date(c.lastMessageAt), {
+                      now: nowDate,
+                      style: "short",
+                    })}
+                  </span>
+                </span>
+                <span className="mt-0.5 flex items-baseline gap-1.5 text-[11px] text-muted-foreground">
+                  <span className="shrink-0">{channelLabel(c.channel)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="truncate">{c.lastMessage}</span>
+                </span>
               </span>
-            </span>
-            <span className="shrink-0 text-[11px] text-muted-foreground">
-              {format.relativeTime(new Date(c.lastMessageAt), nowDate)}
-            </span>
-          </button>
-        ))}
+            </button>
+          )
+        })}
       </div>
 
       <div
         ref={threadRef}
-        className="rounded-2xl border bg-card shadow-xs p-5 min-h-[20rem] scroll-mt-4"
+        className="flex min-h-[20rem] flex-col overflow-hidden rounded-2xl border bg-card shadow-xs scroll-mt-4 lg:h-full"
       >
         {!active ? (
-          <div className="flex h-full flex-col items-center justify-center gap-3 py-16 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-5 text-center">
             <MessageSquare className="h-6 w-6 text-muted-foreground" strokeWidth={1.5} />
             <p className="text-sm text-muted-foreground">{t("openTranscript")}</p>
           </div>
         ) : (
           <>
-            <div className="mb-4 border-b border-border pb-3">
+            <div className="shrink-0 border-b border-border px-5 py-3">
               <h3 className="text-sm font-semibold text-foreground">
                 {active.contactName ?? t("unknownContact")}
               </h3>
               <p className="text-xs text-muted-foreground">
-                {CHANNEL_LABEL[active.channel] ?? t(`channel_${active.channel}`)} ·{" "}
-                {active.agentName} · {t("messages", { count: active.messageCount })}
+                {channelLabel(active.channel)} · {active.agentName} ·{" "}
+                {t("messages", { count: active.messageCount })}
               </p>
               <div className="mt-2 flex items-center gap-2">
                 <span
@@ -189,7 +225,7 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
                 <button
                   type="button"
                   onClick={() => toggleAgent(humanInCharge)}
-                  className="text-[11px] text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
+                  className="rounded text-[11px] text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
                 >
                   {humanInCharge ? t("resumeAi") : t("takeOver")}
                 </button>
@@ -197,10 +233,9 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
               {noOutbound && <p className="mt-2 text-[11px] text-warning">{t("noOutboundWarn")}</p>}
             </div>
 
-            {loading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-            {error && <p className="text-xs text-destructive">{error}</p>}
-
-            <div className="space-y-3">
+            <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
+              {loading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+              {error && <p className="text-xs text-destructive">{error}</p>}
               {messages.map((m) => (
                 <div
                   key={m.id}
@@ -231,7 +266,7 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
               ))}
             </div>
 
-            <form onSubmit={sendReply} className="mt-4 border-t border-border pt-3">
+            <form onSubmit={sendReply} className="shrink-0 border-t border-border px-5 py-3">
               {humanInCharge && !noOutbound && (
                 <p className="mb-2 text-[11px] text-muted-foreground">{t("handoffHint")}</p>
               )}
@@ -246,7 +281,7 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
                 <button
                   type="submit"
                   disabled={sending || noOutbound || !draft.trim()}
-                  className="h-10 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-40 flex items-center gap-2"
+                  className="h-10 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-40 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2"
                 >
                   {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                   {t("sendReply")}
