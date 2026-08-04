@@ -13,6 +13,7 @@ import { syncLeadIfNew } from "../../services/crm-sync"
 import { hasKnowledge } from "../../services/knowledge"
 import { checkQuota } from "../../services/quota"
 import { requireUserWorkspace } from "../../services/workspace"
+import { isOwnerBanned } from "../../services/workspace-ban"
 import { authPlugin } from "../auth/plugin"
 
 // Локальная обёртка defaultPrompt удалена: сборка системного промпта теперь
@@ -27,6 +28,14 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(au
     if (!agent) {
       set.status = 404
       return { error: "agent_not_found" }
+    }
+
+    // Бан раньше квоты — см. комментарий в modules/widget. Сюда забаненный
+    // владелец в норме не дойдёт (вход ему закрыт), это защита в глубину:
+    // появятся участники воркспейса — путь станет достижимым.
+    if (await isOwnerBanned(ws.id)) {
+      set.status = 204
+      return
     }
 
     // Quota gate (read-only): block when the workspace exceeded its monthly

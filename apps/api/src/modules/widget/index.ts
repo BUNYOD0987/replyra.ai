@@ -24,6 +24,7 @@ import {
   updateWidget,
 } from "../../services/widget"
 import { requireUserWorkspace } from "../../services/workspace"
+import { isOwnerBanned } from "../../services/workspace-ban"
 import { authPlugin } from "../auth/plugin"
 import { widgetScript } from "./embed"
 
@@ -155,6 +156,16 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
       // «Приостановить» выключает бота, но виджет продолжает отвечать и жечь
       // квоту владельца.
       if (agent.status === "paused") return fail(409, "agent_paused")
+
+      // Бан — раньше квоты, и намеренно не через fail(): у квоты есть свой
+      // вежливый ответ покупателю, а забаненный воркспейс обязан молчать.
+      // Решение владельца платформы не выносится наружу, поэтому 204 без
+      // тела: виджет ничего не показывает, для покупателя это выглядит как
+      // «бизнес не отвечает».
+      if (await isOwnerBanned(w.workspaceId)) {
+        set.status = 204
+        return
+      }
 
       // The owner's plan is what pays for this, so it gates the widget exactly
       // as it gates every other channel.
