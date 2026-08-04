@@ -5,6 +5,8 @@ import { and, count, desc, eq, gte, sql } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { canHelpUsers, isDeveloperEmail, platformRole } from "../../lib/admin"
 import { workspaceBotStatus } from "../../lib/bot-status"
+import { deleteUserAccount } from "../../services/account"
+import { banUser, checkBanAction, recordPlatformAction, unbanUser } from "../../services/ban"
 import { activateSubscription } from "../../services/billing"
 import { authPlugin } from "../auth/plugin"
 
@@ -16,6 +18,16 @@ import { authPlugin } from "../auth/plugin"
  * the appropriate gate and 403s the unauthorized. The client is never trusted — hiding the
  * link in the UI is convenience, not security.
  */
+
+/** Цель платформенного действия: ровно те поля, по которым решает checkBanAction. */
+async function findTarget(id: string) {
+  const [row] = await db
+    .select({ id: schema.user.id, email: schema.user.email, bannedAt: schema.user.bannedAt })
+    .from(schema.user)
+    .where(eq(schema.user.id, id))
+    .limit(1)
+  return row ?? null
+}
 
 export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .use(authPlugin)
@@ -670,4 +682,92 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
       return { ok: true }
     },
     { auth: true, params: t.Object({ name: t.String(), id: t.String() }) },
+  )
+
+  /* ── Платформенные действия над пользователями (только developer) ──
+   *
+   * Консоль поддержки (роль admin) сюда не допускается: она видит состояние,
+   * но ничего не меняет. Гейт стоит ДО обращения к базе — посторонний не
+   * должен перебором выяснять, какие пользователи существуют.
+   *
+   * Правила «кого и когда можно» живут в services/ban (checkBanAction) и
+   * покрыты тестами там: роль developer читается из ADMIN_EMAILS в процессе
+   * API, и через HTTP эти ветки не достать. */
+  .post(
+    "/users/:id/ban",
+    async ({ user, params, body, set }) => {
+      if (!isDeveloperEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      const reason = body.reason.trim()
+      if (!reason) {
+        // Причину видит забаненный на входе: пустая строка выглядит там как
+        // поломка, а не как объяснение.
+        set.status = 422
+        return { error: "reason_required" }
+      }
+      const target = await findTarget(params.id)
+      if (!target) {
+        set.status = 404
+        return { error: "not_found" }
+      }
+      const denied = checkBanAction("ban", target, user.id)
+      if (denied) {
+        set.status = 409
+        return { error: denied }
+      }
+      await banUser(target.id, user.id, reason)
+      await recordPlatformAction(user.id, "user.ban", { email: target.email, reason })
+      set.status = 204
+    },
+    { auth: true, params: t.Object({ id: t.String() }), body: t.Object({ reason: t.String() }) },
+  )
+  .post(
+    "/users/:id/unban",
+    async ({ user, params, set }) => {
+      if (!isDeveloperEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      const target = await findTarget(params.id)
+      if (!target) {
+        set.status = 404
+        return { error: "not_found" }
+      }
+      const denied = checkBanAction("unban", target, user.id)
+      if (denied) {
+        set.status = 409
+        return { error: denied }
+      }
+      await unbanUser(target.id)
+      await recordPlatformAction(user.id, "user.unban", { email: target.email })
+      set.status = 204
+    },
+    { auth: true, params: t.Object({ id: t.String() }) },
+  )
+  .delete(
+    "/users/:id",
+    async ({ user, params, set }) => {
+      if (!isDeveloperEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      const target = await findTarget(params.id)
+      if (!target) {
+        set.status = 404
+        return { error: "not_found" }
+      }
+      const denied = checkBanAction("delete", target, user.id)
+      if (denied) {
+        set.status = 409
+        return { error: denied }
+      }
+      // Пишем в аудит ДО удаления: после него email цели взять уже неоткуда,
+      // а сама запись обязана остаться в журнале.
+      await recordPlatformAction(user.id, "user.delete", { email: target.email })
+      await deleteUserAccount(target.id)
+      set.status = 204
+    },
+    { auth: true, params: t.Object({ id: t.String() }) },
   )
