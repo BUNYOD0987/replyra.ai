@@ -6,6 +6,7 @@ import * as Sentry from "@sentry/bun"
 import { sql } from "drizzle-orm"
 import { Elysia } from "elysia"
 import { isDeveloperEmail } from "./lib/admin"
+import { shouldExposeApiDocs } from "./lib/api-docs"
 import { auth } from "./lib/auth"
 import { accountModule } from "./modules/account"
 import { adminBoard } from "./modules/admin"
@@ -72,12 +73,18 @@ const app = new Elysia()
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     }),
   )
+  // Документация API — только вне прода. До этого /openapi и /openapi/json
+  // отдавались всем: 36 КБ спеки со списком каждого маршрута, включая
+  // /admin/*, /billing/* и CRM. Пустой Elysia вместо ветвления снаружи —
+  // чтобы не рвать цепочку .use(): на ней держится вывод типов для Eden.
   .use(
-    openapi({
-      documentation: {
-        info: { title: "Replyra API", version: "0.1.0" },
-      },
-    }),
+    shouldExposeApiDocs(process.env.NODE_ENV)
+      ? openapi({
+          documentation: {
+            info: { title: "Replyra API", version: "0.1.0" },
+          },
+        })
+      : new Elysia({ name: "openapi-disabled" }),
   )
   // Обработчик ошибок объявлен ДО маршрутов и плагинов, и это обязательно.
   // Elysia отдаёт обработчик только тому, что зарегистрировано после него, а
@@ -210,5 +217,6 @@ process.on("SIGTERM", shutdown)
 process.on("SIGINT", shutdown)
 
 console.log(`🚀 Replyra API on http://localhost:${app.server?.port}`)
-console.log(`   OpenAPI: http://localhost:${app.server?.port}/openapi`)
+if (shouldExposeApiDocs(process.env.NODE_ENV))
+  console.log(`   OpenAPI: http://localhost:${app.server?.port}/openapi`)
 console.log(`   CORS:    ${WEB_URL}`)
