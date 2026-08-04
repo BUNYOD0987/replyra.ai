@@ -196,6 +196,7 @@ export default function AdminPanel() {
       <WorkspacesTab
         rows={rows}
         canEditPlan
+        canModerate
         onChangePlan={changePlan}
         savingId={savingId}
         rowError={rowError}

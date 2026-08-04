@@ -37,17 +37,30 @@ const CHANNELS: Array<{ key: keyof WorkspaceDetail["channels"]; label: string }>
  */
 export default function UserDetailDialog({
   workspaceId,
+  canModerate = false,
   onClose,
 }: {
   workspaceId: string | null
+  /** Бан и удаление. У консоли поддержки этого права нет: она видит
+   * состояние, включая плашку о бане, но кнопок не получает. */
+  canModerate?: boolean
   onClose: () => void
 }) {
   const t = useTranslations("adminB")
   const tc = useTranslations("common")
   const [data, setData] = useState<WorkspaceDetail | null>(null)
   const [loading, setLoading] = useState(false)
+  const [reason, setReason] = useState("")
+  const [confirmEmail, setConfirmEmail] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [actionError, setActionError] = useState(false)
 
   useEffect(() => {
+    // Поля сбрасываем на каждой смене карточки: иначе причина, набранная для
+    // одного пользователя, осталась бы в форме для следующего.
+    setReason("")
+    setConfirmEmail("")
+    setActionError(false)
     if (!workspaceId) {
       setData(null)
       return
@@ -78,6 +91,35 @@ export default function UserDetailDialog({
         : reason === "no_activity"
           ? t("botNoActivity")
           : ""
+
+  const ownerId = data?.workspace.ownerId ?? null
+  const ownerEmail = data?.workspace.ownerEmail ?? ""
+  const bannedAt = data?.workspace.ownerBannedAt ?? null
+
+  /** Одно действие над пользователем. Успех закрывает карточку: список
+   * воркспейсов перечитается сам, а показывать протухшие данные незачем. */
+  async function moderate(path: string, method: string, body?: unknown) {
+    if (!ownerId) return
+    setBusy(true)
+    setActionError(false)
+    try {
+      const res = await fetch(`${API}${path}`, {
+        method,
+        credentials: "include",
+        headers: body ? { "Content-Type": "application/json" } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      })
+      if (!res.ok) {
+        setActionError(true)
+        return
+      }
+      onClose()
+    } catch {
+      setActionError(true)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   const agentStatusText = (s: string) =>
     s === "active" ? t("agentActive") : s === "paused" ? t("agentPaused") : t("agentDraft")
@@ -200,6 +242,89 @@ export default function UserDetailDialog({
                 </ul>
               )}
             </div>
+
+            {/* Плашка о бане видна ЛЮБОМУ, кто открыл карточку, включая
+                поддержку: понимать, почему клиент молчит, нужно и ей. */}
+            {bannedAt && (
+              <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3">
+                <p className="font-semibold text-destructive">
+                  {t("bannedOn", { date: fmtDate(bannedAt) })}
+                </p>
+                <p className="mt-0.5 text-muted-foreground">
+                  {data.workspace.ownerBanReason ?? ""}
+                </p>
+              </div>
+            )}
+
+            {/* Кнопки — только developer. */}
+            {canModerate && ownerId && (
+              <div className="space-y-3 border-t border-border pt-4">
+                {actionError && <p className="text-xs text-destructive">{t("actionFailed")}</p>}
+
+                {!bannedAt ? (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      moderate(`/admin/users/${ownerId}/ban`, "POST", { reason: reason.trim() })
+                    }}
+                    className="space-y-2"
+                  >
+                    <label
+                      className="block text-xs font-medium uppercase tracking-wider text-muted-foreground"
+                      htmlFor="ban-reason"
+                    >
+                      {t("banReason")}
+                    </label>
+                    <input
+                      id="ban-reason"
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                      className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                    />
+                    <p className="text-[11px] text-muted-foreground">{t("banReasonHint")}</p>
+                    <button
+                      type="submit"
+                      disabled={busy || !reason.trim()}
+                      className="rounded-lg bg-destructive px-3 py-2 text-sm font-medium text-destructive-foreground disabled:opacity-50"
+                    >
+                      {t("banSubmit")}
+                    </button>
+                  </form>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => moderate(`/admin/users/${ownerId}/unban`, "POST")}
+                      disabled={busy}
+                      className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-50"
+                    >
+                      {t("unban")}
+                    </button>
+
+                    <div className="space-y-2 rounded-lg border border-destructive/30 p-3">
+                      <p className="text-xs text-muted-foreground">{t("deleteHint")}</p>
+                      <input
+                        value={confirmEmail}
+                        onChange={(e) => setConfirmEmail(e.target.value)}
+                        placeholder={t("deleteConfirm", { email: ownerEmail })}
+                        className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                      />
+                      {/* Совпадение email — защита от промаха, не от злого
+                          умысла: настоящий гейт на сервере это требование
+                          «сначала бан». */}
+                      <button
+                        type="button"
+                        onClick={() => moderate(`/admin/users/${ownerId}`, "DELETE")}
+                        disabled={busy || confirmEmail.trim() !== ownerEmail}
+                        className="rounded-lg bg-destructive px-3 py-2 text-sm font-medium text-destructive-foreground disabled:opacity-50"
+                      >
+                        {t("deleteSubmit")}
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         )}
       </DialogContent>

@@ -201,6 +201,10 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
           createdAt: schema.workspaces.createdAt,
           ownerEmail: schema.user.email,
           ownerName: schema.user.name,
+          // ownerId нужен кабинету, чтобы дёрнуть /admin/users/:id/*.
+          ownerId: schema.workspaces.ownerId,
+          ownerBannedAt: schema.user.bannedAt,
+          ownerBanReason: schema.user.banReason,
         })
         .from(schema.workspaces)
         .leftJoin(schema.user, eq(schema.workspaces.ownerId, schema.user.id))

@@ -1089,7 +1089,17 @@
     "queueRetry": "Retry",
     "queueAttempts": "attempts: {n}",
     "adminNotRegistered": "No such user yet. Ask them to sign up with this address first — otherwise the rights go to whoever claims the address first.",
-    "addAdminError": "Could not add the admin. Please try again."
+    "addAdminError": "Could not add the admin. Please try again.",
+    "banTitle": "Ban this user",
+    "banReason": "Reason",
+    "banReasonHint": "The owner sees this when trying to sign in",
+    "banSubmit": "Ban",
+    "bannedOn": "Banned on {date}",
+    "unban": "Unban",
+    "deleteHint": "The account, workspace, agents, knowledge base and conversations will be deleted permanently. Channels detach automatically.",
+    "deleteConfirm": "Type {email} to confirm",
+    "deleteSubmit": "Delete permanently",
+    "actionFailed": "That did not work. Refresh the page and try again."
   },
   "conversationsB": {
     "title": "Conversations",

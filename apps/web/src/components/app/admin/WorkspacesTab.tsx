@@ -31,12 +31,16 @@ const CHANNEL_BADGES: Array<{ key: keyof Workspace["channels"]; label: string }>
 export default function WorkspacesTab({
   rows,
   canEditPlan,
+  canModerate = false,
   onChangePlan,
   savingId,
   rowError,
 }: {
   rows: Workspace[]
   canEditPlan: boolean
+  /** Бан и удаление. Отдельно от canEditPlan: это куда более тяжёлое право,
+   * и сваливать их в один флаг значит однажды выдать оба вместе по ошибке. */
+  canModerate?: boolean
   onChangePlan?: (id: string, plan: PlanId) => void
   savingId?: string | null
   rowError?: string | null
@@ -146,7 +150,11 @@ export default function WorkspacesTab({
           </table>
         </div>
       )}
-      <UserDetailDialog workspaceId={selectedId} onClose={() => setSelectedId(null)} />
+      <UserDetailDialog
+        workspaceId={selectedId}
+        canModerate={canModerate}
+        onClose={() => setSelectedId(null)}
+      />
     </div>
   )
 }
