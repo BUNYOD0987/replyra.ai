@@ -8,6 +8,7 @@ import { Elysia } from "elysia"
 import { isDeveloperEmail } from "./lib/admin"
 import { shouldExposeApiDocs } from "./lib/api-docs"
 import { auth } from "./lib/auth"
+import { allowRequest, clientIpOf, isExemptFromRequestLimit } from "./lib/request-limit"
 import { accountModule } from "./modules/account"
 import { adminBoard } from "./modules/admin"
 import { adminDataModule } from "./modules/admin-data"
@@ -44,6 +45,26 @@ if (process.env.SENTRY_DSN) {
 }
 
 const app = new Elysia()
+  /**
+   * Потолок запросов на адрес — САМЫМ ПЕРВЫМ, до CORS, разбора тела и всего
+   * остального: смысл в том, чтобы флуд стоил нам одной команды в Redis, а не
+   * похода в базу. Точечные лимиты (вход, демо, виджет) стоят уже после
+   * разбора запроса и от прикладного флуда по произвольным маршрутам не
+   * спасают. Подробности и почему это не защита от объёмной атаки — в
+   * lib/request-limit.ts.
+   */
+  .onRequest(({ request, set }) => {
+    const path = new URL(request.url).pathname
+    if (isExemptFromRequestLimit(path)) return
+    return allowRequest(clientIpOf(request)).then((ok) => {
+      if (ok) return
+      set.status = 429
+      return new Response(JSON.stringify({ error: "too_many_requests" }), {
+        status: 429,
+        headers: { "content-type": "application/json", "retry-after": "60" },
+      })
+    })
+  })
   .use(
     cors({
       // Same reasoning as trustedOrigins in lib/auth.ts: a credentialed CORS
