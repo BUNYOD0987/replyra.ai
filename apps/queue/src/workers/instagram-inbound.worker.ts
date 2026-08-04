@@ -22,6 +22,7 @@ import {
 } from "../services/instagram-conversation"
 import { getWorkspaceModel, isWithinQuota } from "../services/quota"
 import { getEnabledWorkflow } from "../services/workflows"
+import { isOwnerBanned } from "../services/workspace-ban"
 
 /** Inbound Instagram DM → agent reply → persist → enqueue outbound.
  *  Mirrors telegram-inbound.worker.ts; only the channel + id fields differ. */
@@ -62,6 +63,17 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   await saveInstagramMessage(conv.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
   // Best-effort CRM sync (idempotent — fires only on first message).
   await syncLeadIfNew(conv, d.text)
+
+  // Бан владельца — раньше квоты. У квоты есть свой ответ покупателю («лимит
+  // исчерпан, ответит менеджер»), а забаненный воркспейс обязан молчать:
+  // решение владельца платформы не выносится наружу. Сообщение уже сохранено,
+  // пропускаем только ответ.
+  if (await isOwnerBanned(d.workspaceId)) {
+    console.warn(
+      `[queue] владелец забанен — ответа нет. workspace=${d.workspaceId} channel=instagram`,
+    )
+    return { ok: true }
+  }
 
   // Quota gate: stop before the costly AI call if the workspace is over its
   // monthly allowance. The user message is already persisted — only the
