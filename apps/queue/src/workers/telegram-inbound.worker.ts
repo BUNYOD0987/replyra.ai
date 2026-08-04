@@ -22,6 +22,7 @@ import {
   saveTelegramMessage,
 } from "../services/telegram-conversation"
 import { getEnabledWorkflow } from "../services/workflows"
+import { isOwnerBanned } from "../services/workspace-ban"
 
 /** Sent when a customer messages with something the agent can't read yet
  *  (photo, voice, document, ...). Uzbek — matches the default agent language. */
@@ -132,6 +133,17 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   })
   // Best-effort CRM sync (idempotent — fires only on first message).
   await syncLeadIfNew(conv, d.text)
+
+  // Бан владельца — раньше квоты. У квоты есть свой ответ покупателю («лимит
+  // исчерпан, ответит менеджер»), а забаненный воркспейс обязан молчать:
+  // решение владельца платформы не выносится наружу. Сообщение уже сохранено,
+  // пропускаем только ответ.
+  if (await isOwnerBanned(d.workspaceId)) {
+    console.warn(
+      `[queue] владелец забанен — ответа нет. workspace=${d.workspaceId} channel=telegram`,
+    )
+    return { ok: true }
+  }
 
   // Quota gate: stop before the costly AI call if the workspace is over its
   // monthly allowance. The user message is already persisted, so the lead and

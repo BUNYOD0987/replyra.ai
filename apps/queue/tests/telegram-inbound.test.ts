@@ -21,6 +21,15 @@ mock.module("@replyra/db", () => ({
         where: (_w: unknown) => ({
           limit: async (_n: number) => selectResults[selectCall++] ?? [],
         }),
+        // Ветка с join — это проверка бана владельца (services/workspace-ban).
+        // Своя, а не из selectResults: иначе она съедала бы элемент
+        // последовательности и сдвигала ответы на agents/knowledge.
+        // Пустой массив = владелец не забанен, обычный случай этих тестов.
+        innerJoin: (_t2: unknown, _on: unknown) => ({
+          where: (_w: unknown) => ({
+            limit: async (_n: number) => [],
+          }),
+        }),
       }),
     }),
     insert: (_t: unknown) => ({
