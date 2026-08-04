@@ -70,6 +70,22 @@ export function buildPageMetadata({
   }
 }
 
+/**
+ * Заголовок вкладки для страницы кабинета.
+ *
+ * Все шестнадцать страниц кабинета назывались во вкладке одинаково —
+ * «Replyra.AI — Платформа ИИ-чатботов», — потому что ни одна не объявляла
+ * metadata и работал `default` из корневого layout. С десятком открытых
+ * вкладок отличить «Диалоги» от «Оплаты» было нельзя. Шаблон
+ * `"%s · Replyra.AI"` задан там же, поэтому здесь хватает голого названия.
+ *
+ * Кабинет закрыт логином и запрещён в robots.txt; noindex просто повторяет
+ * это в самой странице — на случай, если ссылка утечёт из адресной строки.
+ */
+export function buildAppPageMetadata(title: string): Metadata {
+  return { title, robots: { index: false, follow: false } }
+}
+
 // Цены синхронизированы с messages pricing.plans.*.price — менять в обоих местах.
 const PLAN_OFFERS = [
   { name: "Start", price: "0" },

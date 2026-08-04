@@ -1,8 +1,15 @@
 import AgentForm from "@/components/app/AgentForm"
 import PageHeader from "@/components/app/PageHeader"
 import { Link } from "@/i18n/routing"
+import { buildAppPageMetadata } from "@/lib/seo"
 import { ArrowLeft } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "agents" })
+  return buildAppPageMetadata(t("newTitle"))
+}
 
 export default async function NewAgentPage({
   params,

@@ -3,9 +3,16 @@ import Playground from "@/components/app/Playground"
 import { Link } from "@/i18n/routing"
 import { serverApi } from "@/lib/api-server"
 import { getUser } from "@/lib/auth-server"
+import { buildAppPageMetadata } from "@/lib/seo"
 import { ArrowLeft } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { notFound, redirect } from "next/navigation"
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "sidebar" })
+  return buildAppPageMetadata(t("promptStudio"))
+}
 
 export default async function PlaygroundPage({
   params,

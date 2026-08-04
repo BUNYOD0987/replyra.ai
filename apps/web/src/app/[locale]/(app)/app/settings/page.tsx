@@ -3,6 +3,7 @@ import PageHeader from "@/components/app/PageHeader"
 import ProfileForm from "@/components/app/ProfileForm"
 import SupportCard from "@/components/app/SupportCard"
 import { getUser } from "@/lib/auth-server"
+import { buildAppPageMetadata } from "@/lib/seo"
 import { Users } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 
@@ -15,6 +16,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server"
  * Profile now saves for real. The team section says plainly that inviting
  * colleagues is not built rather than offering a control that does nothing.
  */
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "sidebar" })
+  return buildAppPageMetadata(t("settings"))
+}
+
 export default async function SettingsPage({
   params,
 }: {

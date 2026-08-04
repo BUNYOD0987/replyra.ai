@@ -10,9 +10,16 @@ import RecentConversations from "@/components/app/RecentConversations"
 import RetryButton from "@/components/app/RetryButton"
 import { serverApi } from "@/lib/api-server"
 import { getUser } from "@/lib/auth-server"
+import { buildAppPageMetadata } from "@/lib/seo"
 import { AlertCircle } from "lucide-react"
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server"
 import { redirect } from "next/navigation"
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "sidebar" })
+  return buildAppPageMetadata(t("dashboard"))
+}
 
 export default async function DashboardPage({
   params,

@@ -1,6 +1,7 @@
 import AdminPanel from "@/components/app/AdminPanel"
 import PageHeader from "@/components/app/PageHeader"
 import { getPlatformRole } from "@/lib/auth-server"
+import { buildAppPageMetadata } from "@/lib/seo"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
 
@@ -10,6 +11,22 @@ import { notFound } from "next/navigation"
  * ADMIN_EMAILS on every data call, so this is defence in depth, not the only
  * gate.
  */
+/**
+ * Заголовок вкладки — только тем, кому страница вообще доступна.
+ *
+ * generateMetadata выполняется независимо от того, вызовет ли страница
+ * notFound(). Без этой проверки посторонний видел 404 в теле, но «Developer-
+ * консоль» в заголовке вкладки — то есть страница всё-таки сообщала, что по
+ * этому адресу что-то есть, вопреки обещанию выше. Пусто = остаётся общий
+ * заголовок сайта из корневого layout.
+ */
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  if ((await getPlatformRole()) !== "developer") return {}
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "sidebar" })
+  return buildAppPageMetadata(t("admin"))
+}
+
 export default async function AdminPage({
   params,
 }: {

@@ -2,6 +2,7 @@ import EmptyState from "@/components/app/EmptyState"
 import PageHeader from "@/components/app/PageHeader"
 import { serverApi } from "@/lib/api-server"
 import { getUser } from "@/lib/auth-server"
+import { buildAppPageMetadata } from "@/lib/seo"
 import { Phone } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { redirect } from "next/navigation"
@@ -19,6 +20,12 @@ import { redirect } from "next/navigation"
  * history that the Vapi webhook genuinely records, rather than a hardcoded
  * empty state that hid it.
  */
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "sidebar" })
+  return buildAppPageMetadata(t("calls"))
+}
+
 export default async function CallsPage({
   params,
 }: {

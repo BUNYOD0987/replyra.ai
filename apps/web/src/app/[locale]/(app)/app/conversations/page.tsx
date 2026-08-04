@@ -3,6 +3,7 @@ import EmptyState from "@/components/app/EmptyState"
 import PageHeader from "@/components/app/PageHeader"
 import RetryButton from "@/components/app/RetryButton"
 import { serverApi } from "@/lib/api-server"
+import { buildAppPageMetadata } from "@/lib/seo"
 import { MessageSquare } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 
@@ -13,6 +14,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server"
  * from a constant in this file, under a "demo mode" badge, while the product
  * recorded every real conversation and showed the owner none of them.
  */
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "sidebar" })
+  return buildAppPageMetadata(t("conversations"))
+}
+
 export default async function ConversationsPage({
   params,
 }: {
