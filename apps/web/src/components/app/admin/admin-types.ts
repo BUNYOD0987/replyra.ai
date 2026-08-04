@@ -18,6 +18,11 @@ export type WorkspaceDetail = {
     createdAt: string
     ownerEmail: string | null
     ownerName: string | null
+    /** Нужен, чтобы дёрнуть /admin/users/:id/ban|unban и DELETE. */
+    ownerId: string | null
+    /** Состояние бана владельца: null в дате — не забанен. */
+    ownerBannedAt: string | null
+    ownerBanReason: string | null
   }
   channels: {
     telegram: boolean
