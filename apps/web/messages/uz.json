@@ -381,6 +381,7 @@
     "gapsTitle": "Nima so'rashadi, javob esa yo'q",
     "gapsDesc": "Bot hujjatlaringizdan javob topa olmagan mijoz savollari. Yetishmayotganini qo'shing — va u javob bera boshlaydi.",
     "gapsEmpty": "Hozircha bunday savollar yo'q — bot hammasiga javob topdi.",
+    "gapsNoConversations": "Hali suhbatlar bo'lmagan. Mijozlar yoza boshlashi bilan bot javob topa olmagan savollar shu yerda paydo bo'ladi.",
     "gapsCount": "{count, plural, other {# marta so'ralgan}}",
     "gapsResolve": "Qo'shdim",
     "gapsError": "Ro'yxatni yuklab bo'lmadi.",

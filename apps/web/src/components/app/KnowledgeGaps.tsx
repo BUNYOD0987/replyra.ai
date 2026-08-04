@@ -9,6 +9,9 @@ import { useEffect, useState } from "react"
 // so this field is a Date at runtime despite the API returning a string.
 type Gap = { id: string; query: string; askedCount: number; lastAskedAt: string | Date }
 
+/** Пустой список значит разное до и после первого диалога — отсюда флаг. */
+type GapsResponse = { gaps: Gap[]; hasConversations: boolean }
+
 /**
  * The report a scripted bot cannot produce: not "the agent replied 400 times"
  * but "eleven people asked about delivery to Samarkand and got nothing."
@@ -17,6 +20,7 @@ type Gap = { id: string; query: string; askedCount: number; lastAskedAt: string 
 export default function KnowledgeGaps() {
   const t = useTranslations("knowledge")
   const [gaps, setGaps] = useState<Gap[] | null>(null)
+  const [hasConversations, setHasConversations] = useState(false)
   const [error, setError] = useState(false)
 
   async function refresh() {
@@ -25,7 +29,9 @@ export default function KnowledgeGaps() {
       setError(true)
       return
     }
-    setGaps(data as Gap[])
+    const res = data as GapsResponse
+    setGaps(res.gaps)
+    setHasConversations(res.hasConversations)
   }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: load once on mount
@@ -57,7 +63,12 @@ export default function KnowledgeGaps() {
       </div>
 
       {gaps.length === 0 ? (
-        <p className="mt-3 text-xs text-muted-foreground">{t("gapsEmpty")}</p>
+        <p className="mt-3 text-xs text-muted-foreground">
+          {/* «Бот находил ответ на всё» — утверждение о прошлом. Пока диалогов
+              не было, утверждать нечего: говорим, что список ждёт первых
+              вопросов. */}
+          {t(hasConversations ? "gapsEmpty" : "gapsNoConversations")}
+        </p>
       ) : (
         <ul className="mt-4 space-y-2">
           {gaps.map((g) => (

@@ -8,6 +8,7 @@ import {
   createUrlSource,
   deleteSource,
   getChunks,
+  hasAnyConversation,
   listKnowledgeGaps,
   listSources,
   reingestSource,
@@ -104,7 +105,13 @@ export const knowledgeModule = new Elysia({
     "/gaps",
     async ({ user }) => {
       const ws = await requireUserWorkspace(user.id)
-      return listKnowledgeGaps(ws.id)
+      // Отдаём вместе с признаком «диалоги вообще были»: без него кабинет не
+      // отличает «на всё нашёлся ответ» от «никто ещё не писал».
+      const [gaps, hasConversations] = await Promise.all([
+        listKnowledgeGaps(ws.id),
+        hasAnyConversation(ws.id),
+      ])
+      return { gaps, hasConversations }
     },
     { auth: true },
   )
