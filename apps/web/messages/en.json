@@ -381,6 +381,7 @@
     "gapsTitle": "Asked, but no answer",
     "gapsDesc": "Customer questions your documents couldn't answer. Add what's missing and the bot starts answering them.",
     "gapsEmpty": "Nothing here yet — the bot found an answer for everything.",
+    "gapsNoConversations": "No conversations yet. Once customers start writing, questions the bot could not answer will show up here.",
     "gapsCount": "{count, plural, one {asked # time} other {asked # times}}",
     "gapsResolve": "Added",
     "gapsError": "Couldn't load the list.",

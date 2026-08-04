@@ -232,6 +232,23 @@ export async function listKnowledgeGaps(workspaceId: string, limit = 20) {
     .limit(limit)
 }
 
+/**
+ * Был ли у воркспейса хоть один диалог.
+ *
+ * Пустой список пробелов означает две противоположные вещи: «клиенты
+ * спрашивали, и на всё нашёлся ответ» либо «никто ещё не написал». Без этого
+ * признака кабинет показывал первое всегда — в том числе новичку, у которого
+ * не было ни одного разговора. Хватает одной строки, поэтому limit(1).
+ */
+export async function hasAnyConversation(workspaceId: string): Promise<boolean> {
+  const rows = await db
+    .select({ id: schema.conversations.id })
+    .from(schema.conversations)
+    .where(eq(schema.conversations.workspaceId, workspaceId))
+    .limit(1)
+  return rows.length > 0
+}
+
 /** Mark a gap handled. It reappears if a customer asks it again. */
 export async function resolveKnowledgeGap(workspaceId: string, id: string): Promise<void> {
   await db
