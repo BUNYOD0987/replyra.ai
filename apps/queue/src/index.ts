@@ -3,7 +3,7 @@
 import "./instrument"
 import { createServer } from "node:http"
 import { db, schema } from "@replyra/db"
-import { QUEUE } from "@replyra/queues"
+import { QUEUE, getQueue } from "@replyra/queues"
 import * as Sentry from "@sentry/node"
 import { Worker } from "bullmq"
 import { connection } from "./redis"
@@ -11,7 +11,7 @@ import { pauseUserbotIntake, startUserbots, stopUserbots } from "./services/tele
 import { processIngestion } from "./workers/ingestion.worker"
 import { processInstagramInbound } from "./workers/instagram-inbound.worker"
 import { makeInstagramOutboundProcessor } from "./workers/instagram-outbound.worker"
-import { processMaintenance } from "./workers/maintenance.worker"
+import { PRUNE_ERRORS_TASK, processMaintenance } from "./workers/maintenance.worker"
 import { processTelegramInbound } from "./workers/telegram-inbound.worker"
 import { makeOutboundProcessor } from "./workers/telegram-outbound.worker"
 import { processWhatsappInbound } from "./workers/whatsapp-inbound.worker"
@@ -163,6 +163,31 @@ process.on("SIGTERM", shutdown)
 process.on("SIGINT", shutdown)
 
 console.log(`🛠  Replyra queue worker up — queues: ${workers.map((w) => w.name).join(", ")}`)
+
+/**
+ * Регулярная чистка platform_errors.
+ *
+ * Первая повторяющаяся задача в проекте. Ставится при старте воркера, а не
+ * cron'ом на хосте: так расписание живёт вместе с кодом и едет вместе с
+ * деплоем, а не остаётся забытой строкой в crontab на сервере.
+ *
+ * jobId фиксирован — BullMQ хранит расписание в Redis, и при каждом рестарте
+ * воркера повторная регистрация с тем же id обновляет запись, а не плодит
+ * дубликаты. Без этого каждый деплой добавлял бы ещё одну чистку в сутки.
+ *
+ * Раз в сутки в 4 утра по Ташкенту: позже ночного бэкапа (03:00), чтобы дамп
+ * забирал таблицу до чистки, а не после.
+ */
+void getQueue(QUEUE.maintenance)
+  .add(
+    PRUNE_ERRORS_TASK,
+    { task: PRUNE_ERRORS_TASK, at: 0 },
+    {
+      jobId: `repeat:${PRUNE_ERRORS_TASK}`,
+      repeat: { pattern: "0 4 * * *", tz: "Asia/Tashkent" },
+    },
+  )
+  .catch((e) => console.error("[queue] не удалось поставить чистку в расписание:", e))
 
 // Personal Telegram accounts have no webhook — they need a live MTProto
 // connection per account, so they are held open by this process rather than
