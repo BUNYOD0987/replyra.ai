@@ -1,5 +1,62 @@
 import { db, schema } from "@replyra/db"
 import { eq } from "drizzle-orm"
+import { isDeveloperEmail } from "../lib/admin"
+
+/** Цель платформенного действия — то немногое, что нужно для решения. */
+type Target = { id: string; email: string; bannedAt: Date | null }
+
+/**
+ * Кого трогать нельзя: себя и любого другого developer'а.
+ *
+ * Без второй половины двое владельцев платформы могут заблокировать друг
+ * друга и остаться без доступа: ADMIN_EMAILS правится только на сервере, а
+ * забаненный туда не попадёт.
+ */
+export function isProtectedTarget(target: { id: string; email: string }, actorId: string): boolean {
+  return target.id === actorId || isDeveloperEmail(target.email)
+}
+
+/**
+ * Можно ли выполнить действие. `null` — можно, иначе код отказа.
+ *
+ * Вынесено из маршрутов отдельной функцией, потому что иначе эти правила не
+ * проверить: гейт developer'а читает ADMIN_EMAILS в процессе API, и подделать
+ * роль HTTP-запросом снаружи нельзя. Ровно поэтому admin-auth.test.ts гоняет
+ * isDeveloperEmail в процессе, а не через сеть.
+ *
+ * Защита цели проверяется ПЕРВОЙ: «себя нельзя» важнее, чем «не забанен».
+ */
+export function checkBanAction(
+  action: "ban" | "unban" | "delete",
+  target: Target,
+  actorId: string,
+): "protected_user" | "already_banned" | "not_banned" | "must_ban_first" | null {
+  if (isProtectedTarget(target, actorId)) return "protected_user"
+  if (action === "ban") return target.bannedAt ? "already_banned" : null
+  if (action === "unban") return target.bannedAt ? null : "not_banned"
+  // Удалить можно только уже забаненного: бан мгновенно останавливает вред и
+  // обратим, удаление — второй осознанный шаг. Снести живого клиента одним
+  // кликом нельзя.
+  return target.bannedAt ? null : "must_ban_first"
+}
+
+/**
+ * Платформенное действие в журнал. workspaceId намеренно null: бан и удаление
+ * относятся к человеку, а не к воркспейсу, и запись обязана пережить удаление
+ * воркспейса (см. миграцию, снявшую notNull с audit_logs.workspace_id).
+ */
+export async function recordPlatformAction(
+  actorId: string | null,
+  action: "user.ban" | "user.unban" | "user.delete",
+  payload: Record<string, unknown>,
+): Promise<void> {
+  await db.insert(schema.auditLogs).values({
+    workspaceId: null,
+    actorId,
+    action,
+    payloadJson: JSON.stringify(payload),
+  })
+}
 
 /**
  * Бан пользователя платформой.
