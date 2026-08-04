@@ -1,6 +1,8 @@
 import { db, schema } from "@replyra/db"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
+import { APIError } from "better-auth/api"
+import { getBan } from "../services/ban"
 
 if (!process.env.BETTER_AUTH_SECRET) {
   throw new Error("BETTER_AUTH_SECRET is not set")
@@ -100,6 +102,28 @@ export const auth = betterAuth({
             userId: user.id,
             role: "owner",
           })
+        },
+      },
+    },
+    /**
+     * Гейт бана. Стоит на СОЗДАНИИ СЕССИИ, а не на входе по email, и это
+     * принципиально: хук срабатывает уже после проверки пароля. Посторонний,
+     * знающий чужой email, получит обычное «неверный email или пароль» и не
+     * узнает ни о бане, ни о причине. Причину видит только тот, кто ввёл
+     * верный пароль, то есть сам владелец.
+     */
+    session: {
+      create: {
+        before: async (session) => {
+          const ban = await getBan(session.userId)
+          if (ban) {
+            throw new APIError("FORBIDDEN", {
+              code: "USER_BANNED",
+              message: ban.reason,
+            })
+          }
+          // Ничего не возвращаем: хук ожидает void | boolean | { data }, и
+          // возврат самой сессии типами не проходит. Пропускаем как есть.
         },
       },
     },
