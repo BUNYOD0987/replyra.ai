@@ -10,7 +10,12 @@ import { AUTH_I18N } from "./night-auth-i18n"
 export type NightAuthOpts = {
   locale: string
   mode: "login" | "signup"
-  submit: (mode: "login" | "signup", data: { name: string; email: string; password: string }) => Promise<string | null>
+  /** Строка — ключ из ERRMSG. Объект — заголовок из ERRMSG + непереводимый
+   * хвост (причина бана, написанная владельцем платформы). */
+  submit: (
+    mode: "login" | "signup",
+    data: { name: string; email: string; password: string },
+  ) => Promise<string | { key: "banned"; detail: string } | null>
   onModeChange?: (mode: "login" | "signup") => void
   /** Смена языка — навигация в ту же страницу под новой локалью. Без неё
    *  переключатель переводит текст на месте, и адрес со ссылками разъезжаются. */
@@ -77,7 +82,10 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
     $("lang").setAttribute("aria-label", t("Язык интерфейса"));
     $("date").textContent = formatDate();
     $("channel").textContent = t(CHANNELS[ci]);
-    if (!errBox.hidden) errBox.textContent = t(errBox.__ru || "Неверные данные. Проверьте и попробуйте снова.");
+    if (!errBox.hidden)
+      errBox.textContent =
+        t(errBox.__ru || "Неверные данные. Проверьте и попробуйте снова.") +
+        (errBox.__detail ? " " + errBox.__detail : "");
     if (!noteBox.hidden) noteBox.textContent = t("Это макет: форма ничего не отправляет.");
   }
 
@@ -187,6 +195,7 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
     email_taken: "Этот email уже зарегистрирован.",
     network: "Нет соединения. Проверьте интернет и попробуйте снова.",
     generic: "Произошла ошибка. Попробуйте снова.",
+    banned: "Аккаунт заблокирован.",
   };
 
   /* ---------- отправка ---------- */
@@ -222,8 +231,13 @@ export function initNightAuth(root: HTMLElement, opts: NightAuthOpts): () => voi
       btn.removeAttribute("aria-busy");
       btn.innerHTML = label;
       if (err) {
-        errBox.__ru = ERRMSG[err] || ERRMSG.generic;
-        errBox.textContent = t(errBox.__ru);
+        // Причина бана — свободный текст владельца платформы: переводить её
+        // нечем и незачем. Храним отдельно от переводимого заголовка, иначе
+        // смена языка (см. applyLang выше) её затирала бы.
+        var ban = typeof err === "object" && err !== null;
+        errBox.__ru = ban ? ERRMSG.banned : ERRMSG[err] || ERRMSG.generic;
+        errBox.__detail = ban ? err.detail : null;
+        errBox.textContent = t(errBox.__ru) + (errBox.__detail ? " " + errBox.__detail : "");
         errBox.hidden = false;
       }
       // успех — NightAuth сам уводит в кабинет

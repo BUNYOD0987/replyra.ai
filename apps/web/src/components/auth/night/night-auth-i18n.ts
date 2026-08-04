@@ -41,6 +41,7 @@ export const AUTH_I18N: Record<string, Record<string, string>> = {
     "Нет соединения. Проверьте интернет и попробуйте снова.":
       "Aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring.",
     "Произошла ошибка. Попробуйте снова.": "Xatolik yuz berdi. Qaytadan urinib ko‘ring.",
+    "Аккаунт заблокирован.": "Hisob bloklangan.",
     "Это макет: форма ничего не отправляет.": "Bu maket: forma hech narsa yubormaydi.",
     "Показать пароль": "Parolni ko‘rsatish",
     "Скрыть пароль": "Parolni yashirish",
@@ -80,6 +81,7 @@ export const AUTH_I18N: Record<string, Record<string, string>> = {
     "Нет соединения. Проверьте интернет и попробуйте снова.":
       "No connection. Check your internet and try again.",
     "Произошла ошибка. Попробуйте снова.": "An error occurred. Please try again.",
+    "Аккаунт заблокирован.": "This account is banned.",
     "Это макет: форма ничего не отправляет.": "This is a mockup: the form sends nothing.",
     "Показать пароль": "Show password",
     "Скрыть пароль": "Hide password",
