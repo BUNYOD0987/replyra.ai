@@ -16,6 +16,11 @@ export const telegramBots = pgTable(
     agentId: text("agent_id").references(() => agents.id, { onDelete: "set null" }),
     botTokenEncrypted: text("bot_token_encrypted").notNull(), // AES-256-GCM
     botUsername: text("bot_username"),
+    /**
+     * Чат, куда бот шлёт владельцу карточки новых клиентов. Обычно личный чат
+     * владельца с этим же ботом. Пусто — уведомления выключены.
+     */
+    notifyChatId: text("notify_chat_id"),
     webhookSecret: text("webhook_secret").notNull(),
     status: text("status").default("active").notNull(),
   },

@@ -162,6 +162,13 @@
       "when": 1785823296699,
       "tag": "0022_wonderful_tyrannus",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1785842408799,
+      "tag": "0023_regular_junta",
+      "breakpoints": true
     }
   ]
 }

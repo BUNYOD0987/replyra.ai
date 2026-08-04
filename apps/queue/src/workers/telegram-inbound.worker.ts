@@ -16,6 +16,7 @@ import type { Job } from "bullmq"
 import { and, eq } from "drizzle-orm"
 import { syncLeadIfNew } from "../services/crm-sync"
 import { isStartCommand, startGreeting } from "../services/greeting"
+import { leadCard, shouldNotifyOwner } from "../services/lead-notify"
 import { getWorkspaceModel, isWithinQuota } from "../services/quota"
 import {
   loadHistory,
@@ -155,6 +156,42 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   })
   // Best-effort CRM sync (idempotent — fires only on first message).
   await syncLeadIfNew(conv, d.text)
+
+  // Новый человек — карточка владельцу в личку. Раньше он узнавал о лиде,
+  // только если сам заходил в кабинет: спросивший про Enterprise в три ночи
+  // оставался незамеченным до утра. Пометка в разговоре, а не счётчик
+  // сообщений, — переживает ретраи, поэтому уведомление уходит ровно один раз.
+  //
+  // Ошибка здесь не должна стоить клиенту ответа: уведомление — приятное
+  // дополнение, а не работа. Поэтому всё в try и без throw.
+  try {
+    const [botRow] = await db
+      .select({ notifyChatId: schema.telegramBots.notifyChatId })
+      .from(schema.telegramBots)
+      .where(eq(schema.telegramBots.id, d.botId ?? ""))
+      .limit(1)
+    if (
+      shouldNotifyOwner({
+        notifyChatId: botRow?.notifyChatId ?? null,
+        incomingChatId: d.chatId,
+        alreadyNotified: Boolean(conv.leadNotifiedAt),
+      })
+    ) {
+      await db
+        .update(schema.conversations)
+        .set({ leadNotifiedAt: new Date(), contactUsername: d.username ?? null })
+        .where(eq(schema.conversations.id, conv.id))
+      const card: TelegramOutboundPayload = {
+        ...carrier,
+        chatId: botRow.notifyChatId as string,
+        conversationId: conv.id,
+        text: leadCard({ contactName: d.contactName, username: d.username, text: d.text }),
+      }
+      await getQueue(QUEUE.telegramOutbound).add("lead", card, { jobId: `lead-${conv.id}` })
+    }
+  } catch (e) {
+    console.error("[queue] уведомление о лиде не ушло:", e)
+  }
 
   // Бан владельца — раньше квоты. У квоты есть свой ответ покупателю («лимит
   // исчерпан, ответит менеджер»), а забаненный воркспейс обязан молчать:
