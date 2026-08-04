@@ -15,6 +15,7 @@ import {
 import type { Job } from "bullmq"
 import { and, eq } from "drizzle-orm"
 import { syncLeadIfNew } from "../services/crm-sync"
+import { isStartCommand, startGreeting } from "../services/greeting"
 import { getWorkspaceModel, isWithinQuota } from "../services/quota"
 import {
   loadHistory,
@@ -101,6 +102,27 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     const text = d.kind === "unsupported" ? `[${d.mediaKind ?? "unknown"}]` : d.text
     await saveTelegramMessage(conv.id, "user", text, { dedupeKey: `${jobKey}:user` })
     await syncLeadIfNew(conv, text)
+    return { ok: true }
+  }
+
+  // /start — служебная команда Telegram, а не вопрос покупателя. Отвечаем
+  // готовым приветствием: мгновенно, без токенов и на языке человека.
+  // Раньше команда уезжала в модель как обычное сообщение и возвращалась
+  // ПО-АНГЛИЙСКИ — латиница «/start» уводила определение языка в en. А это
+  // первое, что видит от продукта каждый новый человек.
+  if (d.kind !== "unsupported" && isStartCommand(d.text)) {
+    await saveTelegramMessage(conv.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
+    const greeting = startGreeting(agent.name, d.languageCode, agent.language)
+    await saveTelegramMessage(conv.id, "assistant", greeting, {
+      dedupeKey: `${jobKey}:assistant`,
+    })
+    const hello: TelegramOutboundPayload = {
+      ...carrier,
+      chatId: d.chatId,
+      conversationId: conv.id,
+      text: greeting,
+    }
+    await getQueue(QUEUE.telegramOutbound).add("outbound", hello, { jobId: `in-${job.id}` })
     return { ok: true }
   }
 

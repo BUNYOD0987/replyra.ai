@@ -27,6 +27,28 @@ describe("detectReplyLanguage", () => {
   test("пусто/цифры → null", () => {
     expect(detectReplyLanguage("12345 !!!")).toBeNull()
   })
+
+  /**
+   * Команды Telegram — не сообщение покупателя, у них нет языка. Раньше
+   * «/start» считался английским (латиница есть, узбекские слова не совпали →
+   * последний return "en"), в промпт уходило REPLY IN ENGLISH ONLY, и бот
+   * встречал узбекскую и русскую аудиторию английским приветствием. А /start
+   * отправляет боту вообще каждый новый человек.
+   */
+  test("голая команда → null, языка у неё нет", () => {
+    expect(detectReplyLanguage("/start")).toBeNull()
+    expect(detectReplyLanguage("/help")).toBeNull()
+    expect(detectReplyLanguage("/settings@replyra_bot")).toBeNull()
+  })
+
+  test("команда с текстом → язык текста, а не команды", () => {
+    expect(detectReplyLanguage("/start сколько стоит доставка")).toBe("ru")
+    expect(detectReplyLanguage("/help narxlar qancha turadi")).toBe("uz")
+  })
+
+  test("слово со слешем внутри текста командой не считается", () => {
+    expect(detectReplyLanguage("What are your working hours?")).toBe("en")
+  })
 })
 
 /**

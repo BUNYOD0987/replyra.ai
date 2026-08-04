@@ -26,7 +26,14 @@ const LANGUAGE_NAME: Record<string, string> = {
  * определиться как русский. Узбекская аудитория пишет в основном латиницей,
  * а цена ошибки — вежливый ответ по-русски, который поймут.
  */
-export function detectReplyLanguage(text: string): "uz" | "ru" | "en" | null {
+export function detectReplyLanguage(raw: string): "uz" | "ru" | "en" | null {
+  // Команды Telegram (/start, /help, /settings@bot) — не сообщение покупателя,
+  // языка у них нет. Их латиница уводила определение в последний return "en":
+  // «/start» считался английским, в промпт уходило REPLY IN ENGLISH ONLY, и
+  // бот встречал узбекскую и русскую аудиторию английским приветствием. А
+  // /start отправляет боту вообще каждый новый человек — это первое, что он
+  // видит. Срезаем команды и смотрим на то, что человек написал СВОИМИ словами.
+  const text = raw.replace(/(^|\s)\/[a-z0-9_]+(@[a-z0-9_]+)?/gi, " ")
   const cyr = (text.match(/[а-яё]/gi) ?? []).length
   const lat = (text.match(/[a-z]/gi) ?? []).length
   if (cyr === 0 && lat === 0) return null
