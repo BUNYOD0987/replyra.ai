@@ -6,6 +6,7 @@ import type { Metadata, Viewport } from "next"
 import { NextIntlClientProvider, hasLocale } from "next-intl"
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server"
 import { Manrope } from "next/font/google"
+import { headers } from "next/headers"
 import { notFound } from "next/navigation"
 import "../globals.css"
 
@@ -73,6 +74,9 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   setRequestLocale(locale)
   const messages = await getMessages()
+  // Nonce кладёт proxy.ts на каждый запрос. Без него скрипт темы не выполнится
+  // под CSP, и тёмная тема снова начнёт мигать белым кадром.
+  const nonce = (await headers()).get("x-nonce") ?? undefined
 
   return (
     // data-scroll-behavior: у <html> стоит scroll-behavior: smooth. Без этого
@@ -88,6 +92,13 @@ export default async function LocaleLayout({ children, params }: Props) {
             «Encountered a script tag while rendering React component».
             Логика и ключ replyra-theme зеркалят ThemeProvider. */}
         <script
+          nonce={nonce}
+          // Браузер СТИРАЕТ атрибут nonce сразу после применения CSP — иначе
+          // его можно было бы вычитать селектором CSS и подсунуть свой скрипт.
+          // При гидратации React видит на сервере nonce="…", а в DOM уже
+          // nonce="" и ругается на расхождение. Расхождение здесь ожидаемое и
+          // безвредное: скрипт к этому моменту давно отработал.
+          suppressHydrationWarning
           // biome-ignore lint/security/noDangerouslySetInnerHtml: статичная строка без пользовательского ввода
           dangerouslySetInnerHTML={{
             __html:

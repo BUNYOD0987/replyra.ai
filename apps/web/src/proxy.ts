@@ -2,8 +2,29 @@ import createMiddleware from "next-intl/middleware"
 import { type NextRequest, NextResponse } from "next/server"
 import { routing } from "./i18n/routing"
 import { isAppPath, stripLocalePrefix } from "./lib/auth-redirect"
+import { buildCsp, makeNonce } from "./lib/csp"
 
 const intlMiddleware = createMiddleware(routing)
+
+const DEV = process.env.NODE_ENV !== "production"
+
+/**
+ * Прокинуть изменённые заголовки ЗАПРОСА дальше, в рендерер.
+ *
+ * Nonce обязан попасть в запрос, а не только в ответ: Next читает CSP из
+ * заголовков входящего запроса, достаёт оттуда nonce и проставляет его своим
+ * инлайновым `<script>`. Обычно это делает `NextResponse.next({ request })`,
+ * но ответ здесь уже собрал next-intl — со своим rewrite на локаль, — и
+ * пересоздавать его значило бы потерять маршрутизацию. Поэтому дописываем те
+ * же служебные заголовки, которые `NextResponse.next` выставил бы сам.
+ */
+function forwardRequestHeaders(res: NextResponse, headers: Headers): NextResponse {
+  res.headers.set("x-middleware-override-headers", [...headers.keys()].join(","))
+  for (const [key, value] of headers) {
+    res.headers.set(`x-middleware-request-${key}`, value)
+  }
+  return res
+}
 
 // better-auth cookie name uses a dot: "replyra.session_token" (cookiePrefix: "replyra").
 // NOTE: SESSION_COOKIE_NAME in .env is a legacy value and does NOT match the
@@ -13,6 +34,12 @@ const SESSION_COOKIE = "replyra.session_token"
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
+
+  const nonce = makeNonce()
+  const csp = buildCsp({ nonce, dev: DEV, apiUrl: process.env.NEXT_PUBLIC_API_URL })
+  const requestHeaders = new Headers(req.headers)
+  requestHeaders.set("x-nonce", nonce)
+  requestHeaders.set("content-security-policy", csp)
 
   // Let next-intl handle locale routing first
   const res = intlMiddleware(req)
@@ -34,7 +61,8 @@ export function proxy(req: NextRequest) {
   // Без этого «не найдено» показывалось по-узбекски и человеку, пришедшему на
   // /ru/... — то есть на не своём языке в момент, когда он и так растерян.
   res.headers.set("x-replyra-path", pathname)
-  return res
+  res.headers.set("content-security-policy", csp)
+  return forwardRequestHeaders(res, requestHeaders)
 }
 
 // Static literal (not re-exported) — Next.js reads the matcher via static
