@@ -3,7 +3,11 @@ import { SITE_URL } from "@/lib/seo"
 
 export const dynamic = "force-static"
 
-const pages = (path: string) => ["uz", "ru", "en"].map((l) => `${SITE_URL}/${l}${path}`).join(" | ")
+// Ссылки именно markdown-ссылками, а не голыми URL. llms.txt — это markdown по
+// спецификации, и разборщики (в том числе аудит Lighthouse) ищут `[текст](url)`;
+// на голом списке адресов файл читался как «ссылок не содержит».
+const pages = (path: string) =>
+  ["uz", "ru", "en"].map((l) => `[${l}](${SITE_URL}/${l}${path})`).join(" | ")
 
 // Цены и факты синхронизированы с messages pricing.* — при изменении обновить вручную.
 //
@@ -36,7 +40,7 @@ const BODY = `# Replyra.AI
 
 ## Contact
 
-${CONTACTS.email ? `- Email: ${CONTACTS.email}\n` : ""}- Telegram: https://t.me/${CONTACTS.telegram}
+${CONTACTS.email ? `- Email: ${CONTACTS.email}\n` : ""}- Telegram: [@${CONTACTS.telegram}](https://t.me/${CONTACTS.telegram})
 `
 
 export function GET() {
