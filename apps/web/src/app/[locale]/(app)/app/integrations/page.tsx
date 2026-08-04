@@ -6,6 +6,7 @@ import TelegramAccountConnect from "@/components/app/TelegramAccountConnect"
 import TelegramConnect from "@/components/app/TelegramConnect"
 import WhatsAppConnect from "@/components/app/WhatsAppConnect"
 import WidgetConnect from "@/components/app/WidgetConnect"
+import { buildAppPageMetadata } from "@/lib/seo"
 import {
   Check,
   Clock,
@@ -87,6 +88,12 @@ function GatedChannel({
       <p className="mt-1 text-xs text-muted-foreground">{note}</p>
     </div>
   )
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "sidebar" })
+  return buildAppPageMetadata(t("integrations"))
 }
 
 export default async function IntegrationsPage({

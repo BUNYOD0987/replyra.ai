@@ -6,11 +6,18 @@ import PageHeader from "@/components/app/PageHeader"
 import WorkflowRuns from "@/components/app/WorkflowRuns"
 import { serverApi } from "@/lib/api-server"
 import { getUser } from "@/lib/auth-server"
+import { buildAppPageMetadata } from "@/lib/seo"
 import { resolveWorkflowGraph } from "@/lib/workflow-graph"
 import { Workflow as WorkflowIcon } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { redirect } from "next/navigation"
 import type { Edge, Node } from "reactflow"
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "sidebar" })
+  return buildAppPageMetadata(t("workflow"))
+}
 
 export default async function WorkflowPage({
   params,

@@ -1,6 +1,13 @@
 import BillingManager from "@/components/app/BillingManager"
 import PageHeader from "@/components/app/PageHeader"
+import { buildAppPageMetadata } from "@/lib/seo"
 import { getTranslations, setRequestLocale } from "next-intl/server"
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "sidebar" })
+  return buildAppPageMetadata(t("billing"))
+}
 
 export default async function BillingPage({
   params,

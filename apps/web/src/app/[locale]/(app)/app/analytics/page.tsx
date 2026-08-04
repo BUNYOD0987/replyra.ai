@@ -3,11 +3,18 @@ import EmptyState from "@/components/app/EmptyState"
 import PageHeader from "@/components/app/PageHeader"
 import RetryButton from "@/components/app/RetryButton"
 import { serverApi } from "@/lib/api-server"
+import { buildAppPageMetadata } from "@/lib/seo"
 import { AlertCircle } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { redirect } from "next/navigation"
 
 // Auth-гард уже в (app)/layout.tsx; ветка ошибки ниже ловит 401/403 сама.
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "sidebar" })
+  return buildAppPageMetadata(t("analytics"))
+}
+
 export default async function AnalyticsPage({
   params,
 }: {

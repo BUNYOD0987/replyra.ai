@@ -3,6 +3,7 @@ import PageHeader from "@/components/app/PageHeader"
 import { Link } from "@/i18n/routing"
 import { serverApi } from "@/lib/api-server"
 import { getUser } from "@/lib/auth-server"
+import { buildAppPageMetadata } from "@/lib/seo"
 import { Link2 } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { redirect } from "next/navigation"
@@ -18,6 +19,12 @@ function stageOf(statusId: string): (typeof STAGES)[number] {
   if (s.startsWith("IN_PROCESS")) return "contacted"
   if (s.startsWith("PROCESSED") || s.startsWith("QUALIFIED")) return "qualified"
   return "new"
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "sidebar" })
+  return buildAppPageMetadata(t("crm"))
 }
 
 export default async function CrmPage({
