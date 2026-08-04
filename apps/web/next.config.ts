@@ -51,8 +51,11 @@ const nextConfig: NextConfig = {
   // Baseline security headers. The app had none: it could be framed by any
   // site (clickjacking a logged-in owner into clicking "delete bot"), sent a
   // full referrer including path to third parties, and had no MIME-sniffing
-  // or HSTS protection. No CSP yet — Next's inline bootstrap needs nonces to
-  // do that without breaking hydration, and a half-CSP is worse than none.
+  // or HSTS protection.
+  //
+  // CSP здесь нет намеренно: она зависит от разового nonce и потому живёт в
+  // proxy.ts, где собирается на каждый запрос (см. lib/csp.ts). Статический
+  // заголовок отсюда её бы перекрыл.
   async headers() {
     return [
       {
