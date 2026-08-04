@@ -10,9 +10,14 @@ export const auditLogs = pgTable(
     id: text("id")
       .primaryKey()
       .$defaultFn(() => crypto.randomUUID()),
-    workspaceId: text("workspace_id")
-      .notNull()
-      .references(() => workspaces.id, { onDelete: "cascade" }),
+    // Nullable + set null, как у support_messages ниже и ровно по той же
+    // причине: платформенные действия (бан, удаление пользователя) не
+    // принадлежат воркспейсу и обязаны пережить его удаление. С notNull +
+    // cascade запись «пользователь удалён» уносил тот же каскад, который её и
+    // породил, — журнал терял ровно самое важное событие.
+    workspaceId: text("workspace_id").references(() => workspaces.id, {
+      onDelete: "set null",
+    }),
     actorId: text("actor_id").references(() => user.id, { onDelete: "set null" }),
     action: text("action").notNull(),
     payloadJson: text("payload_json"),
