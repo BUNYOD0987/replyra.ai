@@ -43,6 +43,9 @@ export const telegramInboundPayload = z
     chatId: z.string(),
     text: z.string(),
     contactName: z.string().optional(),
+    // language_code из профиля Telegram. Для команды без слов (/start) это
+    // единственный честный сигнал о языке человека.
+    languageCode: z.string().optional(),
     // Telegram delivers photo/voice/document/... under the same `message` update
     // we subscribe to. Those arrive as kind "unsupported" (with `mediaKind`
     // naming the attachment) so the worker can answer with a fallback rather than
