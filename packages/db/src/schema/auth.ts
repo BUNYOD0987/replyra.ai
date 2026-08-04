@@ -14,6 +14,19 @@ export const user = pgTable("user", {
   image: text("image"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  /**
+   * Бан платформой. `bannedAt !== null` — единственный признак состояния;
+   * отдельного булева флага нет, чтобы не было двух источников правды.
+   *
+   * Причину показываем самому забаненному на входе, поэтому она хранится
+   * текстом как есть и никуда не переводится: её пишет владелец платформы.
+   *
+   * bannedBy без внешнего ключа осознанно: developer может исчезнуть из базы,
+   * а запись о том, кто забанил, должна это пережить.
+   */
+  bannedAt: timestamp("banned_at", { withTimezone: true }),
+  banReason: text("ban_reason"),
+  bannedBy: text("banned_by"),
 })
 
 export const session = pgTable("session", {

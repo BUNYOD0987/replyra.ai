@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test"
 import { getTableColumns } from "drizzle-orm"
+import { auditLogs } from "../src/schema/audit"
+import { user } from "../src/schema/auth"
 import { usageEvents } from "../src/schema/billing"
 import { messages } from "../src/schema/chat"
 import { telegramOutboundSends } from "../src/schema/telegram"
@@ -24,4 +26,20 @@ test("telegram_outbound_sends is a send ledger keyed by job id", () => {
   expect(cols.conversationId).toBeDefined()
   expect(cols.sentAt.hasDefault).toBe(true)
   expect(cols.sentAt.notNull).toBe(true)
+})
+
+test("user несёт признак бана: дата, причина, кто забанил", () => {
+  const cols = getTableColumns(user)
+  // bannedAt — единственный признак состояния: null = не забанен.
+  expect(cols.bannedAt).toBeDefined()
+  expect(cols.bannedAt.notNull).toBe(false)
+  expect(cols.banReason).toBeDefined()
+  expect(cols.banReason.notNull).toBe(false)
+  expect(cols.bannedBy).toBeDefined()
+  expect(cols.bannedBy.notNull).toBe(false)
+})
+
+test("audit_logs.workspace_id nullable — запись переживает удаление воркспейса", () => {
+  const cols = getTableColumns(auditLogs)
+  expect(cols.workspaceId.notNull).toBe(false)
 })
