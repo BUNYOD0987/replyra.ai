@@ -38,6 +38,13 @@ export default function NightAuth({
               ? await signUp.email({ name: data.name, email: data.email, password: data.password })
               : await signIn.email({ email: data.email, password: data.password })
           if (error) {
+            // Бан прилетает уже ПОСЛЕ проверки пароля (хук session.create.before
+            // на API), поэтому причину видит только тот, кто ввёл верный
+            // пароль, — сам владелец. Текст написан человеком и переводу не
+            // подлежит, отдаём его отдельным полем.
+            if ((error.code ?? "").toUpperCase() === "USER_BANNED") {
+              return { key: "banned" as const, detail: error.message ?? "" }
+            }
             // 429 приходит без внятного code — ловим по статусу (лимит 5 входов/мин).
             if (error.status === 429) return "rate_limit"
             const code = (error.code ?? "").toUpperCase()
