@@ -34,6 +34,14 @@ export const conversations = pgTable(
      */
     carrier: text("carrier").default("").notNull(),
     contactName: text("contact_name"),
+    /** @username в Telegram — по нему владелец пишет человеку напрямую. */
+    contactUsername: text("contact_username"),
+    /**
+     * Когда владельцу ушло уведомление о новом человеке. Отметка, а не счётчик
+     * сообщений: переживает ретраи задачи и дедуп, поэтому уведомление уходит
+     * ровно один раз на разговор.
+     */
+    leadNotifiedAt: timestamp("lead_notified_at", { withTimezone: true }),
     status: text("status").default("active").notNull(),
     // Bitrix24 lead id once the conversation has been synced to CRM. Doubles as
     // an idempotency guard: sync only fires when this is null.
