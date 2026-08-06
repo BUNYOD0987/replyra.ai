@@ -15,6 +15,7 @@
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
+    "test": "bash scripts/test-all.sh",
     "lint": "biome check .",
     "format": "biome format --write .",
     "check": "biome check .",
