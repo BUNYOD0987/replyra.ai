@@ -57,3 +57,4 @@ myApp/
 skills-lock.json
 .neon
 .claude/
+.nodeterm/
