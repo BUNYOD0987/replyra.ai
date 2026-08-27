@@ -2958,6 +2958,49 @@ html:has(.night-root) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+/* Enterprise — пятая карточка: сиротой в сетке не живёт, растянута баннером. */
+@media (min-width: 760px) {
+  .plan.ent {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1080px) {
+  .plan.ent {
+    display: grid;
+    grid-template-columns: minmax(200px, 240px) 1fr auto;
+    grid-template-areas:
+      "t f c"
+      "d f c"
+      "p f c";
+    align-items: center;
+    column-gap: 32px;
+  }
+  .plan.ent h3 {
+    grid-area: t;
+    align-self: end;
+  }
+  .plan.ent .desc {
+    grid-area: d;
+  }
+  .plan.ent .price {
+    grid-area: p;
+    align-self: start;
+    margin-bottom: 0;
+  }
+  .plan.ent ul {
+    grid-area: f;
+    columns: 2;
+    column-gap: 28px;
+    margin: 0;
+  }
+  .plan.ent ul li {
+    break-inside: avoid;
+  }
+  .plan.ent .btn {
+    grid-area: c;
+    justify-self: end;
+  }
+}
 .plan {
   position: relative;
   display: flex;

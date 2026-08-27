@@ -12,7 +12,7 @@ export const subscriptions = pgTable(
     workspaceId: text("workspace_id")
       .notNull()
       .references(() => workspaces.id, { onDelete: "cascade" }),
-    plan: text("plan").notNull(), // free | start | pro | business | enterprise
+    plan: text("plan").notNull(), // free | start | lite | pro | business | enterprise
     status: text("status").default("active").notNull(),
     messageQuota: integer("message_quota").default(0).notNull(),
     periodEnd: timestamp("period_end", { withTimezone: true }),

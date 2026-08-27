@@ -10,7 +10,7 @@
  * use {@link planPriceTiyin} to convert.
  */
 
-export type PlanId = "free" | "start" | "pro" | "business" | "enterprise"
+export type PlanId = "free" | "start" | "lite" | "pro" | "business" | "enterprise"
 
 export type LocalizedText = {
   uz: string
@@ -85,6 +85,43 @@ export const PLANS: Record<PlanId, Plan> = {
       ],
     },
   },
+  lite: {
+    id: "lite",
+    name: { uz: "Lite", ru: "Lite", en: "Lite" },
+    // Входной платный тариф: закрывает разрыв Start(0) → Pro(790k), в котором
+    // конкуренты продают «ботов» за ~70–150k. Модель та же, что на Start:
+    // лесенка моделей остаётся апселлом Pro/Business.
+    priceUZS: 149_000,
+    messageQuota: 2_000,
+    agentLimit: 2,
+    channelLimit: 2,
+    allowedChannels: "telegram",
+    model: "google/gemini-3.1-flash-lite",
+    modelLabel: "Gemini 3.1 Flash-Lite",
+    features: {
+      uz: [
+        "Start'dagi hammasi",
+        "2 ta agent",
+        "2 kanal",
+        "2 000 xabar/oy",
+        "AI-model: Gemini 3.1 Flash-Lite",
+      ],
+      ru: [
+        "Всё из Start",
+        "2 агента",
+        "2 канала",
+        "2 000 сообщений/мес",
+        "ИИ-модель: Gemini 3.1 Flash-Lite",
+      ],
+      en: [
+        "Everything in Start",
+        "2 agents",
+        "2 channels",
+        "2,000 messages/mo",
+        "AI model: Gemini 3.1 Flash-Lite",
+      ],
+    },
+  },
   pro: {
     id: "pro",
     name: { uz: "Pro", ru: "Pro", en: "Pro" },
@@ -104,7 +141,7 @@ export const PLANS: Record<PlanId, Plan> = {
     modelLabel: "Gemini 3 Flash",
     features: {
       uz: [
-        "Start'dagi hammasi",
+        "Lite'dagi hammasi",
         "8 ta agent",
         "3 kanal",
         "5 000 xabar/oy",
@@ -112,7 +149,7 @@ export const PLANS: Record<PlanId, Plan> = {
         "Tahlil va hisobotlar",
       ],
       ru: [
-        "Всё из Start",
+        "Всё из Lite",
         "8 агентов",
         "3 канала",
         "5 000 сообщений/мес",
@@ -120,7 +157,7 @@ export const PLANS: Record<PlanId, Plan> = {
         "Аналитика и отчёты",
       ],
       en: [
-        "Everything in Start",
+        "Everything in Lite",
         "8 agents",
         "3 channels",
         "5,000 messages/mo",
@@ -258,10 +295,10 @@ export const PLANS: Record<PlanId, Plan> = {
  * «Оплата»: карточка «Текущий тариф» показывала сырое "start", а квота молча
  * становилась 500 сообщений. Один список для всех мест, где тариф выбирают.
  */
-export const ASSIGNABLE_PLANS: readonly PlanId[] = ["free", "pro", "business", "enterprise"]
+export const ASSIGNABLE_PLANS: readonly PlanId[] = ["free", "lite", "pro", "business", "enterprise"]
 
 /** Plans that require payment (excludes free/enterprise). */
-export const PAID_PLANS: readonly PlanId[] = ["pro", "business"]
+export const PAID_PLANS: readonly PlanId[] = ["lite", "pro", "business"]
 
 /** Voice add-on tiers (UZS per minute). Separate from chat plans. */
 export const VOICE_PLANS: Array<{

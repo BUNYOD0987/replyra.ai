@@ -12,12 +12,12 @@ import {
 
 test("PLANS has the expected ids", () => {
   expect(Object.keys(PLANS).sort()).toEqual(
-    ["business", "enterprise", "free", "pro", "start"].sort(),
+    ["business", "enterprise", "free", "lite", "pro", "start"].sort(),
   )
 })
 
 test("paid plans exclude free and enterprise", () => {
-  expect(PAID_PLANS).toEqual(["pro", "business"])
+  expect(PAID_PLANS).toEqual(["lite", "pro", "business"])
   expect(PAID_PLANS).not.toContain("free")
   expect(PAID_PLANS).not.toContain("enterprise")
 })
@@ -26,6 +26,11 @@ test("business plan has the agreed price and quota", () => {
   expect(PLANS.business.priceUZS).toBe(2_490_000)
   expect(PLANS.business.messageQuota).toBe(15_000)
   expect(PLANS.business.popular).toBe(true)
+})
+
+test("lite plan has the agreed price and quota", () => {
+  expect(PLANS.lite.priceUZS).toBe(149_000)
+  expect(PLANS.lite.messageQuota).toBe(2_000)
 })
 
 test("pro plan has the agreed price and quota", () => {
