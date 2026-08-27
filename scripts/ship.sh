@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Релиз одной командой: bun run ship "fix(...): что сделал"
+#
+# Делает по порядку:
+#   1. быстрые ворота — biome + типы (SKIP_CHECKS=1 пропускает, для хотфиксов);
+#   2. git add + commit (сообщение — первый аргумент, без него — авто);
+#   3. git push → Vercel сам пересобирает web с main;
+#   4. deploy/deploy.sh → API и воркер на Hetzner;
+#   5. внешний health-чек тем же путём, каким ходит браузер.
+#
+# Любой упавший шаг останавливает всё: в прод не уедет то, что не прошло
+# проверки, и не будет пуша без деплоя API (иначе web и API разъедутся).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+SERVER="${SHIP_SERVER:-root@62.238.56.253}"
+MSG="${1:-}"
+
+# Прод собирается только с main: Vercel слушает его, а deploy.sh льёт рабочую
+# копию как есть — релиз из ветки разъехался бы с тем, что увидит Vercel.
+BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+if [ "$BRANCH" != "main" ]; then
+  echo "❌ Ты на ветке «$BRANCH», прод живёт на main. Смёржи и запусти снова." >&2
+  exit 1
+fi
+
+if [ "${SKIP_CHECKS:-}" != "1" ]; then
+  echo "▶ Проверки (SKIP_CHECKS=1 — пропустить)…"
+  bun run lint
+  bunx turbo check-types
+fi
+
+if [ -n "$(git status --porcelain)" ]; then
+  if [ -z "$MSG" ]; then
+    # Авто-сообщение честно говорит, что это машинный коммит, и чем он занят.
+    N="$(git status --porcelain | wc -l | tr -d ' ')"
+    FILES="$(git status --porcelain | awk '{print $2}' | head -3 | xargs -n1 basename | paste -sd ', ' -)"
+    MSG="chore(ship): $N файл(ов) — $FILES"
+  fi
+  git add -A
+  git commit -m "$MSG"
+else
+  echo "ℹ️  Нечего коммитить — пушу и деплою то, что есть."
+fi
+
+git push origin main
+echo "✅ Запушено: Vercel пересоберёт web сам (~2 мин)."
+
+./deploy/deploy.sh "$SERVER"
+
+echo "▶ Внешний health…"
+curl -fsS --max-time 20 https://62-238-56-253.sslip.io/health
+echo
+echo "✅ Релиз готов: API/воркер на Hetzner обновлены, web едет через Vercel."
