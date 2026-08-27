@@ -30,6 +30,13 @@ if [ "${SKIP_CHECKS:-}" != "1" ]; then
   bunx turbo check-types
 fi
 
+# FULL=1 — максимальный режим: перед релизом гоняем все тесты. Стенд
+# test-all.sh поднимает сам; это ~минуты, поэтому не по умолчанию.
+if [ "${FULL:-}" = "1" ]; then
+  echo "▶ Полный прогон тестов…"
+  bun run test
+fi
+
 if [ -n "$(git status --porcelain)" ]; then
   if [ -z "$MSG" ]; then
     # Авто-сообщение честно говорит, что это машинный коммит, и чем он занят.
