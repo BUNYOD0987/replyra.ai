@@ -16,5 +16,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function TermsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   setRequestLocale(locale)
-  return <LegalArticle doc="terms" locale={locale} titleKey="termsTitle" />
+  return <LegalArticle doc="terms" locale={locale} titleKey="termsTitle" draft={false} />
 }
