@@ -13,6 +13,7 @@ import {
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { MDXRemote } from "next-mdx-remote/rsc"
 import { notFound } from "next/navigation"
+import remarkGfm from "remark-gfm"
 
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) =>
@@ -80,7 +81,7 @@ export default async function BlogPost({
         {post.meta.title}
       </h1>
       <div className="prose-landing mt-10">
-        <MDXRemote source={post.content} />
+        <MDXRemote source={post.content} options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }} />
       </div>
     </article>
   )

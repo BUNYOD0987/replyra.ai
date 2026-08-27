@@ -544,6 +544,28 @@ body {
 .prose-landing strong {
   font-weight: 800;
 }
+/* Таблицы в статьях (remark-gfm): широкие скроллятся внутри себя, не страницей. */
+.prose-landing table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  margin: 0 0 1.4em;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+.prose-landing th,
+.prose-landing td {
+  border: 1px solid var(--lp-line);
+  padding: 0.55em 0.8em;
+  text-align: left;
+  vertical-align: top;
+  min-width: 7.5em;
+}
+.prose-landing th {
+  background: var(--lp-card);
+  font-weight: 800;
+}
 
 .legal-draft {
   margin-bottom: 2rem;
