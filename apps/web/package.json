@@ -16,6 +16,7 @@
     "@replyra/ai": "workspace:*",
     "@replyra/api": "workspace:*",
     "@replyra/db": "workspace:*",
+    "@replyra/shared": "workspace:*",
     "ai": "catalog:",
     "bcryptjs": "^3.0.3",
     "better-auth": "^1.6.0",
@@ -34,11 +35,11 @@
     "react-dom": "^19.2.0",
     "reactflow": "^11.11.4",
     "recharts": "^3.9.2",
+    "remark-gfm": "^4.0.1",
     "server-only": "^0.0.1",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.6.0",
-    "zod": "catalog:",
-    "@replyra/shared": "workspace:*"
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.11",
