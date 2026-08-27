@@ -7,7 +7,7 @@
 // Без легаси-алиаса "start": его нет на странице «Оплата», и назначенный
 // вручную он сажал клиента на невидимый ему тариф с квотой 500 сообщений.
 // Список должен совпадать с ASSIGNABLE_PLANS в @replyra/shared.
-export const PLAN_IDS = ["free", "pro", "business", "enterprise"] as const
+export const PLAN_IDS = ["free", "lite", "pro", "business", "enterprise"] as const
 export type PlanId = (typeof PLAN_IDS)[number]
 
 export type WorkspaceDetail = {
