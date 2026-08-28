@@ -1263,7 +1263,19 @@ export function initNight(
     requestAnimationFrame(frame)
     var y = scrollY
 
+    /* ВСЕ чтения геометрии — здесь, до единой записи стиля.
+       Раньше кадр шёл вперемешку: prog(heroPin) → запись ширины прогресса и
+       трансформов → prog(statement) → записи → prog(shift) → записи →
+       prog(gallery). Каждое чтение после записи заставляет браузер пересчитать
+       компоновку заново — трассировка показывала 530 мс «принудительной
+       компоновки» на кадрах прокрутки. Значения те же (трансформы и
+       прозрачность геометрию не меняют), просто сняты одним замером. */
     var hp = prog(heroPin)
+    var sp = prog(statement)
+    var shiftP = prog(shift)
+    var gp = prog(gallery)
+    var dr = dawnImg.parentElement.getBoundingClientRect()
+
     drawSky(Math.min(1, y / docH), time)
     drawFlies(time, hp)
     drawConstellations(time)
@@ -1284,7 +1296,6 @@ export function initNight(
     heroContent.style.transform = "translateY(" + smooth("contentY", -hp * 60, 0.12) + "px)"
 
     // karaoke
-    var sp = prog(statement)
     var lit = Math.floor(Math.min(0.999, sp * 1.08) * (stWords.length + 1))
     if (lit !== lastStWord) {
       lastStWord = lit
@@ -1294,7 +1305,7 @@ export function initNight(
     }
 
     // ночная смена; часы в шапке зеркалят большие
-    updateShift(prog(shift))
+    updateShift(shiftP)
     if (navClock && navClock.textContent !== bigClock.textContent)
       navClock.textContent = bigClock.textContent
 
@@ -1328,7 +1339,6 @@ export function initNight(
       "translateX(" + (tY * 12 + vT * 6) + "px) translateY(" + tX * -8 + "px)"
 
     // горизонтальная лента + параллакс карточек
-    var gp = prog(gallery)
     var maxX = galMaxX
     if (gp > 0.995) S.trackX = -maxX
     var tx = smooth("trackX", -gp * maxX, 0.2)
@@ -1342,7 +1352,6 @@ export function initNight(
     })
 
     // рассвет
-    var dr = dawnImg.parentElement.getBoundingClientRect()
     if (dr.top < innerHeight && dr.bottom > 0) {
       var dp = Math.min(1, 1 - dr.top / innerHeight)
       dawnImg.style.transform = "scale(" + (1.1 - dp * 0.08) + ")"
