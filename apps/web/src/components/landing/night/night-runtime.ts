@@ -1397,6 +1397,102 @@ export function initNight(
     io.observe(el)
   })
 
+  /* Шаги запуска: выбор шага меняет содержимое одного кадра — тот же приём,
+     что в ночной сцене с телефоном. Пока посетитель не трогал секцию, она
+     проигрывает себя сама (шаг раз в 3.6 с), чтобы доказательство увидели и
+     те, кто просто листает; первое же касание, наведение или фокус
+     останавливают показ навсегда — дальше ведёт человек, а не таймер. */
+  var bsteps = document.getElementById("bsteps")
+  var buildScreen = document.getElementById("buildScreen")
+  if (bsteps && buildScreen) {
+    var tabs = Array.prototype.slice.call(bsteps.querySelectorAll(".bstep"))
+    var shotsEls = Array.prototype.slice.call(buildScreen.querySelectorAll(".bshot"))
+    var bTimer = 0
+    var bTaken = false
+
+    var setStep = (i) => {
+      tabs.forEach((t, k) => {
+        var on = k === i
+        t.classList.toggle("on", on)
+        t.setAttribute("aria-selected", on ? "true" : "false")
+        t.setAttribute("tabindex", on ? "0" : "-1")
+      })
+      shotsEls.forEach((s, k) => {
+        s.classList.toggle("on", k === i)
+      })
+    }
+    var stopAuto = () => {
+      bTaken = true
+      if (bTimer) {
+        clearInterval(bTimer)
+        bTimer = 0
+      }
+    }
+
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => {
+        stopAuto()
+        setStep(i)
+      })
+      t.addEventListener("mouseenter", stopAuto)
+      t.addEventListener("focus", stopAuto)
+      // Стрелки внутри вкладок — обязательная часть роли tablist.
+      t.addEventListener("keydown", (e) => {
+        var d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : 0
+        var u = e.key === "ArrowUp" || e.key === "ArrowLeft" ? 1 : 0
+        if (!d && !u) return
+        e.preventDefault()
+        stopAuto()
+        var n = (i + (d ? 1 : -1) + tabs.length) % tabs.length
+        setStep(n)
+        tabs[n].focus()
+      })
+    })
+
+    // На узком экране кадр закреплён сверху, а шаги идут под ним: ведёт
+    // прокрутка, а не таймер — какой шаг доходит до кадра, тот и показан.
+    var narrow = matchMedia("(max-width: 899px)")
+    if (narrow.matches) {
+      var mobObs = obsTrack(
+        new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) setStep(tabs.indexOf(e.target))
+            })
+          },
+          // Полоса в середине экрана: активен тот шаг, который до неё дошёл.
+          { rootMargin: "-45% 0px -45% 0px" },
+        ),
+      )
+      tabs.forEach((t) => {
+        mobObs.observe(t)
+      })
+    } else if (!reduced) {
+      // На широком экране список и кадр видны одновременно: секция один раз
+      // проигрывает себя сама, чтобы доказательство увидел и тот, кто просто
+      // листает. Один проход, без карусели.
+      obsTrack(
+        new IntersectionObserver(
+          (entries, obs) => {
+            entries.forEach((e) => {
+              if (!e.isIntersecting || bTaken) return
+              obs.unobserve(e.target)
+              var i = 0
+              bTimer = window.setInterval(() => {
+                if (bTaken) return
+                i = i + 1
+                setStep(i)
+                if (i >= tabs.length - 1) stopAuto()
+              }, 3600)
+            })
+          },
+          { threshold: 0.45 },
+        ),
+      ).observe(bsteps)
+    }
+    disposers.push(stopAuto)
+  }
+
   /* смена языка: тезис пересобирается по словам, ночные подписи и демо — заново */
   onLangSwitched = () => {
     if (stText) {
