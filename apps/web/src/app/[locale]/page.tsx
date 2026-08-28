@@ -66,8 +66,17 @@ export default async function HomePage({ params }: Props) {
       <link
         rel="preload"
         as="image"
+        href="/landing/night/hero-m.webp"
+        type="image/webp"
+        media="(max-width: 900px)"
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        as="image"
         href="/landing/night/hero.webp"
         type="image/webp"
+        media="(min-width: 901px)"
         fetchPriority="high"
       />
       <JsonLd

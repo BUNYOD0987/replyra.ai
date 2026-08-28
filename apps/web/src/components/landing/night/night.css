@@ -627,6 +627,15 @@ p {
   background: url(/landing/night/hero.webp) center 38% / cover no-repeat;
   will-change: transform;
 }
+/* Телефону уезжала десктопная картинка на 1584px и 76 КБ — на медленном
+   мобильном интернете это самый тяжёлый файл критического пути и главная
+   причина позднего LCP. Узкому экрану достаточно 900px: те же 25 КБ вместо
+   76, кадрирование `cover` разницу скрывает (снимок тёмный и малодетальный). */
+@media (max-width: 900px) {
+  .hero-img {
+    background-image: url(/landing/night/hero-m.webp);
+  }
+}
 .window-glow {
   position: absolute;
   left: 44%;
