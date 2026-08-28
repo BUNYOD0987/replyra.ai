@@ -58,6 +58,18 @@ export default async function HomePage({ params }: Props) {
 
   return (
     <>
+      {/* Главное изображение героя подключено фоном в CSS (.hero-img), а фоны
+          браузер не видит предсканером: URL находится только после загрузки и
+          разбора таблицы стилей, и на медленной сети верх экрана всё это время
+          остаётся пустым. Предзагрузка ставит картинку в очередь сразу с HTML —
+          это самый дешёвый способ сократить LCP, не трогая сам концепт. */}
+      <link
+        rel="preload"
+        as="image"
+        href="/landing/night/hero.webp"
+        type="image/webp"
+        fetchPriority="high"
+      />
       <JsonLd
         data={[
           orgJsonLd(),
