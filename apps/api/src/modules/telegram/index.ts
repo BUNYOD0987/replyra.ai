@@ -3,6 +3,7 @@ import { decryptSecret } from "@replyra/shared"
 import { Elysia, t } from "elysia"
 import { Bot, webhookCallback } from "grammy"
 import type { UserFromGetMe } from "grammy/types"
+import { clientIpOf, isWebhookMissBlocked, recordWebhookMiss } from "../../lib/request-limit"
 import { activateAgentOnChannelConnect } from "../../services/agents"
 import { checkChannelLimit } from "../../services/plan-limits"
 import {
@@ -24,6 +25,10 @@ import {
 } from "../../services/telegram-account"
 import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
+
+/** id ботов — crypto.randomUUID (packages/db/src/schema/telegram.ts). Всё, что
+ *  не UUID, заведомо не наш бот: отбиваем до запроса в базу. */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** Name the attachment on a non-text message, for the fallback reply and for
  *  the transcript. Order matters: Telegram sets `document` alongside some
@@ -207,8 +212,23 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
   .post(
     "/webhook/:botId",
     async ({ params, request, set }) => {
+      // Секрет Telegram хранится в самой записи бота, то есть проверить его,
+      // не прочитав базу, нельзя — а маршрут открыт всем и исключён из общего
+      // потолка. Поэтому до похода в базу отбиваем два дешёвых случая:
+      // заведомо не-UUID (id ботов — crypto.randomUUID) и адреса, которые уже
+      // набрали лимит промахов. Настоящий Telegram промахов не делает.
+      if (!UUID_RE.test(params.botId)) return new Response(null, { status: 404 })
+      const ip = clientIpOf(request)
+      if (await isWebhookMissBlocked(ip)) {
+        set.status = 429
+        return { error: "too_many_requests" }
+      }
+
       const rec = await getBotRecord(params.botId)
-      if (!rec) return new Response(null, { status: 404 })
+      if (!rec) {
+        await recordWebhookMiss(ip)
+        return new Response(null, { status: 404 })
+      }
 
       // Бот остался без агента — обычно потому, что агента удалили: внешний
       // ключ telegram_bots.agent_id объявлен ON DELETE SET NULL. Раньше здесь
@@ -229,6 +249,7 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
       // any AES work or token exposure.
       const provided = request.headers.get("x-telegram-bot-api-secret-token")
       if (provided !== rec.webhookSecret) {
+        await recordWebhookMiss(ip)
         set.status = 401
         return { error: "bad_secret" }
       }

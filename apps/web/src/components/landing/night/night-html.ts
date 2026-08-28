@@ -54,8 +54,15 @@ export function nightExtraI18n(): { uz: Record<string, string>; en: Record<strin
       en[ru] = p.features.en[i] ?? ru
     })
     if (p.id !== "enterprise") {
-      uz[priceRu(p)] = `${p.priceUZS.toLocaleString("ru-RU")} soʻm`
-      en[priceRu(p)] = `${p.priceUZS.toLocaleString("en-US")} UZS`
+      // Ключ нормализуем по пробелам. toLocaleString("ru-RU") разделяет
+      // разряды НЕРАЗРЫВНЫМ пробелом, а localizeHtml перед поиском заменяет
+      // NBSP на обычный — ключ с NBSP не совпадал ни разу. Цены Pro и
+      // Business спасал статический словарь в night-i18n.ts (там пробелы
+      // обычные), а добавленный Lite остался на /uz и /en с русским «сум»:
+      // ровно та фиктивная локализация, которую на этом проде уже ловили.
+      const key = priceRu(p).replace(/\u00a0/g, " ")
+      uz[key] = `${p.priceUZS.toLocaleString("ru-RU")} soʻm`
+      en[key] = `${p.priceUZS.toLocaleString("en-US")} UZS`
     }
   }
   // Метки переключателя периода оплаты (см. PERIOD_TOGGLE).
