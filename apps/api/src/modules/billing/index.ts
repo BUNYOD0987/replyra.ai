@@ -101,7 +101,11 @@ export const billingModule = new Elysia({ prefix: "/billing", tags: ["billing"] 
       const { getWorkspaceSubscription } = await import("../../services/billing")
       const { getMonthUsage } = await import("../../services/quota")
       const sub = await getWorkspaceSubscription(ws.id)
-      const usage = await getMonthUsage(ws.id)
+      // periodEnd обязателен: без него окно считается от 1-го числа
+      // календарного месяца, а сам лимит (checkQuota) — от начала ОПЛАЧЕННОГО
+      // периода. Клиент, купивший тариф 20-го числа, видел на странице
+      // «Оплата» расход, накопленный до покупки, и мог зря взять апгрейд.
+      const usage = await getMonthUsage(ws.id, sub.periodEnd)
       return {
         plan: sub.plan,
         status: sub.status,

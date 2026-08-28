@@ -1,5 +1,6 @@
 import { CONTACTS } from "@/lib/contacts"
 import { SITE_URL } from "@/lib/seo"
+import { ASSIGNABLE_PLANS, PLANS } from "@replyra/shared/plans"
 
 export const dynamic = "force-static"
 
@@ -9,7 +10,20 @@ export const dynamic = "force-static"
 const pages = (path: string) =>
   ["uz", "ru", "en"].map((l) => `[${l}](${SITE_URL}/${l}${path})`).join(" | ")
 
-// Цены и факты синхронизированы с messages pricing.* — при изменении обновить вручную.
+// Строка цен выводится из plans.ts — единого источника цен. Ручной список
+// пережил добавление тарифа Lite, и файл, по которому ИИ-ассистенты
+// рассказывают о продукте, продолжал отвечать, что самый дешёвый платный
+// тариф — 790 000. Enterprise без цены дописан отдельно.
+const num = (v: number) => v.toLocaleString("en-US")
+const PRICING = ASSIGNABLE_PLANS.filter((id) => id !== "enterprise")
+  .map((id) => {
+    const p = PLANS[id]
+    const agents = `${p.agentLimit} agent${p.agentLimit === 1 ? "" : "s"}`
+    return `${p.name.en} — ${num(p.priceUZS)} (${agents}, ${num(p.messageQuota)} messages)`
+  })
+  .join("; ")
+
+// Факты синхронизированы с messages pricing.* — при изменении обновить вручную.
 //
 // Доступность каналов и оплаты формулируем ровно так же, как на лендинге и в
 // FAQ. Здесь стояло «Channels: Telegram, Instagram, WhatsApp» и «Payments:
@@ -26,7 +40,7 @@ const BODY = `# Replyra.AI
 - Languages: Uzbek (first-class, Latin script), Russian, English. The agent replies in the language the customer writes in.
 - Channels available today: Telegram (bot or the owner's personal number) and the website chat widget. Instagram Direct and WhatsApp Business are built but not yet live — they open once Meta approves access.
 - Setup: no-code builder; knowledge base from uploaded documents or URLs; ~15 minutes from sign-up to a working agent.
-- Pricing (UZS/month): Start — 0 (1 agent, 500 messages); Pro — 790,000 (8 agents, 5,000 messages); Business — 2,490,000 (20 agents, 15,000 messages, RAG knowledge base, CRM); Enterprise — custom (data residency in Uzbekistan per law ZRU-547, white-label).
+- Pricing (UZS/month): ${PRICING}; Enterprise — custom (data residency in Uzbekistan per law ZRU-547, white-label).
 - Payments: Click and Payme (local payment systems of Uzbekistan); card acceptance is still being connected, so paid plans are activated manually on request.
 
 ## Pages

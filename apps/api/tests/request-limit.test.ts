@@ -1,8 +1,11 @@
 import { describe, expect, test } from "bun:test"
 import {
+  PEER_LIMIT_PER_MINUTE,
   REQUEST_LIMIT_PER_MINUTE,
+  WEBHOOK_MISS_LIMIT_PER_MINUTE,
   clientIpOf,
   isExemptFromRequestLimit,
+  peerIpOf,
 } from "../src/lib/request-limit"
 import { API_URL } from "./helpers"
 
@@ -65,6 +68,56 @@ describe("сам потолок", () => {
 
   test("но заметно ниже того, что уложит два ядра", () => {
     expect(REQUEST_LIMIT_PER_MINUTE).toBeLessThanOrEqual(1200)
+  })
+})
+
+/**
+ * Второй потолок — на реального собеседника.
+ *
+ * clientIpOf доверяет x-vercel-forwarded-for, и это верно ДЛЯ ТРАФИКА ЧЕРЕЗ
+ * VERCEL. Но API доступен и напрямую по sslip-адресу, а Caddy этот заголовок
+ * не срезает: стуча в обход прокси, можно объявлять себя новым адресом на
+ * каждый запрос. peerIpOf смотрит на правый конец x-forwarded-for, который
+ * переписывает сам Caddy, — его заголовком не объявишь.
+ */
+describe("адрес реального собеседника", () => {
+  const req = (h: Record<string, string>) => new Request("https://x/y", { headers: h })
+
+  test("берётся правый конец x-forwarded-for, а не заявленные заголовки", () => {
+    expect(
+      peerIpOf(
+        req({
+          "x-vercel-forwarded-for": "203.0.113.7",
+          "x-forwarded-for": "6.6.6.6, 198.51.100.4",
+        }),
+      ),
+    ).toBe("198.51.100.4")
+  })
+
+  test("подделка x-vercel-forwarded-for не меняет собеседника", () => {
+    const spoofed = req({
+      "x-vercel-forwarded-for": "1.1.1.1",
+      "x-forwarded-for": "2.2.2.2, 198.51.100.4",
+    })
+    expect(clientIpOf(spoofed)).toBe("1.1.1.1") // заявленный — какой захотел
+    expect(peerIpOf(spoofed)).toBe("198.51.100.4") // фактический — какой есть
+  })
+
+  test("потолок собеседника заведомо щедрее личного: за ним все, кто идёт через Vercel", () => {
+    expect(PEER_LIMIT_PER_MINUTE).toBeGreaterThan(REQUEST_LIMIT_PER_MINUTE)
+  })
+})
+
+describe("потолок промахов по вебхуку", () => {
+  test("щедрее любого разумного числа ошибок, но конечен", () => {
+    // Настоящий Telegram промахов не делает вовсе: корректный botId и секрет.
+    // Потолок нужен против чужого, который гонит запросы с выдуманными id.
+    expect(WEBHOOK_MISS_LIMIT_PER_MINUTE).toBeGreaterThanOrEqual(10)
+    expect(WEBHOOK_MISS_LIMIT_PER_MINUTE).toBeLessThanOrEqual(300)
+  })
+
+  test("вебхуки по-прежнему вне общего потолка — всплеск очереди Telegram законен", () => {
+    expect(isExemptFromRequestLimit("/telegram/webhook/abc")).toBe(true)
   })
 })
 

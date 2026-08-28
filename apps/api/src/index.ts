@@ -8,7 +8,13 @@ import { Elysia } from "elysia"
 import { isDeveloperEmail } from "./lib/admin"
 import { shouldExposeApiDocs } from "./lib/api-docs"
 import { auth } from "./lib/auth"
-import { allowRequest, clientIpOf, isExemptFromRequestLimit } from "./lib/request-limit"
+import {
+  allowPeer,
+  allowRequest,
+  clientIpOf,
+  isExemptFromRequestLimit,
+  peerIpOf,
+} from "./lib/request-limit"
 import { accountModule } from "./modules/account"
 import { adminBoard } from "./modules/admin"
 import { adminDataModule } from "./modules/admin-data"
@@ -56,14 +62,19 @@ const app = new Elysia()
   .onRequest(({ request, set }) => {
     const path = new URL(request.url).pathname
     if (isExemptFromRequestLimit(path)) return
-    return allowRequest(clientIpOf(request)).then((ok) => {
-      if (ok) return
-      set.status = 429
-      return new Response(JSON.stringify({ error: "too_many_requests" }), {
-        status: 429,
-        headers: { "content-type": "application/json", "retry-after": "60" },
-      })
-    })
+    // Два потолка сразу: на ЗАЯВЛЕННЫЙ адрес (точность для обычного
+    // пользователя) и на РЕАЛЬНОГО собеседника (заявленный адрес подделывается
+    // заголовком при обращении к API в обход Vercel — см. lib/request-limit.ts).
+    return Promise.all([allowRequest(clientIpOf(request)), allowPeer(peerIpOf(request))]).then(
+      ([byClient, byPeer]) => {
+        if (byClient && byPeer) return
+        set.status = 429
+        return new Response(JSON.stringify({ error: "too_many_requests" }), {
+          status: 429,
+          headers: { "content-type": "application/json", "retry-after": "60" },
+        })
+      },
+    )
   })
   .use(
     cors({

@@ -1,5 +1,6 @@
 import { routing } from "@/i18n/routing"
 import { CONTACTS, TELEGRAM_URL } from "@/lib/contacts"
+import { ASSIGNABLE_PLANS, PLANS } from "@replyra/shared/plans"
 import type { Metadata } from "next"
 
 // Домен replyra.ai пока не куплен: пока метаданные (OG-картинка, canonical,
@@ -86,12 +87,15 @@ export function buildAppPageMetadata(title: string): Metadata {
   return { title, robots: { index: false, follow: false } }
 }
 
-// Цены синхронизированы с messages pricing.plans.*.price — менять в обоих местах.
-const PLAN_OFFERS = [
-  { name: "Start", price: "0" },
-  { name: "Pro", price: "790000" },
-  { name: "Business", price: "2490000" },
-] as const
+// Витрина цен для поисковика выводится из plans.ts — единого источника цен, а
+// не переписывается руками. Ручной список пережил добавление тарифа Lite: в
+// разметке минимальной платной ценой осталось 790 000, то есть ровно тот
+// ценовой вход, ради закрытия которого Lite и вводили. Enterprise «по
+// договорённости» — цены нет, в offers ему не место.
+const PLAN_OFFERS = ASSIGNABLE_PLANS.filter((id) => id !== "enterprise").map((id) => ({
+  name: PLANS[id].name.en,
+  price: String(PLANS[id].priceUZS),
+}))
 
 export function orgJsonLd() {
   return {
