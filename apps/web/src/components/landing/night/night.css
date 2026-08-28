@@ -1287,8 +1287,11 @@ h1 .w {
 .statement {
   position: relative;
 }
+/* 180vh на одну фразу читались как пустой экран: текст занимал верхнюю
+   треть, ниже до конца экрана не происходило ничего. 132vh оставляют
+   подсветке по словам весь ход, но убирают простой. */
 .night-root.js .statement {
-  height: 180vh;
+  height: 132vh;
 }
 .statement-stage {
   display: grid;
@@ -2259,81 +2262,222 @@ h1 .w {
   background: var(--gold);
 }
 
-/* ---------- МЕТРИКИ ---------- */
-.metrics {
-  padding-block: var(--sec-y);
-}
-.metrics .wrap {
-  display: grid;
-  gap: 40px;
-}
-@media (min-width: 820px) {
-  .metrics .wrap {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.metric {
-  border-top: 1px solid var(--panel-line);
-  padding-top: 22px;
-}
-.metric b {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: var(--t-metric);
-  letter-spacing: -0.01em;
-  color: var(--gold);
-  display: block;
-  line-height: 1;
-  margin-bottom: 12px;
-  font-variant-numeric: tabular-nums;
-  text-shadow: var(--glow);
-}
-.metric span {
-  color: var(--ink-3);
-  font-size: var(--t-body);
-  max-width: 24em;
-  display: block;
-}
+/* ---------- КАК ЭТО РАБОТАЕТ: шаг и его доказательство ----------
+   Здесь стояли ТРИ секции подряд: метрики (три золотые цифры в ряд),
+   «Три шага» (три колонки той же конструкции — border-top плюс номер)
+   и скриншоты продукта, повторявшие ровно те же три темы картинками.
+   Одно и то же говорилось дважды, причём обеими секциями одинаковой
+   формы, — отсюда и ощущение шаблона на месте, где страница должна
+   доказывать. Теперь шаг и экран, который его доказывает, — один
+   объект: слева выбор шага, справа настоящий интерфейс. Кадр один, а
+   содержимое меняется — тот же приём, что в ночной сцене с телефоном,
+   то есть собственный язык страницы, а не заимствованный.
 
-/* ---------- ШАГИ ---------- */
-.how {
+   Цифры (24/7, 4 сек, 3 языка) никуда не делись, но перестали быть
+   КОНСТРУКЦИЕЙ страницы: они ушли вниз спецификацией, набранной
+   табличными цифрами, — как характеристики товара, а не как лозунг. */
+.build {
   padding-block: var(--sec-y);
 }
-.steps {
+.build-stage {
+  margin-top: 36px;
   display: grid;
   gap: var(--gap);
-  counter-reset: step;
-  margin-top: 44px;
 }
-@media (min-width: 820px) {
-  .steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+@media (min-width: 900px) {
+  .build-stage {
+    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+    align-items: start;
+    gap: clamp(28px, 3.2vw, 52px);
   }
 }
-.step {
-  border-top: 1px solid var(--panel-line);
-  padding-top: 22px;
+
+/* На узком экране кадр уезжал под список, и смена экрана происходила вне
+   поля зрения: шаг подсвечивался здесь, а доказательство менялось где-то
+   ниже. Поэтому на мобильном кадр идёт первым и прилипает под шапкой —
+   шаги прокручиваются под ним, и каждый следующий сразу виден на экране. */
+@media (max-width: 899px) {
+  .build-screen {
+    order: -1;
+    position: sticky;
+    top: 74px;
+    z-index: 2;
+    /* Непрозрачно: под кадром проходят шаги, и полупрозрачная панель
+       показывала их сквозь снимок — текст на тексте. Цвет — та же панель,
+       но уже скомпонованная с фоном страницы (#0b1220). */
+    background: #10192c;
+    border-radius: var(--r-lg);
+    box-shadow: 0 18px 34px -22px rgba(0, 0, 0, 0.95);
+  }
+  /* Подпись под кадром на мобильном дублирует название шага, который стоит
+     прямо под ней, и занимала место в закреплённой области — а оно здесь
+     самое дорогое. Заодно уходит пустота: кадры стоят стопкой в одной
+     ячейке, и самая длинная подпись задавала высоту всем. */
+  .bshot figcaption {
+    display: none;
+  }
+  .bsteps {
+    gap: 2px;
+  }
 }
-.step::before {
-  counter-increment: step;
-  content: counter(step);
+
+/* Номер шага — не украшение: порядок обязателен, и он же показывает,
+   где вы сейчас. Поэтому он живёт внутри выбора, а не над колонкой. */
+.bsteps {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.bstep {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  width: 100%;
+  text-align: left;
+  margin: 0;
+  padding: 15px 17px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.4s var(--ease), border-color 0.4s var(--ease);
+}
+.bstep:hover {
+  background: rgba(233, 238, 248, 0.045);
+}
+.bstep.on {
+  background: var(--panel);
+  border-color: var(--panel-line);
+}
+.bs-n {
   font-family: var(--display);
   font-weight: 800;
-  font-size: 1.7rem;
-  color: var(--gold);
-  display: block;
-  margin-bottom: 12px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.4s var(--ease);
 }
-.step h3 {
+.bstep.on .bs-n {
+  color: var(--gold);
+}
+.bs-x {
+  display: block;
+}
+.bs-t {
+  display: block;
   font-size: var(--t-h3);
   font-weight: 600;
-  margin: 0 0 8px;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+  transition: color 0.4s var(--ease);
 }
-.step p {
+.bstep.on .bs-t {
+  color: var(--ink);
+}
+.bs-d {
+  display: block;
+  color: var(--muted);
+  font-size: var(--t-small);
+  line-height: 1.55;
+  transition: color 0.4s var(--ease);
+}
+.bstep.on .bs-d {
   color: var(--ink-3);
-  font-size: var(--t-body);
+}
+
+/* Кадр продукта. Соотношение задано жёстко (снимки 2000×1250), чтобы
+   смена экрана не дёргала вёрстку. */
+.bshot {
   margin: 0;
 }
+.bshot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--panel-line);
+  box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 0.95);
+}
+.bshot figcaption {
+  padding: 12px 14px 6px;
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+/* Без JS показываем все три экрана подряд — содержимое не теряется. */
+.night-root:not(.js) .bshot + .bshot {
+  margin-top: var(--gap);
+}
+.night-root.js .build-screen {
+  display: grid;
+}
+.night-root.js .bshot {
+  grid-area: 1 / 1;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.55s var(--ease), visibility 0s;
+}
+.night-root.js .bshot:not(.on) {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.55s var(--ease), visibility 0s 0.55s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .night-root.js .bshot img {
+    transition: transform 0.8s var(--ease);
+  }
+  .night-root.js .bshot:not(.on) img {
+    transform: scale(1.02);
+  }
+}
+
+/* Спецификация: те же три факта, но набранные как характеристики, а не
+   как заголовок. Табличные цифры — чтобы значения стояли в колонку. */
+.spec {
+  margin: clamp(34px, 4vw, 54px) 0 0;
+  display: grid;
+  gap: 0;
+}
+.spec > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: clamp(20px, 4vw, 64px);
+  padding: 15px 2px;
+  border-top: 1px solid var(--panel-line);
+  transition: border-color 0.3s var(--ease);
+}
+.spec > div:last-child {
+  border-bottom: 1px solid var(--panel-line);
+}
+.spec > div:hover {
+  border-top-color: rgba(233, 238, 248, 0.2);
+}
+/* Описание ведёт строку, значение стоит в правой колонке — так это читается
+   как ведомость, а не как три лозунга в ряд. */
+.spec dd {
+  order: -1;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--t-small);
+  line-height: 1.5;
+  max-width: 46ch;
+}
+.spec dt {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .night-root.js .reveal {
     opacity: 0;
@@ -3624,37 +3768,6 @@ footer {
 }
 
 /* ── Скриншоты продукта (прод-дополнение в языке концепта) ── */
-.shots .shot {
-  margin: 0;
-  background: var(--panel);
-  border: 1px solid var(--panel-line);
-  border-radius: var(--r-lg);
-  padding: 6px;
-  overflow: hidden;
-}
-.shots .shot img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: calc(var(--r-lg) - 6px);
-}
-.shots .shot figcaption {
-  padding: 12px 14px 8px;
-  font-size: var(--t-small);
-  color: var(--muted);
-}
-.shots .shot-big {
-  margin-bottom: var(--gap);
-}
-.shots .shot-row {
-  display: grid;
-  gap: var(--gap);
-}
-@media (min-width: 760px) {
-  .shots .shot-row {
-    grid-template-columns: 1fr 1fr;
-  }
-}
 
 /* ── Чипы живого демо ── */
 .demo-ask {
