@@ -17,6 +17,7 @@
     "@replyra/api": "workspace:*",
     "@replyra/db": "workspace:*",
     "@replyra/shared": "workspace:*",
+    "@sentry/nextjs": "^10.73.0",
     "ai": "catalog:",
     "bcryptjs": "^3.0.3",
     "better-auth": "^1.6.0",
