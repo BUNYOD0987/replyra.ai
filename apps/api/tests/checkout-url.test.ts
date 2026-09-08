@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { buildCheckoutUrl } from "../src/services/checkout-url"
+import { buildCheckoutUrl, isProviderConfigured } from "../src/services/checkout-url"
 
 // Pure unit tests for the provider checkout-URL builder — no DB, no network.
 // Guards the two formats that must be exactly right for a real payment to open,
@@ -56,5 +56,33 @@ test("production without merchant credentials fails loudly (no silent sandbox li
     // biome-ignore lint/performance/noDelete: восстановление «переменной не было»
     if (savedMerchant === undefined) delete process.env.PAYME_MERCHANT_ID
     else process.env.PAYME_MERCHANT_ID = savedMerchant
+  }
+})
+
+// Рубильник онлайн-оплаты. Владелец отложил приём картами 08.09.2026: код
+// провайдеров остаётся и проверяется этими тестами, но продукт не должен
+// показывать кнопку оплаты, пока флаг выключен. Стенд `bun run test` поднимает
+// API с PAYMENTS_READY=true — здесь проверяем сам рубильник, а не стенд.
+test("без PAYMENTS_READY оплата спрятана у обоих провайдеров", () => {
+  const before = process.env.PAYMENTS_READY
+  process.env.PAYMENTS_READY = undefined as unknown as string
+  // biome-ignore lint/performance/noDelete: тест обязан проверить именно отсутствие переменной
+  delete process.env.PAYMENTS_READY
+  expect(isProviderConfigured("payme")).toBe(false)
+  expect(isProviderConfigured("click")).toBe(false)
+  if (before !== undefined) process.env.PAYMENTS_READY = before
+})
+
+test("PAYMENTS_READY=true возвращает прежнее поведение", () => {
+  const before = process.env.PAYMENTS_READY
+  process.env.PAYMENTS_READY = "true"
+  // Вне production ключи подменяются заглушкой, поэтому провайдер готов.
+  expect(isProviderConfigured("payme")).toBe(true)
+  expect(isProviderConfigured("click")).toBe(true)
+  if (before === undefined) {
+    // biome-ignore lint/performance/noDelete: возвращаем окружение как было
+    delete process.env.PAYMENTS_READY
+  } else {
+    process.env.PAYMENTS_READY = before
   }
 })

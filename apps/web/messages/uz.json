@@ -93,8 +93,8 @@
         "a": "Yevropadagi himoyalangan bulutda, kirish faqat sizda. «Shaxsga doir maʼlumotlar toʻgʻrisida»gi qonun (OʻRQ-547) talab qilganidek Oʻzbekistondagi serverlarda joylashtirish — Enterprise tarifida shartnoma asosida."
       },
       "4": {
-        "q": "Click va Payme orqali toʻlash mumkinmi?",
-        "a": "Ha, Click va Payme. Toʻlovlarni qabul qilish hozir ulanmoqda — tugagunicha tarifni qoʻlda faollashtiramiz, bizga yozing."
+        "q": "Tarifni qanday toʻlayman?",
+        "a": "Bizga Telegramda yozing — tarifni oʻsha kuni qoʻlda yoqamiz. Karta orqali onlayn toʻlov keyinroq paydo boʻladi."
       },
       "5": {
         "q": "Telegram-bot sifatida ishlaydimi?",
@@ -575,7 +575,7 @@
     "unlimited": "Cheksiz",
     "messagesUnit": "xabar/oy",
     "free": "Bepul",
-    "payNote": "To‘lov Payme yoki Click orqali. Test rejimi — real to‘lov amalga oshmaydi.",
+    "payNote": "Toʻlov soʻmda. Toʻlov bir martalik — avtomatik yechib olish yoʻq.",
     "byQuote": "Kelishamiz",
     "customTerms": "Shartlar — individual",
     "contactUs": "Loyihani muhokama qilish",
@@ -695,7 +695,7 @@
     "privacyTitle": "Maxfiylik siyosati",
     "privacyDescription": "Replyra qanday ma'lumotlarni yig'adi, nima uchun, qayerda saqlanadi va ularni qanday o'chirish mumkin.",
     "termsTitle": "Foydalanish shartlari",
-    "termsDescription": "Obuna shartlari, Click va Payme orqali to'lov, ruxsat etilgan foydalanish va javobgarlik.",
+    "termsDescription": "Obuna shartlari, toʻlov tartibi, ruxsat etilgan foydalanish va javobgarlik.",
     "updated": "Yangilangan",
     "draft": "Qoralama. Chop etishdan oldin yurist tekshiruvi talab qilinadi.",
     "deletionTitle": "Maʼlumotlarni oʻchirish",

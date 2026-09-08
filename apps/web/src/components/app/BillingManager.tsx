@@ -68,14 +68,16 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
       if (p.data) {
         setPlans(p.data.plans as Plan[])
         const pay = (p.data as { payments?: { payme: boolean; click: boolean } }).payments
-        // Поля может не быть, пока прод-API старее веба: они деплоятся
-        // раздельно. Нет поля — ведём себя как раньше, показываем обе кнопки.
+        // Поля может не быть, если прод-API старее веба: они деплоятся
+        // раздельно. Тогда показываем ручную активацию, а не обе кнопки:
+        // неизвестность — это не разрешение брать деньги. Кнопка, ведущая в
+        // отказ, хуже честной надписи «активируем вручную».
         setProviders(
           pay
             ? ([pay.payme && "payme", pay.click && "click"].filter(Boolean) as Array<
                 "payme" | "click"
               >)
-            : ["payme", "click"],
+            : [],
         )
       }
       if (s.data) setSub(s.data as Sub)
