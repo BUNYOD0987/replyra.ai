@@ -2,8 +2,10 @@ import "server-only"
 
 /**
  * Mirror of `next.config.ts`'s `/backend/*` rewrite target default. Keep the
- * two in sync until the replyra.ai domain lands — at that point drop the proxy
- * and set `API_ORIGIN`/`BACKEND_ORIGIN` (and `COOKIE_DOMAIN`) instead.
+ * two in sync while the proxy topology lasts. Once the web and the API sit on
+ * sibling subdomains (replyra.flexart.app / api.replyra.flexart.app), the
+ * proxy switches itself off: set `NEXT_PUBLIC_API_URL` to the API domain and
+ * `COOKIE_DOMAIN` to their shared parent, and this default stops being used.
  */
 const DEFAULT_DIRECT_ORIGIN = "https://62-238-56-253.sslip.io"
 
