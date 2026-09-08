@@ -9,9 +9,13 @@ import * as Sentry from "@sentry/bun"
  * день аварии, когда события нужны. Скрипт отправляет одно событие и ждёт
  * подтверждения доставки: flush() возвращает false, если очередь не ушла.
  *
+ * Лежит в apps/api, а не в корневом scripts/: там не резолвится @sentry/bun —
+ * SDK стоит в зависимостях API, а scripts/ не входит ни в один workspace.
+ * Заодно это честнее: проверяем ровно тот клиент, которым шлёт сам API.
+ *
  * Запуск в проде:
  *   docker compose --env-file .env.prod -f deploy/docker-compose.prod.yml \
- *     run --rm --no-deps api sh -c "cd /app && bun run scripts/sentry-smoke.ts"
+ *     run --rm --no-deps api sh -c "cd /app/apps/api && bun run scripts/sentry-smoke.ts"
  */
 
 const dsn = (process.env.SENTRY_DSN ?? "").trim()
