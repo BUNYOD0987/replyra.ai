@@ -24,13 +24,17 @@ export const billingModule = new Elysia({ prefix: "/billing", tags: ["billing"] 
   // Public: list all plans (no auth required — for landing page pricing)
   .get("/plans", () => ({
     plans: Object.values(PLANS).filter((p) => p.id !== "start"),
-    voice: VOICE_PLANS,
+    // Тарифы на звонки — только когда голос действительно включён. Раньше
+    // цены (1500 и 1200 сум за минуту) отдавались всегда, хотя голоса нет:
+    // ни номера, ни способа включить его у агента. Ответ этого маршрута
+    // публичный, его читают и люди, и ИИ-ассистенты через llms.txt — цена на
+    // несуществующую услугу выглядит как обещание, которое некому исполнить.
+    voice: process.env.NEXT_PUBLIC_VOICE_READY === "true" ? VOICE_PLANS : [],
     paid: PAID_PLANS,
     periods: BILLING_PERIODS,
-    // Какие способы оплаты реально готовы принять деньги. Кабинет прячет
-    // кнопки провайдеров, пока мерчант-ключей нет, и показывает вместо них
-    // ручную активацию. Флаг считается от окружения, поэтому вернуть оплату
-    // = положить ключи в .env.prod, править код не придётся.
+    // Какие способы оплаты реально готовы принять деньги. Пока рубильник
+    // PAYMENTS_READY выключен, здесь всегда false: кабинет показывает ручную
+    // активацию вместо кнопок провайдеров. Вернуть оплату = флаг + ключи.
     payments: {
       payme: isProviderConfigured("payme"),
       click: isProviderConfigured("click"),

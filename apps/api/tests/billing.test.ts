@@ -289,3 +289,16 @@ test("activateSubscription keeps workspaces.plan in sync with subscriptions.plan
   expect(subs[0].plan).toBe("business")
   expect(ws[0].plan).toBe("business")
 })
+
+// Голос не собран: нет номера и нет способа включить его у агента. Публичный
+// /billing/plans при этом отдавал цены за минуту — обещание, которое некому
+// исполнить, и его читают в том числе ИИ-ассистенты. Тарифы на звонки должны
+// появляться только вместе с самой функцией (NEXT_PUBLIC_VOICE_READY).
+test("GET /billing/plans не публикует тарифы на звонки, пока голос выключен", async () => {
+  const res = await fetch(`${API_URL}/billing/plans`)
+  expect(res.ok).toBe(true)
+  const body = (await res.json()) as { voice: unknown[]; plans: unknown[] }
+  expect(body.voice).toEqual([])
+  // Обычные тарифы при этом на месте — прячем голос, а не всю витрину.
+  expect(body.plans.length).toBeGreaterThan(0)
+})
