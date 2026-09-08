@@ -57,8 +57,12 @@ fi
 # целым, а починить нужно только рабочую копию.
 ./deploy/deploy.sh "$SERVER"
 
-echo "▶ Внешний health…"
-curl -fsS --max-time 20 https://62-238-56-253.sslip.io/health
+# Адрес берём из .env.deploy (API_PUBLIC_URL) — тот же, что видит браузер.
+# Пока переменной нет, остаётся прежний бездоменный адрес: Caddy отвечает по
+# обоим, так что проверка верна и до, и после переезда на домен.
+API_HEALTH_URL="$(grep -E '^API_PUBLIC_URL=' .env.deploy 2>/dev/null | head -1 | cut -d= -f2- | tr -d '"')"
+echo "▶ Внешний health… (${API_HEALTH_URL:-https://62-238-56-253.sslip.io})"
+curl -fsS --max-time 20 "${API_HEALTH_URL:-https://62-238-56-253.sslip.io}/health"
 echo
 
 git push origin main

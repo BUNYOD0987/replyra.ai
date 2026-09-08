@@ -52,9 +52,11 @@ echo "→ Перезапускаю api, чтобы он увидел перем�
 
 sleep 4
 echo "→ Проверка:"
-curl -sS https://62-238-56-253.sslip.io/demo/questions \
+API_URL="$(grep -E '^API_PUBLIC_URL=' .env.deploy 2>/dev/null | head -1 | cut -d= -f2- | tr -d '"')"
+API_URL="${API_URL:-https://62-238-56-253.sslip.io}"
+curl -sS "$API_URL/demo/questions" \
   | python3 -c "import json,sys; d=json.load(sys.stdin); print('   демо включено:', d['enabled'])"
-curl -sS -X POST https://62-238-56-253.sslip.io/demo/ask \
+curl -sS -X POST "$API_URL/demo/ask" \
   -H 'Content-Type: application/json' -d '{"q":"hours"}' \
   | head -c 200
 echo
