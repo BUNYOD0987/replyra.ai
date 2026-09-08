@@ -35,8 +35,18 @@ export const knowledgeModule = new Elysia({
     "/sources/text",
     async ({ user, body, set }) => {
       const ws = await requireUserWorkspace(user.id)
+      // Имя обязано что-то называть. Схема пропускала любую строку, и первый
+      // же живой пользователь назвал свой источник «.» — форма не спорила.
+      // Такой список нельзя ни прочитать, ни выбрать нужное: через месяц
+      // владелец видит три строки «.», «-», «1» и не помнит, где прайс.
+      // Требуем букву или цифру, а не просто длину: «..» ничем не лучше «.».
+      const name = body.name.trim()
+      if (name.length < 2 || !/[\p{L}\p{N}]/u.test(name)) {
+        set.status = 400
+        return { error: "invalid_name" }
+      }
       set.status = 201
-      return createTextSource(ws.id, body.name, body.text)
+      return createTextSource(ws.id, name, body.text)
     },
     {
       auth: true,

@@ -20,7 +20,11 @@ export default function AppTopbar() {
 
   return (
     <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur-sm">
-      <SidebarTrigger className="-ml-1" srLabel={t("toggleSidebar")} />
+      <SidebarTrigger
+        className="-ml-1"
+        srLabel={t("toggleSidebar")}
+        srLabelExpand={t("openSidebar")}
+      />
       <Separator orientation="vertical" className="mr-1 h-5" />
 
       <div className="flex-1" />

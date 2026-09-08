@@ -85,3 +85,30 @@ test.skipIf(!process.env.AI_GATEWAY_API_KEY)("POST /chat with own agent → SSE 
   const body = await res.text()
   expect(body).toContain("data:")
 })
+
+// Кривое тело — ошибка клиента, а не сбой сервера. До 08.09 ZodError из
+// validateUIMessages уходил в общий обработчик: клиент получал 500 "internal"
+// и не понимал, что не так, а в лог летел стектрейс библиотеки на каждый
+// такой запрос. Формат {role, content} — самый частый способ ошибиться:
+// так выглядят сообщения OpenAI, но AI SDK ждёт UIMessage с parts.
+test("POST /chat со старым форматом сообщений → 400, а не 500", async () => {
+  const res = await fetch(`${API_URL}/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", cookie: cookieA },
+    body: JSON.stringify({
+      agentId: agentAId,
+      messages: [{ role: "user", content: "Salom" }],
+    }),
+  })
+  expect(res.status).toBe(400)
+  expect(await res.json()).toEqual({ error: "invalid_messages" })
+})
+
+test("POST /chat с мусором вместо сообщения → 400", async () => {
+  const res = await fetch(`${API_URL}/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", cookie: cookieA },
+    body: JSON.stringify({ agentId: agentAId, messages: ["не-объект"] }),
+  })
+  expect(res.status).toBe(400)
+})

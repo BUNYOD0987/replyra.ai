@@ -108,6 +108,33 @@ export default function TelegramConnect() {
         </p>
       )}
 
+      {/*
+        Инструкция здесь, а не в справке: «Возьмите токен у @BotFather» — это
+        понятно тому, кто уже знает, что такое BotFather. Владелец магазина на
+        этой фразе останавливался: первая живая регистрация дошла до создания
+        агента и базы знаний, а канал так и не подключила. Держим свёрнутым,
+        чтобы не мешать тем, кто пришёл с готовым токеном.
+      */}
+      <details className="mb-4 rounded-lg border border-border bg-accent/30 px-3 py-2">
+        <summary className="cursor-pointer text-xs font-medium text-foreground marker:text-muted-foreground">
+          {t("howTitle")}
+        </summary>
+        <ol className="mt-2 mb-1 list-decimal space-y-1.5 pl-4 text-xs text-muted-foreground">
+          <li>{t("howStep1")}</li>
+          <li>{t("howStep2")}</li>
+          <li>{t("howStep3")}</li>
+          <li>{t("howStep4")}</li>
+        </ol>
+        <a
+          href="https://t.me/BotFather"
+          target="_blank"
+          rel="noreferrer noopener"
+          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+        >
+          {t("howOpenBot")}
+        </a>
+      </details>
+
       <form onSubmit={connect} className="flex flex-col sm:flex-row gap-2 mb-4">
         <input
           value={token}

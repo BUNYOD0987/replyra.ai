@@ -194,6 +194,7 @@
     "dark": "Qorong'i",
     "system": "Tizim",
     "toggleSidebar": "Menyuni yig‘ish",
+    "openSidebar": "Menyuni ochish",
     "switchToLight": "Yorug‘ mavzuga o‘tish",
     "switchToDark": "Qorong‘i mavzuga o‘tish"
   },
@@ -389,6 +390,7 @@
     "addUrlOnly": "Faqat shu sahifa",
     "importSiteHint": "Shu saytning sahifalarini (30 tagacha) o'qib, ulardan bilimlar bazasini yig'amiz. Odatda bir daqiqa oladi.",
     "errInvalidUrl": "Havola to'g'ri kelmadi. Manzilni tekshiring — u brauzerda ochilishi kerak.",
+    "errInvalidName": "Nom biror narsani anglatishi kerak — masalan «Narxlar» yoki «Yetkazib berish shartlari».",
     "errFileTooLarge": "Fayl 10 MB dan katta. Uni bo'ling yoki matn ko'rinishida yuklang.",
     "errAddFailed": "Manbani qo'shib bo'lmadi. Qayta urinib ko'ring.",
     "retryIngest": "Qayta urinish",
@@ -863,6 +865,12 @@
     "telegram": {
       "title": "Telegram bot",
       "desc": "Bot tokenini @BotFather'dan oling va agentga ulang.",
+      "howTitle": "Tokenni qayerdan olaman?",
+      "howStep1": "Telegramda @BotFather ni oching va /newbot buyrugʻini yuboring.",
+      "howStep2": "Botga nom bering — uni mijozlar koʻradi. Masalan: Barakat qoʻllab-quvvatlash.",
+      "howStep3": "Lotin harflarida login oʻylab toping, u albatta bot bilan tugashi kerak. Masalan: barakat_help_bot.",
+      "howStep4": "Javoban 8123456789:AAH… koʻrinishidagi uzun satr keladi — bu token. Uni toʻliq nusxalab, quyidagi maydonga qoʻying.",
+      "howOpenBot": "@BotFather ni ochish",
       "tokenPh": "Bot token (123456:ABC-...)",
       "agentPh": "Agent tanlang…",
       "submit": "Ulash",

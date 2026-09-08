@@ -194,6 +194,7 @@
     "dark": "Dark",
     "system": "System",
     "toggleSidebar": "Toggle sidebar",
+    "openSidebar": "Open sidebar",
     "switchToLight": "Switch to light theme",
     "switchToDark": "Switch to dark theme"
   },
@@ -389,6 +390,7 @@
     "addUrlOnly": "This page only",
     "importSiteHint": "We read this site's pages (up to 30) and build a knowledge base from them. Usually takes a minute.",
     "errInvalidUrl": "That link did not work. Check the address — it must open in a browser.",
+    "errInvalidName": "Give the source a real name — “Price list” or “Delivery terms”, for example.",
     "errFileTooLarge": "The file is over 10 MB. Split it or paste it as text.",
     "errAddFailed": "Could not add the source. Please try again.",
     "retryIngest": "Retry",
@@ -863,6 +865,12 @@
     "telegram": {
       "title": "Telegram bot",
       "desc": "Get a bot token from @BotFather and connect it to an agent.",
+      "howTitle": "Where do I get the token?",
+      "howStep1": "Open @BotFather in Telegram and send the /newbot command.",
+      "howStep2": "Pick a display name — this is what customers will see. For example: Barakat Support.",
+      "howStep3": "Pick a username in Latin letters; it must end in bot. For example: barakat_help_bot.",
+      "howStep4": "You will get a long string like 8123456789:AAH… — that is the token. Copy all of it and paste it into the field below.",
+      "howOpenBot": "Open @BotFather",
       "tokenPh": "Bot token (123456:ABC-...)",
       "agentPh": "Choose an agent…",
       "submit": "Connect",

@@ -89,3 +89,35 @@ test("retrieval is workspace-isolated (CRITICAL)", async () => {
   // …B must NOT see A's chunks at all.
   expect(fromB.length).toBe(0)
 })
+
+// Имя источника обязано что-то называть. Схема пропускала любую строку, и
+// первый же живой пользователь назвал свой источник «.». Список из таких имён
+// нечитаем: владелец не помнит, где прайс, а где условия доставки.
+test("POST /knowledge/sources/text с именем «.» → 400", async () => {
+  const res = await fetch(`${API_URL}/knowledge/sources/text`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", cookie: cookieA },
+    body: JSON.stringify({ name: ".", text: "Доставка 25000 сум" }),
+  })
+  expect(res.status).toBe(400)
+  expect(await res.json()).toEqual({ error: "invalid_name" })
+})
+
+test("POST /knowledge/sources/text: одни знаки препинания — тоже 400", async () => {
+  const res = await fetch(`${API_URL}/knowledge/sources/text`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", cookie: cookieA },
+    body: JSON.stringify({ name: "...", text: "Доставка 25000 сум" }),
+  })
+  expect(res.status).toBe(400)
+})
+
+test("POST /knowledge/sources/text: пробелы по краям срезаются", async () => {
+  const res = await fetch(`${API_URL}/knowledge/sources/text`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", cookie: cookieA },
+    body: JSON.stringify({ name: "  Прайс магазина  ", text: "Доставка 25000 сум" }),
+  })
+  expect(res.status).toBe(201)
+  expect((await res.json()).name).toBe("Прайс магазина")
+})
