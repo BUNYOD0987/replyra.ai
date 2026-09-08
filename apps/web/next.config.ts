@@ -26,17 +26,18 @@ const nextConfig: NextConfig = {
           serverFunctions: false,
           browserToTerminal: "error",
         },
-  // ВРЕМЕННЫЙ прокси к API, пока домен replyra.ai не куплен: браузер ходит
-  // только на свой origin (куки first-party — иначе Safari их режет, а
-  // lib/auth.ts в кросс-сайт режиме отказывает намеренно), а Vercel
-  // проксирует /backend/* на API за Caddy с TLS от sslip.io (см.
-  // deploy/Caddyfile). NEXT_PUBLIC_API_URL в проде = <origin>/backend.
+  // ВРЕМЕННЫЙ прокси к API для бездоменной топологии: браузер ходит только на
+  // свой origin (куки first-party — иначе Safari их режет, а lib/auth.ts в
+  // кросс-сайт режиме отказывает намеренно), а Vercel проксирует /backend/* на
+  // API за Caddy с TLS от sslip.io (см. deploy/Caddyfile). Стоит он ~1.5 с на
+  // каждом запросе. NEXT_PUBLIC_API_URL в этой схеме = <origin>/backend.
   //
-  // Тумблер по домену: прокси существует ТОЛЬКО в бездоменной топологии
-  // (NEXT_PUBLIC_API_URL = <origin>/backend). Как только задан реальный
-  // API-домен (NEXT_PUBLIC_API_URL=https://api.replyra.ai), браузер ходит на
-  // него напрямую (first-party через COOKIE_DOMAIN=.replyra.ai), и rewrite сам
-  // отключается — мёртвого /backend не остаётся. Один и тот же признак
+  // Тумблер по домену: прокси существует ТОЛЬКО пока API живёт под
+  // <origin>/backend. Как только задан реальный API-домен
+  // (NEXT_PUBLIC_API_URL=https://api.replyra.flexart.app), браузер ходит на
+  // него напрямую — first-party остаётся, потому что веб и API поддомены
+  // одного flexart.app (COOKIE_DOMAIN=.replyra.flexart.app), — и rewrite сам
+  // отключается, мёртвого /backend не остаётся. Один и тот же признак
   // (`.endsWith("/backend")`) использует и серверный server-origin.ts.
   async rewrites() {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? ""

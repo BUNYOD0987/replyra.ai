@@ -126,6 +126,11 @@ services:
     image: caddy:2-alpine
     restart: unless-stopped
     logging: *logging
+    # Домен API для Caddyfile. Подставляется из .env.prod (deploy.sh запускает
+    # compose с --env-file), секретов сюда не попадает — только имя хоста.
+    # Не задан — Caddyfile берёт свой дефолт api.replyra.flexart.app.
+    environment:
+      API_DOMAIN: ${API_DOMAIN:-api.replyra.flexart.app}
     ports:
       - "80:80"
       - "443:443"
