@@ -62,6 +62,12 @@ export function buildCheckoutUrl(
  * тестами не меняется.
  */
 export function isProviderConfigured(provider: "payme" | "click"): boolean {
+  // Рубильник всей онлайн-оплаты. Владелец решил 08.09.2026, что приём картами
+  // откладывается: ключи будут не скоро, а продукт до тех пор не должен даже
+  // намекать на оплату кнопкой. Код провайдеров цел и покрыт тестами — вернуть
+  // оплату значит поставить PAYMENTS_READY=true, а не писать её заново.
+  // Тот же приём, что с Instagram и WhatsApp (NEXT_PUBLIC_META_CHANNELS_READY).
+  if (process.env.PAYMENTS_READY !== "true") return false
   if (process.env.NODE_ENV !== "production") return true
   return provider === "payme"
     ? Boolean(process.env.PAYME_MERCHANT_ID)

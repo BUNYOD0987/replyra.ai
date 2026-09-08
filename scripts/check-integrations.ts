@@ -474,10 +474,26 @@ add(
 
 /* ── 7. Платежи ────────────────────────────────────────────────── */
 
-for (const [label, keys] of [
-  ["Click", ["CLICK_SECRET_KEY", "CLICK_SERVICE_ID", "CLICK_MERCHANT_USER_ID"]],
-  ["Payme", ["PAYME_KEY", "PAYME_MERCHANT_ID"]],
-] as const) {
+// Онлайн-оплата выключена рубильником PAYMENTS_READY (решение владельца от
+// 08.09.2026). Пока он выключен, отсутствие мерчант-ключей — не поломка, а
+// ожидаемое состояние, и красный ❌ здесь только зашумлял бы диагностику:
+// красное должно значить «сломалось то, что обещано работающим».
+const paymentsReady = env("PAYMENTS_READY") === "true"
+if (!paymentsReady) {
+  add(
+    "Оплата",
+    "Онлайн-оплата",
+    "skip",
+    "выключена флагом PAYMENTS_READY — тариф активируется вручную; код Click/Payme на месте и включается переменной",
+  )
+}
+
+for (const [label, keys] of paymentsReady
+  ? ([
+      ["Click", ["CLICK_SECRET_KEY", "CLICK_SERVICE_ID", "CLICK_MERCHANT_USER_ID"]],
+      ["Payme", ["PAYME_KEY", "PAYME_MERCHANT_ID"]],
+    ] as const)
+  : ([] as const)) {
   const vals = keys.map((k) => [k, env(k)] as const)
   const missing = vals.filter(([, v]) => !v).map(([k]) => k)
   const placeholders = vals.filter(([, v]) => isPlaceholder(v)).map(([k]) => k)

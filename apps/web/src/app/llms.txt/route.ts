@@ -31,6 +31,10 @@ const PRICING = ASSIGNABLE_PLANS.filter((id) => id !== "enterprise")
 // и «в подключении». Этот файл читают ИИ-ассистенты, чтобы рассказывать о
 // продукте: на вопрос «а WhatsApp у них есть?» они отвечали «да», и человек
 // приходил регистрироваться за тем, чего пока нет.
+//
+// 08.09.2026 оплата картой убрана отсюда совсем: приём платежей отложен
+// (PAYMENTS_READY), и ассистент, обещающий оплату Click/Payme, приводил бы
+// человека к кнопке, которой нет.
 const BODY = `# Replyra.AI
 
 > Replyra.AI is a SaaS platform for building AI customer-service agents for businesses in Uzbekistan. Agents chat with customers on Telegram and website chat widgets — in Uzbek, Russian and English — and hand off complex cases to human operators with full conversation history.
@@ -41,7 +45,7 @@ const BODY = `# Replyra.AI
 - Channels available today: Telegram (bot or the owner's personal number) and the website chat widget. Instagram Direct and WhatsApp Business are built but not yet live — they open once Meta approves access.
 - Setup: no-code builder; knowledge base from uploaded documents or URLs; ~15 minutes from sign-up to a working agent.
 - Pricing (UZS/month): ${PRICING}; Enterprise — custom (data residency in Uzbekistan per law ZRU-547, white-label).
-- Payments: Click and Payme (local payment systems of Uzbekistan); card acceptance is still being connected, so paid plans are activated manually on request.
+- Payments: online card payment is not available. Paid plans are switched on manually — the customer asks in the official Telegram channel and the plan is activated the same day.
 
 ## Pages
 
