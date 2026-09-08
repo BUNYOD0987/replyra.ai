@@ -51,7 +51,21 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(au
       }
     }
 
-    const uiMessages = await validateUIMessages({ messages: body.messages })
+    // Форма сообщений проверяется здесь, а не схемой маршрута: тело описано
+    // как t.Array(t.Any()), потому что структуру UIMessage задаёт AI SDK и она
+    // меняется вместе с ним. Но без этого перехвата ZodError из
+    // validateUIMessages уходил в общий обработчик и превращался в 500
+    // "internal": клиент не понимал, что именно не так, а в лог (и в Sentry)
+    // летел стектрейс библиотеки на КАЖДЫЙ кривой запрос. Кривое тело — это
+    // ошибка клиента, а не сбой сервера.
+    let uiMessages: Awaited<ReturnType<typeof validateUIMessages>>
+    try {
+      uiMessages = await validateUIMessages({ messages: body.messages })
+    } catch {
+      set.status = 400
+      return { error: "invalid_messages" }
+    }
+
     const conversation = await loadOrCreateConversation(ws.id, agent.id, "web")
 
     // Persist the newest user message before streaming — durable if the

@@ -262,9 +262,18 @@ function SidebarTrigger({
   className,
   onClick,
   srLabel = "Toggle Sidebar",
+  srLabelExpand,
   ...props
-}: React.ComponentProps<typeof Button> & { srLabel?: string }) {
-  const { toggleSidebar } = useSidebar()
+}: React.ComponentProps<typeof Button> & { srLabel?: string; srLabelExpand?: string }) {
+  const { toggleSidebar, open, openMobile, isMobile } = useSidebar()
+
+  // Подпись обязана следовать состоянию. На узком экране меню свёрнуто по
+  // умолчанию, а кнопка всё равно объявляла себя «Свернуть меню»: зрячий
+  // видит иконку и разберётся, а читалка экрана произносит действие, которое
+  // кнопка НЕ делает. Состояние на мобильном отдельное (openMobile), поэтому
+  // спрашиваем то, которое сейчас в силе.
+  const isOpen = isMobile ? openMobile : open
+  const label = isOpen ? srLabel : (srLabelExpand ?? srLabel)
 
   return (
     <Button
@@ -273,6 +282,7 @@ function SidebarTrigger({
       variant="ghost"
       size="icon"
       className={cn("size-7", className)}
+      aria-expanded={isOpen}
       onClick={(event) => {
         onClick?.(event)
         toggleSidebar()
@@ -280,7 +290,7 @@ function SidebarTrigger({
       {...props}
     >
       <PanelLeftIcon />
-      <span className="sr-only">{srLabel}</span>
+      <span className="sr-only">{label}</span>
     </Button>
   )
 }

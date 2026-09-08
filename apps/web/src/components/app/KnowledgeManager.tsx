@@ -75,6 +75,7 @@ export default function KnowledgeManager() {
   function failed(error: unknown): string {
     const code = (error as { value?: { error?: string } } | undefined)?.value?.error
     if (code === "invalid_url") return t("errInvalidUrl")
+    if (code === "invalid_name") return t("errInvalidName")
     if (code === "file_too_large") return t("errFileTooLarge")
     return t("errAddFailed")
   }
