@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { routing } from "./i18n/routing"
 import { isAppPath, stripLocalePrefix } from "./lib/auth-redirect"
 import { buildCsp, makeNonce } from "./lib/csp"
+import { findSessionCookie } from "./lib/session-cookie"
 
 const intlMiddleware = createMiddleware(routing)
 
@@ -26,11 +27,10 @@ function forwardRequestHeaders(res: NextResponse, headers: Headers): NextRespons
   return res
 }
 
-// better-auth cookie name uses a dot: "replyra.session_token" (cookiePrefix: "replyra").
-// NOTE: SESSION_COOKIE_NAME in .env is a legacy value and does NOT match the
-// cookie better-auth actually sets (it's controlled by `cookiePrefix` in
-// lib/auth.ts). Always check the real cookie name here, not the env var.
-const SESSION_COOKIE = "replyra.session_token"
+// Имя куки сессии живёт в lib/session-cookie.ts: их несколько, потому что
+// better-auth сам добавляет префикс __Secure- на https. NOTE:
+// SESSION_COOKIE_NAME в .env — legacy и НЕ совпадает с тем, что better-auth
+// реально ставит (это решает `cookiePrefix` в lib/auth.ts).
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
@@ -46,7 +46,7 @@ export function proxy(req: NextRequest) {
 
   // Guard: any /app route requires a session cookie.
   // Strict verification happens server-side in the (app) layout.
-  if (isAppPath(pathname, routing.locales) && !req.cookies.get(SESSION_COOKIE)?.value) {
+  if (isAppPath(pathname, routing.locales) && !findSessionCookie((n) => req.cookies.get(n))) {
     const locale =
       routing.locales.find((l) => pathname.startsWith(`/${l}`)) ?? routing.defaultLocale
     const loginUrl = new URL(`/${locale}/login`, req.url)

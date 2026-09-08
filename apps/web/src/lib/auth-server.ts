@@ -2,6 +2,7 @@ import { cookies } from "next/headers"
 import { cache } from "react"
 import type { PlatformRole } from "./platform-role"
 import { SERVER_API_ORIGIN } from "./server-origin"
+import { findSessionCookie } from "./session-cookie"
 
 // Server-side: hit the VPS directly instead of the browser `/backend` proxy —
 // see server-origin.ts (the proxy round trip cost ~1.5s per call).
@@ -25,8 +26,7 @@ export type SessionUser = {
 // межконтинентальном линке до API). React cache() держит один промис на запрос.
 export const getUser = cache(async (): Promise<SessionUser | null> => {
   const store = await cookies()
-  // better-auth cookie name uses a dot: "replyra.session_token" (cookiePrefix: "replyra").
-  const cookie = store.get("replyra.session_token") ?? store.get("better-auth.session_token")
+  const cookie = findSessionCookie((n) => store.get(n))
   if (!cookie) return null
 
   try {
@@ -51,7 +51,7 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
 // одного рендера — и параллелится с getUser в layout (см. Promise.all там).
 export const getPlatformRole = cache(async (): Promise<PlatformRole> => {
   const store = await cookies()
-  const cookie = store.get("replyra.session_token") ?? store.get("better-auth.session_token")
+  const cookie = findSessionCookie((n) => store.get(n))
   if (!cookie) return null
   try {
     const res = await fetch(`${API_URL}/admin/me`, {
