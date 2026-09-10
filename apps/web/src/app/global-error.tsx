@@ -30,7 +30,7 @@ export default function GlobalError({
       >
         <div>
           <h1 style={{ fontSize: 24, fontWeight: 800, margin: "0 0 8px" }}>Что-то пошло не так</h1>
-          <p style={{ fontSize: 14, opacity: 0.7, margin: "0 0 4px" }}>Nimadir noto'g'ri ketdi</p>
+          <p style={{ fontSize: 14, opacity: 0.7, margin: "0 0 4px" }}>Nimadir notoʻgʻri ketdi</p>
           <p style={{ fontSize: 14, opacity: 0.7, margin: "0 0 20px" }}>Something went wrong</p>
           <button
             type="button"

@@ -127,7 +127,7 @@ type Lang = "uz" | "ru" | "en"
 const LINK_REPLY: Record<"ok" | "stale", Record<Lang, string>> = {
   ok: {
     ru: "Готово ✓ Сюда будут приходить уведомления: новые клиенты и диалоги, где клиент ждёт человека.\nОтключить можно в кабинете → «Интеграции».",
-    uz: "Tayyor ✓ Bu yerga bildirishnomalar keladi: yangi mijozlar va mijoz odamni kutayotgan suhbatlar.\nO‘chirish — kabinetda, «Integratsiyalar» bo‘limida.",
+    uz: "Tayyor ✓ Bu yerga bildirishnomalar keladi: yangi mijozlar va mijoz odamni kutayotgan suhbatlar.\nOʻchirish — kabinetda, «Integratsiyalar» boʻlimida.",
     en: "Done ✓ Notifications will arrive here: new customers and conversations where a customer is waiting for a human.\nTurn them off in your dashboard → Integrations.",
   },
   stale: {

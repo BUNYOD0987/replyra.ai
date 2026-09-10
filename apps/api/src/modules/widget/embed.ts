@@ -31,11 +31,13 @@ export function widgetScript(apiUrl: string): string {
   }
 
   var host = document.createElement("div")
-  host.style.cssText = "position:fixed;bottom:0;right:0;z-index:2147483000"
+  // Скрыт до ответа /config: иначе кнопка мигала цветом по умолчанию и
+  // только потом перекрашивалась в цвет, выбранный владельцем.
+  host.style.cssText = "position:fixed;bottom:0;right:0;z-index:2147483000;display:none"
   var root = host.attachShadow ? host.attachShadow({ mode: "open" }) : host
   document.body.appendChild(host)
 
-  var cfg = { accent: "#d8a13a", title: "Chat", greeting: "" }
+  var cfg = { accent: "#121613", title: "Chat", greeting: "" }
   // Тексты отказов приезжают из /config вместе с языком агента. До ответа
   // конфига держим английский: пустая строка здесь означала бы пустой пузырь.
   var errs = {
@@ -50,28 +52,42 @@ export function widgetScript(apiUrl: string): string {
   var wrap = document.createElement("div")
   root.appendChild(wrap)
 
+  // Текст на цветном фоне: белый, а на светлом цвете (жёлтый, пастель) —
+  // тёмный: белое на светлом не читается. Порог — по яркости цвета.
+  function ink(hex) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(hex || "")
+    if (!m) return "#fff"
+    var n = parseInt(m[1], 16)
+    var ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) {
+      v /= 255
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+    })
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2] > 0.45 ? "#111" : "#fff"
+  }
+
   function css() {
+    var fg = ink(cfg.accent)
     style.textContent = [
       ":host,*{box-sizing:border-box}",
       ".btn{position:fixed;right:20px;bottom:20px;width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;",
-      "background:" + cfg.accent + ";color:#fff;font-size:24px;line-height:1;box-shadow:0 8px 24px rgba(0,0,0,.18);",
+      "background:" + cfg.accent + ";color:" + fg + ";font-size:24px;line-height:1;box-shadow:0 8px 24px rgba(0,0,0,.18);",
       "display:grid;place-items:center;transition:transform .2s}",
       ".btn:hover{transform:scale(1.06)}",
       ".panel{position:fixed;right:20px;bottom:88px;width:360px;max-width:calc(100vw - 32px);height:520px;",
       "max-height:calc(100vh - 120px);background:#fff;border-radius:16px;overflow:hidden;display:none;flex-direction:column;",
       "box-shadow:0 16px 48px rgba(0,0,0,.22);font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#111}",
       ".panel.open{display:flex}",
-      ".hd{padding:14px 16px;background:" + cfg.accent + ";color:#fff;font-weight:600;display:flex;justify-content:space-between;align-items:center}",
-      ".hd button{background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer;line-height:1}",
+      ".hd{padding:14px 16px;background:" + cfg.accent + ";color:" + fg + ";font-weight:600;display:flex;justify-content:space-between;align-items:center}",
+      ".hd button{background:transparent;border:0;color:" + fg + ";font-size:20px;cursor:pointer;line-height:1}",
       ".log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#fafafa}",
       ".m{max-width:85%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}",
-      ".u{align-self:flex-end;background:" + cfg.accent + ";color:#fff;border-bottom-right-radius:4px}",
+      ".u{align-self:flex-end;background:" + cfg.accent + ";color:" + fg + ";border-bottom-right-radius:4px}",
       ".a{align-self:flex-start;background:#fff;border:1px solid #e9e9e9;border-bottom-left-radius:4px}",
       ".src{align-self:flex-start;font-size:11px;color:#888;padding:0 4px}",
       ".ft{display:flex;gap:8px;padding:10px;border-top:1px solid #eee;background:#fff}",
       ".ft input{flex:1;border:1px solid #ddd;border-radius:10px;padding:9px 12px;font:inherit;outline:0}",
       ".ft input:focus{border-color:" + cfg.accent + "}",
-      ".ft button{border:0;border-radius:10px;padding:0 14px;background:" + cfg.accent + ";color:#fff;cursor:pointer;font:inherit}",
+      ".ft button{border:0;border-radius:10px;padding:0 14px;background:" + cfg.accent + ";color:" + fg + ";cursor:pointer;font:inherit}",
       ".ft button:disabled{opacity:.5;cursor:default}",
       "@media (prefers-color-scheme:dark){.panel{background:#161616;color:#eee}.log{background:#101010}",
       ".a{background:#1e1e1e;border-color:#2a2a2a}.ft{background:#161616;border-color:#262626}",
@@ -127,6 +143,7 @@ export function widgetScript(apiUrl: string): string {
       if (c.errors) errs = c.errors
       css()
       wrap.querySelector(".ttl").textContent = cfg.title
+      host.style.display = ""
       input.placeholder = c.inputPlaceholder || "..."
       if (c.greeting) add("a", c.greeting)
     })

@@ -80,9 +80,9 @@ const WIDGET_ERRORS = {
   },
   uz: {
     quota: "Kechirasiz, hozir javob bera olmayman. Xabar qoldiring — menejer javob beradi.",
-    busy: "Juda ko'p xabar yubordingiz. Biroz kuting va yana yozing.",
+    busy: "Juda koʻp xabar yubordingiz. Biroz kuting va yana yozing.",
     paused: "Hozir siz bilan menejer suhbatlashmoqda — u tez orada javob beradi.",
-    generic: "Xabar yuborilmadi. Bir daqiqadan so'ng yana urinib ko'ring.",
+    generic: "Xabar yuborilmadi. Bir daqiqadan soʻng yana urinib koʻring.",
   },
   en: {
     quota: "Sorry, I can't reply right now. Leave a message and a manager will get back to you.",
@@ -91,6 +91,15 @@ const WIDGET_ERRORS = {
     generic: "Could not send the message. Please try again in a minute.",
   },
 } as const
+
+/**
+ * Цвет виджета: только #rrggbb. Значение подставляется в стили виджета на
+ * сайте клиента, и раньше туда уходила любая строка — «red;}…» ломала бы
+ * вёрстку чужой страницы.
+ */
+const accentSchema = t.String({ pattern: "^#[0-9a-fA-F]{6}$" })
+/** Цвет новых виджетов — основной цвет «Мессенджера» (раньше золото прежнего дизайна). */
+const DEFAULT_ACCENT = "#121613"
 
 export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
   /* ── Public: the script the customer pastes ─────────────────── */
@@ -282,7 +291,7 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
           ownPrompt: agent.systemPrompt,
           name: agent.name,
           language: agent.language,
-          extraRules: "Faqat bilimlar bazasidagi ma'lumotga tayaning.",
+          extraRules: "Faqat bilimlar bazasidagi maʼlumotga tayaning.",
           customerMessage: text,
         }),
         temperature: agent.temperature / 100,
@@ -416,7 +425,7 @@ export const widgetAdminModule = new Elysia({ prefix: "/widgets", tags: ["widget
         title: body.title ?? "",
         greeting: body.greeting ?? "",
         allowedOrigins: body.allowedOrigins ?? "",
-        accentColor: body.accentColor ?? "#d8a13a",
+        accentColor: body.accentColor ?? DEFAULT_ACCENT,
       })
     },
     {
@@ -426,7 +435,7 @@ export const widgetAdminModule = new Elysia({ prefix: "/widgets", tags: ["widget
         title: t.Optional(t.String()),
         greeting: t.Optional(t.String()),
         allowedOrigins: t.Optional(t.String()),
-        accentColor: t.Optional(t.String()),
+        accentColor: t.Optional(accentSchema),
       }),
     },
   )
@@ -448,7 +457,7 @@ export const widgetAdminModule = new Elysia({ prefix: "/widgets", tags: ["widget
         title: t.Optional(t.String()),
         greeting: t.Optional(t.String()),
         allowedOrigins: t.Optional(t.String()),
-        accentColor: t.Optional(t.String()),
+        accentColor: t.Optional(accentSchema),
         status: t.Optional(t.Union([t.Literal("active"), t.Literal("paused")])),
       }),
     },

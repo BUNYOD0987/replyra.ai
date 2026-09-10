@@ -33,14 +33,14 @@ import { isOwnerBanned } from "../services/workspace-ban"
 /** Sent when a customer messages with something the agent can't read yet
  *  (photo, voice, document, ...). Uzbek — matches the default agent language. */
 const UNSUPPORTED_REPLY =
-  "Kechirasiz, men hozircha faqat matnli xabarlarni o'qiy olaman. " +
-  "Iltimos, savolingizni matn ko'rinishida yozing."
+  "Kechirasiz, men hozircha faqat matnli xabarlarni oʻqiy olaman. " +
+  "Iltimos, savolingizni matn koʻrinishida yozing."
 
 /** Отправляется покупателю, когда у владельца кончились сообщения по тарифу.
  *  Молчание для покупателя выглядит как «магазин меня игнорирует» — он не
  *  знает и не должен знать про чужие лимиты. Обещаем человека, а не тишину. */
 const QUOTA_REPLY =
-  "Rahmat xabaringiz uchun! Hozir operatorimiz siz bilan bog'lanadi. " +
+  "Rahmat xabaringiz uchun! Hozir operatorimiz siz bilan bogʻlanadi. " +
   "Спасибо за сообщение! Оператор свяжется с вами в ближайшее время."
 
 /** Inbound Telegram message → agent reply → persist → enqueue outbound. */

@@ -100,7 +100,7 @@ export const PLANS: Record<PlanId, Plan> = {
     modelLabel: "Gemini 3.1 Flash-Lite",
     features: {
       uz: [
-        "Start'dagi hammasi",
+        "Startʼdagi hammasi",
         "2 ta agent",
         "2 kanal",
         "2 000 xabar/oy",
@@ -141,7 +141,7 @@ export const PLANS: Record<PlanId, Plan> = {
     modelLabel: "Gemini 3 Flash",
     features: {
       uz: [
-        "Lite'dagi hammasi",
+        "Liteʼdagi hammasi",
         "8 ta agent",
         "3 kanal",
         "5 000 xabar/oy",
@@ -179,12 +179,12 @@ export const PLANS: Record<PlanId, Plan> = {
     modelLabel: "Gemini 3.5 Flash",
     features: {
       uz: [
-        "Pro'dagi hammasi",
+        "Proʼdagi hammasi",
         "20 ta agent",
         "Barcha kanallar",
         "15 000 xabar/oy",
         "Eng kuchli AI: Gemini 3.5 Flash",
-        "Priority qo'llab-quvvatlash",
+        "Priority qoʻllab-quvvatlash",
       ],
       ru: [
         "Всё из Pro",
@@ -216,13 +216,13 @@ export const PLANS: Record<PlanId, Plan> = {
     modelLabel: "Gemini 3.1 Pro",
     features: {
       uz: [
-        "Business'dagi hammasi",
+        "Businessʼdagi hammasi",
         "Cheksiz agentlar va xabarlar",
         "Eng kuchli AI: Gemini 3.1 Pro",
-        "O'z serveringiz (ZRU-547)",
+        "Oʻz serveringiz (ZRU-547)",
         "White-label",
         "Shaxsiy integratsiya",
-        "24/7 qo'llab-quvvatlash",
+        "24/7 qoʻllab-quvvatlash",
       ],
       ru: [
         "Всё из Business",

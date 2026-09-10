@@ -195,7 +195,13 @@
     "conversations": "Диалоги",
     "waitingBadge": "{count, plural, one {# диалог ждёт} few {# диалога ждут} many {# диалогов ждут} other {# диалога ждут}} ответа",
     "more": "Ещё",
-    "mobileNav": "Навигация кабинета"
+    "mobileNav": "Навигация кабинета",
+    "short": {
+      "dashboard": "Панель",
+      "conversations": "Диалоги",
+      "agents": "Агенты",
+      "knowledge": "Знания"
+    }
   },
   "topbar": {
     "search": "Поиск…",
@@ -761,7 +767,7 @@
       "retail": {
         "title": "Магазины и e-commerce",
         "desc": "Статусы заказов, наличие, возвраты. Без очереди из сообщений.",
-        "chip": "Ha, XL o‘lchami bor. Yetkazib berish ertaga."
+        "chip": "Ha, XL oʻlchami bor. Yetkazib berish ertaga."
       },
       "delivery": {
         "title": "Еда и курьерские службы",
@@ -820,7 +826,7 @@
       "eyebrow": "Почему Replyra",
       "title": "Отвечает по вашим документам, а не по сценарию",
       "sub": "Загрузите прайс, FAQ или каталог — агент отвечает из них, как знающий продавец. Сценарным ботам нужен пункт меню; вашим клиентам — ответ.",
-      "question": "Shu ko‘ylakdan XL bormi? Qachon yetkazib berasiz?",
+      "question": "Shu koʻylakdan XL bormi? Qachon yetkazib berasiz?",
       "scripted": {
         "label": "Обычный сценарный бот",
         "reply": "Извините, я вас не понял. Пожалуйста, выберите пункт меню:",
@@ -831,7 +837,7 @@
       },
       "grounded": {
         "label": "Агент Replyra",
-        "reply": "Ha, XL o‘lchami bor! Toshkent bo‘ylab 1–2 kunda yetkazib beramiz, narxi 25 000 so‘m.",
+        "reply": "Ha, XL oʻlchami bor! Toshkent boʻylab 1–2 kunda yetkazib beramiz, narxi 25 000 soʻm.",
         "source": "Источник: Narxlar — Barakat.pdf",
         "verdict": "Ответ из вашего прайса — на языке клиента, за секунды, со ссылкой на источник."
       }
@@ -990,7 +996,24 @@
       "errDelete": "Не удалось удалить виджет.",
       "errCopy": "Не удалось скопировать. Выделите код вручную.",
       "noAgents": "Сначала нужен агент — именно он отвечает клиентам в этом канале.",
-      "noAgentsCta": "Создать агента →"
+      "noAgentsCta": "Создать агента →",
+      "accentLabel": "Цвет виджета",
+      "accentHint": "Кнопка чата, шапка и сообщения посетителя — под цвет вашего сайта.",
+      "accentCustom": "Свой цвет",
+      "accentSaved": "Цвет сохранён — на сайте он появится при следующем открытии страницы.",
+      "errAccent": "Не удалось сохранить цвет.",
+      "colors": {
+        "ink": "Чёрный",
+        "green": "Зелёный",
+        "blue": "Синий",
+        "violet": "Фиолетовый",
+        "red": "Красный",
+        "orange": "Оранжевый",
+        "gold": "Золотой"
+      },
+      "previewTitle": "Так виджет выглядит на сайте",
+      "previewAgent": "Здравствуйте! Чем помочь?",
+      "previewCustomer": "Сколько стоит доставка?"
     },
     "amocrm": {
       "title": "amoCRM",

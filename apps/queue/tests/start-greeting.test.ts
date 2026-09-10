@@ -68,7 +68,7 @@ describe("текст приветствия", () => {
     // оставляет его в тупике, поэтому в каждом языке должен быть призыв спросить.
     const invite: Record<string, RegExp> = {
       ru: /спрашивайте/i,
-      uz: /so‘rang|so'rang/i,
+      uz: /so[‘'ʻ]rang/i,
       en: /ask me/i,
     }
     for (const lang of ["ru", "uz", "en"] as const) {
