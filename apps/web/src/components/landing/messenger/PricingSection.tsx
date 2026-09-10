@@ -1,0 +1,142 @@
+"use client"
+
+import { Button } from "@/components/ui/button"
+import { Link } from "@/i18n/routing"
+import { TELEGRAM_URL } from "@/lib/contacts"
+import { cn } from "@/lib/utils"
+import {
+  BILLING_PERIODS,
+  type BillingPeriodMonths,
+  PLANS,
+  periodDiscountPct,
+  periodPriceUZS,
+} from "@replyra/shared/plans"
+import { Check } from "lucide-react"
+import { useLocale, useTranslations } from "next-intl"
+import { useState } from "react"
+
+type Loc = "ru" | "uz" | "en"
+// Порядок витрины. Lite — тариф, закрывающий разрыв между 0 и 790 000, —
+// выделен: для небольшого магазина это первый разумный шаг.
+const ORDER = ["free", "lite", "pro", "business"] as const
+const FEATURED = "lite"
+
+/**
+ * Тарифы. Цены и составы — из @replyra/shared/plans, того же источника, что и
+ * биллинг: лендинг не может обещать не то, что включит кабинет.
+ */
+export default function PricingSection() {
+  const t = useTranslations("home.pricing")
+  const locale = useLocale() as Loc
+  const [months, setMonths] = useState<BillingPeriodMonths>(1)
+  const fmt = new Intl.NumberFormat(locale === "en" ? "en-US" : "ru-RU")
+  const periodLabel: Record<number, string> = {
+    1: t("periodMonth"),
+    3: t("periodQuarter"),
+    12: t("periodYear"),
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <fieldset
+        aria-label={t("title")}
+        className="inline-flex w-fit gap-0.5 self-start rounded-full border border-border bg-card p-1 lg:self-end"
+      >
+        {BILLING_PERIODS.map((p) => (
+          <button
+            key={p.months}
+            type="button"
+            aria-pressed={months === p.months}
+            onClick={() => setMonths(p.months)}
+            className={cn(
+              "h-10 rounded-full px-4 text-sm font-bold transition-colors",
+              months === p.months
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {periodLabel[p.months]}
+            {p.discountPct > 0 && (
+              <span className="ml-1 font-semibold opacity-80">−{p.discountPct}%</span>
+            )}
+          </button>
+        ))}
+      </fieldset>
+
+      <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {ORDER.map((id) => {
+          const plan = PLANS[id]
+          const featured = id === FEATURED
+          const free = plan.priceUZS === 0
+          const total = free ? 0 : periodPriceUZS(plan, months)
+          const pct = periodDiscountPct(months)
+          return (
+            <div
+              key={id}
+              className={cn(
+                "flex flex-col gap-4 rounded-[22px] bg-card p-6",
+                featured ? "border-2 border-foreground" : "border border-border",
+              )}
+            >
+              <span
+                className={cn(
+                  "h-[26px] w-fit rounded-full px-2.5 text-xs font-bold leading-[26px]",
+                  featured ? "bg-brand/20 text-foreground" : "invisible",
+                )}
+              >
+                {t("badge")}
+              </span>
+              <span className="text-xl font-extrabold">{plan.name[locale]}</span>
+              <div className="flex flex-col gap-1">
+                <div className="flex items-baseline gap-2">
+                  <span className="font-mono text-[32px] font-medium tracking-tight">
+                    {fmt.format(total)}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {free
+                      ? t("forever")
+                      : months === 1
+                        ? t("perMonth")
+                        : t("perPeriod", { months })}
+                  </span>
+                </div>
+                {!free && months > 1 && (
+                  <span className="text-[13px] text-link">
+                    {t("monthly", { price: fmt.format(Math.round(total / months)), pct })}
+                  </span>
+                )}
+              </div>
+              <Button asChild variant={featured ? "default" : "outline"} className="w-full">
+                <Link href="/signup">{free ? t("ctaFree") : t("ctaPaid")}</Link>
+              </Button>
+              <ul className="flex flex-col gap-2.5">
+                {plan.features[locale].map((f) => (
+                  <li key={f} className="flex gap-2 text-[15px] leading-snug text-muted-foreground">
+                    <Check className="mt-0.5 size-4 shrink-0 text-online" strokeWidth={2.6} />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="flex flex-col items-start gap-5 rounded-[22px] bg-primary p-6 text-primary-foreground sm:flex-row sm:items-center lg:p-7">
+        <div className="flex flex-1 flex-col gap-1.5">
+          <span className="text-xl font-extrabold">{t("entTitle")}</span>
+          <span className="text-[15px] leading-relaxed opacity-75">{t("entDesc")}</span>
+        </div>
+        <Button
+          asChild
+          variant="outline"
+          className="shrink-0 border-transparent bg-primary-foreground text-primary hover:border-transparent hover:bg-primary-foreground/90"
+        >
+          <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
+            {t("entCta")}
+          </a>
+        </Button>
+      </div>
+    </div>
+  )
+}
