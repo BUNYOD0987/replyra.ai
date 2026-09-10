@@ -69,7 +69,7 @@ export default async function OnboardingChecklist({
         </span>
         <Link
           href={next.href}
-          className="ml-auto inline-flex items-center gap-1.5 rounded text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+          className="ml-auto inline-flex items-center gap-1.5 rounded text-sm font-medium text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
         >
           {next.cta}
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -102,7 +102,7 @@ export default async function OnboardingChecklist({
             >
               <span
                 className={`flex h-9 w-9 items-center justify-center rounded-lg ${
-                  step.done ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
+                  step.done ? "bg-online-soft text-link" : "bg-muted text-muted-foreground"
                 }`}
               >
                 {step.done ? (
@@ -116,11 +116,11 @@ export default async function OnboardingChecklist({
               </p>
               <p className="mt-1 flex-1 text-sm text-muted-foreground">{step.desc}</p>
               {step.done ? (
-                <span className="mt-3 text-sm font-medium text-primary">{t("done")}</span>
+                <span className="mt-3 text-sm font-medium text-link">{t("done")}</span>
               ) : (
                 <Link
                   href={step.href}
-                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-link hover:underline"
                 >
                   {step.cta}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

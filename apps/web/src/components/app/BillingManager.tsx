@@ -232,7 +232,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                     : t("periodYear")}
                 {p.discountPct > 0 && (
                   <span
-                    className={`text-[11px] font-semibold ${active ? "opacity-90" : "text-primary"}`}
+                    className={`text-[11px] font-semibold ${active ? "opacity-90" : "text-link"}`}
                   >
                     −{p.discountPct}%
                   </span>
@@ -344,7 +344,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                       href={requested.telegramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                      className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-link hover:underline"
                     >
                       {t("requestOpenTelegram")}
                     </a>

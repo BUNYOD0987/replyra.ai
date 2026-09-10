@@ -193,7 +193,7 @@ export default function ConversationsInbox({ items, now }: { items: Item[]; now:
                 i !== items.length - 1 ? "border-b border-border" : ""
               } ${isOpen ? "bg-accent before:bg-primary" : "before:bg-transparent"}`}
             >
-              <span className="relative mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
+              <span className="relative mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-secondary text-xs font-semibold text-primary">
                 {(c.contactName ?? "?").charAt(0).toUpperCase()}
                 {/* Точка вместо текстового бейджа: «передан человеку» — самая
                     длинная подпись в наборе, она переносилась на две строки и

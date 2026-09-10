@@ -356,7 +356,7 @@ export default function KnowledgeManager() {
                 <button
                   type="button"
                   onClick={() => reingest(s.id)}
-                  className="text-xs text-primary hover:underline"
+                  className="text-xs text-link hover:underline"
                 >
                   {t("retryIngest")}
                 </button>
@@ -365,7 +365,7 @@ export default function KnowledgeManager() {
                 <button
                   type="button"
                   onClick={() => viewChunks(s.id)}
-                  className="text-xs text-muted-foreground hover:text-primary"
+                  className="text-xs text-muted-foreground hover:text-link"
                 >
                   {t("viewChunks")}
                 </button>

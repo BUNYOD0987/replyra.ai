@@ -182,7 +182,7 @@ export default async function CrmPage({
                           <span className="text-[11px] text-muted-foreground">
                             {l.source ?? l.title}
                           </span>
-                          {l.phone && <span className="text-[11px] text-primary">{l.phone}</span>}
+                          {l.phone && <span className="text-[11px] text-link">{l.phone}</span>}
                         </div>
                       </div>
                     ))}

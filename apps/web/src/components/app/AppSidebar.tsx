@@ -2,6 +2,7 @@
 
 import SidebarQuota from "@/components/app/SidebarQuota"
 import Logo from "@/components/layout/Logo"
+import Wordmark from "@/components/layout/Wordmark"
 import {
   Sidebar,
   SidebarContent,
@@ -112,26 +113,24 @@ export default function AppSidebar({
   return (
     <Sidebar
       collapsible="icon"
-      variant="inset"
+      variant="sidebar"
       srTitle={t("menuTitle")}
       srDescription={t("menuDescription")}
     >
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            {/* Collapsed, the button is forced to size-8/p-2 and clips its
+            {/* Collapsed, the button is forced to size-10/p-3 and clips its
                 children, which left the mark squeezed next to a stray "R" from
                 the wordmark. The wrapper keeps the mark out of reach of the
                 button's [&>svg]:size-4 rule, p-0 gives it the full 32px, and
                 the wordmark hides outright rather than truncating. */}
             <SidebarMenuButton size="lg" asChild className="group-data-[collapsible=icon]:!p-0">
               <Link href="/app/dashboard">
-                <div className="flex size-8 shrink-0 items-center justify-center">
-                  <Logo className="h-6 w-auto text-[var(--color-gold)]" />
+                <div className="hidden size-8 shrink-0 items-center justify-center group-data-[collapsible=icon]:flex">
+                  <Logo className="h-6 w-auto text-brand" />
                 </div>
-                <span className="truncate text-lg font-semibold text-sidebar-foreground group-data-[collapsible=icon]:hidden">
-                  Replyra.AI
-                </span>
+                <Wordmark className="text-[19px] text-sidebar-foreground group-data-[collapsible=icon]:hidden" />
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -214,7 +213,7 @@ export default function AppSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <Link href="/app/settings">
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-brand-foreground">
                   {userName.charAt(0).toUpperCase()}
                 </span>
                 <div className="grid flex-1 text-left leading-tight">

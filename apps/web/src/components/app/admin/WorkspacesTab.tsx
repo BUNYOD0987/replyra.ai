@@ -78,7 +78,7 @@ export default function WorkspacesTab({
                       type="button"
                       onClick={() => setSelectedId(w.id)}
                       title={t("details")}
-                      className="text-left font-medium text-foreground hover:text-primary hover:underline"
+                      className="text-left font-medium text-foreground hover:text-link hover:underline"
                     >
                       {w.ownerName ?? w.name}{" "}
                       <span aria-hidden className="text-muted-foreground">

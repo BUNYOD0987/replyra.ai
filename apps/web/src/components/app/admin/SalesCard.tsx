@@ -201,7 +201,7 @@ export default function SalesCard() {
                   <span
                     className={cn(
                       "rounded px-1.5 py-0.5 text-[10px] font-semibold",
-                      r.status === "new" && "bg-primary/15 text-primary",
+                      r.status === "new" && "bg-brand/20 text-foreground",
                       r.status === "done" &&
                         "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
                       r.status === "cancelled" && "bg-muted text-muted-foreground",
@@ -221,7 +221,7 @@ export default function SalesCard() {
                 </div>
                 <div className="mt-1 text-xs">
                   {r.customerChatId ? (
-                    <Link href="/app/conversations" className="text-primary hover:underline">
+                    <Link href="/app/conversations" className="text-link hover:underline">
                       {t("salesChatOpen")}
                     </Link>
                   ) : (
