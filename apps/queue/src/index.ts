@@ -11,7 +11,7 @@ import { pauseUserbotIntake, startUserbots, stopUserbots } from "./services/tele
 import { processIngestion } from "./workers/ingestion.worker"
 import { processInstagramInbound } from "./workers/instagram-inbound.worker"
 import { makeInstagramOutboundProcessor } from "./workers/instagram-outbound.worker"
-import { PRUNE_ERRORS_TASK, processMaintenance } from "./workers/maintenance.worker"
+import { PRUNE_ERRORS_TASK, WARM_WEB_TASK, processMaintenance } from "./workers/maintenance.worker"
 import { processTelegramInbound } from "./workers/telegram-inbound.worker"
 import { makeOutboundProcessor } from "./workers/telegram-outbound.worker"
 import { processWhatsappInbound } from "./workers/whatsapp-inbound.worker"
@@ -188,6 +188,25 @@ void getQueue(QUEUE.maintenance)
     },
   )
   .catch((e) => console.error("[queue] не удалось поставить чистку в расписание:", e))
+
+/**
+ * Подогрев веба: каждые 4 минуты открываем главную и вход, чтобы функции
+ * Vercel не засыпали между редкими визитами (холодный старт стоил первому
+ * посетителю из Ташкента до 10 с). Тот же приём с фиксированным jobId, что и
+ * у чистки: рестарт воркера обновляет расписание, а не дублирует его.
+ */
+void getQueue(QUEUE.maintenance)
+  .add(
+    WARM_WEB_TASK,
+    { task: WARM_WEB_TASK, at: 0 },
+    {
+      jobId: `repeat:${WARM_WEB_TASK}`,
+      repeat: { every: 4 * 60_000 },
+      removeOnComplete: true,
+      removeOnFail: true,
+    },
+  )
+  .catch((e) => console.error("[queue] не удалось поставить подогрев веба в расписание:", e))
 
 // Personal Telegram accounts have no webhook — they need a live MTProto
 // connection per account, so they are held open by this process rather than
