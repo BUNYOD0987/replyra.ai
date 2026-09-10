@@ -339,7 +339,18 @@
       "agentLimit": "Tarifingizda mavjud agentlar soni: {limit}. Ko'proq yaratish uchun «To'lovlar» sahifasida tarifni yangilang."
     },
     "deleteChannelsWarn": "Agent bilan birga ulangan kanallar ({n}) ishlamay qoladi — bot, raqam yoki vidjet javobsiz qoladi.",
-    "deleteAnyway": "Baribir o'chirish"
+    "deleteAnyway": "Baribir o'chirish",
+    "configure": "Sozlash",
+    "test": "Sinab ko‘rish",
+    "toneLine": "Zaxira til — {language} · ohang: {tone}",
+    "langNames": {
+      "uz": "o‘zbekcha",
+      "ru": "ruscha",
+      "en": "inglizcha"
+    },
+    "upsellTitle": "Ikkinchi agent — {plan} tarifida",
+    "upsellDesc": "Masalan, ulgurji xaridorlar uchun o‘z narxlari bilan alohida agent.",
+    "upsellCta": "Tariflarni solishtirish"
   },
   "promptStudio": {
     "title": "Playground",
@@ -349,17 +360,18 @@
     "inputPlaceholder": "Xabar yozing…",
     "stop": "To‘xtatish",
     "send": "Yuborish",
-    "testMode": "test rejimi",
+    "testMode": "test rejimi — mijozlar ko‘rmaydi",
     "error": "Xatolik yuz berdi. Qayta urinib ko‘ring.",
     "emptyHint": "Agent bilan suhbatni boshlang — xabar yozing.",
     "errorQuota": "Tarif bo'yicha xabarlar tugadi — agent javob bermayapti. «To'lovlar» sahifasida tarifni o'zgartiring.",
     "copy": "Javobni nusxalash",
     "copied": "Nusxalandi",
-    "regenerate": "Qayta javob berish"
+    "regenerate": "Qayta javob berish",
+    "testFor": "Sinovda: {name}"
   },
   "knowledge": {
     "title": "Bilimlar bazasi",
-    "subtitle": "Narxnoma, FAQ va xizmatlar tavsifini yuklang — agent ular asosida javob beradi, o'ylab topmaydi",
+    "subtitle": "Agent faqat shu hujjatlar bo‘yicha javob beradi — javob bo‘lmasa, rostini aytadi",
     "upload": "Hujjat yuklash",
     "dragDrop": "Faylni sudrab tashlang yoki bosing",
     "formats": "PDF, TXT yoki Markdown — 10 MB gacha",
@@ -407,7 +419,20 @@
     "retryIngest": "Qayta urinish",
     "errNoPages": "birorta ham sahifani o'qib bo'lmadi",
     "errEnqueue": "ishlov berish boshlanmadi",
-    "errFileMissing": "fayl topilmadi"
+    "errFileMissing": "fayl topilmadi",
+    "addTitle": "Bilim qo‘shish",
+    "tabsLabel": "Qanday qo‘shish",
+    "tabFile": "Fayl",
+    "tabText": "Matn",
+    "tabUrl": "Havola",
+    "tabSite": "Butun sayt",
+    "typeSite": "Sayt",
+    "addPage": "Sahifani qo‘shish",
+    "urlHint": "Faqat shu sahifani o‘qiymiz.",
+    "gapsAnswer": "Javob qo‘shish",
+    "answerHint": "Mijoz savoliga javob yozing — agent javobni shu yerdan oladi.",
+    "actions": "Amallar",
+    "sourcesCount": "Manbalar · {count}"
   },
   "workflowB": {
     "title": "Agent stsenariylari",

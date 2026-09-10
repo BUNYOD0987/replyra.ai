@@ -1,4 +1,4 @@
-import AgentCard from "@/components/app/AgentCard"
+import AgentsBoard from "@/components/app/AgentsBoard"
 import EmptyState from "@/components/app/EmptyState"
 import NewAgentSheet from "@/components/app/NewAgentSheet"
 import PageHeader from "@/components/app/PageHeader"
@@ -6,6 +6,7 @@ import RetryButton from "@/components/app/RetryButton"
 import { serverApi } from "@/lib/api-server"
 import { getUser } from "@/lib/auth-server"
 import { buildAppPageMetadata } from "@/lib/seo"
+import { PLANS, type PlanId, getPlan } from "@replyra/shared/plans"
 import { Bot } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { redirect } from "next/navigation"
@@ -30,7 +31,10 @@ export default async function AgentsPage({
   if (!user) redirect(`/${locale}/login`)
 
   const api = await serverApi()
-  const { data: agents, error } = await api.agents.get()
+  const [{ data: agents, error }, subRes] = await Promise.all([
+    api.agents.get(),
+    api.billing.subscription.get(),
+  ])
   if (error) {
     // Only auth failures go to login; anything else is an API problem.
     if (error.status === 401 || error.status === 403) {
@@ -63,12 +67,26 @@ export default async function AgentsPage({
           action={<NewAgentSheet label={t("new")} />}
         />
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {agents.map((a) => (
-            <AgentCard key={a.id} agent={a} />
-          ))}
-        </div>
+        <AgentsBoard agents={agents} upsellPlan={upsellPlan(subRes.data, agents.length, locale)} />
       )}
     </div>
   )
+}
+
+/** Порядок, в котором тарифы предлагаются апгрейдом. */
+const LADDER: PlanId[] = ["free", "lite", "pro", "business"]
+
+/**
+ * Когда лимит агентов исчерпан, называем ближайший тариф, где их больше.
+ * Раньше лимит всплывал только ошибкой при создании — владелец узнавал о нём,
+ * уже заполнив форму нового агента.
+ */
+function upsellPlan(sub: unknown, count: number, locale: string): string | null {
+  const plan = getPlan((sub as { plan?: string } | null)?.plan ?? "")
+  if (!plan || plan.agentLimit === 0 || count < plan.agentLimit) return null
+  const from = LADDER.indexOf(plan.id === "start" ? "free" : plan.id)
+  const next = LADDER.slice(from + 1)
+    .map((id) => PLANS[id])
+    .find((p) => p.agentLimit === 0 || p.agentLimit > plan.agentLimit)
+  return next ? next.name[locale as "uz" | "ru" | "en"] : null
 }
