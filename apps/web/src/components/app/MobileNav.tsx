@@ -54,7 +54,9 @@ export default function MobileNav() {
                 </span>
               )}
             </span>
-            <span className="max-w-full truncate px-1">{t(key)}</span>
+            {/* Короткие подписи: полные («Boshqaruv paneli», «Bilimlar bazasi»)
+                на телефоне обрезались многоточием. */}
+            <span className="max-w-full truncate px-1">{t(`short.${key}`)}</span>
           </Link>
         )
       })}

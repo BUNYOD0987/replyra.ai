@@ -4,9 +4,10 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Link } from "@/i18n/routing"
 import { api } from "@/lib/api"
-import { Check, Copy, Globe, Loader2, Trash2, TriangleAlert } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { Check, Copy, Globe, Loader2, Plus, Trash2, TriangleAlert } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 type Widget = {
   id: string
@@ -200,7 +201,12 @@ export default function WidgetConnect() {
               </Button>
             </div>
 
-            <div className="mt-4">
+            <WidgetAccent
+              widget={w}
+              title={w.title || agents.find((a) => a.id === w.agentId)?.name || "Chat"}
+            />
+
+            <div className="mt-5">
               <label
                 htmlFor={`origins-${w.id}`}
                 className="mb-1.5 block text-[13px] font-semibold text-foreground/80"
@@ -234,6 +240,150 @@ export default function WidgetConnect() {
           </div>
         ))}
       </div>
+    </div>
+  )
+}
+
+const ACCENTS = [
+  ["ink", "#121613"],
+  ["green", "#1f7a4a"],
+  ["blue", "#2563eb"],
+  ["violet", "#7c3aed"],
+  ["red", "#dc2626"],
+  ["orange", "#ea580c"],
+  ["gold", "#c9962e"],
+] as const
+
+/** Та же формула, что в скрипте виджета (embed.ts → ink): на светлом цвете текст тёмный. */
+function inkOn(hex: string): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex)
+  if (!m) return "#fff"
+  const n = Number.parseInt(m[1], 16)
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? "#111" : "#fff"
+}
+
+/**
+ * Цвет виджета — под сайт клиента. Раньше цвет задавался только через API, и
+ * на любом сайте висела золотая кнопка прежнего дизайна Replyra. Готовые
+ * цвета + свой; рядом — как это выглядит на сайте.
+ */
+function WidgetAccent({ widget, title }: { widget: Widget; title: string }) {
+  const t = useTranslations("connect.widget")
+  const [color, setColor] = useState(widget.accentColor)
+  const [state, setState] = useState<"idle" | "saved" | "error">("idle")
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const fg = inkOn(color)
+  const custom = !ACCENTS.some(([, hex]) => hex === color.toLowerCase())
+
+  async function save(next: string) {
+    const { error } = await api.widgets({ id: widget.id }).patch({ accentColor: next })
+    setState(error ? "error" : "saved")
+  }
+
+  // Палитра браузера шлёт цвет на каждое движение мыши — сохраняем, когда
+  // человек остановился, а не сотней запросов подряд.
+  function pick(next: string, settle = false) {
+    setColor(next)
+    setState("idle")
+    if (timer.current) clearTimeout(timer.current)
+    if (settle) timer.current = setTimeout(() => void save(next), 500)
+    else void save(next)
+  }
+
+  const ring = "ring-2 ring-foreground ring-offset-2 ring-offset-background"
+  return (
+    <div className="mt-5">
+      <p id={`accent-${widget.id}`} className="text-[13px] font-semibold text-foreground/80">
+        {t("accentLabel")}
+      </p>
+      <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">{t("accentHint")}</p>
+      <fieldset
+        aria-labelledby={`accent-${widget.id}`}
+        className="mt-3 flex min-w-0 flex-wrap items-center gap-2.5"
+      >
+        {ACCENTS.map(([key, hex]) => {
+          const on = color.toLowerCase() === hex
+          return (
+            <label key={key} title={t(`colors.${key}`)} className="relative">
+              <input
+                type="radio"
+                name={`accent-${widget.id}`}
+                value={hex}
+                checked={on}
+                onChange={() => pick(hex)}
+                aria-label={t(`colors.${key}`)}
+                className="peer sr-only"
+              />
+              <span
+                className={cn(
+                  "grid size-10 cursor-pointer place-items-center rounded-full transition-transform hover:scale-105 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2",
+                  on && ring,
+                )}
+                style={{ background: hex, color: inkOn(hex) }}
+              >
+                {on && <Check className="size-4" aria-hidden />}
+              </span>
+            </label>
+          )
+        })}
+        <label
+          title={t("accentCustom")}
+          className={cn(
+            "relative grid size-10 cursor-pointer place-items-center rounded-full border-[1.5px] border-dashed border-input text-muted-foreground transition-transform hover:scale-105",
+            custom && `border-solid border-transparent ${ring}`,
+          )}
+          style={custom ? { background: color, color: fg } : undefined}
+        >
+          {custom ? (
+            <Check className="size-4" aria-hidden />
+          ) : (
+            <Plus className="size-4" aria-hidden />
+          )}
+          <span className="sr-only">{t("accentCustom")}</span>
+          <input
+            type="color"
+            value={color}
+            onChange={(e) => pick(e.target.value, true)}
+            className="absolute inset-0 size-full cursor-pointer opacity-0"
+          />
+        </label>
+      </fieldset>
+
+      <p className="mt-4 text-[12px] font-semibold text-muted-foreground">{t("previewTitle")}</p>
+      {/* Цвета — как у самого виджета на светлом сайте (embed.ts). */}
+      <div className="mt-2 flex items-end gap-3" aria-hidden>
+        <div className="w-64 max-w-full overflow-hidden rounded-2xl border border-[#e9e9e9] bg-white text-[13px] text-[#111] shadow-sm">
+          <div
+            className="truncate px-3.5 py-2.5 font-semibold"
+            style={{ background: color, color: fg }}
+          >
+            {title}
+          </div>
+          <div className="flex flex-col gap-2 bg-[#fafafa] p-3">
+            <span className="max-w-[85%] self-start rounded-[14px] rounded-bl-[4px] border border-[#e9e9e9] bg-white px-3 py-1.5">
+              {t("previewAgent")}
+            </span>
+            <span
+              className="max-w-[85%] self-end rounded-[14px] rounded-br-[4px] px-3 py-1.5"
+              style={{ background: color, color: fg }}
+            >
+              {t("previewCustomer")}
+            </span>
+          </div>
+        </div>
+        <span
+          className="grid size-12 shrink-0 place-items-center rounded-full text-xl shadow-md"
+          style={{ background: color, color: fg }}
+        >
+          💬
+        </span>
+      </div>
+      {state === "saved" && <p className="mt-2 text-[13px] text-link">{t("accentSaved")}</p>}
+      {state === "error" && <p className="mt-2 text-[13px] text-destructive">{t("errAccent")}</p>}
     </div>
   )
 }

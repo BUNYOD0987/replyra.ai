@@ -12,7 +12,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { useTransition } from "react"
 
 const LABELS: Record<string, string> = {
-  uz: "O‘zbekcha",
+  uz: "Oʻzbekcha",
   ru: "Русский",
   en: "English",
 }

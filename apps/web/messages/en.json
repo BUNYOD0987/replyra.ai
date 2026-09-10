@@ -195,7 +195,13 @@
     "conversations": "Conversations",
     "waitingBadge": "{count, plural, one {# conversation} other {# conversations}} waiting for a reply",
     "more": "More",
-    "mobileNav": "Dashboard navigation"
+    "mobileNav": "Dashboard navigation",
+    "short": {
+      "dashboard": "Home",
+      "conversations": "Chats",
+      "agents": "Agents",
+      "knowledge": "Knowledge"
+    }
   },
   "topbar": {
     "search": "Search…",
@@ -761,7 +767,7 @@
       "retail": {
         "title": "Stores and e-commerce",
         "desc": "Order status, stock, returns. No message backlog.",
-        "chip": "Ha, XL o‘lchami bor. Yetkazib berish ertaga."
+        "chip": "Ha, XL oʻlchami bor. Yetkazib berish ertaga."
       },
       "delivery": {
         "title": "Food and courier services",
@@ -820,7 +826,7 @@
       "eyebrow": "Why Replyra",
       "title": "Answers from your documents, not a script",
       "sub": "Upload a price list, FAQ or catalog — the agent answers from them like a salesperson who knows the stock. Scripted bots need a menu item; your customers need an answer.",
-      "question": "Shu ko‘ylakdan XL bormi? Qachon yetkazib berasiz?",
+      "question": "Shu koʻylakdan XL bormi? Qachon yetkazib berasiz?",
       "scripted": {
         "label": "A typical scripted bot",
         "reply": "Sorry, I didn’t understand. Please pick a menu option:",
@@ -831,7 +837,7 @@
       },
       "grounded": {
         "label": "Replyra agent",
-        "reply": "Ha, XL o‘lchami bor! Toshkent bo‘ylab 1–2 kunda yetkazib beramiz, narxi 25 000 so‘m.",
+        "reply": "Ha, XL oʻlchami bor! Toshkent boʻylab 1–2 kunda yetkazib beramiz, narxi 25 000 soʻm.",
         "source": "Source: Narxlar — Barakat.pdf",
         "verdict": "Answered from your price list — in the customer’s language, in seconds, with the source attached."
       }
@@ -990,7 +996,24 @@
       "errDelete": "Couldn't delete the widget.",
       "errCopy": "Couldn't copy. Select the code manually.",
       "noAgents": "You need an agent first — it is what answers customers in this channel.",
-      "noAgentsCta": "Create an agent →"
+      "noAgentsCta": "Create an agent →",
+      "accentLabel": "Widget colour",
+      "accentHint": "The chat button, header and visitor messages — in your site's colours.",
+      "accentCustom": "Custom colour",
+      "accentSaved": "Colour saved — it shows on your site the next time the page opens.",
+      "errAccent": "Couldn't save the colour.",
+      "colors": {
+        "ink": "Black",
+        "green": "Green",
+        "blue": "Blue",
+        "violet": "Violet",
+        "red": "Red",
+        "orange": "Orange",
+        "gold": "Gold"
+      },
+      "previewTitle": "How the widget looks on your site",
+      "previewAgent": "Hi! How can I help?",
+      "previewCustomer": "How much is delivery?"
     },
     "amocrm": {
       "title": "amoCRM",

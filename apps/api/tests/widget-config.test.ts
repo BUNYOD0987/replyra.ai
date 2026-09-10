@@ -4,6 +4,8 @@ import { API_URL, cleanupByEmail, cookieValue, register, testEmail } from "./hel
 let email: string
 let cookie: string
 let publicKey: string
+let widgetId: string
+let widgetAccent: string
 const ORIGIN = "https://shop-baraka.uz"
 
 beforeAll(async () => {
@@ -21,6 +23,8 @@ beforeAll(async () => {
     body: JSON.stringify({ agentId: agent.id, allowedOrigins: "shop-baraka.uz" }),
   }).then((r) => r.json())
   publicKey = widget.publicKey
+  widgetId = widget.id
+  widgetAccent = widget.accentColor
 })
 
 afterAll(async () => {
@@ -57,4 +61,30 @@ test("скрипт виджета переводит коды отказов в 
   expect(js).toContain("res.status === 402")
   expect(js).toContain("errs[m] || errs.generic")
   expect(js).not.toContain("\\u26a0")
+})
+
+test("новый виджет — цвета «Мессенджера», а цвет принимается только как #rrggbb", async () => {
+  expect(widgetAccent).toBe("#121613")
+  const patch = (accentColor: string) =>
+    fetch(`${API_URL}/widgets/${widgetId}`, {
+      method: "PATCH",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({ accentColor }),
+    })
+  // Цвет уходит в стили виджета на сайте клиента: строка вроде «red;}…»
+  // ломала бы вёрстку чужой страницы.
+  expect((await patch("red;} .x{display:none")).status).toBe(422)
+  const ok = await patch("#2563eb")
+  expect(ok.status).toBe(200)
+  const cfg = await fetch(`${API_URL}/widget/${publicKey}/config`, {
+    headers: { origin: ORIGIN },
+  }).then((r) => r.json())
+  expect(cfg.accentColor).toBe("#2563eb")
+})
+
+test("на светлом цвете виджет пишет тёмным, пока настройки не пришли — кнопки нет", async () => {
+  const js = await fetch(`${API_URL}/widget/embed.js`).then((r) => r.text())
+  expect(js).toContain("function ink(hex)")
+  expect(js).toContain("z-index:2147483000;display:none")
+  expect(js).not.toContain("#d8a13a")
 })

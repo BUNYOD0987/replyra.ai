@@ -133,10 +133,10 @@ export async function OnboardingPreview() {
       </span>
       <div className="flex flex-col gap-2.5 rounded-2xl bg-background p-4">
         <ChatBubble from="customer" lang="uz" size="sm">
-          Sizda eng arzon ko‘ylak qancha turadi?
+          Sizda eng arzon koʻylak qancha turadi?
         </ChatBubble>
         <ChatBubble from="agent" lang="uz" size="sm" meta={t("source")}>
-          Bizda eng arzon ko‘ylak 149 000 so‘m turadi. Xush kelibsiz!
+          Bizda eng arzon koʻylak 149 000 soʻm turadi. Xush kelibsiz!
         </ChatBubble>
       </div>
       <p className="text-sm leading-normal text-foreground/75">{t("note")}</p>

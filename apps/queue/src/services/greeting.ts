@@ -35,7 +35,7 @@ const GREETING: Record<Lang, (name: string) => string> = {
   ru: (n) =>
     `Здравствуйте! Я ${n} — отвечаю на вопросы вместо оператора, круглосуточно.\n\nСпрашивайте, что интересует. Если не смогу помочь — передам вопрос человеку.`,
   uz: (n) =>
-    `Assalomu alaykum! Men ${n} — operator o‘rniga savollarga javob beraman, kunning istalgan vaqtida.\n\nNima qiziqtirsa, so‘rang. Yordam bera olmasam — savolingizni odamga uzataman.`,
+    `Assalomu alaykum! Men ${n} — operator oʻrniga savollarga javob beraman, kunning istalgan vaqtida.\n\nNima qiziqtirsa, soʻrang. Yordam bera olmasam — savolingizni odamga uzataman.`,
   en: (n) =>
     `Hello! I am ${n} — I answer questions instead of an operator, around the clock.\n\nAsk me anything. If I can't help, I'll pass your question to a human.`,
 }
