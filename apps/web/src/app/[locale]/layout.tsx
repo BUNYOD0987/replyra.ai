@@ -5,16 +5,16 @@ import { SITE_URL } from "@/lib/seo"
 import type { Metadata, Viewport } from "next"
 import { NextIntlClientProvider, hasLocale } from "next-intl"
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server"
-import { Manrope } from "next/font/google"
+import { Onest } from "next/font/google"
 import { headers } from "next/headers"
 import { notFound } from "next/navigation"
 import "../globals.css"
 
 // Единственный шрифт публичных страниц: каждый preload-файл конкурирует с
 // LCP-текстом героя на Slow 4G. Всё публичное (лендинг, маркетинг, blog, auth)
-// рендерится внутри `.landing` → Manrope; Inter/display/mono нужны только
-// app-части и объявлены в (app)/layout.tsx.
-const landing = Manrope({
+// рендерится внутри `.landing` → Onest. Моно для цифр и времени подключается
+// только там, где оно есть: в кабинете ((app)/layout.tsx) и на главной.
+const landing = Onest({
   // cyrillic: без него русский/узб-кириллица падали в system-ui.
   subsets: ["latin", "cyrillic"],
   variable: "--font-landing",

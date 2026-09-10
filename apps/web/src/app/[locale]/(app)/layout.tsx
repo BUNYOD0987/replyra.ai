@@ -1,23 +1,13 @@
 import AppShell from "@/components/app/AppShell"
 import { getPlatformRole, getUser } from "@/lib/auth-server"
 import { setRequestLocale } from "next-intl/server"
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google"
+import { JetBrains_Mono } from "next/font/google"
 import { redirect } from "next/navigation"
 
 // App-шрифты живут здесь, а не в корневом layout: лендинг их не использует,
 // а их preload-файлы отъедали полосу у LCP-текста героя (замер Lighthouse).
-const body = Inter({
-  subsets: ["latin", "cyrillic"],
-  variable: "--font-body",
-  display: "swap",
-})
-
-const display = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-})
-
+// Текст кабинета — Onest с <body> (корневой layout). Здесь только моно для
+// цифр и времени: у него своя переменная, её читает утилита font-mono.
 const mono = JetBrains_Mono({
   subsets: ["latin", "cyrillic"],
   variable: "--font-mono",
@@ -42,7 +32,7 @@ export default async function AppLayout({ children, params }: Props) {
   }
 
   return (
-    <div className={`${body.variable} ${display.variable} ${mono.variable} contents`}>
+    <div className={`${mono.variable} contents`}>
       <AppShell userName={user.name} userEmail={user.email} role={role}>
         {children}
       </AppShell>

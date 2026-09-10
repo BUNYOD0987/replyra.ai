@@ -15,8 +15,8 @@
 
 @theme {
   /* --- Type --- */
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Onest", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Onest", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   /* --- Radii --- */
@@ -49,24 +49,24 @@
 
 /* ── Semantic tokens — "Replyra Clean" (light) ── */
 :root {
-  --background: #fafafa;
-  --foreground: #0a0a0a;
+  --background: #f5f6f3;
+  --foreground: #121613;
   --card: #ffffff;
-  --card-foreground: #0a0a0a;
+  --card-foreground: #121613;
   --popover: #ffffff;
-  --popover-foreground: #0a0a0a;
-  --primary: #c9962e; /* gold, deepened for light bg */
-  --primary-foreground: #1c1305;
-  --secondary: #f5f5f5;
-  --secondary-foreground: #171717;
-  --accent: #f5f5f5;
-  --accent-foreground: #171717;
-  --muted: #f5f5f5;
-  --muted-foreground: #737373;
+  --popover-foreground: #121613;
+  --primary: #121613; /* gold, deepened for light bg */
+  --primary-foreground: #ffffff;
+  --secondary: #eef0ec;
+  --secondary-foreground: #121613;
+  --accent: #eef0ec;
+  --accent-foreground: #121613;
+  --muted: #eef0ec;
+  --muted-foreground: #5d655f;
   --destructive: #dc2626;
-  --destructive-foreground: #fafafa;
-  --success: #16a34a;
-  --success-foreground: #fafafa;
+  --destructive-foreground: #ffffff;
+  --success: #1f9d5c;
+  --success-foreground: #ffffff;
   /* Статус «диалог ведёт человек». Токена не существовало вовсе: код в
      ConversationsInbox уже год писал text-warning и bg-warning/15, Tailwind
      молча выбрасывал несуществующие утилиты, и бейдж «передан человеку» был
@@ -74,10 +74,10 @@
      Оранжевый, а не янтарный: янтарь занят брендом (--primary), и точка
      статуса рядом с золотым интерфейсом читалась бы как часть оформления. */
   --warning: #c2410c;
-  --warning-foreground: #fafafa;
-  --border: #e5e5e5;
-  --input: #e5e5e5;
-  --ring: #c9962e;
+  --warning-foreground: #ffffff;
+  --border: #e1e5df;
+  --input: #c9cfc8;
+  --ring: #1f9d5c;
   --radius: 0.625rem;
   --chart-1: #c9962e; /* brand gold — single-series magnitude */
   /* Channels — validated categorical trio (dataviz skill, light surface #fff):
@@ -85,40 +85,36 @@
   --chart-2: #2a78d6; /* Telegram (blue) */
   --chart-3: #008300; /* WhatsApp (green) */
   --chart-4: #e87ba4; /* Website (magenta) — <3:1 on white, always direct-labeled */
-  --chart-5: #737373;
-  --sidebar: #fafafa;
-  --sidebar-foreground: #0a0a0a;
-  --sidebar-primary: #c9962e;
-  --sidebar-primary-foreground: #1c1305;
-  --sidebar-accent: #efefef;
-  --sidebar-accent-foreground: #171717;
-  --sidebar-border: #e5e5e5;
-  --sidebar-ring: #c9962e;
+  --chart-5: #5d655f;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #121613;
+  --sidebar-primary: #121613;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef0ec;
+  --sidebar-accent-foreground: #121613;
+  --sidebar-border: #e1e5df;
+  --sidebar-ring: #1f9d5c;
 
   /* DAVRA palette overrides for LIGHT theme */
-  --color-ink: #fafafa;
-  --color-ink-2: #f5f5f5;
-  --color-ink-3: #efefef;
-  --color-silk: #0a0a0a;
-  --color-muted: #737373;
-  --color-line: rgba(0, 0, 0, 0.08);
+  --color-ink: #f5f6f3;
+  --color-ink-2: #eef0ec;
+  --color-ink-3: #e1e5df;
+  --color-silk: #121613;
+  --color-muted: #5d655f;
+  --color-line: rgba(18, 22, 19, 0.08);
   --color-gold: #c9962e;
   --color-gold-deep: #b8861f;
   --color-gold-soft: #e8c97a;
   --color-lapis: #2d7dd2;
   --color-lapis-deep: #1b5ea8;
   --color-lapis-glow: #4ba3ff;
-  --color-success: #16a34a;
-  --color-success-soft: rgba(22, 163, 74, 0.1);
+  --color-success: #1f9d5c;
+  --color-success-soft: rgba(31, 157, 92, 0.12);
   --color-danger: #dc2626;
   --color-danger-soft: rgba(220, 38, 38, 0.1);
   --color-info: #4ba3ff;
   --color-info-soft: rgba(75, 163, 255, 0.1);
-  --gradient-aurora: radial-gradient(
-      1000px 700px at 10% -10%,
-      rgba(45, 125, 210, 0.06),
-      transparent 55%
-    ), radial-gradient(900px 600px at 92% 0%, rgba(201, 150, 46, 0.04), transparent 50%);
+  --gradient-aurora: none;
   --gradient-surface: linear-gradient(180deg, rgba(0, 0, 0, 0.015) 0%, rgba(0, 0, 0, 0.003) 100%);
   --gradient-gold: linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-deep) 100%);
   --gradient-lapis: linear-gradient(
@@ -128,76 +124,80 @@
   );
   --shadow-glow-gold: 0 0 0 1px rgba(201, 150, 46, 0.2), 0 8px 40px -12px rgba(201, 150, 46, 0.3);
   --shadow-glow-lapis: 0 0 0 1px rgba(75, 163, 255, 0.2), 0 8px 40px -12px rgba(75, 163, 255, 0.25);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-card: 0 1px 2px rgba(18, 22, 19, 0.04), 0 12px 32px -20px rgba(18, 22, 19, 0.25);
+  /* ── «Мессенджер» (C): действие — чёрное, ссылка — зелёная, золото — только
+     бренд (логотип, аватар). Раньше --primary значил и заливку кнопки, и цвет
+     ссылки, и акцент: золото #c9962e на #fafafa давало ссылке 2,55 : 1 при
+     норме 4,5 для текста. Ссылки теперь берут --link (4,9 : 1). */
+  --link: #1f7a4a;
+  --brand: #c9962e;
+  --brand-foreground: #1c1305;
+  --online: #1f9d5c;
+  --online-soft: #dcf1e3;
 }
 
 /* ── Semantic tokens — "Replyra Clean" (dark) ── */
 .dark {
   color-scheme: dark;
-  --background: #0a0a0a;
-  --foreground: #fafafa;
-  --card: #161616;
-  --card-foreground: #fafafa;
-  --popover: #161616;
-  --popover-foreground: #fafafa;
-  --primary: #e8b14c;
-  --primary-foreground: #1c1305;
-  --secondary: #262626;
-  --secondary-foreground: #fafafa;
-  --accent: #262626;
-  --accent-foreground: #fafafa;
-  --muted: #262626;
-  --muted-foreground: #a3a3a3;
-  --destructive: #ff6b6b;
-  --destructive-foreground: #0a0a0a;
-  --success: #3ddc84;
-  --success-foreground: #0a0a0a;
-  --warning: #ff8f4d;
-  --warning-foreground: #0a0a0a;
-  --border: rgba(255, 255, 255, 0.1);
-  --input: rgba(255, 255, 255, 0.12);
-  --ring: #e8b14c;
+  --background: #0e110f;
+  --foreground: #eef1ec;
+  --card: #161a17;
+  --card-foreground: #eef1ec;
+  --popover: #161a17;
+  --popover-foreground: #eef1ec;
+  --primary: #eef1ec;
+  --primary-foreground: #121613;
+  --secondary: #1f2420;
+  --secondary-foreground: #eef1ec;
+  --accent: #1f2420;
+  --accent-foreground: #eef1ec;
+  --muted: #1f2420;
+  --muted-foreground: #a1aaa3;
+  --destructive: #f87171;
+  --destructive-foreground: #0e110f;
+  --success: #3ecb86;
+  --success-foreground: #0e110f;
+  --warning: #fb923c;
+  --warning-foreground: #0e110f;
+  --border: rgba(238, 241, 236, 0.1);
+  --input: rgba(238, 241, 236, 0.16);
+  --ring: #3ecb86;
   --chart-1: #e8b14c; /* brand gold — single-series magnitude */
   /* Channels — validated categorical trio (dataviz skill, dark surface #161616):
      worst adjacent CVD ΔE 13.0, normal-vision 29.9, all >=3:1. Never cycled. */
   --chart-2: #3987e5; /* Telegram (blue) */
   --chart-3: #008300; /* WhatsApp (green) */
   --chart-4: #d55181; /* Website (magenta) */
-  --chart-5: #a3a3a3;
-  --sidebar: #111111;
-  --sidebar-foreground: #fafafa;
-  --sidebar-primary: #e8b14c;
-  --sidebar-primary-foreground: #1c1305;
-  --sidebar-accent: #262626;
-  --sidebar-accent-foreground: #fafafa;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
-  --sidebar-ring: #e8b14c;
+  --chart-5: #a1aaa3;
+  --sidebar: #121613;
+  --sidebar-foreground: #eef1ec;
+  --sidebar-primary: #eef1ec;
+  --sidebar-primary-foreground: #121613;
+  --sidebar-accent: #1f2420;
+  --sidebar-accent-foreground: #eef1ec;
+  --sidebar-border: rgba(238, 241, 236, 0.1);
+  --sidebar-ring: #3ecb86;
 
   /* DAVRA palette overrides for DARK theme */
-  --color-ink: #07090f;
-  --color-ink-2: #0c1120;
-  --color-ink-3: #131a2e;
-  --color-silk: #f6f1e3;
-  --color-muted: #8993ab;
-  --color-line: rgba(245, 239, 224, 0.08);
+  --color-ink: #0e110f;
+  --color-ink-2: #121613;
+  --color-ink-3: #1f2420;
+  --color-silk: #eef1ec;
+  --color-muted: #a1aaa3;
+  --color-line: rgba(238, 241, 236, 0.08);
   --color-gold: #e8b14c;
   --color-gold-deep: #c9962e;
   --color-gold-soft: #fbe4a6;
   --color-lapis: #2d7dd2;
   --color-lapis-deep: #1b5ea8;
   --color-lapis-glow: #4ba3ff;
-  --color-success: #3ddc84;
-  --color-success-soft: rgba(61, 220, 132, 0.1);
+  --color-success: #3ecb86;
+  --color-success-soft: rgba(62, 203, 134, 0.12);
   --color-danger: #ff6b6b;
   --color-danger-soft: rgba(255, 107, 107, 0.1);
   --color-info: #4ba3ff;
   --color-info-soft: rgba(75, 163, 255, 0.1);
-  --gradient-aurora: radial-gradient(
-      1000px 700px at 10% -10%,
-      rgba(45, 125, 210, 0.16),
-      transparent 55%
-    ), radial-gradient(900px 600px at 92% 0%, rgba(242, 198, 97, 0.08), transparent 50%),
-    radial-gradient(800px 800px at 50% 120%, rgba(27, 94, 168, 0.1), transparent 60%);
+  --gradient-aurora: none;
   --gradient-surface: linear-gradient(
     180deg,
     rgba(255, 255, 255, 0.035) 0%,
@@ -211,7 +211,12 @@
   );
   --shadow-glow-gold: 0 0 0 1px rgba(232, 177, 76, 0.2), 0 8px 40px -12px rgba(232, 177, 76, 0.3);
   --shadow-glow-lapis: 0 0 0 1px rgba(75, 163, 255, 0.2), 0 8px 40px -12px rgba(75, 163, 255, 0.25);
-  --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-card: 0 0 0 1px rgba(238, 241, 236, 0.04), 0 12px 32px -20px rgba(0, 0, 0, 0.6);
+  --link: #6fd6a1;
+  --brand: #e8b14c;
+  --brand-foreground: #1c1305;
+  --online: #3ecb86;
+  --online-soft: rgba(62, 203, 134, 0.14);
 }
 
 * {
@@ -225,6 +230,12 @@ html {
 }
 
 body {
+  /* Переменные шрифта вычисляются здесь, а не на :root. next/font кладёт своё
+     семейство (с хешем в имени) классом на <body>; на :root лежало просто слово
+     «Inter», которое с загруженным файлом не совпадает, — и кабинет годами
+     рисовался системным шрифтом. Здесь var() видит настоящее семейство. */
+  --font-body: var(--font-landing), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-landing), ui-sans-serif, system-ui, sans-serif;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-body);
@@ -301,6 +312,11 @@ body {
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-link: var(--link);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-online: var(--online);
+  --color-online-soft: var(--online-soft);
   --radius-shadcn: var(--radius);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);

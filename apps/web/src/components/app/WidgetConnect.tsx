@@ -126,7 +126,7 @@ export default function WidgetConnect() {
         // заблокированной кнопкой без единого слова почему.
         <p className="mb-3 flex flex-wrap items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-muted-foreground">
           {t("noAgents")}
-          <Link href="/app/agents/new" className="font-medium text-primary hover:underline">
+          <Link href="/app/agents/new" className="font-medium text-link hover:underline">
             {t("noAgentsCta")}
           </Link>
         </p>

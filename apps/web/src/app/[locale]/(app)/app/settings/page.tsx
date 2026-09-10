@@ -43,7 +43,7 @@ export default async function SettingsPage({
           <h3 className="text-base font-semibold text-foreground mb-5">{t("team")}</h3>
 
           <div className="flex items-center gap-3 py-3 border-b border-border">
-            <span className="h-9 w-9 rounded-full bg-primary/15 grid place-items-center text-xs font-semibold text-primary">
+            <span className="h-9 w-9 rounded-full bg-brand grid place-items-center text-xs font-bold text-brand-foreground">
               {(user?.name ?? "?").charAt(0).toUpperCase()}
             </span>
             <div className="flex-1 min-w-0">
