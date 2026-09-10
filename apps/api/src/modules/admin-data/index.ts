@@ -8,6 +8,14 @@ import { workspaceBotStatus } from "../../lib/bot-status"
 import { deleteUserAccount } from "../../services/account"
 import { banUser, checkBanAction, recordPlatformAction, unbanUser } from "../../services/ban"
 import { activateSubscription } from "../../services/billing"
+import {
+  activatePlanRequest,
+  cancelPlanRequest,
+  createStaffLink,
+  listPlanRequests,
+  staffLinkedChats,
+  unlinkStaff,
+} from "../../services/sales"
 import { authPlugin } from "../auth/plugin"
 
 /**
@@ -774,4 +782,93 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
       set.status = 204
     },
     { auth: true, params: t.Object({ id: t.String() }) },
+  )
+
+  /* ── Продажи: заявки на тариф и уведомления владельцу ───────────────
+   * Только developer: заявка — это деньги, а support-admin денег не видит
+   * (см. уровни доступа в lib/admin). */
+
+  .get(
+    "/plan-requests",
+    async ({ user, set }) => {
+      if (!isDeveloperEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      return { requests: await listPlanRequests() }
+    },
+    { auth: true },
+  )
+
+  .post(
+    "/plan-requests/:id/activate",
+    async ({ user, params, set }) => {
+      if (!isDeveloperEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      const res = await activatePlanRequest(params.id, user.email)
+      if (!res.ok) {
+        set.status = res.error === "not_found" ? 404 : 409
+        return { error: res.error }
+      }
+      return res
+    },
+    { auth: true, params: t.Object({ id: t.String() }) },
+  )
+
+  .post(
+    "/plan-requests/:id/cancel",
+    async ({ user, params, set }) => {
+      if (!isDeveloperEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      const res = await cancelPlanRequest(params.id, user.email)
+      if (!res.ok) {
+        set.status = res.error === "not_found" ? 404 : 409
+        return { error: res.error }
+      }
+      return res
+    },
+    { auth: true, params: t.Object({ id: t.String() }) },
+  )
+
+  /** Статус привязки Telegram для уведомлений. */
+  .get(
+    "/staff-telegram",
+    async ({ user, set }) => {
+      if (!isDeveloperEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      return { linked: await staffLinkedChats(user.id) }
+    },
+    { auth: true },
+  )
+
+  /** Одноразовая ссылка: открыть в Telegram — и чат начнёт получать уведомления. */
+  .post(
+    "/staff-telegram/link",
+    async ({ user, set }) => {
+      if (!isDeveloperEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      return { url: await createStaffLink(user.id) }
+    },
+    { auth: true },
+  )
+
+  .delete(
+    "/staff-telegram",
+    async ({ user, set }) => {
+      if (!isDeveloperEmail(user.email)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      await unlinkStaff(user.id)
+      return { ok: true }
+    },
+    { auth: true },
   )

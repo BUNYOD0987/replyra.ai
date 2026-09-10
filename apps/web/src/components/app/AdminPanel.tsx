@@ -7,6 +7,7 @@ import { useEffect, useState } from "react"
 import AdminsCard from "./admin/AdminsCard"
 import QueuesExplorer from "./admin/QueuesExplorer"
 import QueuesHealthCard from "./admin/QueuesHealthCard"
+import SalesCard from "./admin/SalesCard"
 import SupportTab from "./admin/SupportTab"
 import WorkspacesTab from "./admin/WorkspacesTab"
 import type {
@@ -394,6 +395,10 @@ export default function AdminPanel() {
           </ul>
         )}
       </div>
+
+      {/* Продажи — заявки на тариф и уведомления в Telegram. Выше служебного:
+          это деньги и люди, которые ждут ответа. */}
+      <SalesCard />
 
       {/* Управление support-админами — только developer */}
       <AdminsCard />

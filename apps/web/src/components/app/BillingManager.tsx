@@ -49,6 +49,9 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
   // Пустой массив = оплата картой не подключена. Приходит из API, считается
   // от наличия мерчант-ключей — код оплаты при этом остаётся на месте.
   const [providers, setProviders] = useState<Array<"payme" | "click">>([])
+  // Отправленная заявка: карточка тарифа показывает подтверждение и ссылку на
+  // бота вместо кнопки — повторное нажатие ничего бы не добавило.
+  const [requested, setRequested] = useState<{ planId: string; telegramUrl: string } | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -108,6 +111,30 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
       window.location.href = data.checkoutUrl // redirect to provider checkout
     } catch {
       setPayError(t("payFailed"))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  /**
+   * Заявка на тариф вместо голой ссылки на бота. Раньше «Активировать
+   * вручную» открывал бота без тарифа и без аккаунта: отвечал ИИ, давал номер
+   * владельца, там заново спрашивали email. Теперь заявка сразу знает аккаунт,
+   * тариф, период и сумму, владельцу приходит уведомление, а ссылка ведёт в
+   * бота так, что он мгновенно подтверждает именно эту заявку.
+   */
+  async function requestPlan(planId: string) {
+    setBusy(`${planId}:request`)
+    setPayError("")
+    try {
+      const { data, error } = await api.billing.requests.post({ planId, period })
+      if (error || !data?.telegramUrl) {
+        setPayError(t("requestFailed"))
+        return
+      }
+      setRequested({ planId, telegramUrl: data.telegramUrl })
+    } catch {
+      setPayError(t("requestFailed"))
     } finally {
       setBusy(null)
     }
@@ -303,18 +330,38 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                   {t("contactUs")}
                 </a>
               ) : paid && providers.length === 0 ? (
-                /* Мерчант-ключей нет — кнопка провайдера может только привести
-                   в тупик: спиннер, потом ошибка. Пока оплата не подключена,
-                   единственный честный путь — ручная активация, о которой уже
-                   написано в FAQ на лендинге. */
-                <a
-                  href={TELEGRAM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-5 rounded-lg border border-primary/50 px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary/10 text-center"
-                >
-                  {t("payManual")}
-                </a>
+                /* Онлайн-оплата выключена (PAYMENTS_READY) — покупка идёт
+                   заявкой: владелец получает уведомление и включает тариф
+                   руками. Кнопка провайдера здесь привела бы только в тупик. */
+                requested?.planId === plan.id ? (
+                  <div
+                    className="mt-5 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2.5 text-sm"
+                    aria-live="polite"
+                  >
+                    <p className="font-semibold text-foreground">{t("requestSent")}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{t("requestSentHint")}</p>
+                    <a
+                      href={requested.telegramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                    >
+                      {t("requestOpenTelegram")}
+                    </a>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => void requestPlan(plan.id)}
+                    disabled={busy !== null}
+                    className="mt-5 flex items-center justify-center gap-2 rounded-lg border border-primary/50 px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
+                  >
+                    {busy === `${plan.id}:request` ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : null}
+                    {t("payManual")}
+                  </button>
+                )
               ) : paid ? (
                 <div
                   className={`mt-5 grid gap-2 ${providers.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}

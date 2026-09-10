@@ -12,6 +12,7 @@ import {
 import { Elysia, t } from "elysia"
 import { createCheckoutSession } from "../../services/billing"
 import { buildCheckoutUrl, isProviderConfigured } from "../../services/checkout-url"
+import { createPlanRequest } from "../../services/sales"
 import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
 
@@ -40,6 +41,42 @@ export const billingModule = new Elysia({ prefix: "/billing", tags: ["billing"] 
       click: isProviderConfigured("click"),
     },
   }))
+  /**
+   * Заявка на тариф — покупка, пока онлайн-оплата отложена. Аккаунт, тариф и
+   * сумма известны сразу, поэтому владельцу не нужно выяснять, кто пишет.
+   * Возвращает ссылку на бота-продавца: по ней клиент получает мгновенное
+   * подтверждение, а позже — сообщение, что тариф включён.
+   */
+  .post(
+    "/requests",
+    async ({ user, body, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      const res = await createPlanRequest({
+        workspaceId: ws.id,
+        userId: user.id,
+        userName: user.name,
+        userEmail: user.email,
+        planId: body.planId,
+        periodMonths: body.period ?? 1,
+      })
+      if (!res.ok) {
+        set.status = 400
+        return { error: res.error }
+      }
+      set.status = res.reused ? 200 : 201
+      return {
+        id: res.request.id,
+        planId: res.request.planId,
+        periodMonths: res.request.periodMonths,
+        amountUzs: res.request.amountUzs,
+        telegramUrl: res.telegramUrl,
+      }
+    },
+    {
+      auth: true,
+      body: t.Object({ planId: t.String(), period: t.Optional(t.Number()) }),
+    },
+  )
   // Authenticated: generate a checkout URL for a plan + provider
   .post(
     "/checkout",

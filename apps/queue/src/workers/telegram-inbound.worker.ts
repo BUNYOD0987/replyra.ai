@@ -18,6 +18,7 @@ import { syncLeadIfNew } from "../services/crm-sync"
 import { isStartCommand, startGreeting } from "../services/greeting"
 import { leadCard, shouldNotifyOwner } from "../services/lead-notify"
 import { getWorkspaceModel, isWithinQuota } from "../services/quota"
+import { handleSalesLink, isSalesBot, parseSalesLink, startPayload } from "../services/sales-link"
 import {
   loadHistory,
   loadTelegramConversation,
@@ -103,6 +104,33 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     const text = d.kind === "unsupported" ? `[${d.mediaKind ?? "unknown"}]` : d.text
     await saveTelegramMessage(conv.id, "user", text, { dedupeKey: `${jobKey}:user` })
     await syncLeadIfNew(conv, text)
+    return { ok: true }
+  }
+
+  // Ссылки бота-продавца: /start staff_<код> (владелец привязывает чат к
+  // уведомлениям) и /start req_<заявка> (клиент пришёл из заявки на тариф).
+  // Отвечаем сами, до ИИ: подтверждение заявки должно быть мгновенным и
+  // точным — тариф, период и сумма из базы, а не пересказ модели.
+  const payload = d.kind !== "unsupported" ? startPayload(d.text) : null
+  if (payload && (await isSalesBot(d.botId))) {
+    const link = parseSalesLink(payload)
+    const reply =
+      (link &&
+        (await handleSalesLink(link, {
+          chatId: d.chatId,
+          languageCode: d.languageCode,
+          conversationId: conv.id,
+        }))) ??
+      startGreeting(agent.name, d.languageCode, agent.language)
+    await saveTelegramMessage(conv.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
+    await saveTelegramMessage(conv.id, "assistant", reply, { dedupeKey: `${jobKey}:assistant` })
+    const out: TelegramOutboundPayload = {
+      ...carrier,
+      chatId: d.chatId,
+      conversationId: conv.id,
+      text: reply,
+    }
+    await getQueue(QUEUE.telegramOutbound).add("outbound", out, { jobId: `in-${job.id}` })
     return { ok: true }
   }
 
