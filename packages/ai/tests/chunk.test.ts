@@ -67,3 +67,20 @@ test("chunk shorter than overlapChars is not duplicated wholesale into next chun
   expect(chunks[1]).not.toContain("Qisqa gap.")
   expect(chunks[1]).toBe(`${"a".repeat(93)}.`)
 })
+
+test("lines: строка таблицы без точек не режется посередине", () => {
+  const rows = Array.from(
+    { length: 60 },
+    (_, i) =>
+      `Товар: Платье №${i}; Цена, сум: ${250000 + i * 1000}; Размеры: S, M, L; Наличие: есть`,
+  )
+  const chunks = chunkText(rows.join("\n"), { maxChars: 500, overlapChars: 0, lines: true })
+  expect(chunks.length).toBeGreaterThan(3)
+  for (const c of chunks) {
+    expect(c.startsWith("Товар: ")).toBe(true)
+    expect(c.endsWith("Наличие: есть")).toBe(true)
+  }
+  // Без lines тот же текст режется механически — ради этого опция и есть.
+  const flat = chunkText(rows.join("\n"), { maxChars: 500, overlapChars: 0 })
+  expect(flat.some((c) => !c.endsWith("Наличие: есть"))).toBe(true)
+})

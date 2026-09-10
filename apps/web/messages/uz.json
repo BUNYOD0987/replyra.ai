@@ -141,7 +141,6 @@
     "signupLink": "Ro'yxatdan o'tish",
     "loginLink": "Kirish",
     "errors": {
-      "invalid_input": "Ma'lumotlar noto'g'ri. Tekshirib qayta urinib ko'ring.",
       "email_taken": "Bu email allaqachon ro'yxatdan o'tgan.",
       "invalid_credentials": "Email yoki parol noto‘g‘ri. Klaviatura tilini tekshirib, qayta urinib ko‘ring.",
       "generic": "Xatolik yuz berdi. Qaytadan urinib ko'ring.",
@@ -161,7 +160,16 @@
     "panelA": "Ha, chek bo‘lsa 10 kun ichida — buyum kiyilmagan va yorliqlari joyida bo‘lsa.",
     "panelSource": "FAQ bo‘yicha — Barakat.md",
     "agreeTerms": "ommaviy oferta",
-    "agreePrivacy": "maxfiylik siyosatiga"
+    "agreePrivacy": "maxfiylik siyosatiga",
+    "fieldErrors": {
+      "name": "Sizga qanday murojaat qilaylik? Kamida 2 ta harf.",
+      "emailEmpty": "Email kiriting — u orqali kirasiz.",
+      "emailInvalid": "Manzilda xato bor shekilli. Namuna: dilnoza@gmail.com",
+      "passwordNew": "Parol o'ylab toping — kamida 8 ta belgi.",
+      "passwordShort": "Yana {count} ta belgi — kamida 8 ta kerak.",
+      "passwordEmpty": "Parolni kiriting.",
+      "loginInstead": "Shu email bilan kirish"
+    }
   },
   "adminSupport": {
     "title": "Admin-konsol",
@@ -301,14 +309,14 @@
       "toneFriendly": "Do'stona",
       "toneFormal": "Rasmiy",
       "toneNeutral": "Neytral",
-      "prompt": "Tizim prompti",
+      "prompt": "Agent uchun yo'riqnoma",
       "promptPlaceholder": "Sen — sotuv bo'yicha yordamchisan…",
       "temperature": "Javob uslubi",
       "promptHint": "Agentga oddiy so'zlar bilan tushuntiring: u kim, biznes nima bilan shug'ullanadi, nimani va'da qilish mumkin, mijozni qayerga yo'naltirish kerak. Tayyor shablondan boshlab, o'zingizga moslang:",
       "tempHint": "Chapga — faqat bilimlar bazasidagi faktlar asosida javob beradi. O'ngga — iliqroq va erkinroq.",
       "tempPrecise": "Faktlar bo'yicha",
       "tempCreative": "Jonli va iliq",
-      "promptPlaceholderLeft": "Promptda «NOMI» andozasi qolgan — biznesingiz nomini yozing, aks holda agent mijozlarga shunday tanishtiradi."
+      "promptPlaceholderLeft": "Yo'riqnomada «NOMI» andozasi qolgan — biznesingiz nomini yozing, aks holda agent mijozlarga shunday tanishtiradi."
     },
     "empty": "Hozircha agent yo'q. Agent — mijozlarga o'zi javob beradigan AI-xodim. Birinchisini yarating — bir daqiqa kifoya.",
     "create": "Agentni yaratish",
@@ -374,7 +382,7 @@
     "title": "Bilimlar bazasi",
     "subtitle": "Agent faqat shu hujjatlar bo‘yicha javob beradi — javob bo‘lmasa, rostini aytadi",
     "dragDrop": "Faylni sudrab tashlang yoki bosing",
-    "formats": "PDF, TXT yoki Markdown — 10 MB gacha",
+    "formats": "PDF, Word, Excel, CSV yoki TXT — 10 MB gacha",
     "urlPlaceholder": "https://kompaniya.uz/sahifa",
     "status": {
       "indexed": "Indekslangan",
@@ -394,7 +402,7 @@
     "processing": "Ishlanmoqda",
     "textSourceName": "Matn manba",
     "viewChunks": "Bo'laklar",
-    "emptyHint": "PDF yuklang, matn yoki havola qo'shing — agent ular asosida soniyalarda javob bera boshlaydi.",
+    "emptyHint": "Excel, PDF yoki Word'dagi narxlarni yuklang, matn yoki havola qo'shing — agent ular asosida soniyalarda javob bera boshlaydi.",
     "chunksCount": "{count} bo'lak",
     "gapsTitle": "Nima so'rashadi, javob esa yo'q",
     "gapsDesc": "Bot hujjatlaringizdan javob topa olmagan mijoz savollari. Yetishmayotganini qo'shing — va u javob bera boshlaydi.",
@@ -426,7 +434,15 @@
     "gapsAnswer": "Javob qo‘shish",
     "answerHint": "Mijoz savoliga javob yozing — agent javobni shu yerdan oladi.",
     "actions": "Amallar",
-    "sourcesCount": "Manbalar · {count}"
+    "sourcesCount": "Manbalar · {count}",
+    "errFormat": "{ext} fayllari o'qilmaydi. PDF, Word (.docx), Excel (.xlsx), CSV yoki TXT yuklang.",
+    "errLegacyOffice": "Bu Word yoki Excel'ning eski formati (.doc, .xls). Faylni oching va .docx yoki .xlsx — yoki PDF sifatida saqlang.",
+    "errNoText": "faylda matn yo'q — skan yoki rasm bo'lsa, matnni qo'lda kiriting",
+    "errUnsupported": "format o'qilmaydi — PDF, Word yoki Excel yuklang",
+    "errLegacy": "eski .doc/.xls — .docx/.xlsx yoki PDF sifatida saqlang",
+    "errUnreadable": "fayl buzilgan — qayta saqlab, yana yuklang",
+    "errTooComplex": "fayl ichidan juda katta — uni qismlarga bo'ling",
+    "errProcessing": "ishlov berib bo'lmadi — qayta urinib ko'ring"
   },
   "workflowB": {
     "title": "Agent stsenariylari",
@@ -460,7 +476,7 @@
     "editTitle": "Nodani tahrirlash",
     "label": "Nomi",
     "fields": {
-      "prompt": "Tizim promti",
+      "prompt": "SI uchun yo'riqnoma",
       "model": "Model",
       "text": "Xabar matni",
       "expression": "Shart ifodasi",
@@ -830,7 +846,7 @@
       "no": "Yo'q",
       "rows": {
         "r1": {
-          "label": "Hujjatlaringiz asosida javob beradi — narxlar, FAQ, PDF",
+          "label": "Hujjatlaringiz asosida javob beradi — Excel'dagi narxlar, FAQ, PDF va Word",
           "bot": "faqat oldindan yozilgan ssenariylar"
         },
         "r2": {
@@ -948,7 +964,7 @@
       "errExpired": "Kod muddati tugadi. Yangisini so'rang va bir necha daqiqada kiriting.",
       "errPassword": "Bulutli parol noto'g'ri.",
       "errFlood": "Telegram kirish urinishlarini vaqtincha cheklab qo'ydi. Birozdan so'ng qayta urinib ko'ring.",
-      "errNotConfigured": "Shaxsiy akkauntlarni ulash serverda hali sozlanmagan — my.telegram.org'dan TELEGRAM_API_ID va TELEGRAM_API_HASH kalitlari kerak.",
+      "errNotConfigured": "Shaxsiy akkauntni ulash hozircha mavjud emas. Yuqoridagi Telegram-botni ulang — bir daqiqa oladi.",
       "errGeneric": "Akkauntni ulab bo'lmadi. Qayta urinib ko'ring.",
       "errDelete": "Akkauntni o'chirib bo'lmadi. Qayta urinib ko'ring.",
       "errChannelLimit": "Tarifingizdagi kanallar limiti tugadi. Yana bitta kanal ulash uchun «To'lovlar» sahifasida tarifni yangilang.",

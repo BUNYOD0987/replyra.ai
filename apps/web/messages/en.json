@@ -141,7 +141,6 @@
     "signupLink": "Sign up",
     "loginLink": "Sign in",
     "errors": {
-      "invalid_input": "Invalid details. Check and try again.",
       "email_taken": "This email is already registered.",
       "invalid_credentials": "Wrong email or password. Check your keyboard layout and try again.",
       "generic": "Something went wrong. Try again.",
@@ -161,7 +160,16 @@
     "panelA": "Yes, within 10 days with a receipt, if it hasn’t been worn and the tags are still on.",
     "panelSource": "from FAQ — Barakat.md",
     "agreeTerms": "public offer",
-    "agreePrivacy": "privacy policy"
+    "agreePrivacy": "privacy policy",
+    "fieldErrors": {
+      "name": "What should we call you? At least 2 letters.",
+      "emailEmpty": "Enter your email — you'll sign in with it.",
+      "emailInvalid": "Looks like a typo. Example: dilnoza@gmail.com",
+      "passwordNew": "Choose a password — at least 8 characters.",
+      "passwordShort": "{count, plural, one {# more character} other {# more characters}} — at least 8 needed.",
+      "passwordEmpty": "Enter your password.",
+      "loginInstead": "Sign in with this email"
+    }
   },
   "adminSupport": {
     "title": "Admin console",
@@ -301,14 +309,14 @@
       "toneFriendly": "Friendly",
       "toneFormal": "Formal",
       "toneNeutral": "Neutral",
-      "prompt": "System prompt",
+      "prompt": "Instructions for the agent",
       "promptPlaceholder": "You are a sales assistant…",
       "temperature": "Response style",
       "promptHint": "Tell the agent in plain words who it is and how to answer: what the business does, what it may promise, where to send the customer. Start from a template and adjust:",
       "tempHint": "Left — answers strictly from the knowledge base facts. Right — warmer and more conversational.",
       "tempPrecise": "Strictly factual",
       "tempCreative": "Warm & lively",
-      "promptPlaceholderLeft": "The prompt still contains the «NAME» placeholder — put your business name in, otherwise the agent will introduce itself that way to customers."
+      "promptPlaceholderLeft": "The instructions still contain the «NAME» placeholder — put your business name in, otherwise the agent will introduce itself that way to customers."
     },
     "empty": "No agents yet. An agent is an AI employee that answers your customers by itself. Create the first one — it takes a minute.",
     "create": "Create agent",
@@ -374,7 +382,7 @@
     "title": "Knowledge Base",
     "subtitle": "Your agent answers only from these documents — and says so honestly when there’s no answer",
     "dragDrop": "Drag a file here or click to browse",
-    "formats": "PDF, TXT or Markdown — up to 10 MB",
+    "formats": "PDF, Word, Excel, CSV or TXT — up to 10 MB",
     "urlPlaceholder": "https://company.uz/page",
     "status": {
       "indexed": "Indexed",
@@ -394,7 +402,7 @@
     "processing": "Processing",
     "textSourceName": "Text source",
     "viewChunks": "Chunks",
-    "emptyHint": "Upload a PDF, paste text or a link — your agent starts answering from them in seconds.",
+    "emptyHint": "Upload an Excel, PDF or Word price list, paste text or a link — your agent starts answering from them in seconds.",
     "chunksCount": "{count, plural, one {# chunk} other {# chunks}}",
     "gapsTitle": "Asked, but no answer",
     "gapsDesc": "Customer questions your documents couldn't answer. Add what's missing and the bot starts answering them.",
@@ -426,7 +434,15 @@
     "gapsAnswer": "Add answer",
     "answerHint": "Write the answer to the customer’s question — your agent will use it from now on.",
     "actions": "Actions",
-    "sourcesCount": "Sources · {count}"
+    "sourcesCount": "Sources · {count}",
+    "errFormat": "{ext} files can't be read. Upload PDF, Word (.docx), Excel (.xlsx), CSV or TXT.",
+    "errLegacyOffice": "This is the old Word or Excel format (.doc, .xls). Open the file and save it as .docx or .xlsx — or as PDF.",
+    "errNoText": "no text in the file — if it's a scan or photo, paste the text instead",
+    "errUnsupported": "format can't be read — upload PDF, Word or Excel",
+    "errLegacy": "old .doc/.xls — save as .docx/.xlsx or PDF",
+    "errUnreadable": "the file is damaged — save it again and re-upload",
+    "errTooComplex": "the file is too large inside — split it into parts",
+    "errProcessing": "processing failed — try again"
   },
   "workflowB": {
     "title": "Agent playbooks",
@@ -460,7 +476,7 @@
     "editTitle": "Edit node",
     "label": "Label",
     "fields": {
-      "prompt": "System prompt",
+      "prompt": "Instructions for AI",
       "model": "Model",
       "text": "Message text",
       "expression": "Condition expression",
@@ -830,7 +846,7 @@
       "no": "No",
       "rows": {
         "r1": {
-          "label": "Answers from your documents — price lists, FAQs, PDFs",
+          "label": "Answers from your documents — Excel price lists, FAQs, PDF and Word",
           "bot": "only pre-written scripts"
         },
         "r2": {
@@ -948,7 +964,7 @@
       "errExpired": "The code expired. Request a new one and enter it within a few minutes.",
       "errPassword": "Wrong cloud password.",
       "errFlood": "Telegram is rate-limiting login attempts. Wait a while and try again.",
-      "errNotConfigured": "Personal accounts aren't configured on the server yet — it needs TELEGRAM_API_ID and TELEGRAM_API_HASH from my.telegram.org.",
+      "errNotConfigured": "Connecting a personal account is unavailable right now. Connect a Telegram bot above — it takes a minute.",
       "errGeneric": "Couldn't connect the account. Please try again.",
       "errDelete": "Couldn't disconnect the account. Please try again.",
       "errChannelLimit": "Your plan's channel limit is reached. Upgrade on the Billing page to connect another channel.",

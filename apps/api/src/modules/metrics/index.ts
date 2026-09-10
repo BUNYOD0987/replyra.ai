@@ -59,6 +59,14 @@ type OverviewData = {
 }
 const cache = new Map<string, { at: number; data: OverviewData | TrendWindowData }>()
 
+/**
+ * Пока воркспейс не настроен, обзор не кэшируем: по нему рисуется чек-лист
+ * «три шага». С кэшем владелец создавал агента, возвращался на панель — и
+ * 30 секунд видел «Создайте агента», как будто ничего не сохранилось.
+ */
+const isSetUp = (d: OverviewData) =>
+  d.setup.agents > 0 && d.setup.knowledge > 0 && d.setup.channels > 0
+
 const trendSchema = t.Array(t.Object({ day: t.String(), count: t.Number() }))
 
 export const metricsModule = new Elysia({ prefix: "/metrics", tags: ["metrics"] })
@@ -68,9 +76,9 @@ export const metricsModule = new Elysia({ prefix: "/metrics", tags: ["metrics"] 
     async ({ user }) => {
       const ws = await requireUserWorkspace(user.id)
 
-      const hit = cache.get(ws.id)
-      if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
-        return hit.data as OverviewData
+      const hit = cache.get(ws.id) as { at: number; data: OverviewData } | undefined
+      if (hit && Date.now() - hit.at < CACHE_TTL_MS && isSetUp(hit.data)) {
+        return hit.data
       }
 
       const [kpis, avgLatencySec, trend, channels, activity, recentConversations] =

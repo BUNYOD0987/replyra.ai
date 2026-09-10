@@ -25,7 +25,10 @@ export async function processIngestion(job: Job): Promise<{ ok: true; chunks: nu
 
     const meta = src.metaJson ? JSON.parse(src.metaJson) : {}
     const text = await extractSourceText(src.type, { ...meta, name: src.name }, src.blobBase64)
-    const chunks = chunkText(text)
+    // Excel, CSV, Word, TXT: строка — это товар или абзац, резать по ней.
+    // PDF — нет: там перенос посреди фразы.
+    const isPdf = /pdf/i.test(meta.mime ?? "") || /\.pdf$/i.test(src.name)
+    const chunks = chunkText(text, { lines: src.type === "file" && !isPdf })
     await job.updateProgress(40)
     if (chunks.length === 0) throw new Error("no_text_extracted")
 

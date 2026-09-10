@@ -28,7 +28,9 @@ export default async function OnboardingChecklist({
   const t = await getTranslations("onboarding")
 
   const steps = [
-    { done: setup.agents > 0, key: "s1", href: "/app/agents/new" },
+    // ?from=onboarding — форма агента после создания вернёт на эту панель:
+    // здесь виден сделанный шаг и следующий, а список агентов про них молчит.
+    { done: setup.agents > 0, key: "s1", href: "/app/agents/new?from=onboarding" },
     { done: setup.knowledge > 0, key: "s2", href: "/app/knowledge" },
     { done: setup.channels > 0, key: "s3", href: "/app/integrations" },
   ] as const

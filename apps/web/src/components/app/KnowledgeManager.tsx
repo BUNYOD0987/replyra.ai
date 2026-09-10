@@ -58,6 +58,19 @@ const TYPE_ICON: Record<string, typeof FileText> = {
  * карточки разного веса, и «весь сайт» выглядел главным действием, хотя
  * чаще всего загружают прайс файлом.
  */
+/** Что умеет читать воркер (apps/queue/src/services/ingest.ts → fileToText). */
+const FILE_EXTS = ["pdf", "docx", "xlsx", "xlsm", "csv", "txt", "md"]
+const FILE_ACCEPT = [
+  ...FILE_EXTS.map((e) => `.${e}`),
+  "application/pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "text/csv",
+  "text/plain",
+  "text/markdown",
+].join(",")
+const MAX_FILE_BYTES = 10 * 1024 * 1024
+
 export default function KnowledgeManager() {
   const tc = useTranslations("common")
   const t = useTranslations("knowledge")
@@ -215,6 +228,21 @@ export default function KnowledgeManager() {
   }
 
   function addFile(file: File) {
+    // Проверяем формат до отправки: иначе файл уезжал на сервер, стоял
+    // «В обработке» и только потом краснел — без понятной причины.
+    const ext = file.name.includes(".") ? (file.name.split(".").pop() ?? "").toLowerCase() : ""
+    if (ext === "doc" || ext === "xls") {
+      setAddError(t("errLegacyOffice"))
+      return
+    }
+    if (ext && !FILE_EXTS.includes(ext)) {
+      setAddError(t("errFormat", { ext: `.${ext}` }))
+      return
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      setAddError(t("errFileTooLarge"))
+      return
+    }
     void run(
       () => api.knowledge.sources.file.post({ file }),
       () => {},
@@ -235,8 +263,14 @@ export default function KnowledgeManager() {
         no_pages_read: t("errNoPages"),
         enqueue_failed: t("errEnqueue"),
         file_missing: t("errFileMissing"),
+        no_text_extracted: t("errNoText"),
+        unsupported_format: t("errUnsupported"),
+        legacy_office: t("errLegacy"),
+        file_unreadable: t("errUnreadable"),
+        file_too_complex: t("errTooComplex"),
       }
-      return known[code] ?? code
+      // Незнакомый код (сбой сети, модели) — владельцу он ничего не скажет.
+      return known[code] ?? t("errProcessing")
     } catch {
       return ""
     }
@@ -406,7 +440,7 @@ export default function KnowledgeManager() {
         <input
           ref={fileRef}
           type="file"
-          accept=".pdf,.txt,.md,text/plain,application/pdf"
+          accept={FILE_ACCEPT}
           className="hidden"
           onChange={(e) => {
             const f = e.target.files?.[0]
@@ -471,7 +505,7 @@ export default function KnowledgeManager() {
                 <span className="order-3 md:order-none">
                   <StatusChip status={s.status} />
                 </span>
-                <span className="order-4 min-w-0 truncate font-mono text-xs text-muted-foreground md:order-none">
+                <span className="order-4 min-w-0 text-[13px] leading-snug text-destructive md:order-none">
                   {reason}
                 </span>
                 <span className="row-span-2 flex justify-end md:row-span-1">
