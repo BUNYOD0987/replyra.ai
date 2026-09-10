@@ -351,7 +351,7 @@
     "subtitle": "Narxnoma, FAQ va xizmatlar tavsifini yuklang — agent ular asosida javob beradi, o'ylab topmaydi",
     "upload": "Hujjat yuklash",
     "dragDrop": "Faylni sudrab tashlang yoki bosing",
-    "formats": "PDF, DOCX, TXT — 10 MB gacha",
+    "formats": "PDF, TXT yoki Markdown — 10 MB gacha",
     "orUrl": "yoki URL manzilini kiriting",
     "urlPlaceholder": "https://kompaniya.uz/sahifa",
     "addUrl": "Qo'shish",
