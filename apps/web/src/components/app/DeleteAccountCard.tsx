@@ -1,7 +1,9 @@
 "use client"
 
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { api } from "@/lib/api"
-import { AlertTriangle, Loader2 } from "lucide-react"
+import { Loader2 } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 
@@ -41,59 +43,60 @@ export default function DeleteAccountCard({ email }: { email: string }) {
   }
 
   return (
-    <section className="rounded-2xl border border-destructive/30 bg-card shadow-xs p-6">
-      <div className="flex items-start gap-3">
-        <AlertTriangle className="h-5 w-5 shrink-0 text-destructive mt-0.5" strokeWidth={1.5} />
-        <div className="flex-1 min-w-0">
-          <h3 className="text-base font-semibold text-foreground">{t("title")}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">{t("desc")}</p>
-
-          {!open ? (
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              className="mt-4 rounded-lg border border-destructive/40 px-4 py-2 text-sm font-medium text-destructive transition-colors duration-300 hover:bg-destructive/10"
-            >
-              {t("start")}
-            </button>
-          ) : (
-            <div className="mt-4 space-y-3">
-              <p className="text-sm text-foreground">{t("confirmPrompt", { email })}</p>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <input
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  placeholder={email}
-                  autoComplete="off"
-                  aria-label={t("confirmLabel")}
-                  className="flex-1 h-10 rounded-lg bg-accent/50 border border-border px-3 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none transition-all duration-300 focus:border-destructive/50 focus:ring-[3px] focus:ring-destructive/20"
-                />
-                <button
-                  type="button"
-                  onClick={remove}
-                  disabled={!matches || loading}
-                  className="h-10 rounded-lg bg-destructive px-4 text-sm font-medium text-white transition-all duration-300 hover:bg-destructive/90 disabled:opacity-40 flex items-center justify-center gap-2"
-                >
-                  {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {t("confirmButton")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false)
-                    setConfirm("")
-                    setError("")
-                  }}
-                  className="h-10 rounded-lg px-3 text-sm text-muted-foreground transition-colors duration-300 hover:text-foreground"
-                >
-                  {t("cancel")}
-                </button>
-              </div>
-              {error && <p className="text-xs text-destructive">{error}</p>}
-            </div>
-          )}
+    <section className="rounded-[20px] border border-destructive/30 bg-card p-5 sm:p-6">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div className="min-w-0 flex-1 basis-72">
+          <h3 className="text-lg font-extrabold tracking-[-0.02em] text-destructive">
+            {t("title")}
+          </h3>
+          <p className="mt-1 text-[15px] leading-normal text-foreground/75">{t("desc")}</p>
         </div>
+        {/* Первый шаг — контурная кнопка: удаление подтверждается вводом email,
+            и только там кнопка становится красной и залитой. */}
+        {!open && (
+          <Button variant="danger" onClick={() => setOpen(true)}>
+            {t("start")}
+          </Button>
+        )}
       </div>
+
+      {open && (
+        <div className="mt-4 flex flex-col gap-3 border-t pt-4">
+          <p className="text-[15px] text-foreground">{t("confirmPrompt", { email })}</p>
+          <div className="flex flex-col gap-2.5 sm:flex-row">
+            <Input
+              id="delete-confirm"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              placeholder={email}
+              autoComplete="off"
+              aria-label={t("confirmLabel")}
+              className="flex-1"
+            />
+            <Button
+              variant="destructive"
+              className="h-12"
+              onClick={remove}
+              disabled={!matches || loading}
+            >
+              {loading && <Loader2 className="size-4 animate-spin" />}
+              {t("confirmButton")}
+            </Button>
+            <Button
+              variant="ghost"
+              className="h-12"
+              onClick={() => {
+                setOpen(false)
+                setConfirm("")
+                setError("")
+              }}
+            >
+              {t("cancel")}
+            </Button>
+          </div>
+          {error && <p className="text-sm font-medium text-destructive">{error}</p>}
+        </div>
+      )}
     </section>
   )
 }

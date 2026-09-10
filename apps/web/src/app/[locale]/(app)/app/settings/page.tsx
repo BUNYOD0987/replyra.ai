@@ -4,7 +4,6 @@ import ProfileForm from "@/components/app/ProfileForm"
 import SupportCard from "@/components/app/SupportCard"
 import { getUser } from "@/lib/auth-server"
 import { buildAppPageMetadata } from "@/lib/seo"
-import { Users } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 
 /**
@@ -33,41 +32,44 @@ export default async function SettingsPage({
   const user = await getUser()
 
   return (
-    <div>
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
+    <div className="flex flex-col gap-5">
+      <PageHeader className="mb-1 lg:mb-3" title={t("title")} subtitle={t("subtitle")} />
 
-      <div className="space-y-6 max-w-3xl">
-        <ProfileForm name={user?.name ?? ""} email={user?.email ?? ""} />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-5">
+          <ProfileForm name={user?.name ?? ""} email={user?.email ?? ""} />
 
-        <section className="rounded-2xl border bg-card shadow-xs p-6">
-          <h3 className="text-base font-semibold text-foreground mb-5">{t("team")}</h3>
-
-          <div className="flex items-center gap-3 py-3 border-b border-border">
-            <span className="h-9 w-9 rounded-full bg-brand grid place-items-center text-xs font-bold text-brand-foreground">
-              {(user?.name ?? "?").charAt(0).toUpperCase()}
-            </span>
-            <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium text-foreground truncate">{user?.name}</div>
-              <div className="text-xs text-muted-foreground truncate">{user?.email}</div>
+          <section className="rounded-[20px] border bg-card p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-lg font-extrabold tracking-[-0.02em] text-foreground">
+                {t("team")}
+              </h3>
+              <span className="inline-flex h-[26px] items-center rounded-full bg-secondary px-2.5 text-xs font-bold text-foreground/75">
+                {t("teamSoonBadge")}
+              </span>
             </div>
-            <span className="text-xs text-muted-foreground">{t("roles.owner")}</span>
-          </div>
-
-          <div className="mt-5 flex gap-3 rounded-lg border border-border bg-accent/40 px-4 py-3">
-            <Users className="h-4 w-4 shrink-0 text-muted-foreground mt-0.5" strokeWidth={1.5} />
-            <div>
-              <p className="text-sm font-medium text-foreground">{t("teamSoon")}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">{t("teamSoonDesc")}</p>
+            <div className="mt-4 flex items-center gap-3 border-y py-3">
+              <span className="grid size-9 place-items-center rounded-full bg-brand text-sm font-extrabold text-brand-foreground">
+                {(user?.name ?? "?").charAt(0).toUpperCase()}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[15px] font-bold text-foreground">{user?.name}</div>
+                <div className="truncate text-[13px] text-muted-foreground">{user?.email}</div>
+              </div>
+              <span className="text-[13px] text-muted-foreground">{t("roles.owner")}</span>
             </div>
-          </div>
-        </section>
+            <p className="mt-4 text-[15px] leading-normal text-foreground/75">
+              {t("teamSoon")}. {t("teamSoonDesc")}
+            </p>
+          </section>
+        </div>
 
         <SupportCard />
-
-        {/* Последней секцией и в красной рамке: удаление необратимо, ему не
-            место между профилем и поддержкой. */}
-        <DeleteAccountCard email={user?.email ?? ""} />
       </div>
+
+      {/* Последней полосой и в красной рамке: удаление необратимо, ему не
+          место между профилем и поддержкой. */}
+      <DeleteAccountCard email={user?.email ?? ""} />
     </div>
   )
 }

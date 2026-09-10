@@ -57,12 +57,12 @@ export default async function CallsPage({
         </div>
       )}
 
-      <h2 className="font-[var(--font-display)] text-lg font-semibold mb-4">{t("history")}</h2>
+      <h2 className="mb-4 text-lg font-extrabold tracking-[-0.02em]">{t("history")}</h2>
 
       {callsError ? (
         <EmptyState icon={<Phone className="h-6 w-6" />} title={t("historyError")} />
       ) : Array.isArray(calls) && calls.length > 0 ? (
-        <div className="rounded-2xl border bg-card shadow-xs overflow-hidden">
+        <div className="rounded-[20px] border bg-card overflow-hidden">
           {calls.map((c, i) => (
             <div
               key={c.id}
@@ -76,7 +76,7 @@ export default async function CallsPage({
                 <div className="text-xs text-muted-foreground">{c.status}</div>
               </div>
               {typeof c.durationSec === "number" && (
-                <span className="shrink-0 text-[11px] text-muted-foreground">
+                <span className="shrink-0 text-xs text-muted-foreground">
                   {Math.floor(c.durationSec / 60)}:{String(c.durationSec % 60).padStart(2, "0")}
                 </span>
               )}

@@ -20,11 +20,8 @@ const FormField = forwardRef<HTMLInputElement, Props>(
     const isPassword = type === "password"
     const [show, setShow] = useState(false)
     return (
-      <div className="space-y-1.5">
-        <label
-          htmlFor={inputId}
-          className="block text-xs font-medium text-foreground/80 uppercase tracking-wider"
-        >
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={inputId} className="block text-[13px] font-semibold text-foreground/80">
           {label}
         </label>
         <div className="relative">
@@ -33,10 +30,8 @@ const FormField = forwardRef<HTMLInputElement, Props>(
             id={inputId}
             type={isPassword && show ? "text" : type}
             className={cn(
-              "w-full h-11 rounded-lg bg-accent/50 border px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60",
-              "transition-all duration-300 outline-none hover:border-primary/20",
-              "focus:border-primary/40 focus:ring-[3px] focus:ring-primary/20 focus:bg-accent",
-              error ? "border-destructive/50" : "border-border",
+              "h-12 w-full rounded-[14px] border bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-60",
+              error ? "border-destructive" : "border-input",
               isPassword && "pr-11",
               className,
             )}
@@ -47,7 +42,7 @@ const FormField = forwardRef<HTMLInputElement, Props>(
               type="button"
               onClick={() => setShow((s) => !s)}
               aria-label={show ? t("hidePassword") : t("showPassword")}
-              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground transition-colors duration-300 hover:text-foreground"
+              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
               tabIndex={-1}
             >
               {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

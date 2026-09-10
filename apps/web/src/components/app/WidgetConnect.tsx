@@ -109,14 +109,16 @@ export default function WidgetConnect() {
   }
 
   return (
-    <div className="rounded-2xl border bg-card shadow-xs p-6 mb-6">
-      <div className="flex items-center gap-3 mb-4">
+    <div className="flex flex-col rounded-[20px] border bg-card p-5 sm:p-6">
+      <div className="mb-4 flex items-center gap-3.5">
         <div className="h-10 w-10 rounded-xl bg-primary/15 grid place-items-center text-primary">
           <Globe className="h-5 w-5" strokeWidth={1.5} />
         </div>
         <div>
-          <h3 className="font-semibold text-foreground">{t("title")}</h3>
-          <p className="text-xs text-muted-foreground">{t("desc")}</p>
+          <h3 className="text-[17px] font-extrabold tracking-[-0.01em] text-foreground">
+            {t("title")}
+          </h3>
+          <p className="text-sm leading-snug text-muted-foreground">{t("desc")}</p>
         </div>
       </div>
 
@@ -124,7 +126,7 @@ export default function WidgetConnect() {
         // Без агента канал бесполезен: вебхук получает сообщение и отбрасывает
         // его, потому что отвечать некому. Раньше это выражалось намертво
         // заблокированной кнопкой без единого слова почему.
-        <p className="mb-3 flex flex-wrap items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-muted-foreground">
+        <p className="mb-3 flex flex-wrap items-center gap-1.5 rounded-lg border bg-secondary px-3 py-2 text-xs text-muted-foreground">
           {t("noAgents")}
           <Link href="/app/agents/new" className="font-medium text-link hover:underline">
             {t("noAgentsCta")}
@@ -137,7 +139,7 @@ export default function WidgetConnect() {
           <select
             value={agentId}
             onChange={(e) => setAgentId(e.target.value)}
-            className="h-10 flex-1 rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 cursor-pointer"
+            className="flex-1 cursor-pointer h-12 rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50"
           >
             <option value="">{t("agentPh")}</option>
             {agents.map((a) => (
@@ -149,7 +151,7 @@ export default function WidgetConnect() {
           <button
             type="submit"
             disabled={loading || !agentId}
-            className="h-10 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all duration-300 hover:bg-primary/90 active:scale-[0.97] disabled:opacity-40 flex items-center gap-2"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground transition-colors hover:bg-primary/85 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             {t("create")}
@@ -157,7 +159,7 @@ export default function WidgetConnect() {
         </form>
       )}
 
-      {error && <p className="text-[11px] text-destructive mb-3">{error}</p>}
+      {error && <p className="text-xs text-destructive mb-3">{error}</p>}
 
       <div className="space-y-4">
         {widgets.map((w) => (
@@ -165,12 +167,12 @@ export default function WidgetConnect() {
             <div className="mb-3 flex items-start justify-between gap-3">
               <div>
                 <p className="text-sm font-medium text-foreground">{t("snippetLabel")}</p>
-                <p className="text-[11px] text-muted-foreground">{t("snippetHint")}</p>
+                <p className="text-xs text-muted-foreground">{t("snippetHint")}</p>
               </div>
               <button
                 type="button"
                 onClick={() => remove(w.id)}
-                className="text-muted-foreground transition-colors duration-300 hover:text-destructive"
+                className="text-muted-foreground transition-colors hover:text-destructive"
                 aria-label={t("remove")}
               >
                 <Trash2 className="h-4 w-4" />
@@ -178,7 +180,7 @@ export default function WidgetConnect() {
             </div>
 
             <div className="flex items-start gap-2">
-              <code className="flex-1 overflow-x-auto rounded-md bg-background px-3 py-2 font-mono text-[11px] text-foreground">
+              <code className="flex-1 overflow-x-auto rounded-md bg-background px-3 py-2 font-mono text-xs text-foreground">
                 {snippet(w)}
               </code>
               <button
@@ -201,7 +203,7 @@ export default function WidgetConnect() {
             <div className="mt-4">
               <label
                 htmlFor={`origins-${w.id}`}
-                className="mb-1 block text-[11px] font-medium text-foreground/80"
+                className="mb-1 block text-xs font-medium text-foreground/80"
               >
                 {t("originsLabel")}
               </label>
@@ -211,7 +213,7 @@ export default function WidgetConnect() {
                   value={origins[w.id] ?? ""}
                   onChange={(e) => setOrigins({ ...origins, [w.id]: e.target.value })}
                   placeholder="https://example.uz"
-                  className="h-9 flex-1 rounded-lg bg-background border border-border px-3 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-primary/40"
+                  className="h-9 flex-1 rounded-lg bg-background border border-border px-3 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-foreground"
                 />
                 <button
                   type="button"
@@ -222,7 +224,7 @@ export default function WidgetConnect() {
                 </button>
               </div>
               {!(origins[w.id] ?? "").trim() && (
-                <p className="mt-2 flex items-start gap-1.5 text-[11px] text-warning">
+                <p className="mt-2 flex items-start gap-1.5 text-xs text-warning">
                   <TriangleAlert className="mt-0.5 h-3 w-3 shrink-0" />
                   {t("originsWarning")}
                 </p>

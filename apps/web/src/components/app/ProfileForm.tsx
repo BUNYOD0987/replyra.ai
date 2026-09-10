@@ -37,8 +37,10 @@ export default function ProfileForm({ name, email }: { name: string; email: stri
   }
 
   return (
-    <section className="rounded-2xl border bg-card shadow-xs p-6">
-      <h3 className="text-base font-semibold text-foreground mb-5">{t("profile")}</h3>
+    <section className="rounded-[20px] border bg-card p-5 sm:p-6">
+      <h3 className="mb-5 text-lg font-extrabold tracking-[-0.02em] text-foreground">
+        {t("profile")}
+      </h3>
       <div className="grid sm:grid-cols-2 gap-4">
         <FormField
           name="name"
@@ -51,7 +53,7 @@ export default function ProfileForm({ name, email }: { name: string; email: stri
         />
         <FormField name="email" label={t("email")} type="email" value={email} readOnly disabled />
       </div>
-      <div className="flex items-center justify-end gap-3 mt-5">
+      <div className="mt-5 flex flex-row-reverse items-center justify-end gap-3">
         {state === "saved" && (
           <span className="flex items-center gap-1.5 text-xs text-success">
             <Check className="h-3.5 w-3.5" /> {t("saved")}
@@ -62,7 +64,7 @@ export default function ProfileForm({ name, email }: { name: string; email: stri
           type="button"
           onClick={save}
           disabled={state === "saving" || !value.trim() || value.trim() === name}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-40"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground transition-colors hover:bg-primary/85 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
         >
           {state === "saving" ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           {t("save")}

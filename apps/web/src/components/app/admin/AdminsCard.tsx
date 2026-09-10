@@ -89,9 +89,11 @@ export default function AdminsCard() {
   }
 
   return (
-    <div className="rounded-2xl border bg-card shadow-xs">
+    <div className="rounded-[20px] border bg-card">
       <div className="border-b px-6 py-4">
-        <h2 className="text-sm font-semibold text-foreground">{t("adminsTitle")}</h2>
+        <h2 className="text-lg font-extrabold tracking-[-0.02em] text-foreground">
+          {t("adminsTitle")}
+        </h2>
         <p className="mt-1 text-xs text-muted-foreground">{t("adminsDesc")}</p>
       </div>
 
@@ -110,7 +112,7 @@ export default function AdminsCard() {
           type="button"
           onClick={add}
           disabled={busy || !email.trim()}
-          className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
+          className="shrink-0 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground transition-colors hover:bg-primary/85 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
         >
           {busy ? "…" : t("adminsAdd")}
         </button>

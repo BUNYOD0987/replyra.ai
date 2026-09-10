@@ -61,27 +61,29 @@ export default function Bitrix24Connect() {
   }
 
   return (
-    <div className="rounded-2xl border bg-card shadow-xs p-6 mb-6">
-      <div className="flex items-center gap-3 mb-4">
+    <div className="flex flex-col rounded-[20px] border bg-card p-5 sm:p-6">
+      <div className="mb-4 flex items-center gap-3.5">
         <div className="h-10 w-10 rounded-xl bg-[#2fc7f7]/15 grid place-items-center text-[#2fc7f7]">
           <Link2 className="h-5 w-5" strokeWidth={1.5} />
         </div>
         <div>
-          <h3 className="font-semibold text-foreground">{t("title")}</h3>
-          <p className="text-xs text-muted-foreground">{t("desc")}</p>
+          <h3 className="text-[17px] font-extrabold tracking-[-0.01em] text-foreground">
+            {t("title")}
+          </h3>
+          <p className="text-sm leading-snug text-muted-foreground">{t("desc")}</p>
         </div>
       </div>
 
       {connection ? (
-        <div className="flex items-center justify-between rounded-lg border border-border bg-accent/50 px-3 py-2 transition-all duration-300 hover:border-primary/15 hover:bg-accent">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border px-4 py-3">
           <div className="text-sm text-foreground">
             {connection.portalUrl}{" "}
-            <span className="text-[11px] text-success">· {connection.status}</span>
+            <span className="text-xs text-success">· {connection.status}</span>
           </div>
           <button
             type="button"
             onClick={() => remove(connection.id)}
-            className="text-muted-foreground transition-colors duration-300 hover:text-destructive"
+            className="text-muted-foreground transition-colors hover:text-destructive"
             aria-label={t("remove")}
           >
             <Trash2 className="h-4 w-4" />
@@ -93,12 +95,12 @@ export default function Bitrix24Connect() {
             value={webhookUrl}
             onChange={(e) => setWebhookUrl(e.target.value)}
             placeholder={t("urlPh")}
-            className="flex-1 h-10 rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 focus:ring-[3px] focus:ring-primary/20 focus:bg-accent"
+            className="flex-1 h-12 rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50"
           />
           <button
             type="submit"
             disabled={loading || !webhookUrl.trim()}
-            className="h-10 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all duration-300 hover:bg-primary/90 active:scale-[0.97] disabled:opacity-40 flex items-center gap-2"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground transition-colors hover:bg-primary/85 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             {t("submit")}
@@ -107,7 +109,7 @@ export default function Bitrix24Connect() {
       )}
 
       {error && (
-        <p className="text-[11px] text-destructive mt-3">
+        <p className="text-xs text-destructive mt-3">
           {t(error === "other_crm" ? "errOtherCrm" : "err")}
         </p>
       )}

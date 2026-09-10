@@ -73,10 +73,12 @@ export default function QueuesHealthCard() {
         : "text-emerald-500"
 
   return (
-    <section className="rounded-2xl border bg-card p-6 shadow-xs">
+    <section className="rounded-[20px] border bg-card p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-foreground">{t("health")}</h2>
+          <h2 className="text-lg font-extrabold tracking-[-0.02em] text-foreground">
+            {t("health")}
+          </h2>
           <p className="mt-1 flex items-center gap-1.5 text-xs">
             {rows === null && !failedLoad ? (
               <span className="text-muted-foreground">{t("healthLoading")}</span>

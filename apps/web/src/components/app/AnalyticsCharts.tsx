@@ -6,17 +6,7 @@ import { cn } from "@/lib/utils"
 import { TrendingDown, TrendingUp } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import { useRef, useState, useTransition } from "react"
-import {
-  Area,
-  AreaChart,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts"
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 
 /* Реальная аналитика (Д6#2): серия из /metrics/trend, KPI и каналы — из
    /metrics/overview. Дельта — по средним за день (вторая половина окна против
@@ -103,18 +93,18 @@ function KpiTile({
   const up = (delta ?? 0) >= 0
   const TrendIcon = up ? TrendingUp : TrendingDown
   return (
-    <div className="rounded-2xl border bg-card shadow-xs p-5 transition-transform duration-300 hover:-translate-y-0.5">
-      <span className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</span>
-      <div className="mt-2 flex items-end justify-between gap-3">
+    <div className="rounded-[20px] border bg-card p-5">
+      <span className="text-[13px] text-muted-foreground">{label}</span>
+      <div className="mt-1.5 flex items-end justify-between gap-3">
         <div>
-          <div className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
+          <div className="font-mono text-[28px] leading-tight font-medium tracking-[-0.02em] tabular-nums text-foreground">
             {value}
           </div>
           {delta != null && (
             <div
               className={cn(
                 "mt-1 flex items-center gap-1 text-xs tabular-nums",
-                up ? "text-success" : "text-destructive",
+                up ? "text-link" : "text-destructive",
               )}
             >
               <TrendIcon className="size-3" /> {up ? "+" : "−"}
@@ -210,21 +200,23 @@ export default function AnalyticsCharts({
     whatsapp: { label: td("channels.whatsapp"), color: "var(--chart-3)" },
   }
   const totalByChannel = channels.reduce((s, c) => s + c.count, 0)
-  const donut = channels
+  const bars = channels
     .filter((c) => c.count > 0)
+    .sort((a, b) => b.count - a.count)
     .map((c) => ({
       name: CHANNEL_META[c.channel]?.label ?? c.channel,
       value: c.count,
       color: CHANNEL_META[c.channel]?.color ?? "var(--muted-foreground)",
     }))
 
+  const maxByChannel = Math.max(1, ...bars.map((c) => c.value))
   const chartData = series.map((p) => ({ ...p, label: dayLabel(p.day) }))
   const rangeLabel: Record<Range, string> = { 7: t("d7"), 30: t("d30"), 90: t("d90") }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-5">
       {/* KPI row — всё из /metrics/overview и текущей серии */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiTile
           label={t("chats")}
           value={fmt(windowChats)}
@@ -236,144 +228,127 @@ export default function AnalyticsCharts({
         <KpiTile label={t("activeAgents")} value={fmt(kpis.activeAgents)} />
         <KpiTile
           label={t("avgLatency")}
-          value={win.avgLatencySec == null ? "—" : `${win.avgLatencySec}s`}
+          value={
+            win.avgLatencySec == null
+              ? "—"
+              : win.avgLatencySec < 60
+                ? `${win.avgLatencySec} ${td("units.sec")}`
+                : `${Math.round(win.avgLatencySec / 60)} ${td("units.min")}`
+          }
         />
       </div>
 
-      <div className="grid lg:grid-cols-[1.6fr_1fr] gap-6">
-        {/* Main trend */}
-        <div className="rounded-2xl border bg-card shadow-xs p-6">
-          <div className="mb-5 flex items-center justify-between">
-            <span className="text-sm font-medium text-foreground">{t("trend")}</span>
-            <div className="flex rounded-lg border p-0.5">
-              {RANGES.map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => selectRange(r)}
-                  className={cn(
-                    "rounded-md px-2.5 py-1 text-xs transition-colors",
-                    r === view.range
-                      ? "bg-accent text-accent-foreground"
-                      : "text-muted-foreground hover:text-foreground",
-                    r === pendingRange && "animate-pulse text-foreground",
-                  )}
-                >
-                  {rangeLabel[r]}
-                </button>
-              ))}
-            </div>
-          </div>
-          {fetchError && (
-            <p role="alert" className="mb-3 text-xs text-destructive">
-              {tc("loadError")}
-            </p>
-          )}
-          <div className={cn("h-64 w-full transition-opacity", isPending && "opacity-60")}>
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
-                <defs>
-                  <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.32} />
-                    <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <XAxis
-                  dataKey="label"
-                  tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                  minTickGap={28}
-                />
-                <YAxis
-                  allowDecimals={false}
-                  tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                  width={40}
-                />
-                <Tooltip
-                  contentStyle={tooltipStyle}
-                  labelStyle={{ color: "var(--muted-foreground)" }}
-                  cursor={{ stroke: "var(--border)", strokeWidth: 1 }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="count"
-                  name={t("chats")}
-                  stroke="var(--chart-1)"
-                  strokeWidth={2.25}
-                  fill="url(#trendFill)"
-                  animationDuration={700}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+      {/* Main trend */}
+      <div className="rounded-[20px] border bg-card p-5 sm:p-6">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("trend")}</h2>
+          <fieldset
+            aria-label={t("trend")}
+            className="flex gap-0.5 rounded-full border bg-background/60 p-1"
+          >
+            {RANGES.map((r) => (
+              <button
+                key={r}
+                type="button"
+                aria-pressed={r === view.range}
+                onClick={() => selectRange(r)}
+                className={cn(
+                  "h-9 rounded-full px-3.5 text-[13px] font-bold whitespace-nowrap transition-colors",
+                  r === view.range
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                  r === pendingRange && "animate-pulse text-foreground",
+                )}
+              >
+                {rangeLabel[r]}
+              </button>
+            ))}
+          </fieldset>
         </div>
+        {fetchError && (
+          <p role="alert" className="mb-3 text-sm font-medium text-destructive">
+            {tc("loadError")}
+          </p>
+        )}
+        <div className={cn("h-64 w-full transition-opacity", isPending && "opacity-60")}>
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+              <defs>
+                <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.22} />
+                  <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <XAxis
+                dataKey="label"
+                tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                axisLine={false}
+                tickLine={false}
+                minTickGap={28}
+              />
+              <YAxis
+                allowDecimals={false}
+                tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                axisLine={false}
+                tickLine={false}
+                width={40}
+              />
+              <Tooltip
+                contentStyle={tooltipStyle}
+                labelStyle={{ color: "var(--muted-foreground)" }}
+                cursor={{ stroke: "var(--border)", strokeWidth: 1 }}
+              />
+              <Area
+                type="monotone"
+                dataKey="count"
+                name={t("chats")}
+                stroke="var(--chart-1)"
+                strokeWidth={2}
+                fill="url(#trendFill)"
+                animationDuration={700}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
 
-        {/* Разбивка по каналам — за то же окно, что и всё остальное на
-            странице; период подписан явно, чтобы это было видно без догадок. */}
-        <div className="rounded-2xl border bg-card shadow-xs p-6">
-          <div className="flex items-baseline justify-between">
-            <span className="text-sm font-medium text-foreground">{t("byChannel")}</span>
-            <span className="text-[11px] text-muted-foreground">{rangeLabel[view.range]}</span>
-          </div>
-          {donut.length === 0 ? (
-            <p className="mt-6 text-sm text-muted-foreground">{t("noChannelData")}</p>
-          ) : (
-            <>
-              <div className="relative mx-auto mt-2 h-44 w-44">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={donut}
-                      dataKey="value"
-                      nameKey="name"
-                      innerRadius={54}
-                      outerRadius={80}
-                      paddingAngle={3}
-                      stroke="var(--card)"
-                      strokeWidth={2}
-                      animationDuration={700}
-                    >
-                      {donut.map((c) => (
-                        <Cell key={c.name} fill={c.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      contentStyle={tooltipStyle}
-                      formatter={(v, n) => [fmt(Number(v)), n]}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-2xl font-bold tracking-tight text-foreground">
-                    {fmt(totalByChannel)}
-                  </span>
-                  <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                    {t("total")}
-                  </span>
-                </div>
-              </div>
-              {/* Прямые подписи: идентичность канала не держится на цвете. */}
-              <ul className="mt-4 space-y-2.5">
-                {donut.map((c) => (
-                  <li key={c.name} className="flex items-center gap-2.5 text-sm">
-                    <span
-                      className="size-2.5 shrink-0 rounded-full"
-                      style={{ background: c.color }}
-                      aria-hidden
-                    />
-                    <span className="text-foreground/80">{c.name}</span>
-                    <span className="ml-auto font-medium tabular-nums text-muted-foreground">
-                      {Math.round((c.value / totalByChannel) * 100)}%
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+      {/* Разбивка по каналам — за то же окно, что и всё остальное на
+          странице. Полосы, а не бублик: каналов два-три, и длину полосы
+          глаз сравнивает точнее угла. Подписи прямые — канал узнаётся не
+          по цвету. */}
+      <div className="rounded-[20px] border bg-card p-5 sm:p-6">
+        <div className="mb-4 flex items-baseline justify-between gap-3">
+          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("byChannel")}</h2>
+          <span className="text-[13px] text-muted-foreground">{rangeLabel[view.range]}</span>
         </div>
+        {bars.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t("noChannelData")}</p>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {bars.map((c) => (
+              <li
+                key={c.name}
+                className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]"
+                title={`${c.name}: ${fmt(c.value)} (${Math.round((c.value / totalByChannel) * 100)}%)`}
+              >
+                <span className="truncate text-[15px] font-bold text-foreground">{c.name}</span>
+                <span className="flex items-center gap-2.5">
+                  <span
+                    className="h-5 rounded-r-[4px]"
+                    style={{
+                      width: `${Math.max(2, (c.value / maxByChannel) * 85)}%`,
+                      background: c.color,
+                    }}
+                    aria-hidden
+                  />
+                  <span className="font-mono text-sm text-foreground/80 tabular-nums">
+                    {fmt(c.value)}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   )

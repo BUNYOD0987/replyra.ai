@@ -86,21 +86,23 @@ export default function TelegramConnect() {
   }
 
   return (
-    <div className="rounded-2xl border bg-card shadow-xs p-6 mb-6">
-      <div className="flex items-center gap-3 mb-4">
+    <div className="flex flex-col rounded-[20px] border bg-card p-5 sm:p-6">
+      <div className="mb-4 flex items-center gap-3.5">
         <div className="h-10 w-10 rounded-xl bg-[#229ED9]/15 grid place-items-center text-[#229ED9]">
           <Send className="h-5 w-5" strokeWidth={1.5} />
         </div>
         <div>
-          <h3 className="font-semibold text-foreground">{t("title")}</h3>
-          <p className="text-xs text-muted-foreground">{t("desc")}</p>
+          <h3 className="text-[17px] font-extrabold tracking-[-0.01em] text-foreground">
+            {t("title")}
+          </h3>
+          <p className="text-sm leading-snug text-muted-foreground">{t("desc")}</p>
         </div>
       </div>
       {agents.length === 0 && (
         // Без агента канал бесполезен: вебхук получает сообщение и отбрасывает
         // его, потому что отвечать некому. Раньше это выражалось намертво
         // заблокированной кнопкой без единого слова почему.
-        <p className="mb-3 flex flex-wrap items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-muted-foreground">
+        <p className="mb-3 flex flex-wrap items-center gap-1.5 rounded-lg border bg-secondary px-3 py-2 text-xs text-muted-foreground">
           {t("noAgents")}
           <Link href="/app/agents/new" className="font-medium text-link hover:underline">
             {t("noAgentsCta")}
@@ -115,11 +117,11 @@ export default function TelegramConnect() {
         агента и базы знаний, а канал так и не подключила. Держим свёрнутым,
         чтобы не мешать тем, кто пришёл с готовым токеном.
       */}
-      <details className="mb-4 rounded-lg border border-border bg-accent/30 px-3 py-2">
-        <summary className="cursor-pointer text-xs font-medium text-foreground marker:text-muted-foreground">
+      <details open={bots.length === 0} className="mb-4 rounded-2xl bg-background px-4 py-3">
+        <summary className="cursor-pointer text-sm font-bold text-foreground marker:text-muted-foreground">
           {t("howTitle")}
         </summary>
-        <ol className="mt-2 mb-1 list-decimal space-y-1.5 pl-4 text-xs text-muted-foreground">
+        <ol className="mt-3 mb-2 list-decimal space-y-2 pl-5 text-sm leading-normal text-foreground/80">
           <li>{t("howStep1")}</li>
           <li>{t("howStep2")}</li>
           <li>{t("howStep3")}</li>
@@ -129,7 +131,7 @@ export default function TelegramConnect() {
           href="https://t.me/BotFather"
           target="_blank"
           rel="noreferrer noopener"
-          className="inline-flex items-center gap-1 text-xs font-medium text-link hover:underline"
+          className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-link hover:underline"
         >
           {t("howOpenBot")}
         </a>
@@ -140,12 +142,12 @@ export default function TelegramConnect() {
           value={token}
           onChange={(e) => setToken(e.target.value)}
           placeholder={t("tokenPh")}
-          className="flex-1 h-10 rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 focus:ring-[3px] focus:ring-primary/20 focus:bg-accent"
+          className="flex-1 h-12 rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50"
         />
         <select
           value={agentId}
           onChange={(e) => setAgentId(e.target.value)}
-          className="h-10 rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 cursor-pointer"
+          className="cursor-pointer h-12 rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50"
         >
           <option value="">{t("agentPh")}</option>
           {agents.map((a) => (
@@ -157,37 +159,37 @@ export default function TelegramConnect() {
         <button
           type="submit"
           disabled={loading || !token.trim() || !agentId}
-          className="h-10 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all duration-300 hover:bg-primary/90 active:scale-[0.97] disabled:opacity-40 flex items-center gap-2"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground transition-colors hover:bg-primary/85 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
         >
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           {t("submit")}
         </button>
       </form>
 
-      {error && <p className="text-[11px] text-destructive mb-3">{error}</p>}
+      {error && <p className="text-xs text-destructive mb-3">{error}</p>}
 
       <div className="space-y-2">
         {bots.length === 0 && <p className="text-xs text-muted-foreground">{t("empty")}</p>}
         {bots.map((b) => (
           <div
             key={b.id}
-            className="flex items-center justify-between rounded-lg border border-border bg-accent/50 px-3 py-2 transition-all duration-300 hover:border-primary/15 hover:bg-accent"
+            className="flex items-center justify-between gap-3 rounded-2xl border px-4 py-3"
           >
             <div className="text-sm text-foreground">
               @{b.botUsername ?? "bot"}{" "}
               <span
-                className={`text-[11px] ${b.status === "active" ? "text-success" : "text-destructive"}`}
+                className={`text-xs ${b.status === "active" ? "text-success" : "text-destructive"}`}
               >
                 · {t((STATUS_KEY[b.status] ?? "statusUnknown") as never)}
               </span>
               {b.status !== "active" && (
-                <p className="mt-1 text-[11px] text-muted-foreground">{t("statusFixHint")}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{t("statusFixHint")}</p>
               )}
             </div>
             <button
               type="button"
               onClick={() => remove(b.id)}
-              className="text-muted-foreground transition-colors duration-300 hover:text-destructive"
+              className="text-muted-foreground transition-colors hover:text-destructive"
               aria-label={t("remove")}
             >
               <Trash2 className="h-4 w-4" />

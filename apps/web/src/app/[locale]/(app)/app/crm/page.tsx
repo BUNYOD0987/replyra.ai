@@ -4,7 +4,7 @@ import { Link } from "@/i18n/routing"
 import { serverApi } from "@/lib/api-server"
 import { getUser } from "@/lib/auth-server"
 import { buildAppPageMetadata } from "@/lib/seo"
-import { Link2 } from "lucide-react"
+import { Link2, Plug } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { redirect } from "next/navigation"
 
@@ -87,6 +87,7 @@ export default async function CrmPage({
   return (
     <div>
       <PageHeader
+        className="mb-5 lg:mb-6"
         title={t("title")}
         subtitle={t("subtitle")}
         // "New lead" was a button with no handler and no endpoint behind it.
@@ -105,11 +106,13 @@ export default async function CrmPage({
            structure their team does not use. So deals are created here and read
            there, and the page says exactly that instead of claiming no CRM is
            connected. */
-        <div className="rounded-2xl border bg-card shadow-xs p-8 text-center">
+        <div className="rounded-[20px] border bg-card p-8 text-center">
           <div className="h-12 w-12 rounded-xl bg-[#2ea3f2]/15 grid place-items-center text-[#2ea3f2] mx-auto mb-4">
             <Link2 className="h-6 w-6" strokeWidth={1.5} />
           </div>
-          <h3 className="font-semibold text-foreground mb-2">{t("amoConnectedTitle")}</h3>
+          <h3 className="mb-2 text-[17px] font-extrabold tracking-[-0.01em] text-foreground">
+            {t("amoConnectedTitle")}
+          </h3>
           <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
             {t("amoConnectedDesc")}
           </p>
@@ -117,27 +120,26 @@ export default async function CrmPage({
             href={`https://${(amo as { subdomain: string }).subdomain}.${(amo as { domain: string }).domain}/leads/pipeline`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground transition-colors hover:bg-primary/85 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
           >
             <Link2 className="h-4 w-4" />
             {t("amoOpen")}
           </a>
         </div>
       ) : !connected ? (
-        // No CRM connection — prompt to connect.
-        <div className="rounded-2xl border bg-card shadow-xs p-8 text-center">
-          <div className="h-12 w-12 rounded-xl bg-[#2fc7f7]/15 grid place-items-center text-[#2fc7f7] mx-auto mb-4">
-            <Link2 className="h-6 w-6" strokeWidth={1.5} />
-          </div>
-          <h3 className="font-semibold text-foreground mb-2">{t("notConnectedTitle")}</h3>
-          <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
+        // CRM не подключена — полоса с объяснением и кнопкой, как на макете.
+        // Фальшивой воронки под ней нет: лидов без CRM у нас нет, их роль
+        // играет выгрузка CSV в шапке.
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[20px] border bg-card px-5 py-4 sm:px-6">
+          <Plug className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+          <p className="min-w-0 flex-1 basis-72 text-[15px] leading-normal text-foreground/80">
+            <strong className="font-bold text-foreground">{t("notConnectedTitle")}.</strong>{" "}
             {t("notConnectedDesc")}
           </p>
           <Link
             href="/app/integrations"
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full border-[1.5px] border-input bg-card px-5 text-[15px] font-semibold text-foreground transition-colors hover:border-foreground/40"
           >
-            <Link2 className="h-4 w-4" />
             {t("connect")}
           </Link>
         </div>
@@ -156,38 +158,35 @@ export default async function CrmPage({
               "sample data" told the one page with genuine records not to be
               trusted. */}
           {/* Kanban */}
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3 lg:grid-cols-5">
             {STAGES.map((stage) => {
               const leads = leadsByStage[stage] ?? []
               return (
-                <div key={stage} className="rounded-2xl border bg-card shadow-xs p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-semibold text-foreground/80">
+                <div key={stage} className="rounded-[20px] bg-secondary/70 p-3">
+                  <div className="flex items-baseline justify-between px-1 pt-1 pb-3">
+                    <span className="text-sm font-bold text-foreground">
                       {t(`stages.${stage}`)}
                     </span>
-                    <span className="text-[10px] text-muted-foreground bg-accent rounded-full px-2 py-0.5">
+                    <span className="font-mono text-[13px] text-muted-foreground tabular-nums">
                       {leads.length}
                     </span>
                   </div>
-                  <div className="space-y-2">
+                  <div className="flex flex-col gap-2">
                     {leads.map((l) => (
-                      <div
-                        key={l.id}
-                        className="rounded-lg border border-border bg-accent/50 p-3 hover:border-primary/30 transition-colors cursor-pointer"
-                      >
-                        <div className="text-sm font-medium text-foreground">
+                      <div key={l.id} className="rounded-2xl border bg-card p-3.5">
+                        <div className="text-[15px] font-bold text-foreground">
                           {l.name || l.title}
                         </div>
-                        <div className="flex items-center justify-between mt-1.5">
-                          <span className="text-[11px] text-muted-foreground">
+                        <div className="mt-1 flex items-center justify-between gap-2">
+                          <span className="truncate text-[13px] text-muted-foreground">
                             {l.source ?? l.title}
                           </span>
-                          {l.phone && <span className="text-[11px] text-link">{l.phone}</span>}
+                          {l.phone && <span className="text-xs text-link">{l.phone}</span>}
                         </div>
                       </div>
                     ))}
                     {leads.length === 0 && (
-                      <div className="text-center text-xs text-muted-foreground/50 py-4">—</div>
+                      <div className="py-4 text-center text-sm text-muted-foreground/60">—</div>
                     )}
                   </div>
                 </div>

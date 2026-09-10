@@ -37,23 +37,35 @@ import { useTranslations } from "next-intl"
 
 /* ── Node definitions (palette) ── */
 
+/**
+ * Узлы — белые карточки, тип узнаётся по цветной точке и подписи: цвет
+ * помогает найти узел глазами, но не единственный признак. Точки — токены
+ * темы, поэтому держатся и в тёмной теме.
+ */
 const NODE_DEFS = [
-  { type: "start", labelKey: "start", color: "gold", icon: "▶" },
-  { type: "ai", labelKey: "ai", color: "lapis", icon: "✦" },
-  { type: "message", labelKey: "message", color: "muted", icon: "✉" },
-  { type: "condition", labelKey: "condition", color: "gold", icon: "◇" },
-  { type: "action", labelKey: "action", color: "lapis", icon: "⚡" },
-  { type: "delay", labelKey: "delay", color: "muted", icon: "⏱" },
-  { type: "api", labelKey: "api", color: "lapis", icon: "{ }" },
-  { type: "webhook", labelKey: "webhook", color: "muted", icon: "⇄" },
-  { type: "handoff", labelKey: "handoff", color: "gold", icon: "☻" },
-  { type: "finish", labelKey: "finish", color: "gold", icon: "✓" },
+  { type: "start", labelKey: "start", dot: "var(--foreground)" },
+  { type: "ai", labelKey: "ai", dot: "var(--chart-2)" },
+  { type: "message", labelKey: "message", dot: "var(--online)" },
+  { type: "condition", labelKey: "condition", dot: "var(--brand)" },
+  { type: "action", labelKey: "action", dot: "var(--chart-2)" },
+  { type: "delay", labelKey: "delay", dot: "var(--muted-foreground)" },
+  { type: "api", labelKey: "api", dot: "var(--chart-2)" },
+  { type: "webhook", labelKey: "webhook", dot: "var(--muted-foreground)" },
+  { type: "handoff", labelKey: "handoff", dot: "var(--warning)" },
+  { type: "finish", labelKey: "finish", dot: "var(--muted-foreground)" },
 ] as const
 
-const colorMap: Record<string, { border: string; bg: string; text: string }> = {
-  gold: { border: "#f2c661", bg: "rgba(242,198,97,0.08)", text: "#f2c661" },
-  lapis: { border: "#2d7dd2", bg: "rgba(45,125,210,0.08)", text: "#4ba3ff" },
-  muted: { border: "rgba(245,239,224,0.12)", bg: "rgba(255,255,255,0.02)", text: "#8993ab" },
+/** Что показать под названием узла: главное поле его настроек. */
+function nodeSummary(d: NodeData): string {
+  const c = d.config ?? {}
+  return (
+    c.prompt ||
+    c.text ||
+    c.expression ||
+    c.url ||
+    c.department ||
+    (c.seconds ? `${c.seconds} s` : "")
+  )
 }
 
 /* ── Node data model ── */
@@ -94,28 +106,49 @@ const CONFIG_FIELDS: Record<
 /* ── Custom node renderer ── */
 
 function CustomNode({ data, selected }: NodeProps) {
+  const t = useTranslations("workflowB")
   const d = data as NodeData
   const def = NODE_DEFS.find((n) => n.type === d.nodeType)
-  const c = def ? colorMap[def.color] : colorMap.muted
+  const summary = nodeSummary(d)
+  const typeLabel = def ? t(`nodes.${def.labelKey}`) : d.nodeType
+  const handle = {
+    width: 10,
+    height: 10,
+    background: "var(--foreground)",
+    border: "2px solid var(--card)",
+  }
   return (
     <div
-      style={{
-        borderColor: selected ? "var(--primary)" : c.border,
-        background: c.bg,
-        color: c.text,
-        boxShadow: selected ? "0 0 0 2px var(--primary)" : "none",
-      }}
-      className="px-4 py-2.5 rounded-xl border-2 text-xs font-medium flex items-center gap-2 min-w-[120px] transition-all"
+      className={`flex w-[200px] flex-col gap-0.5 rounded-2xl border bg-card px-4 py-3 text-left shadow-[0_1px_3px_rgba(18,22,19,0.06)] transition-shadow ${
+        selected ? "ring-2 ring-foreground" : ""
+      }`}
     >
       {/* Точки соединения. Без них ReactFlow не даёт НАЧАТЬ перетаскивание
           связи и не рисует уже существующие рёбра: конструктор выглядел
           рабочим, но соединить два узла было физически невозможно, а
           сохранённый граф открывался рассыпанным. */}
-      {d.nodeType !== "start" && (
-        <Handle type="target" position={Position.Left} style={{ width: 10, height: 10 }} />
+      {d.nodeType !== "start" && <Handle type="target" position={Position.Left} style={handle} />}
+      {/* Узел, которому не дали своего названия, зовётся по типу: тогда одна
+          строка, а не «Старт / Старт». */}
+      {d.label === typeLabel ? (
+        <span className="flex items-center gap-2 text-[15px] leading-snug font-bold text-foreground">
+          <span className="size-2 rounded-[3px]" style={{ background: def?.dot }} aria-hidden />
+          {d.label}
+        </span>
+      ) : (
+        <>
+          <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
+            <span className="size-2 rounded-[3px]" style={{ background: def?.dot }} aria-hidden />
+            {typeLabel}
+          </span>
+          <span className="text-[15px] leading-snug font-bold text-foreground">{d.label}</span>
+        </>
       )}
-      <span className="text-sm">{def?.icon}</span>
-      {d.label}
+      {summary && (
+        <span className="line-clamp-2 text-[13px] leading-snug text-muted-foreground">
+          {summary}
+        </span>
+      )}
       {d.nodeType === "condition" ? (
         // Условие ветвится на два выхода. Подписи обязательны: иначе владелец
         // не знает, какая ветка сработает при «да».
@@ -124,17 +157,17 @@ function CustomNode({ data, selected }: NodeProps) {
             id="true"
             type="source"
             position={Position.Right}
-            style={{ top: "30%", width: 10, height: 10, background: "var(--primary)" }}
+            style={{ ...handle, top: "30%", background: "var(--online)" }}
           />
           <Handle
             id="false"
             type="source"
             position={Position.Right}
-            style={{ top: "70%", width: 10, height: 10 }}
+            style={{ ...handle, top: "70%" }}
           />
         </>
       ) : (
-        <Handle type="source" position={Position.Right} style={{ width: 10, height: 10 }} />
+        <Handle type="source" position={Position.Right} style={handle} />
       )}
     </div>
   )
@@ -331,22 +364,25 @@ function FlowEditorInner({
     // доставалась палитре: полотну оставалось ~88px — редактировать сценарий
     // с телефона было физически невозможно. Поэтому на узких экранах контейнер
     // авто-высоты, палитра — горизонтальная лента, а полотну задана своя высота.
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[200px_1fr] lg:h-[calc(100vh-280px)] lg:min-h-[600px]">
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[210px_1fr] lg:h-[calc(100vh-280px)] lg:min-h-[600px]">
       {/* Palette */}
-      <div className="rounded-2xl border bg-card shadow-xs p-3 lg:p-4 shrink-0 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto">
-        <p className="text-[10px] font-[var(--font-mono)] uppercase tracking-[0.2em] text-muted-foreground/70 mb-3">
+      <div className="shrink-0 overflow-x-auto rounded-[20px] border bg-card p-3 lg:overflow-x-visible lg:overflow-y-auto lg:p-4">
+        <p className="mb-3 text-xs font-bold tracking-[0.08em] text-muted-foreground uppercase">
           {t("palette")}
         </p>
-        <div className="grid grid-rows-2 grid-flow-col auto-cols-[minmax(5.5rem,1fr)] gap-2 lg:grid-rows-none lg:grid-flow-row lg:grid-cols-2 lg:auto-cols-auto">
+        <div className="flex gap-2 lg:flex-col">
           {NODE_DEFS.map((n) => (
             <button
               type="button"
               key={n.type}
               onClick={() => addNode(n.type, n.labelKey)}
-              style={{ borderColor: colorMap[n.color].border, color: colorMap[n.color].text }}
-              className="rounded-lg border px-2 py-2.5 text-[11px] flex flex-col items-center gap-1 hover:scale-105 transition-transform"
+              className="flex h-11 shrink-0 items-center gap-2.5 rounded-[14px] border bg-card px-3.5 text-left text-[15px] font-bold text-foreground transition-colors hover:border-foreground/40"
             >
-              <span className="text-sm">{n.icon}</span>
+              <span
+                className="size-2 shrink-0 rounded-[3px]"
+                style={{ background: n.dot }}
+                aria-hidden
+              />
               {t(`nodes.${n.labelKey}`)}
             </button>
           ))}
@@ -355,12 +391,12 @@ function FlowEditorInner({
 
       {/* Canvas */}
       <div
-        className="rounded-2xl border bg-card shadow-xs overflow-hidden relative h-[62svh] min-h-[420px] lg:h-auto lg:min-h-0"
+        className="relative h-[62svh] min-h-[420px] overflow-hidden rounded-[20px] border bg-background/60 lg:h-auto lg:min-h-0"
         onKeyDown={onKeyDown}
       >
         <div className="absolute top-3 right-3 z-10 flex flex-wrap items-center justify-end gap-2 max-w-[calc(100%-1.5rem)]">
           {toggleError && (
-            <span className="text-[11px] text-destructive bg-background/80 px-2.5 py-1 rounded-full">
+            <span className="rounded-full bg-card px-3 py-1.5 text-xs font-bold text-destructive">
               {toggleErrorCode === "cannotReply"
                 ? t("runtimeCannotReply")
                 : toggleErrorCode === "cycle"
@@ -372,33 +408,33 @@ function FlowEditorInner({
             type="button"
             onClick={toggleEnabled}
             title={t("runtimeHint")}
-            className={`flex items-center gap-1.5 text-xs px-3 py-1 rounded-full font-medium border transition-all duration-300 ${
+            className={`flex h-10 items-center gap-1.5 rounded-full border px-4 text-[13px] font-bold transition-colors ${
               enabled
-                ? "bg-success/10 text-success border-success/30"
-                : "bg-background/80 text-muted-foreground border-border"
+                ? "border-transparent bg-online-soft text-link"
+                : "bg-card text-muted-foreground hover:text-foreground"
             }`}
           >
             <span
-              className={`h-2 w-2 rounded-full ${enabled ? "bg-success" : "bg-muted-foreground/40"}`}
+              className={`size-2 rounded-full ${enabled ? "bg-online" : "bg-muted-foreground/40"}`}
             />
             {enabled ? t("runtimeOn") : t("runtimeOff")}
           </button>
           {saveState === "saving" && (
-            <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground bg-background/80 px-2.5 py-1 rounded-full">
+            <span className="flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-xs text-muted-foreground">
               <Loader2 className="h-3 w-3 animate-spin" /> {t("saving")}
             </span>
           )}
           {saveState === "saved" && (
-            <span className="flex items-center gap-1.5 text-[11px] text-success bg-background/80 px-2.5 py-1 rounded-full">
+            <span className="flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-xs font-bold text-link">
               <Check className="h-3 w-3" /> {t("saved")}
             </span>
           )}
           <button
             type="button"
             onClick={manualSave}
-            className="flex items-center gap-1.5 text-xs bg-primary text-primary-foreground px-3 py-1 rounded-full font-medium hover:bg-primary/90 transition-all duration-300"
+            className="flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-[13px] font-bold text-primary-foreground transition-colors hover:bg-primary/85"
           >
-            <Save className="h-3 w-3" /> {t("save")}
+            <Save className="size-3.5" /> {t("save")}
           </button>
         </div>
         <ReactFlow
@@ -412,15 +448,15 @@ function FlowEditorInner({
           fitView
           proOptions={{ hideAttribution: true }}
         >
-          <Background gap={20} size={1} color="rgba(245,239,224,0.06)" />
-          <Controls className="!bg-card !border-border" />
+          <Background gap={18} size={1.5} color="var(--input)" />
+          <Controls className="!rounded-xl !border !bg-card !shadow-none" />
           <MiniMap
             nodeColor={(n) => {
               const def = NODE_DEFS.find((d) => d.type === (n.data as NodeData)?.nodeType)
-              return def ? colorMap[def.color].border : "#8993ab"
+              return def?.dot ?? "var(--muted-foreground)"
             }}
-            maskColor="rgba(0,0,0,0.4)"
-            className="!bg-card !border-border !rounded-lg"
+            maskColor="color-mix(in oklab, var(--foreground) 4%, transparent)"
+            className="!rounded-xl !border !bg-card"
           />
         </ReactFlow>
       </div>
@@ -449,7 +485,7 @@ function FlowEditorInner({
               <div className="px-4 py-4 space-y-4">
                 {/* Label — shown for ALL node types */}
                 <div className="space-y-1.5">
-                  <span className="block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  <span className="block text-[13px] font-semibold text-foreground/80">
                     {t("label")}
                   </span>
                   <Input
@@ -464,7 +500,7 @@ function FlowEditorInner({
                   const val = nodeData.config?.[field.key] ?? ""
                   return (
                     <div key={field.key} className="space-y-1.5">
-                      <span className="block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                      <span className="block text-[13px] font-semibold text-foreground/80">
                         {t(`fields.${field.key}` as never)}
                       </span>
                       {field.type === "textarea" && (

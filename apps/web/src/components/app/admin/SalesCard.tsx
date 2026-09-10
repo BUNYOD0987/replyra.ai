@@ -131,12 +131,12 @@ export default function SalesCard() {
   const fresh = requests.filter((r) => r.status === "new").length
 
   return (
-    <div className="rounded-2xl border bg-card shadow-xs">
+    <div className="rounded-[20px] border bg-card">
       <div className="border-b px-6 py-4">
-        <h2 className="text-sm font-semibold text-foreground">
+        <h2 className="text-lg font-extrabold tracking-[-0.02em] text-foreground">
           {t("salesTitle")}
           {fresh > 0 && (
-            <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
+            <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
               {fresh}
             </span>
           )}
@@ -181,7 +181,7 @@ export default function SalesCard() {
             type="button"
             onClick={() => void connectTelegram()}
             disabled={busyId === "link"}
-            className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+            className="shrink-0 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground transition-colors hover:bg-primary/85 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
           >
             {t("salesTgConnect")}
           </button>
@@ -200,7 +200,7 @@ export default function SalesCard() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className={cn(
-                      "rounded px-1.5 py-0.5 text-[10px] font-semibold",
+                      "rounded px-1.5 py-0.5 text-[11px] font-semibold",
                       r.status === "new" && "bg-brand/20 text-foreground",
                       r.status === "done" &&
                         "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
@@ -235,7 +235,7 @@ export default function SalesCard() {
                       type="button"
                       onClick={() => void act(r.id, "activate")}
                       disabled={busyId !== null}
-                      className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground transition-colors hover:bg-primary/85 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
                     >
                       {busyId === r.id ? "…" : t("salesActivate")}
                     </button>

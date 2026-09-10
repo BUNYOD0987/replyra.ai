@@ -142,7 +142,7 @@ export default function LeadsExportButton() {
         type="button"
         onClick={download}
         disabled={loading}
-        className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-all duration-300 hover:border-primary/30 hover:bg-accent disabled:opacity-50"
+        className="inline-flex h-11 items-center gap-2 rounded-full bg-secondary px-5 text-[15px] font-semibold text-foreground transition-colors hover:bg-foreground/[0.09] disabled:opacity-50"
       >
         {loading ? (
           <Loader2 className="h-4 w-4 animate-spin" />
@@ -151,11 +151,9 @@ export default function LeadsExportButton() {
         )}
         {t("button")}
       </button>
-      {error && <p className="text-[11px] text-destructive">{t("error")}</p>}
-      {empty && <p className="text-[11px] text-muted-foreground">{t("empty")}</p>}
-      {capped > 0 && (
-        <p className="text-[11px] text-muted-foreground">{t("capped", { n: capped })}</p>
-      )}
+      {error && <p className="text-xs text-destructive">{t("error")}</p>}
+      {empty && <p className="text-xs text-muted-foreground">{t("empty")}</p>}
+      {capped > 0 && <p className="text-xs text-muted-foreground">{t("capped", { n: capped })}</p>}
     </div>
   )
 }

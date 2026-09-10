@@ -82,26 +82,28 @@ export default function AmoCrmConnect() {
   }
 
   const inputCls =
-    "h-10 flex-1 rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 transition-all duration-300 outline-none hover:border-primary/20 focus:border-primary/40 focus:ring-[3px] focus:ring-primary/20 focus:bg-accent"
+    "flex-1 h-12 rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50"
 
   return (
-    <div className="rounded-2xl border bg-card shadow-xs p-6 mb-6">
-      <div className="flex items-center gap-3 mb-4">
+    <div className="flex flex-col rounded-[20px] border bg-card p-5 sm:p-6">
+      <div className="mb-4 flex items-center gap-3.5">
         <div className="h-10 w-10 rounded-xl bg-[#2ea3f2]/15 grid place-items-center text-[#2ea3f2]">
           <KeyRound className="h-5 w-5" strokeWidth={1.5} />
         </div>
         <div>
-          <h3 className="font-semibold text-foreground">{t("title")}</h3>
-          <p className="text-xs text-muted-foreground">{t("desc")}</p>
+          <h3 className="text-[17px] font-extrabold tracking-[-0.01em] text-foreground">
+            {t("title")}
+          </h3>
+          <p className="text-sm leading-snug text-muted-foreground">{t("desc")}</p>
         </div>
       </div>
 
       {connection ? (
-        <div className="flex items-center justify-between rounded-lg border border-border bg-accent/50 px-3 py-2">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border px-4 py-3">
           <div className="text-sm text-foreground">
             {connection.subdomain}.{connection.domain}{" "}
             <span
-              className={`text-[11px] ${connection.status === "active" ? "text-success" : "text-destructive"}`}
+              className={`text-xs ${connection.status === "active" ? "text-success" : "text-destructive"}`}
             >
               · {connection.status}
             </span>
@@ -109,7 +111,7 @@ export default function AmoCrmConnect() {
           <button
             type="button"
             onClick={remove}
-            className="text-muted-foreground transition-colors duration-300 hover:text-destructive"
+            className="text-muted-foreground transition-colors hover:text-destructive"
             aria-label={t("remove")}
           >
             <Trash2 className="h-4 w-4" />
@@ -117,7 +119,10 @@ export default function AmoCrmConnect() {
         </div>
       ) : (
         <>
-          <form onSubmit={connect} className="flex flex-col gap-2 sm:flex-row">
+          <form
+            onSubmit={connect}
+            className="flex flex-wrap gap-2.5 [&>input]:min-w-[11rem] [&>input]:flex-1"
+          >
             <input
               value={account}
               onChange={(e) => setAccount(e.target.value)}
@@ -135,17 +140,17 @@ export default function AmoCrmConnect() {
             <button
               type="submit"
               disabled={loading || !account.trim() || !token.trim()}
-              className="h-10 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all duration-300 hover:bg-primary/90 active:scale-[0.97] disabled:opacity-40 flex items-center gap-2"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground transition-colors hover:bg-primary/85 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {t("submit")}
             </button>
           </form>
-          <p className="mt-2 text-[11px] text-muted-foreground">{t("hint")}</p>
+          <p className="mt-2 text-xs text-muted-foreground">{t("hint")}</p>
         </>
       )}
 
-      {error && <p className="mt-3 text-[11px] text-destructive">{error}</p>}
+      {error && <p className="mt-3 text-xs text-destructive">{error}</p>}
     </div>
   )
 }

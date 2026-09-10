@@ -102,7 +102,7 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
             // «O'zbek (lotin)» и, не заметив, создавал агента с чужим
             // запасным языком. При редактировании остаётся выбор агента.
             defaultValue={agent?.language ?? (["uz", "ru", "en"].includes(locale) ? locale : "uz")}
-            className="w-full rounded-xl bg-accent/50 border border-border px-4 py-3 text-sm text-foreground focus:outline-none focus:border-primary/60"
+            className="w-full h-12 rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50"
           >
             <option value="uz">O'zbek (lotin)</option>
             <option value="ru">Русский</option>
@@ -115,9 +115,7 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
               достаётся только сообщениям, где язык не определить — например
               одному эмодзи. Проверено: агент с языком «uz» отвечает по-русски
               на русский вопрос и по-английски на английский. */}
-          <p className="text-[11px] leading-snug text-muted-foreground">
-            {t("fields.languageHint")}
-          </p>
+          <p className="text-xs leading-snug text-muted-foreground">{t("fields.languageHint")}</p>
         </div>
         <div className="space-y-1.5">
           <label
@@ -130,7 +128,7 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
             id="agent-tone"
             name="tone"
             defaultValue={agent?.tone ?? "friendly"}
-            className="w-full rounded-xl bg-accent/50 border border-border px-4 py-3 text-sm text-foreground focus:outline-none focus:border-primary/60"
+            className="w-full h-12 rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50"
           >
             <option value="friendly">{t("fields.toneFriendly")}</option>
             <option value="formal">{t("fields.toneFormal")}</option>
@@ -153,7 +151,7 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
               key={key}
               type="button"
               onClick={() => setPrompt(t(`templates.${key}.text`))}
-              className="rounded-full border border-border bg-accent/40 px-3 py-1.5 text-xs text-foreground transition-colors duration-300 hover:border-primary/40 hover:bg-accent"
+              className="rounded-full border border-border bg-accent/40 px-3 py-1.5 text-xs text-foreground transition-colors hover:border-foreground/30 hover:bg-accent"
             >
               {t(`templates.${key}.label`)}
             </button>
@@ -166,14 +164,14 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder={t("fields.promptPlaceholder")}
-          className="w-full rounded-xl bg-accent/50 border border-border px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/60 resize-none"
+          className="w-full resize-none rounded-[14px] border border-input bg-card px-4 py-3 text-[15px] leading-relaxed text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50"
         />
         {/* Заготовка содержит «НАЗВАНИЕ» — место, куда владелец вписывает своё.
             Незаполненным оно уезжает к КЛИЕНТАМ: агент так и представляется
             магазином «НАЗВАНИЕ». Предупреждаем прямо под полем, пока это ещё
             можно поправить. */}
         {/\bНАЗВАНИЕ\b|«NOMI»|«NAME»/.test(prompt) && (
-          <p className="text-[11px] text-warning">{t("fields.promptPlaceholderLeft")}</p>
+          <p className="text-xs text-warning">{t("fields.promptPlaceholderLeft")}</p>
         )}
       </div>
 
@@ -199,7 +197,7 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
           }}
           className="w-full accent-primary"
         />
-        <div className="flex justify-between text-[11px] text-muted-foreground">
+        <div className="flex justify-between text-xs text-muted-foreground">
           <span>{t("fields.tempPrecise")}</span>
           <span>{t("fields.tempCreative")}</span>
         </div>

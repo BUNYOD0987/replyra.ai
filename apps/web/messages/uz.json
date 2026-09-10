@@ -183,7 +183,7 @@
     "menuDescription": "Kabinetning yon menyusi",
     "calls": "Qo'ng'iroqlar",
     "supportConsole": "Admin-konsol",
-    "admin": "Developer-konsol",
+    "admin": "Konsol",
     "conversations": "Suhbatlar",
     "waitingBadge": "{count} ta suhbat javob kutmoqda"
   },
@@ -529,51 +529,24 @@
   },
   "integrationsB": {
     "title": "Integratsiyalar",
-    "subtitle": "Kanallarni ulang — bir bot, barcha platformalar",
+    "subtitle": "Kanallarni ulang — bitta agent hamma joyda javob beradi",
     "channels": {
-      "telegram": {
-        "name": "Telegram",
-        "desc": "@BotFather bot tokeni orqali. Hozircha faqat matn."
+      "instagram": {
+        "name": "Instagram Direct"
       },
       "whatsapp": {
-        "name": "WhatsApp Business",
-        "desc": "WhatsApp Business’da o‘sha agent javob beradi. Meta tasdig‘ini kutmoqdamiz."
-      },
-      "instagram": {
-        "name": "Instagram Direct",
-        "desc": "Direktdagi xabarlarga o‘sha agent javob beradi. Meta tasdig‘ini kutmoqdamiz."
-      },
-      "bitrix24": {
-        "name": "Bitrix24 CRM",
-        "desc": "Barcha kanallardan avtomatik lid yaratish."
-      },
-      "widget": {
-        "name": "Sayt vidjeti",
-        "desc": "Saytingizdagi chat, hujjatlar asosida javob beradi."
-      },
-      "api": {
-        "name": "REST API",
-        "desc": "O'z integratsiyangiz uchun kalitlar va webhook'lar. Hali yo'q."
-      },
-      "telegramAccount": {
-        "name": "Shaxsiy Telegram akkaunt",
-        "desc": "MTProto orqali sizning raqamingizdan javoblar. O'zingiz javob bersangiz — pauza."
-      },
-      "amocrm": {
-        "name": "amoCRM",
-        "desc": "Barcha kanallardan bitimlarni avtomatik yaratish."
+        "name": "WhatsApp Business"
       }
     },
-    "statusTitle": "Kanallar holati",
-    "statusSubtitle": "Bugun nima ishlaydi va nima hali yo'q — bo'yamasdan.",
-    "status": {
-      "live": "Ishlayapti",
-      "review": "Meta ruxsatini kutmoqda",
-      "wip": "Ishlanmoqda"
-    },
     "comingSoon": {
-      "badge": "Tez orada",
-      "note": "Meta tasdiqlashi bilan ulanish ochiladi. Telegramdagi bilan aynan shu agent javob beradi."
+      "badge": "Meta kutilmoqda",
+      "note": "Meta tasdiqlashi bilan ulanish ochiladi. Telegramdagi bilan aynan shu agent javob beradi.",
+      "button": "Tez orada"
+    },
+    "other": {
+      "title": "Boshqa kanal",
+      "desc": "Ro‘yxatda yo‘q kanal kerakmi? Bizga yozing — qachon va qanday bo‘lishini aytamiz.",
+      "cta": "Telegramda yozish"
     }
   },
   "analyticsB": {
@@ -593,7 +566,7 @@
   },
   "billingB": {
     "title": "To'lovlar",
-    "subtitle": "Tarifingiz va foydalanish",
+    "subtitle": "Tarif, xabarlar limiti va arizalar",
     "currentPlan": "Joriy tarif",
     "usage": "Foydalanish",
     "messages": "Xabarlar",
@@ -621,12 +594,20 @@
     "perMonthEq": "≈ {price} so‘m/oy",
     "payUnavailable": "Karta orqali to'lov hali ulanmagan. Telegram orqali yozing — tarifni qo'lda faollashtiramiz.",
     "payManual": "Qoʻlda faollashtirish",
-    "requestSent": "Ariza yuborildi ✓",
+    "requestSent": "Ariza yuborildi",
     "requestSentHint": "Uni oldik va qanday toʻlashni yozamiz. Botni oching — u yerda tasdiq va keyingi yozishmalar.",
-    "requestOpenTelegram": "Telegramda ochish →",
+    "requestOpenTelegram": "Telegramda ochish",
     "requestFailed": "Arizani yuborib boʻlmadi. Yana urinib koʻring.",
     "payFailed": "To'lovni boshlab bo'lmadi. Qayta urinib ko'ring yoki bizga yozing.",
-    "paidUntil": "{date} gacha toʻlangan"
+    "paidUntil": "{date} gacha toʻlangan",
+    "yourPlan": "Sizning tarifingiz — {plan}",
+    "freeForever": "doimiy bepul",
+    "usageLine": "Bu oy {total} tadan {used} ta xabar",
+    "usageUnlimited": "Bu oy {used} ta xabar · limitsiz",
+    "limitNote": "Limit tugagach, agent mijozga «operator siz bilan bog‘lanadi» deb javob beradi va suhbatni sizga topshiradi.",
+    "plansTitle": "Tariflar",
+    "periodLabel": "To‘lov davri",
+    "yourPlanShort": "Sizning tarifingiz"
   },
   "settingsB": {
     "title": "Sozlamalar",
@@ -670,7 +651,8 @@
       "confirmButton": "Butunlay oʻchirish",
       "cancel": "Bekor qilish",
       "failed": "Oʻchirib boʻlmadi — qayta urinib koʻring yoki bizga yozing"
-    }
+    },
+    "teamSoonBadge": "tayyorlanmoqda"
   },
   "footer": {
     "themeLabel": "Mavzu",
@@ -887,7 +869,7 @@
   },
   "connect": {
     "telegram": {
-      "title": "Telegram bot",
+      "title": "Telegram-bot",
       "desc": "Bot tokenini @BotFather'dan oling va agentga ulang.",
       "howTitle": "Tokenni qayerdan olaman?",
       "howStep1": "Telegramda @BotFather ni oching va /newbot buyrugʻini yuboring.",
@@ -1017,8 +999,8 @@
     }
   },
   "adminB": {
-    "title": "Developer-konsol",
-    "subtitle": "Butun platforma bir qarashda — mijozlar, tariflar, tizim salomatligi",
+    "title": "Dasturchi konsoli",
+    "subtitle": "Sotuvlar, mijozlar va platforma holati",
     "users": "Foydalanuvchilar",
     "workspaces": "Mijozlar",
     "conversations": "Suhbatlar",

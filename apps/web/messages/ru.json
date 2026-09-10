@@ -183,7 +183,7 @@
     "menuDescription": "Боковое меню кабинета",
     "calls": "Звонки",
     "supportConsole": "Админ-консоль",
-    "admin": "Developer-консоль",
+    "admin": "Консоль",
     "conversations": "Диалоги",
     "waitingBadge": "{count, plural, one {# диалог ждёт} few {# диалога ждут} many {# диалогов ждут} other {# диалога ждут}} ответа"
   },
@@ -529,51 +529,24 @@
   },
   "integrationsB": {
     "title": "Интеграции",
-    "subtitle": "Подключите каналы — один бот, все платформы",
+    "subtitle": "Подключите каналы — один агент отвечает везде",
     "channels": {
-      "telegram": {
-        "name": "Telegram",
-        "desc": "Через токен бота от @BotFather. Пока только текст."
+      "instagram": {
+        "name": "Instagram Direct"
       },
       "whatsapp": {
-        "name": "WhatsApp Business",
-        "desc": "Ответы в WhatsApp Business тем же агентом. Ждём одобрения Meta."
-      },
-      "instagram": {
-        "name": "Instagram Direct",
-        "desc": "Ответы в директе тем же агентом. Ждём одобрения Meta."
-      },
-      "bitrix24": {
-        "name": "Bitrix24 CRM",
-        "desc": "Авто-создание лидов из всех каналов."
-      },
-      "widget": {
-        "name": "Виджет сайта",
-        "desc": "Чат на вашем сайте, отвечает по документам."
-      },
-      "api": {
-        "name": "REST API",
-        "desc": "Ключи и вебхуки для своей интеграции. Ещё не реализован."
-      },
-      "telegramAccount": {
-        "name": "Личный аккаунт Telegram",
-        "desc": "Ответы с вашего номера через MTProto. Пауза, когда вы отвечаете сами."
-      },
-      "amocrm": {
-        "name": "amoCRM",
-        "desc": "Авто-создание сделок из всех каналов."
+        "name": "WhatsApp Business"
       }
     },
-    "statusTitle": "Статус каналов",
-    "statusSubtitle": "Что работает сегодня, а что ещё нет — без прикрас.",
-    "status": {
-      "live": "Работает",
-      "review": "Ждём доступ от Meta",
-      "wip": "В разработке"
-    },
     "comingSoon": {
-      "badge": "Скоро",
-      "note": "Подключение откроется сразу после одобрения Meta. Отвечать будет тот же агент, что и в Telegram."
+      "badge": "Ждём Meta",
+      "note": "Подключение откроется сразу после одобрения Meta. Отвечать будет тот же агент, что и в Telegram.",
+      "button": "Скоро"
+    },
+    "other": {
+      "title": "Другой канал",
+      "desc": "Нужен канал, которого нет в списке? Напишите нам — расскажем, когда и как.",
+      "cta": "Написать в Telegram"
     }
   },
   "analyticsB": {
@@ -593,7 +566,7 @@
   },
   "billingB": {
     "title": "Оплаты",
-    "subtitle": "Ваш тариф и использование",
+    "subtitle": "Тариф, лимит сообщений и заявки",
     "currentPlan": "Текущий тариф",
     "usage": "Использование",
     "messages": "Сообщения",
@@ -621,12 +594,20 @@
     "perMonthEq": "≈ {price} сум/мес",
     "payUnavailable": "Оплата картой пока не подключена. Напишите нам в Telegram — активируем тариф вручную.",
     "payManual": "Активировать вручную",
-    "requestSent": "Заявка отправлена ✓",
+    "requestSent": "Заявка отправлена",
     "requestSentHint": "Мы получили её и напишем, как оплатить. Откройте бота — там подтверждение и дальнейшая переписка.",
-    "requestOpenTelegram": "Открыть в Telegram →",
+    "requestOpenTelegram": "Открыть в Telegram",
     "requestFailed": "Не удалось отправить заявку. Попробуйте ещё раз.",
     "payFailed": "Не удалось начать оплату. Попробуйте ещё раз или напишите нам.",
-    "paidUntil": "Оплачено до {date}"
+    "paidUntil": "Оплачено до {date}",
+    "yourPlan": "Ваш тариф — {plan}",
+    "freeForever": "бесплатно навсегда",
+    "usageLine": "{used} из {total} сообщений в этом месяце",
+    "usageUnlimited": "{used} сообщений в этом месяце · без лимита",
+    "limitNote": "Когда лимит закончится, агент ответит клиенту «оператор свяжется с вами» и передаст диалог вам.",
+    "plansTitle": "Тарифы",
+    "periodLabel": "Период оплаты",
+    "yourPlanShort": "Ваш тариф"
   },
   "settingsB": {
     "title": "Настройки",
@@ -670,7 +651,8 @@
       "confirmButton": "Удалить навсегда",
       "cancel": "Отмена",
       "failed": "Не удалось удалить — попробуйте ещё раз или напишите нам"
-    }
+    },
+    "teamSoonBadge": "готовится"
   },
   "footer": {
     "themeLabel": "Тема",
@@ -887,7 +869,7 @@
   },
   "connect": {
     "telegram": {
-      "title": "Telegram bot",
+      "title": "Telegram-бот",
       "desc": "Возьмите токен у @BotFather и подключите к агенту.",
       "howTitle": "Где взять токен?",
       "howStep1": "Откройте @BotFather в Telegram и отправьте команду /newbot.",
@@ -1017,8 +999,8 @@
     }
   },
   "adminB": {
-    "title": "Developer-консоль",
-    "subtitle": "Вся платформа как на ладони — клиенты, тарифы, здоровье системы",
+    "title": "Консоль разработчика",
+    "subtitle": "Продажи, клиенты и здоровье платформы",
     "users": "Пользователи",
     "workspaces": "Клиенты",
     "conversations": "Диалоги",
