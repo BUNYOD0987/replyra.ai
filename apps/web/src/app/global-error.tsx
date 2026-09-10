@@ -22,14 +22,14 @@ export default function GlobalError({
           display: "grid",
           placeItems: "center",
           fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-          background: "#0f0f0f",
-          color: "#eee",
+          background: "#f5f6f3",
+          color: "#121613",
           padding: "24px",
           textAlign: "center",
         }}
       >
         <div>
-          <h1 style={{ fontSize: 20, margin: "0 0 8px" }}>Что-то пошло не так</h1>
+          <h1 style={{ fontSize: 24, fontWeight: 800, margin: "0 0 8px" }}>Что-то пошло не так</h1>
           <p style={{ fontSize: 14, opacity: 0.7, margin: "0 0 4px" }}>Nimadir noto'g'ri ketdi</p>
           <p style={{ fontSize: 14, opacity: 0.7, margin: "0 0 20px" }}>Something went wrong</p>
           <button
@@ -37,12 +37,13 @@ export default function GlobalError({
             onClick={reset}
             style={{
               border: 0,
-              borderRadius: 10,
-              padding: "10px 20px",
-              background: "#d8a13a",
-              color: "#101010",
-              fontSize: 14,
-              fontWeight: 600,
+              borderRadius: 999,
+              height: 48,
+              padding: "0 24px",
+              background: "#121613",
+              color: "#f5f6f3",
+              fontSize: 15,
+              fontWeight: 700,
               cursor: "pointer",
             }}
           >

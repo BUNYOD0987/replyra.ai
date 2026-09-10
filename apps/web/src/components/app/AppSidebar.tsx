@@ -1,6 +1,7 @@
 "use client"
 
 import SidebarQuota from "@/components/app/SidebarQuota"
+import { useWaitingCount } from "@/components/app/WaitingCount"
 import Logo from "@/components/layout/Logo"
 import Wordmark from "@/components/layout/Wordmark"
 import {
@@ -16,7 +17,6 @@ import {
   SidebarSeparator,
 } from "@/components/ui/sidebar"
 import { Link, usePathname, useRouter } from "@/i18n/routing"
-import { api } from "@/lib/api"
 import { signOut } from "@/lib/auth-client"
 import type { Subscription } from "@/lib/cabinet-data"
 import type { PlatformRole } from "@/lib/platform-role"
@@ -36,7 +36,7 @@ import {
   Workflow,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 
 type NavItem = { href: string; icon: typeof LayoutDashboard; labelKey: string }
 
@@ -66,51 +66,15 @@ const NAV: NavItem[] = [
   { href: "/app/settings", icon: Settings, labelKey: "settings" },
 ]
 
-/** Не чаще раза в 30 с: список диалогов — три запроса к базе. */
-const WAITING_TTL_MS = 30_000
-
-/**
- * Сколько диалогов ждут человека: передан владельцу, последнее слово за
- * клиентом (одного handoff мало — он остаётся и после ответа оператора).
- * Перепроверяем при переходах между страницами — ответив в «Диалогах»,
- * владелец видит, как бейдж гаснет.
- */
-function useWaitingCount(pathname: string, initial: number | null): number {
-  // Первое значение приходит с сервера вместе со страницей — без запроса из
-  // браузера бейдж виден сразу, а не через полсекунды после загрузки.
-  const [count, setCount] = useState(initial ?? 0)
-  const last = useRef(initial == null ? 0 : Date.now())
-  // biome-ignore lint/correctness/useExhaustiveDependencies: pathname — повод перепроверить
-  useEffect(() => {
-    if (Date.now() - last.current < WAITING_TTL_MS) return
-    last.current = Date.now()
-    let alive = true
-    api.conversations
-      .get({ query: { limit: "50" } })
-      .then(({ data }) => {
-        if (!alive || !Array.isArray(data)) return
-        setCount(data.filter((c) => c.status === "handoff" && c.lastRole === "user").length)
-      })
-      .catch(() => {})
-    return () => {
-      alive = false
-    }
-  }, [pathname])
-  return count
-}
-
 export default function AppSidebar({
   userName,
   userEmail,
   role = null,
-  initialWaiting = null,
   initialSubscription = null,
 }: {
   userName: string
   userEmail: string
   role?: PlatformRole
-  /** Сколько диалогов ждут человека — посчитано на сервере при загрузке. */
-  initialWaiting?: number | null
   initialSubscription?: Subscription | null
 }) {
   const t = useTranslations("sidebar")
@@ -120,7 +84,7 @@ export default function AppSidebar({
   const router = useRouter()
   const [loggingOut, setLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState("")
-  const waiting = useWaitingCount(pathname, initialWaiting)
+  const waiting = useWaitingCount()
 
   async function logout() {
     setLoggingOut(true)

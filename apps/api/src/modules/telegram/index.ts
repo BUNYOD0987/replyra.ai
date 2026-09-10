@@ -9,7 +9,9 @@ import { checkChannelLimit } from "../../services/plan-limits"
 import {
   TelegramError,
   connectBot,
+  createNotifyLink,
   deleteBot,
+  disableNotify,
   findExistingBotByToken,
   getBotRecord,
   listBots,
@@ -100,6 +102,29 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
         agentId: t.Optional(t.Union([t.String(), t.Null()])),
       }),
     },
+  )
+  /* Уведомления владельцу в его же боте: новые клиенты и те, кто ждёт человека. */
+  .post(
+    "/bots/:id/notify-link",
+    async ({ user, params, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      const url = await createNotifyLink(ws.id, params.id)
+      if (!url) {
+        set.status = 404
+        return { error: "bot_not_found" }
+      }
+      return { url }
+    },
+    { auth: true, params: t.Object({ id: t.String() }) },
+  )
+  .delete(
+    "/bots/:id/notify",
+    async ({ user, params, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      await disableNotify(ws.id, params.id)
+      set.status = 204
+    },
+    { auth: true, params: t.Object({ id: t.String() }) },
   )
   .delete(
     "/bots/:id",

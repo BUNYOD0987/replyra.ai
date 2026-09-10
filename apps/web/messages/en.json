@@ -185,7 +185,9 @@
     "supportConsole": "Admin console",
     "admin": "Console",
     "conversations": "Conversations",
-    "waitingBadge": "{count, plural, one {# conversation} other {# conversations}} waiting for a reply"
+    "waitingBadge": "{count, plural, one {# conversation} other {# conversations}} waiting for a reply",
+    "more": "More",
+    "mobileNav": "Dashboard navigation"
   },
   "topbar": {
     "search": "Search…",
@@ -879,7 +881,15 @@
       "statusInvalidToken": "token revoked — the bot is silent",
       "statusNoAgent": "agent deleted — nobody left to answer",
       "statusUnknown": "not working",
-      "statusFixHint": "Customers are writing and getting nothing back. Reconnect the bot with a fresh token from @BotFather."
+      "statusFixHint": "Customers are writing and getting nothing back. Reconnect the bot with a fresh token from @BotFather.",
+      "notifyPitch": "Telegram notifications: new customers and people waiting for a human — with a link straight to the conversation.",
+      "notifyEnable": "Get notifications",
+      "notifyPending": "Open the bot and press “Start” — notifications turn on by themselves.",
+      "notifyOpen": "Open @{bot}",
+      "notifyOn": "Notifications are on",
+      "notifyOnHint": "They arrive in your Telegram from @{bot}.",
+      "notifyOff": "Turn off",
+      "notifyErr": "Couldn’t create the link. Please try again."
     },
     "instagram": {
       "title": "Instagram Direct",
@@ -1173,7 +1183,10 @@
     "title": "Something went wrong",
     "desc": "The page didn't load. Refreshing usually helps — if it doesn't, tell us and we'll look into it.",
     "retry": "Retry",
-    "code": "Error code"
+    "code": "Error code",
+    "notFoundTitle": "This page doesn't exist",
+    "notFoundDesc": "The agent or page may have been deleted, or the address has a typo. Every section is in the menu.",
+    "notFoundHome": "Go to dashboard"
   },
   "onboarding": {
     "title": "Launch your agent in three steps",

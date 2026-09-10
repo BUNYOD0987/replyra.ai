@@ -1,5 +1,6 @@
 "use client"
 
+import { Button } from "@/components/ui/button"
 import { AlertTriangle, RefreshCw } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect } from "react"
@@ -29,18 +30,16 @@ export default function LocaleError({
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center">
-      <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl border border-border bg-accent/50 text-warning">
-        <AlertTriangle className="h-6 w-6" strokeWidth={1.5} />
+      <div className="mb-5 grid size-14 place-items-center rounded-full border bg-card text-warning">
+        <AlertTriangle className="size-6" strokeWidth={1.8} aria-hidden />
       </div>
-      <h1 className="text-lg font-semibold text-foreground">{t("title")}</h1>
-      <p className="mt-2 max-w-sm text-sm text-muted-foreground">{t("desc")}</p>
-      <button
-        type="button"
-        onClick={reset}
-        className="mt-6 inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-      >
-        <RefreshCw className="h-4 w-4" /> {t("retry")}
-      </button>
+      <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.025em] text-balance text-foreground">
+        {t("title")}
+      </h1>
+      <p className="mt-2.5 max-w-sm text-[15px] leading-normal text-foreground/75">{t("desc")}</p>
+      <Button type="button" onClick={reset} className="mt-7">
+        <RefreshCw aria-hidden /> {t("retry")}
+      </Button>
       {error.digest && (
         <p className="mt-4 font-mono text-[11px] text-muted-foreground/70">
           {t("code")}: {error.digest}

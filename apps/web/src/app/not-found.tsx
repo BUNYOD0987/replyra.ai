@@ -9,9 +9,16 @@
  *
  * Локаль берём из адреса, потому что этот файл рендерится ВНЕ [locale] —
  * провайдера переводов здесь нет, и подписи заданы явно на трёх языках.
- * Тот же приём, что в global-error.tsx.
+ * Тот же приём, что в global-error.tsx. Стили — свои, в духе «Мессенджера»:
+ * globals.css сюда не гарантирован, поэтому цвета заданы здесь же, а тёмная
+ * тема берётся из системы. Внутри кабинета 404 рисует своя страница с меню —
+ * (app)/app/not-found.tsx.
  */
+import type { Metadata } from "next"
 import { headers } from "next/headers"
+
+// Без заголовка вкладка показывала пустое имя — непонятно, что за сайт открыт.
+export const metadata: Metadata = { title: "404 · Replyra.AI" }
 
 const TEXT = {
   uz: {
@@ -34,6 +41,26 @@ const TEXT = {
   },
 } as const
 
+const CSS = `
+body{margin:0}
+.nf{--bg:#f5f6f3;--fg:#121613;--muted:#5d655f;--line:#e1e5df;--card:#fff;--brand:#c9962e;
+min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;
+background:var(--bg);color:var(--fg);text-align:center;
+font-family:Onest,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){.nf{--bg:#0e110f;--fg:#eef1ec;--muted:#a1aaa3;--line:rgba(238,241,236,.14);--card:#161a17;--brand:#e8b14c}}
+.nf-logo{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.nf-code{font-family:ui-monospace,"JetBrains Mono",monospace;font-size:13px;color:var(--muted);margin-top:28px}
+.nf h1{font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.025em;margin:10px 0 10px;text-wrap:balance}
+.nf p{margin:0 auto;max-width:360px;color:var(--muted);font-size:15px;line-height:1.55}
+.nf-row{margin-top:28px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.nf a.b{display:inline-flex;align-items:center;height:48px;padding:0 24px;border-radius:999px;
+font-weight:700;font-size:15px;text-decoration:none;transition:opacity .15s}
+.nf a.b:hover{opacity:.85}
+.nf a.b:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.nf .p{background:var(--fg);color:var(--bg)}
+.nf .s{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+`
+
 export default async function NotFound() {
   const list = await headers()
   // x-replyra-path ставит наш proxy (src/proxy.ts): встроенных заголовков с
@@ -45,57 +72,20 @@ export default async function NotFound() {
   const t = TEXT[locale]
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "grid",
-        placeItems: "center",
-        background: "#0f1320",
-        color: "#f5efe0",
-        fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-        padding: "24px",
-        textAlign: "center",
-      }}
-    >
-      <div style={{ maxWidth: 460 }}>
-        <div style={{ fontSize: "0.8rem", letterSpacing: "0.18em", opacity: 0.5 }}>
-          REPLYRA<span style={{ color: "#d8a13a" }}>.</span>AI
+    <div className="nf">
+      <style>{CSS}</style>
+      <div>
+        <div className="nf-logo">
+          replyra<span style={{ color: "var(--brand)" }}>.</span>ai
         </div>
-        <div style={{ fontSize: "4.5rem", fontWeight: 800, lineHeight: 1, marginTop: 18 }}>404</div>
-        <h1 style={{ fontSize: "1.5rem", fontWeight: 700, margin: "14px 0 10px" }}>{t.title}</h1>
-        <p style={{ margin: 0, opacity: 0.72, lineHeight: 1.6 }}>{t.body}</p>
-        <div
-          style={{
-            marginTop: 26,
-            display: "flex",
-            gap: 12,
-            justifyContent: "center",
-            flexWrap: "wrap",
-          }}
-        >
-          <a
-            href={`/${locale}`}
-            style={{
-              background: "#d8a13a",
-              color: "#1a1408",
-              padding: "11px 20px",
-              borderRadius: 12,
-              fontWeight: 700,
-              textDecoration: "none",
-            }}
-          >
+        <div className="nf-code">404</div>
+        <h1>{t.title}</h1>
+        <p>{t.body}</p>
+        <div className="nf-row">
+          <a className="b p" href={`/${locale}`}>
             {t.home}
           </a>
-          <a
-            href={`/${locale}#pricing`}
-            style={{
-              border: "1px solid rgba(245,239,224,0.28)",
-              color: "#f5efe0",
-              padding: "11px 20px",
-              borderRadius: 12,
-              textDecoration: "none",
-            }}
-          >
+          <a className="b s" href={`/${locale}#pricing`}>
             {t.pricing}
           </a>
         </div>

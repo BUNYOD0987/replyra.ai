@@ -185,7 +185,9 @@
     "supportConsole": "Admin-konsol",
     "admin": "Konsol",
     "conversations": "Suhbatlar",
-    "waitingBadge": "{count} ta suhbat javob kutmoqda"
+    "waitingBadge": "{count} ta suhbat javob kutmoqda",
+    "more": "Yana",
+    "mobileNav": "Kabinet navigatsiyasi"
   },
   "topbar": {
     "search": "Qidirish…",
@@ -879,7 +881,15 @@
       "statusInvalidToken": "token bekor qilingan — bot javob bermaydi",
       "statusNoAgent": "agent oʻchirilgan — javob beradigan hech kim yoʻq",
       "statusUnknown": "ishlamayapti",
-      "statusFixHint": "Mijozlar yozmoqda, lekin javob olmayapti. Botni @BotFather dan olingan yangi token bilan qayta ulang."
+      "statusFixHint": "Mijozlar yozmoqda, lekin javob olmayapti. Botni @BotFather dan olingan yangi token bilan qayta ulang.",
+      "notifyPitch": "Telegramda bildirishnomalar: yangi mijozlar va odamni kutayotganlar — suhbatga to‘g‘ridan-to‘g‘ri havola bilan.",
+      "notifyEnable": "Bildirishnomalarni olish",
+      "notifyPending": "Botni oching va «Start» tugmasini bosing — bildirishnomalar o‘zi yoqiladi.",
+      "notifyOpen": "@{bot} ni ochish",
+      "notifyOn": "Bildirishnomalar yoqilgan",
+      "notifyOnHint": "Telegramingizga @{bot} orqali keladi.",
+      "notifyOff": "O‘chirish",
+      "notifyErr": "Havolani yaratib bo‘lmadi. Qaytadan urinib ko‘ring."
     },
     "instagram": {
       "title": "Instagram Direct",
@@ -1173,7 +1183,10 @@
     "title": "Nimadir noto'g'ri ketdi",
     "desc": "Sahifa ochilmadi. Odatda yangilash yordam beradi — agar yo'q bo'lsa, bizga yozing, hal qilamiz.",
     "retry": "Yangilash",
-    "code": "Xato kodi"
+    "code": "Xato kodi",
+    "notFoundTitle": "Bunday sahifa yo'q",
+    "notFoundDesc": "Agent yoki sahifa o'chirilgan bo'lishi mumkin yoki manzilda xato bor. Barcha bo'limlar — menyuda.",
+    "notFoundHome": "Panelga"
   },
   "onboarding": {
     "title": "Agentni uch qadamda ishga tushiring",

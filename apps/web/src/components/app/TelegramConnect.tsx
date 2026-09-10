@@ -1,12 +1,13 @@
 "use client"
 
+import { Button } from "@/components/ui/button"
 import { Link } from "@/i18n/routing"
 import { api } from "@/lib/api"
-import { Loader2, Send, Trash2 } from "lucide-react"
+import { Bell, Check, Loader2, Send } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
-type Bot = { id: string; botUsername: string | null; status: string }
+type Bot = { id: string; botUsername: string | null; status: string; notifyEnabled?: boolean }
 type Agent = { id: string; name: string }
 
 /** The API distinguishes these; showing one generic message for all of them
@@ -35,6 +36,11 @@ export default function TelegramConnect() {
   const [bots, setBots] = useState<Bot[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  // Ссылка «получать уведомления», выданная для бота, — ждём, пока владелец
+  // нажмёт Start (страница сама перепроверяет список ботов).
+  const [notifyLink, setNotifyLink] = useState<{ botId: string; url: string } | null>(null)
+  const [notifyBusy, setNotifyBusy] = useState<string | null>(null)
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   // Единственного агента подставляем сами: выбор из одного варианта — это не
   // выбор, а лишний клик, на котором подключение канала и останавливалось.
@@ -72,6 +78,51 @@ export default function TelegramConnect() {
       await refresh()
     } finally {
       setLoading(false)
+    }
+  }
+
+  // Пока ссылка открыта, раз в 3 с смотрим, включились ли уведомления:
+  // владелец жмёт Start в Telegram и возвращается — без перезагрузки.
+  useEffect(() => {
+    if (!notifyLink) return
+    const started = Date.now()
+    pollRef.current = setInterval(async () => {
+      const { data } = await api.telegram.bots.get().catch(() => ({ data: null }))
+      if (data) setBots(data as Bot[])
+      const on = (data as Bot[] | null)?.find((x) => x.id === notifyLink.botId)?.notifyEnabled
+      if (on || Date.now() - started > 15 * 60_000) {
+        setNotifyLink(null)
+      }
+    }, 3000)
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current)
+    }
+  }, [notifyLink])
+
+  async function enableNotify(id: string) {
+    setError("")
+    setNotifyBusy(id)
+    try {
+      const { data, error: reqError } = await api.telegram.bots({ id })["notify-link"].post()
+      const url = data && "url" in data ? data.url : undefined
+      if (reqError || !url) {
+        setError(t("notifyErr"))
+        return
+      }
+      setNotifyLink({ botId: id, url })
+    } finally {
+      setNotifyBusy(null)
+    }
+  }
+
+  async function disableNotify(id: string) {
+    setError("")
+    setNotifyBusy(id)
+    try {
+      await api.telegram.bots({ id }).notify.delete()
+      await refresh()
+    } finally {
+      setNotifyBusy(null)
     }
   }
 
@@ -168,34 +219,89 @@ export default function TelegramConnect() {
 
       {error && <p className="text-xs text-destructive mb-3">{error}</p>}
 
-      <div className="space-y-2">
-        {bots.length === 0 && <p className="text-xs text-muted-foreground">{t("empty")}</p>}
-        {bots.map((b) => (
-          <div
-            key={b.id}
-            className="flex items-center justify-between gap-3 rounded-2xl border px-4 py-3"
-          >
-            <div className="text-sm text-foreground">
-              @{b.botUsername ?? "bot"}{" "}
-              <span
-                className={`text-xs ${b.status === "active" ? "text-success" : "text-destructive"}`}
-              >
-                · {t((STATUS_KEY[b.status] ?? "statusUnknown") as never)}
-              </span>
-              {b.status !== "active" && (
-                <p className="mt-1 text-xs text-muted-foreground">{t("statusFixHint")}</p>
-              )}
+      <div className="flex flex-col gap-2.5">
+        {bots.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
+        {bots.map((b) => {
+          const name = b.botUsername ?? "bot"
+          const pending = notifyLink?.botId === b.id
+          return (
+            <div key={b.id} className="flex flex-col gap-3 rounded-2xl border px-4 py-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="truncate text-[15px] font-bold text-foreground">@{name}</div>
+                  <span
+                    className={`text-[13px] ${b.status === "active" ? "text-link" : "text-destructive"}`}
+                  >
+                    {t((STATUS_KEY[b.status] ?? "statusUnknown") as never)}
+                  </span>
+                  {b.status !== "active" && (
+                    <p className="mt-1 text-[13px] text-muted-foreground">{t("statusFixHint")}</p>
+                  )}
+                </div>
+                <Button variant="danger" size="sm" onClick={() => remove(b.id)}>
+                  {t("remove")}
+                </Button>
+              </div>
+
+              {/* Уведомления владельцу — в этом же боте. */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t pt-3">
+                {b.notifyEnabled ? (
+                  <>
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-online-soft text-link">
+                      <Check className="size-4" aria-hidden />
+                    </span>
+                    <span className="flex min-w-0 flex-1 basis-56 flex-col">
+                      <span className="text-sm font-bold text-foreground">{t("notifyOn")}</span>
+                      <span className="text-[13px] text-muted-foreground">
+                        {t("notifyOnHint", { bot: name })}
+                      </span>
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => disableNotify(b.id)}
+                      disabled={notifyBusy === b.id}
+                    >
+                      {t("notifyOff")}
+                    </Button>
+                  </>
+                ) : pending && notifyLink ? (
+                  <>
+                    <Loader2
+                      className="size-4 shrink-0 animate-spin text-muted-foreground"
+                      aria-hidden
+                    />
+                    <span className="min-w-0 flex-1 basis-56 text-sm text-foreground/80">
+                      {t("notifyPending")}
+                    </span>
+                    <Button asChild size="sm">
+                      <a href={notifyLink.url} target="_blank" rel="noopener noreferrer">
+                        <Send className="size-4" />
+                        {t("notifyOpen", { bot: name })}
+                      </a>
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Bell className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                    <span className="min-w-0 flex-1 basis-56 text-sm text-foreground/80">
+                      {t("notifyPitch")}
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => enableNotify(b.id)}
+                      disabled={notifyBusy === b.id || b.status !== "active"}
+                    >
+                      {notifyBusy === b.id && <Loader2 className="size-4 animate-spin" />}
+                      {t("notifyEnable")}
+                    </Button>
+                  </>
+                )}
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => remove(b.id)}
-              className="text-muted-foreground transition-colors hover:text-destructive"
-              aria-label={t("remove")}
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </div>
   )
