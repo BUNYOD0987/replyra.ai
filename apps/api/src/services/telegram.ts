@@ -1,5 +1,6 @@
 import { db, schema } from "@replyra/db"
 import type { TelegramBot } from "@replyra/db/schema"
+import { makeNotifyStartPayload, notifyLinkSecret } from "@replyra/queues"
 import { decryptSecret, encryptSecret, generateWebhookSecret } from "@replyra/shared"
 import { and, eq, ne } from "drizzle-orm"
 
@@ -142,18 +143,47 @@ export async function connectBot(
  * ciphertext leaking alongside it turns any future key compromise into
  * recoverable bot tokens sitting in browser caches and proxy logs.
  */
-export type TelegramBotPublic = Pick<TelegramBot, "id" | "botUsername" | "agentId" | "status">
+export type TelegramBotPublic = Pick<TelegramBot, "id" | "botUsername" | "agentId" | "status"> & {
+  /** Владелец получает уведомления в этом боте. Сам id чата наружу не отдаём. */
+  notifyEnabled: boolean
+}
 
 export async function listBots(workspaceId: string): Promise<TelegramBotPublic[]> {
-  return db
+  const rows = await db
     .select({
       id: schema.telegramBots.id,
       botUsername: schema.telegramBots.botUsername,
       agentId: schema.telegramBots.agentId,
       status: schema.telegramBots.status,
+      notifyChatId: schema.telegramBots.notifyChatId,
     })
     .from(schema.telegramBots)
     .where(eq(schema.telegramBots.workspaceId, workspaceId))
+  return rows.map(({ notifyChatId, ...r }) => ({ ...r, notifyEnabled: Boolean(notifyChatId) }))
+}
+
+/**
+ * Ссылка «получать уведомления»: владелец открывает СВОЕГО бота и жмёт Start —
+ * воркер проверяет подпись и запоминает его чат (см. @replyra/queues
+ * owner-notify). null — бот не наш, без username или нет секрета подписи.
+ */
+export async function createNotifyLink(workspaceId: string, botId: string): Promise<string | null> {
+  const secret = notifyLinkSecret()
+  if (!secret) return null
+  const [row] = await db
+    .select({ id: schema.telegramBots.id, botUsername: schema.telegramBots.botUsername })
+    .from(schema.telegramBots)
+    .where(and(eq(schema.telegramBots.id, botId), eq(schema.telegramBots.workspaceId, workspaceId)))
+    .limit(1)
+  if (!row?.botUsername) return null
+  return `https://t.me/${row.botUsername}?start=${makeNotifyStartPayload(row.id, secret)}`
+}
+
+export async function disableNotify(workspaceId: string, botId: string): Promise<void> {
+  await db
+    .update(schema.telegramBots)
+    .set({ notifyChatId: null })
+    .where(and(eq(schema.telegramBots.id, botId), eq(schema.telegramBots.workspaceId, workspaceId)))
 }
 
 export async function getBotRecord(botId: string): Promise<TelegramBot | null> {

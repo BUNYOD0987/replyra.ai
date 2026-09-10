@@ -24,6 +24,7 @@ import {
 import type { Job } from "bullmq"
 import { and, eq } from "drizzle-orm"
 import { loadConversationHistory, saveConversationMessage } from "../services/conversation"
+import { alertOwner } from "../services/owner-alerts"
 import { getWorkspaceModel, isWithinQuota } from "../services/quota"
 
 /**
@@ -418,6 +419,21 @@ export async function processWorkflow(job: Job): Promise<{ ok: true }> {
             .update(schema.conversations)
             .set({ status: "handoff" })
             .where(eq(schema.conversations.id, d.conversationId))
+          // …и человек об этом узнаёт сразу, а не заглянув в кабинет.
+          const [who] = await db
+            .select({ name: schema.conversations.contactName })
+            .from(schema.conversations)
+            .where(eq(schema.conversations.id, d.conversationId))
+            .limit(1)
+          await alertOwner({
+            kind: "handoff",
+            workspaceId: d.workspaceId,
+            conversationId: d.conversationId,
+            botId: d.target.channel === "telegram" ? (d.target.botId ?? null) : null,
+            senderChatId: d.target.channel === "telegram" ? d.target.chatId : undefined,
+            contactName: who?.name ?? null,
+            text: d.text,
+          })
           detail = node.config.department ? `→ ${node.config.department}` : "→ human"
           break
         }

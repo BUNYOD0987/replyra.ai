@@ -22,8 +22,10 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/ru/app/dashboard",
     display: "standalone",
     orientation: "any",
-    background_color: "#101010",
-    theme_color: "#101010",
+    // Фон «Мессенджера»: заставка установленного приложения и строка
+    // состояния совпадают с первым экраном, без чёрной вспышки старого дизайна.
+    background_color: "#f5f6f3",
+    theme_color: "#f5f6f3",
     lang: "ru",
     categories: ["business", "productivity"],
     icons: [

@@ -27,6 +27,8 @@ export function leadCard(args: {
   contactName: string | null | undefined
   username: string | null | undefined
   text: string
+  /** Ссылка в диалог в кабинете — ответить можно в один тап. */
+  link?: string | null
 }): string {
   // Пустого «@» быть не должно: у части людей username не задан, и показать
   // «@» без ничего хуже, чем не показать вовсе.
@@ -34,5 +36,14 @@ export function leadCard(args: {
     .filter(Boolean)
     .join(" · ")
   const text = args.text.length > MAX_TEXT ? `${args.text.slice(0, MAX_TEXT)}…` : args.text
-  return ["🔔 Новый клиент в боте", who, "", `«${text}»`].filter((l) => l !== null).join("\n")
+  return [
+    "🔔 Новый клиент в боте",
+    who,
+    "",
+    `«${text}»`,
+    args.link ? "" : null,
+    args.link ? `Открыть диалог: ${args.link}` : null,
+  ]
+    .filter((l) => l !== null)
+    .join("\n")
 }

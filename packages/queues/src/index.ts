@@ -23,3 +23,10 @@ export {
 } from "./payloads"
 export { getQueue, closeQueues, DEFAULT_JOB_OPTIONS } from "./producer"
 export { producerConnection } from "./connection"
+export {
+  NOTIFY_LINK_TTL_MS,
+  checkNotifyStartPayload,
+  makeNotifyStartPayload,
+  notifyLinkSecret,
+  type NotifyLinkCheck,
+} from "./owner-notify"

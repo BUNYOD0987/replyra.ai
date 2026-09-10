@@ -9,7 +9,9 @@ import {
   QUEUE,
   type TelegramOutboundPayload,
   type WorkflowExecutePayload,
+  checkNotifyStartPayload,
   getQueue,
+  notifyLinkSecret,
   telegramInboundPayload,
 } from "@replyra/queues"
 import type { Job } from "bullmq"
@@ -17,6 +19,7 @@ import { and, eq } from "drizzle-orm"
 import { syncLeadIfNew } from "../services/crm-sync"
 import { isStartCommand, startGreeting } from "../services/greeting"
 import { leadCard, shouldNotifyOwner } from "../services/lead-notify"
+import { alertOwner, cabinetLink, notifyLinkReply } from "../services/owner-alerts"
 import { getWorkspaceModel, isWithinQuota } from "../services/quota"
 import { handleSalesLink, isSalesBot, parseSalesLink, startPayload } from "../services/sales-link"
 import {
@@ -49,6 +52,37 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   // Validated as exactly-one upstream, so it is copied verbatim into every
   // reply this job produces.
   const carrier = { botId: d.botId, accountId: d.accountId }
+
+  // Владелец нажал Start по ссылке «Получать уведомления» из кабинета. Это
+  // служебная команда, а не вопрос покупателя: без ИИ и без транскрипта, и
+  // до проверок агента — привязать уведомления можно и при агенте на паузе.
+  const startArg = d.kind !== "unsupported" && d.botId ? startPayload(d.text) : null
+  if (d.botId && startArg?.startsWith("notify_")) {
+    const secret = notifyLinkSecret()
+    const ok =
+      Boolean(secret) && checkNotifyStartPayload(startArg, d.botId, secret as string) === "ok"
+    if (ok) {
+      await db
+        .update(schema.telegramBots)
+        .set({ notifyChatId: d.chatId })
+        .where(eq(schema.telegramBots.id, d.botId))
+    }
+    const ownerConv = await loadTelegramConversation(
+      d.workspaceId,
+      d.agentId,
+      d.chatId,
+      d.contactName,
+      "bot",
+    )
+    const reply: TelegramOutboundPayload = {
+      ...carrier,
+      chatId: d.chatId,
+      conversationId: ownerConv.id,
+      text: notifyLinkReply(ok, d.languageCode),
+    }
+    await getQueue(QUEUE.telegramOutbound).add("notify-link", reply, { jobId: `in-${job.id}` })
+    return { ok: true }
+  }
 
   const [agent] = await db
     .select()
@@ -104,6 +138,21 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     const text = d.kind === "unsupported" ? `[${d.mediaKind ?? "unknown"}]` : d.text
     await saveTelegramMessage(conv.id, "user", text, { dedupeKey: `${jobKey}:user` })
     await syncLeadIfNew(conv, text)
+    // Бот здесь молчит — значит, клиенту ответит только человек. Раньше
+    // владелец узнавал об этом, лишь случайно зайдя в кабинет. holdActive —
+    // владелец прямо сейчас печатает сам: будить его незачем.
+    if (conv.status === "handoff" && !d.holdActive) {
+      await alertOwner({
+        kind: "waiting",
+        workspaceId: d.workspaceId,
+        conversationId: conv.id,
+        botId: d.botId ?? null,
+        senderChatId: d.chatId,
+        contactName: d.contactName,
+        username: d.username,
+        text,
+      })
+    }
     return { ok: true }
   }
 
@@ -213,7 +262,12 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
         ...carrier,
         chatId: botRow.notifyChatId as string,
         conversationId: conv.id,
-        text: leadCard({ contactName: d.contactName, username: d.username, text: d.text }),
+        text: leadCard({
+          contactName: d.contactName,
+          username: d.username,
+          text: d.text,
+          link: cabinetLink(conv.id),
+        }),
       }
       await getQueue(QUEUE.telegramOutbound).add("lead", card, { jobId: `lead-${conv.id}` })
     }

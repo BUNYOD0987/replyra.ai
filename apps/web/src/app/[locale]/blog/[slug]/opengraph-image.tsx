@@ -1,6 +1,5 @@
-import { readFile } from "node:fs/promises"
-import path from "node:path"
 import { getPost } from "@/lib/blog"
+import { OG, OG_HOST, ogFonts } from "@/lib/og/theme"
 import { ImageResponse } from "next/og"
 
 export const size = { width: 1200, height: 630 }
@@ -16,7 +15,6 @@ export default async function OgImage({
   // Локаль обязательна: иначе картинка для ссылки на /uz/blog/... уходила бы
   // в соцсети с русским заголовком.
   const post = getPost(slug, locale)
-  const manrope = await readFile(path.join(process.cwd(), "src/lib/og/Manrope-ExtraBold.ttf"))
   const fullTitle = post?.meta.title ?? "Replyra.AI"
   // satori не поддерживает -webkit-line-clamp — обрезаем заранее (~3 строки по 58px)
   const title = fullTitle.length > 90 ? `${fullTitle.slice(0, 89).trimEnd()}…` : fullTitle
@@ -34,34 +32,48 @@ export default async function OgImage({
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "#FDFCFA",
-        color: "#181512",
-        padding: 80,
-        fontFamily: "Manrope",
+        background: OG.bg,
+        color: OG.fg,
+        padding: 72,
+        fontFamily: "Onest",
       }}
     >
-      <div
-        style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 40, fontWeight: 800 }}
-      >
-        <div style={{ width: 20, height: 20, borderRadius: 999, background: "#FF9E5E" }} />
-        Replyra.AI
+      <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+        <div style={{ display: "flex", fontSize: 36, fontWeight: 800, letterSpacing: "-0.02em" }}>
+          replyra<span style={{ color: OG.brand }}>.</span>ai
+        </div>
+        <div
+          style={{
+            display: "flex",
+            padding: "6px 16px",
+            borderRadius: 999,
+            border: `1.5px solid ${OG.line}`,
+            background: OG.card,
+            fontSize: 20,
+            fontWeight: 500,
+            color: OG.muted,
+          }}
+        >
+          Blog
+        </div>
       </div>
       <div
         style={{
-          fontSize: 58,
+          fontSize: 60,
           fontWeight: 800,
-          letterSpacing: "-0.025em",
-          lineHeight: 1.15,
-          maxWidth: 1020,
+          letterSpacing: "-0.03em",
+          lineHeight: 1.12,
+          maxWidth: 1040,
         }}
       >
         {title}
       </div>
-      <div style={{ fontSize: 26, color: "#6E675E" }}>{`Blog · ${date}`}</div>
+      <div style={{ display: "flex", fontSize: 24, fontWeight: 500, color: OG.muted, gap: 14 }}>
+        <span>{date}</span>
+        <span>·</span>
+        <span>{OG_HOST}</span>
+      </div>
     </div>,
-    {
-      ...size,
-      fonts: [{ name: "Manrope", data: manrope, weight: 800, style: "normal" }],
-    },
+    { ...size, fonts: await ogFonts() },
   )
 }
