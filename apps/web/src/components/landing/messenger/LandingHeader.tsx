@@ -15,18 +15,22 @@ import { useAuthed } from "./useAuthed"
  *
  * Вошедшему вместо «Войти» и «Начать бесплатно» — одна кнопка «Панель
  * управления» (проверка сессии — общая с липкой кнопкой, см. useAuthed).
+ *
+ * Та же шапка стоит на вторичных страницах: там пункты меню ведут на секции
+ * главной (`/#pricing`), а на самой главной — якорем без перехода (`home`).
  */
-export default function LandingHeader() {
+export default function LandingHeader({ home = false }: { home?: boolean }) {
   const t = useTranslations("home.nav")
   const [open, setOpen] = useState(false)
   const authed = useAuthed()
 
   const links = [
-    { href: "#demo", label: t("demo") },
-    { href: "#industries", label: t("industries") },
-    { href: "#pricing", label: t("pricing") },
-    { href: "#faq", label: t("faq") },
-  ]
+    { id: "demo", label: t("demo") },
+    { id: "industries", label: t("industries") },
+    { id: "pricing", label: t("pricing") },
+    { id: "faq", label: t("faq") },
+  ].map((l) => ({ href: home ? `#${l.id}` : `/#${l.id}`, label: l.label }))
+  const NavLink = home ? "a" : Link
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
@@ -36,9 +40,9 @@ export default function LandingHeader() {
         </Link>
         <nav className="hidden flex-1 gap-7 text-[15px] font-medium text-muted-foreground lg:flex">
           {links.map((l) => (
-            <a key={l.href} href={l.href} className="transition-colors hover:text-foreground">
+            <NavLink key={l.href} href={l.href} className="transition-colors hover:text-foreground">
               {l.label}
-            </a>
+            </NavLink>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
@@ -73,14 +77,14 @@ export default function LandingHeader() {
         <div className="border-t border-border bg-background px-5 pt-3 pb-5 lg:hidden">
           <nav className="flex flex-col">
             {links.map((l) => (
-              <a
+              <NavLink
                 key={l.href}
                 href={l.href}
                 onClick={() => setOpen(false)}
                 className="flex min-h-12 items-center border-b border-border text-[17px] font-semibold"
               >
                 {l.label}
-              </a>
+              </NavLink>
             ))}
           </nav>
           <LocaleSegment className="mt-4" />

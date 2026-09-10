@@ -121,8 +121,7 @@
     "loadError": "Failed to load data. Please try again.",
     "retry": "Retry",
     "showPassword": "Show password",
-    "hidePassword": "Hide password",
-    "backHome": "Back to home"
+    "hidePassword": "Hide password"
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -144,14 +143,25 @@
     "errors": {
       "invalid_input": "Invalid details. Check and try again.",
       "email_taken": "This email is already registered.",
-      "invalid_credentials": "Wrong email or password.",
-      "generic": "Something went wrong. Try again."
+      "invalid_credentials": "Wrong email or password. Check your keyboard layout and try again.",
+      "generic": "Something went wrong. Try again.",
+      "rate_limit": "Too many failed attempts. Sign-in for this account is locked for 15 minutes.",
+      "network": "No connection. Check your internet and try again.",
+      "banned": "This account is banned."
     },
     "passwordHint": "At least 8 characters",
-    "agree": "By continuing, you agree to the terms of use",
-    "glassChip": "Agent online · 24/7",
-    "glassChipSignup": "Agent ready to work",
-    "footNote": "Replyra answers your customers while you sign in"
+    "agree": "By continuing, you agree to the {terms} and {privacy}",
+    "loginLead": "Your agent kept working while you were away",
+    "forgot": "Forgot your password? Message us and we’ll restore access",
+    "capsLock": "Caps Lock is on",
+    "panelStatus": "The agent is on shift right now",
+    "panelTitleLogin": "While you sign in, Replyra is already answering customers",
+    "panelTitleSignup": "While you sign up, Replyra is already answering customers",
+    "panelQ": "Can I return an item if it doesn’t fit?",
+    "panelA": "Yes, within 10 days with a receipt, if it hasn’t been worn and the tags are still on.",
+    "panelSource": "from FAQ — Barakat.md",
+    "agreeTerms": "public offer",
+    "agreePrivacy": "privacy policy"
   },
   "adminSupport": {
     "title": "Admin console",
@@ -637,26 +647,10 @@
     }
   },
   "footer": {
-    "tagline": "The AI platform for Uzbekistan.",
-    "product": "Product",
-    "company": "Company",
-    "legal": "Legal",
-    "rights": "All rights reserved",
     "themeLabel": "Theme",
     "themeSystem": "System",
     "themeLight": "Light",
     "themeDark": "Dark"
-  },
-  "footerNav": {
-    "industries": "Industries",
-    "pricing": "Pricing",
-    "faq": "FAQ",
-    "about": "About",
-    "contacts": "Contacts",
-    "blog": "Blog",
-    "privacy": "Privacy Policy",
-    "terms": "Terms of Service",
-    "dataDeletion": "Data deletion"
   },
   "about": {
     "metaDescription": "Why we build AI agents that treat Uzbek as a first-class language: Replyra's mission, values and numbers.",
@@ -674,8 +668,8 @@
     "v1d": "Natural Uzbek, not a translation from English. The agent speaks the way your customers do.",
     "v2t": "Simplicity without code",
     "v2d": "Setting up an agent should be easier than hiring a person. A builder instead of a programmer.",
-    "v3t": "Data at home",
-    "v3d": "Data stored in Uzbekistan under Law No. 547 — for those to whom this matters by law and by conscience.",
+    "v3t": "Data under your control",
+    "v3d": "Conversations are stored in a secured cloud in Europe, and only you have access. Need a server in Uzbekistan under ZRU-547? We deploy one on Enterprise.",
     "ctaTitle": "See how it works for your business",
     "ctaButton": "Start for free"
   },

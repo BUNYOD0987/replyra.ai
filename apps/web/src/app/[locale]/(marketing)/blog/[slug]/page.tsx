@@ -65,15 +65,12 @@ export default async function BlogPost({
   return (
     <article className="max-w-[68ch]">
       <JsonLd data={jsonLd} />
-      <Link
-        href="/blog"
-        className="text-[0.9rem] font-bold text-[var(--lp-muted)] no-underline hover:text-[var(--lp-ink)]"
-      >
+      <Link href="/blog" className="text-[15px] font-bold text-link hover:underline">
         {t("back")}
       </Link>
       <time
         dateTime={post.meta.date}
-        className="mt-8 block text-[0.85rem] font-bold text-[var(--lp-muted)]"
+        className="mt-8 block text-[0.85rem] font-bold text-muted-foreground"
       >
         {fmt.format(new Date(post.meta.date))}
       </time>

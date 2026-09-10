@@ -121,8 +121,7 @@
     "loadError": "Ma'lumotlarni yuklab bo'lmadi. Qayta urinib ko'ring.",
     "retry": "Qayta urinish",
     "showPassword": "Parolni ko'rsatish",
-    "hidePassword": "Parolni yashirish",
-    "backHome": "Bosh sahifaga"
+    "hidePassword": "Parolni yashirish"
   },
   "auth": {
     "loginTitle": "Xush kelibsiz",
@@ -144,14 +143,25 @@
     "errors": {
       "invalid_input": "Ma'lumotlar noto'g'ri. Tekshirib qayta urinib ko'ring.",
       "email_taken": "Bu email allaqachon ro'yxatdan o'tgan.",
-      "invalid_credentials": "Email yoki parol noto'g'ri.",
-      "generic": "Xatolik yuz berdi. Qaytadan urinib ko'ring."
+      "invalid_credentials": "Email yoki parol noto‘g‘ri. Klaviatura tilini tekshirib, qayta urinib ko‘ring.",
+      "generic": "Xatolik yuz berdi. Qaytadan urinib ko'ring.",
+      "rate_limit": "Juda ko‘p muvaffaqiyatsiz urinish. Bu hisobga kirish vaqtincha yopildi — 15 daqiqadan so‘ng urinib ko‘ring.",
+      "network": "Aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring.",
+      "banned": "Hisob bloklangan."
     },
     "passwordHint": "Kamida 8 ta belgi",
-    "agree": "Davom etib, foydalanish shartlariga rozilik bildirasiz",
-    "glassChip": "Agent onlayn · 24/7",
-    "glassChipSignup": "Agent ishga tayyor",
-    "footNote": "Siz kirayotganingizda Replyra mijozlaringizga javob beradi"
+    "agree": "Davom etib, siz {terms} va {privacy} rozilik bildirasiz",
+    "loginLead": "Siz yo‘qligingizda agent ishladi",
+    "forgot": "Parolni unutdingizmi? Bizga yozing — kirishni tiklaymiz",
+    "capsLock": "Caps Lock yoqilgan",
+    "panelStatus": "Agent hozir navbatchilikda",
+    "panelTitleLogin": "Siz kirayotganingizda Replyra mijozlaringizga javob beradi",
+    "panelTitleSignup": "Siz ro‘yxatdan o‘tayotganingizda Replyra mijozlarga javob beradi",
+    "panelQ": "Mahsulot to‘g‘ri kelmasa, qaytarsa bo‘ladimi?",
+    "panelA": "Ha, chek bo‘lsa 10 kun ichida — buyum kiyilmagan va yorliqlari joyida bo‘lsa.",
+    "panelSource": "FAQ bo‘yicha — Barakat.md",
+    "agreeTerms": "ommaviy oferta",
+    "agreePrivacy": "maxfiylik siyosatiga"
   },
   "adminSupport": {
     "title": "Admin-konsol",
@@ -637,26 +647,10 @@
     }
   },
   "footer": {
-    "tagline": "O'zbekiston uchun sun'iy intellekt platformasi.",
-    "product": "Mahsulot",
-    "company": "Kompaniya",
-    "legal": "Hujjatlar",
-    "rights": "Barcha huquqlar himoyalangan",
     "themeLabel": "Mavzu",
     "themeSystem": "Tizim",
     "themeLight": "Yorug'",
     "themeDark": "Qorong'i"
-  },
-  "footerNav": {
-    "industries": "Sohalar",
-    "pricing": "Narxlar",
-    "faq": "FAQ",
-    "about": "Biz haqimizda",
-    "contacts": "Aloqa",
-    "blog": "Blog",
-    "privacy": "Maxfiylik siyosati",
-    "terms": "Foydalanish shartlari",
-    "dataDeletion": "Maʼlumotlarni oʻchirish"
   },
   "about": {
     "metaDescription": "Nega biz o'zbek tili birinchi darajali bo'lgan AI agentlarni yaratamiz: Replyra missiyasi, qadriyatlari va raqamlari.",
@@ -674,8 +668,8 @@
     "v1d": "Tabiiy o'zbek tili — ingliz tilidan tarjima emas. Agent mijozlaringiz gapiradigandek gapiradi.",
     "v2t": "Kodsiz soddalik",
     "v2d": "Agentni sozlash xodim yollashdan osonroq bo'lishi kerak. Dasturchi o'rniga konstruktor.",
-    "v3t": "Ma'lumotlar uyda",
-    "v3d": "Ma'lumotlarni O'zbekistonda O'zR 547-sonli Qonuniga muvofiq saqlash — bu qonun va vijdon bo'yicha muhim bo'lganlar uchun.",
+    "v3t": "Ma’lumotlar nazoratda",
+    "v3d": "Yozishmalar Yevropadagi himoyalangan bulutda saqlanadi, kirish faqat sizda. O‘zbekistondagi server kerak bo‘lsa (ZRU-547) — Enterprise’da joylaymiz.",
     "ctaTitle": "Bu sizda qanday ishlashini ko'ring",
     "ctaButton": "Bepul boshlash"
   },

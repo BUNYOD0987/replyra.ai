@@ -24,7 +24,7 @@ export default async function LegalArticle({
       <h1 className="text-[clamp(2rem,3.6vw,2.9rem)] font-extrabold leading-[1.1] tracking-[-0.025em]">
         {t(titleKey)}
       </h1>
-      <p className="mt-3 text-[0.9rem] font-bold text-[var(--lp-muted)]">
+      <p className="mt-3 text-[0.9rem] font-bold text-muted-foreground">
         {t("updated")}: {fmt.format(new Date(updated))}
       </p>
       {draft && <div className="legal-draft">{t("draft")}</div>}

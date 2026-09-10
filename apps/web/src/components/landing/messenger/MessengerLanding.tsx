@@ -1,4 +1,3 @@
-import Wordmark from "@/components/layout/Wordmark"
 import { Button } from "@/components/ui/button"
 import { Link } from "@/i18n/routing"
 import { TELEGRAM_URL } from "@/lib/contacts"
@@ -7,6 +6,7 @@ import { getTranslations } from "next-intl/server"
 import DemoPicker from "./DemoPicker"
 import LandingHeader from "./LandingHeader"
 import PricingSection from "./PricingSection"
+import SiteFooter from "./SiteFooter"
 import StickyCta from "./StickyCta"
 
 /**
@@ -83,8 +83,8 @@ export default async function MessengerLanding() {
     "text-[32px] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance lg:text-[44px]"
 
   return (
-    <div className="landing-c min-h-screen bg-background pb-32 text-foreground md:pb-0">
-      <LandingHeader />
+    <div className="min-h-screen bg-background pb-32 text-foreground md:pb-0">
+      <LandingHeader home />
 
       <main className="mx-auto max-w-[1440px]">
         {/* ── Первый экран ── */}
@@ -310,82 +310,9 @@ export default async function MessengerLanding() {
         </section>
       </main>
 
-      {/* ── Подвал ── */}
-      <footer className="border-t border-border">
-        <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))] lg:px-20 lg:pt-10 lg:pb-12">
-          <div className="flex flex-col gap-2.5">
-            <Wordmark className="text-xl" />
-            <p className="max-w-[320px] text-sm leading-relaxed text-muted-foreground">
-              {t("footer.tagline")}
-            </p>
-          </div>
-          <FooterCol
-            title={t("footer.product")}
-            links={[
-              ["#demo", t("nav.demo")],
-              ["#industries", t("nav.industries")],
-              ["#pricing", t("nav.pricing")],
-              ["#faq", t("nav.faq")],
-            ]}
-          />
-          <FooterCol
-            title={t("footer.company")}
-            links={[
-              ["/about", t("footer.about")],
-              ["/contacts", t("footer.contacts")],
-              ["/blog", t("footer.blog")],
-              [TELEGRAM_URL, "Telegram"],
-            ]}
-          />
-          <FooterCol
-            title={t("footer.docs")}
-            links={[
-              ["/terms", t("footer.terms")],
-              ["/privacy", t("footer.privacy")],
-              ["/data-deletion", t("footer.deletion")],
-            ]}
-          />
-        </div>
-      </footer>
+      <SiteFooter home />
 
       <StickyCta />
-    </div>
-  )
-}
-
-function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
-  return (
-    <div className="flex flex-col gap-2.5">
-      <span className="text-[13px] font-bold text-muted-foreground">{title}</span>
-      {links.map(([href, label]) =>
-        href.startsWith("http") ? (
-          <a
-            key={href}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[15px] text-foreground/80 hover:text-foreground"
-          >
-            {label}
-          </a>
-        ) : href.startsWith("#") ? (
-          <a
-            key={href}
-            href={href}
-            className="text-[15px] text-foreground/80 hover:text-foreground"
-          >
-            {label}
-          </a>
-        ) : (
-          <Link
-            key={href}
-            href={href}
-            className="text-[15px] text-foreground/80 hover:text-foreground"
-          >
-            {label}
-          </Link>
-        ),
-      )}
     </div>
   )
 }

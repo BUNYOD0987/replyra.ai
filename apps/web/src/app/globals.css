@@ -63,7 +63,8 @@
   --accent-foreground: #121613;
   --muted: #eef0ec;
   --muted-foreground: #5d655f;
-  --destructive: #dc2626;
+  /* #b91c1c, а не #dc2626: текст ошибки на сером фоне держит 5:1 вместо 4,4. */
+  --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
   --success: #1f9d5c;
   --success-foreground: #ffffff;
@@ -333,201 +334,11 @@ body {
   --color-sidebar: var(--sidebar);
 }
 
-/* ── Landing «Human + Overlay» — scoped tokens ── */
-.landing {
-  --lp-paper: #fdfcfa;
-  --lp-ink: #181512;
-  --lp-muted: #6e675e;
-  --lp-line: #e9e4dc;
-  --lp-glass: rgba(40, 31, 22, 0.52);
-  --lp-accent: #ff9e5e;
-  --lp-ease: cubic-bezier(0.32, 0.72, 0, 1);
-  /* Двухтоновый фокус. Одноцветный не мог пройти 1.4.11: --lp-ink (#181512)
-     над фото героя даёт потолок 1.72:1, а реально ~1.05:1. Белый контур
-     работает на фото и тёмных полосах, тёмная внешняя обводка — на белой
-     кнопке и бумажном фоне. Одно из двух всегда берёт 3:1. */
-  --ring: #ffffff;
-  --ring-outer: var(--lp-ink);
-  --lp-card: #ffffff;
-  --lp-mark: #7a7166;
-  --lp-faint: #d9cfc2;
-  --lp-band-bg: var(--lp-ink);
-  --lp-band-fg: var(--lp-paper);
-  --lp-band-line: rgba(253, 252, 250, 0.12);
-  --lp-success: #3e7c4f;
-  --lp-success-bg: rgba(62, 124, 79, 0.1);
-  --lp-error: #a93226;
-  --lp-error-border: rgba(196, 69, 58, 0.3);
-  --lp-error-bg: rgba(196, 69, 58, 0.07);
-  --lp-focus: rgba(24, 21, 18, 0.08);
-  --lp-pop-bg: #181512;
-  --lp-pop-fg: #fdfcfa;
-  --lp-pop-border: #181512;
-  font-family: var(--font-landing), ui-sans-serif, system-ui, sans-serif;
-  background: var(--lp-paper);
-  color: var(--lp-ink);
-}
-.landing ::selection {
-  background: var(--lp-ink);
-  color: var(--lp-paper);
-}
-
-/* ── Тёмная тема «Ночь» — выровнена с главным лендингом (night.css):
-   холодный тёмно-синий фон + золотой акцент вместо тёплой терракоты, чтобы
-   Политика/Оферта/О-нас/Контакты/блог + nav/footer были в стиле сайта. ── */
-.dark .landing {
-  --lp-paper: #0b1220;
-  --lp-ink: #eef2fa;
-  --lp-muted: #a3b2d0;
-  --lp-line: #1c2740;
-  --lp-glass: rgba(11, 18, 32, 0.66);
-  --lp-accent: #f6b75c;
-  --lp-card: #121a2b;
-  --lp-mark: #8494b4;
-  --lp-faint: #2a3550;
-  --lp-band-bg: #121a2b;
-  --lp-band-fg: #eef2fa;
-  --lp-band-line: rgba(238, 242, 250, 0.1);
-  --lp-success: #7ed09b;
-  --lp-success-bg: rgba(126, 208, 155, 0.12);
-  --lp-error: #e0716a;
-  --lp-error-border: rgba(224, 113, 106, 0.35);
-  --lp-error-bg: rgba(224, 113, 106, 0.1);
-  --lp-focus: rgba(238, 242, 250, 0.12);
-  /* Popular-карточка приподнимается холодным тоном с золотым бордером. */
-  --lp-pop-bg: #17233a;
-  --lp-pop-fg: #eef2fa;
-  --lp-pop-border: rgba(246, 183, 92, 0.4);
-}
-.dark .landing .metrics-band {
-  border-top: 1px solid var(--lp-line);
-  border-bottom: 1px solid var(--lp-line);
-}
-/* Скрим hero.
-   Стопы заданы по брейкпоинтам, потому что текст переезжает: на десктопе он
-   стоит внизу (в полосе 0.8), а на телефоне поднимается в середину кадра —
-   прямо на освещённое лицо. Мобильные стопы держат AA там, где текст реально
-   лежит: замеряно по композитным пикселям, а не по токену. */
-.landing .hero-scrim {
-  background: linear-gradient(
-    to top,
-    rgba(20, 14, 8, 0.86) 0%,
-    rgba(20, 14, 8, 0.74) 45%,
-    rgba(20, 14, 8, 0.64) 78%,
-    rgba(20, 14, 8, 0.52) 100%
-  );
-}
-@media (min-width: 768px) {
-  .landing .hero-scrim {
-    background: linear-gradient(
-      to top,
-      rgba(20, 14, 8, 0.8) 0%,
-      rgba(20, 14, 8, 0.22) 48%,
-      rgba(20, 14, 8, 0.38) 100%
-    );
-  }
-}
-
-/* Усиленный скрим hero в тёмной теме (утверждено мокапом B) */
-.dark .landing .hero-scrim {
-  background: linear-gradient(
-    to top,
-    rgba(10, 7, 4, 0.92) 0%,
-    rgba(10, 7, 4, 0.8) 45%,
-    rgba(10, 7, 4, 0.7) 78%,
-    rgba(10, 7, 4, 0.58) 100%
-  );
-}
-@media (min-width: 768px) {
-  .dark .landing .hero-scrim {
-    background: linear-gradient(
-      to top,
-      rgba(10, 7, 4, 0.92) 0%,
-      rgba(10, 7, 4, 0.34) 48%,
-      rgba(10, 7, 4, 0.46) 100%
-    );
-  }
-}
-
-/* Появление первого экрана.
-   Анимируется ТОЛЬКО transform — opacity никогда не трогается, иначе элемент
-   не засчитывается в LCP, пока не станет видимым. Текст покрашен на первом
-   кадре, с JS или без. Чистый CSS: при prefers-reduced-motion деградирует в
-   «нет анимации», а не в «нет контента». */
-.lp-rise {
-  animation: lp-rise 1.1s var(--lp-ease, cubic-bezier(0.32, 0.72, 0, 1)) both;
-}
-@keyframes lp-rise {
-  from {
-    transform: translateY(26px);
-  }
-  to {
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lp-rise {
-    animation: none;
-  }
-}
-
-/* «Агент печатает…» в живом RAG-демо героя (RagDemo.tsx). Анимация только
-   при no-preference; при reduce точки статичны, ответ вставляется без
-   печатной машинки (ветка в компоненте). */
-@media (prefers-reduced-motion: no-preference) {
-  .lp-dot {
-    animation: lp-dot 1s ease-in-out infinite;
-  }
-  @keyframes lp-dot {
-    40% {
-      transform: translateY(-3px);
-      opacity: 0.55;
-    }
-  }
-}
-
-/* Появление секций при скролле (FadeIn.tsx).
-   Скрытое состояние живёт ТОЛЬКО внутри no-preference, поэтому при
-   prefers-reduced-motion контент просто виден — а не «скрыт навсегда», как
-   было, когда opacity:0 приезжал из SSR и снять его было некому. */
-@media (prefers-reduced-motion: no-preference) {
-  .lp-fade {
-    opacity: 0;
-    transform: translateY(28px);
-    transition: opacity 0.9s var(--lp-ease, cubic-bezier(0.32, 0.72, 0, 1)), transform 0.9s
-      var(--lp-ease, cubic-bezier(0.32, 0.72, 0, 1));
-  }
-  .lp-fade-in {
-    opacity: 1;
-    transform: none;
-  }
-  /* Класс «in» ставит JS. Без него секции не должны остаться пустыми. */
-  @media (scripting: none) {
-    .lp-fade {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-  }
-}
-
-/* Печать не скроллит — IntersectionObserver не сработает. Без этого
-   Ctrl+P отдаёт пустые секции ниже первого экрана (найдено скрин-аудитом). */
-@media print {
-  .lp-fade,
-  .lp-rise {
-    opacity: 1 !important;
-    transform: none !important;
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-/* Типографика статей блога и легал-страниц */
+/* Типографика статей блога и документов — те же токены, что у всего сайта. */
 .prose-landing {
   font-size: 1.02rem;
   line-height: 1.75;
-  color: var(--lp-ink);
+  color: var(--foreground);
 }
 .prose-landing h2 {
   margin: 2.2em 0 0.7em;
@@ -552,10 +363,14 @@ body {
   margin-bottom: 0.4em;
 }
 .prose-landing a {
-  color: var(--lp-ink);
+  color: var(--link);
   font-weight: 700;
-  text-decoration: none;
-  border-bottom: 1.5px solid var(--lp-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.prose-landing a:hover {
+  color: var(--foreground);
 }
 .prose-landing strong {
   font-weight: 800;
@@ -572,24 +387,24 @@ body {
 }
 .prose-landing th,
 .prose-landing td {
-  border: 1px solid var(--lp-line);
+  border: 1px solid var(--border);
   padding: 0.55em 0.8em;
   text-align: left;
   vertical-align: top;
   min-width: 7.5em;
 }
 .prose-landing th {
-  background: var(--lp-card);
+  background: var(--card);
   font-weight: 800;
 }
 
 .legal-draft {
-  margin-bottom: 2rem;
-  border: 1px solid var(--lp-error-border);
+  margin-top: 1.5rem;
+  border: 1px solid color-mix(in oklab, var(--destructive) 30%, transparent);
   border-radius: 14px;
-  background: var(--lp-error-bg);
+  background: color-mix(in oklab, var(--destructive) 7%, transparent);
   padding: 12px 18px;
   font-weight: 700;
-  font-size: .92rem;
-  color: var(--lp-error);
+  font-size: 0.92rem;
+  color: var(--destructive);
 }

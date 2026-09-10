@@ -1,12 +1,17 @@
-import LandingFooter from "@/components/landing/LandingFooter"
-import { Link, routing } from "@/i18n/routing"
-import { ArrowLeft } from "lucide-react"
-import { getTranslations, setRequestLocale } from "next-intl/server"
+import LandingHeader from "@/components/landing/messenger/LandingHeader"
+import SiteFooter from "@/components/landing/messenger/SiteFooter"
+import { routing } from "@/i18n/routing"
+import { setRequestLocale } from "next-intl/server"
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
 }
 
+/**
+ * Вторичные страницы (О нас, Контакты, блог, документы) — в той же шапке и
+ * подвале, что и главная. Раньше здесь была лишь кнопка «На главную» и подвал
+ * в другой палитре: с «Оферты» нельзя было ни войти, ни дойти до тарифов.
+ */
 export default async function MarketingLayout({
   children,
   params,
@@ -16,22 +21,13 @@ export default async function MarketingLayout({
 }) {
   const { locale } = await params
   setRequestLocale(locale)
-  const t = await getTranslations("common")
   return (
-    <div className="landing">
-      {/* Вторичные страницы (Политика/Оферта/О-нас/Контакты/блог) не нуждаются в
-          полном меню лендинга — только возврат на главную. */}
-      <main className="mx-auto w-full max-w-[1240px] px-5 pt-10 pb-24 md:px-10 md:pt-14">
-        <Link
-          href="/"
-          className="mb-10 inline-flex items-center gap-2 rounded-full border border-[var(--lp-line)] bg-[var(--lp-card)] px-4 py-2 text-sm font-medium text-[var(--lp-muted)] transition-colors hover:text-[var(--lp-ink)]"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {t("backHome")}
-        </Link>
+    <div className="min-h-screen bg-background text-foreground">
+      <LandingHeader />
+      <main className="mx-auto w-full max-w-[1240px] px-5 pt-12 pb-24 md:px-10 md:pt-16">
         {children}
       </main>
-      <LandingFooter />
+      <SiteFooter />
     </div>
   )
 }
