@@ -86,7 +86,7 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
         required
       />
 
-      <div className="grid sm:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div className="space-y-1.5">
           <label
             htmlFor="agent-language"

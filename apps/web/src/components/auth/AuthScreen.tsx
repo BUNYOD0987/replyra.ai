@@ -126,7 +126,7 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
     )
 
   return (
-    <div className="grid min-h-dvh bg-background text-foreground lg:grid-cols-[minmax(0,1fr)_minmax(0,620px)]">
+    <div className="grid grid-cols-1 min-h-dvh bg-background text-foreground lg:grid-cols-[minmax(0,1fr)_minmax(0,620px)]">
       <div className="flex flex-col px-5 pt-4 pb-10 sm:px-8 lg:px-14 lg:pt-8">
         <div className="flex h-11 items-center justify-between gap-4">
           <Link href="/" aria-label="Replyra" className="text-[19px] lg:text-xl">

@@ -41,7 +41,7 @@ export default function ProfileForm({ name, email }: { name: string; email: stri
       <h3 className="mb-5 text-lg font-extrabold tracking-[-0.02em] text-foreground">
         {t("profile")}
       </h3>
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <FormField
           name="name"
           label={t("name")}

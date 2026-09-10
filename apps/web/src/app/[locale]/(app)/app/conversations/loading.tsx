@@ -8,7 +8,7 @@ export default function ConversationsLoading() {
         <Skeleton className="h-8 w-40" />
         <Skeleton className="h-4 w-72" />
       </div>
-      <div className="grid gap-4 lg:h-[calc(100dvh-13rem)] lg:min-h-[26rem] lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:h-[calc(100dvh-13rem)] lg:min-h-[26rem] lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
         <div className="space-y-px overflow-hidden rounded-[20px] border bg-card p-3 lg:self-start">
           {[0, 1, 2, 3, 4, 5].map((row) => (
             <div key={row} className="flex items-start gap-3 py-2.5">

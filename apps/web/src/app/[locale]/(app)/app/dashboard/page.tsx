@@ -143,14 +143,14 @@ export default async function DashboardPage({
       {setup && setupLeft && kpis.chats > 0 && <OnboardingChecklist setup={setup} compact />}
 
       {setup && setupLeft && kpis.chats === 0 && (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
           <OnboardingChecklist setup={setup} />
           <OnboardingPreview />
         </div>
       )}
 
       {!isFresh && (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <AttentionCard waiting={waiting} gaps={gaps} now={now} />
           {/* Подпись описывает, ЧТО за число, а не выдуманную динамику: дельту
               считают только для чатов, у остальных говорить о ней нечего. */}
@@ -183,7 +183,7 @@ export default async function DashboardPage({
       )}
 
       {!isFresh && (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <ActivityFeed
             title={t("recentActivity")}
             emptyLabel={t("activity.emptyActivity")}

@@ -63,7 +63,7 @@ export default function PricingSection() {
         ))}
       </fieldset>
 
-      <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {ORDER.map((id) => {
           const plan = PLANS[id]
           const featured = id === FEATURED

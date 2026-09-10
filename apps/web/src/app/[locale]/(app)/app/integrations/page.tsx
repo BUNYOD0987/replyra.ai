@@ -78,7 +78,7 @@ export default async function IntegrationsPage({
           Остальное — сеткой: раньше каждая интеграция занимала полосу во всю
           ширину, и до CRM приходилось листать три экрана. */}
       <TelegramConnect />
-      <div className="grid items-start gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         <TelegramAccountConnect />
         <WidgetConnect />
         <Bitrix24Connect />

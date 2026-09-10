@@ -65,7 +65,7 @@ export default function DemoPicker() {
   // Пока вопросы едут — заглушки того же размера, чтобы секция не прыгала.
   if (!loaded) {
     return (
-      <div className="grid gap-2.5 sm:grid-cols-2" aria-hidden="true">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2" aria-hidden="true">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="h-[52px] animate-pulse rounded-2xl bg-secondary" />
         ))}
@@ -90,7 +90,7 @@ export default function DemoPicker() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-2.5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         {questions.map((q) => (
           <button
             key={q.id}

@@ -28,7 +28,7 @@ export default async function BlogIndex({ params }: { params: Promise<{ locale: 
         </h1>
         <p className="mt-5 text-[1.12rem] text-muted-foreground">{t("sub")}</p>
       </div>
-      <div className="mt-14 grid gap-5 md:grid-cols-2">
+      <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2">
         {posts.map((p, i) => (
           <div key={p.slug}>
             <Link
