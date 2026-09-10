@@ -22,7 +22,7 @@ export default function ThemeSwitch() {
   return (
     <fieldset
       aria-label={t("themeLabel")}
-      className="inline-flex items-center gap-0.5 rounded-full border border-border bg-card p-1"
+      className="min-w-0 inline-flex items-center gap-0.5 rounded-full border border-border bg-card p-1"
     >
       {MODES.map(({ value, icon: Icon, key }) => {
         const active = mounted && theme === value

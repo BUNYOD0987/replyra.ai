@@ -1,5 +1,6 @@
 import ServiceWorker from "@/components/ServiceWorker"
 import ThemeProvider from "@/components/layout/ThemeProvider"
+import { PUBLIC_CLIENT_NAMESPACES, pickMessages } from "@/i18n/client-messages"
 import { routing } from "@/i18n/routing"
 import { SITE_URL } from "@/lib/seo"
 import type { Metadata, Viewport } from "next"
@@ -110,7 +111,13 @@ export default async function LocaleLayout({ children, params }: Props) {
           {/* timeZone и здесь тоже: серверная часть берёт её из i18n/request.ts,
               а клиентские useFormatter — из провайдера. Разъедутся — получим
               hydration mismatch и UTC-время в диалогах. */}
-          <NextIntlClientProvider locale={locale} messages={messages} timeZone="Asia/Tashkent">
+          <NextIntlClientProvider
+            locale={locale}
+            // Только то, что читают клиентские компоненты публичных страниц;
+            // кабинет подкладывает свои разделы во вложенном провайдере.
+            messages={pickMessages(messages, PUBLIC_CLIENT_NAMESPACES)}
+            timeZone="Asia/Tashkent"
+          >
             {children}
           </NextIntlClientProvider>
         </ThemeProvider>

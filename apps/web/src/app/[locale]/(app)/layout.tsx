@@ -1,6 +1,8 @@
 import AppShell from "@/components/app/AppShell"
+import { APP_CLIENT_NAMESPACES, pickMessages } from "@/i18n/client-messages"
 import { getPlatformRole, getUser } from "@/lib/auth-server"
-import { setRequestLocale } from "next-intl/server"
+import { NextIntlClientProvider } from "next-intl"
+import { getMessages, setRequestLocale } from "next-intl/server"
 import { JetBrains_Mono } from "next/font/google"
 import { redirect } from "next/navigation"
 
@@ -26,16 +28,23 @@ export default async function AppLayout({ children, params }: Props) {
   // Параллельно: раньше был последовательный await getUser → await getPlatformRole
   // (два round-trip'а к API подряд). getPlatformRole без cookie дешёв (вернёт null),
   // так что гонять его до проверки user безопасно.
-  const [user, role] = await Promise.all([getUser(), getPlatformRole()])
+  const [user, role, messages] = await Promise.all([getUser(), getPlatformRole(), getMessages()])
   if (!user) {
     redirect(`/${locale}/login`)
   }
 
   return (
     <div className={`${mono.variable} contents`}>
-      <AppShell userName={user.name} userEmail={user.email} role={role}>
-        {children}
-      </AppShell>
+      {/* Разделы словаря кабинета — вложенным провайдером: публичные страницы
+          их не получают, а кабинет не получает тексты лендинга. */}
+      <NextIntlClientProvider
+        messages={pickMessages(messages, APP_CLIENT_NAMESPACES)}
+        timeZone="Asia/Tashkent"
+      >
+        <AppShell userName={user.name} userEmail={user.email} role={role}>
+          {children}
+        </AppShell>
+      </NextIntlClientProvider>
     </div>
   )
 }
