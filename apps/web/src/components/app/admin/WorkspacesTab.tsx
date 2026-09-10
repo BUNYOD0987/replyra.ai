@@ -49,9 +49,11 @@ export default function WorkspacesTab({
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
   return (
-    <div className="rounded-2xl border bg-card shadow-xs">
+    <div className="rounded-[20px] border bg-card">
       <div className="border-b px-6 py-4">
-        <h2 className="text-sm font-semibold text-foreground">{t("clients")}</h2>
+        <h2 className="text-lg font-extrabold tracking-[-0.02em] text-foreground">
+          {t("clients")}
+        </h2>
       </div>
       {rows.length === 0 ? (
         <p className="px-6 py-10 text-center text-sm text-muted-foreground">{t("empty")}</p>
@@ -92,7 +94,7 @@ export default function WorkspacesTab({
                       {CHANNEL_BADGES.filter(({ key }) => w.channels[key]).map(({ key, label }) => (
                         <span
                           key={key}
-                          className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary"
+                          className="rounded bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold text-primary"
                         >
                           {label}
                         </span>
@@ -125,7 +127,7 @@ export default function WorkspacesTab({
                           onChange={(e) => onChangePlan?.(w.id, e.target.value as PlanId)}
                           aria-label={t("changePlan")}
                           className={cn(
-                            "h-8 rounded-lg border border-border bg-accent/50 px-2 text-sm capitalize outline-none transition-colors hover:border-primary/30 focus:border-primary/50",
+                            "h-12 rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50",
                             savingId === w.id && "opacity-50",
                             rowError === w.id && "border-destructive",
                           )}
@@ -137,7 +139,7 @@ export default function WorkspacesTab({
                           ))}
                         </select>
                         {rowError === w.id && (
-                          <span className="ml-2 text-[11px] text-destructive">{t("planErr")}</span>
+                          <span className="ml-2 text-xs text-destructive">{t("planErr")}</span>
                         )}
                       </>
                     ) : (

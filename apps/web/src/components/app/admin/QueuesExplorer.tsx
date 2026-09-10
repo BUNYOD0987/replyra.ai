@@ -110,10 +110,12 @@ export default function QueuesExplorer() {
       : "—"
 
   return (
-    <section className="rounded-2xl border bg-card shadow-xs">
+    <section className="rounded-[20px] border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
         <div>
-          <h2 className="text-sm font-semibold text-foreground">{t("queuesTitle")}</h2>
+          <h2 className="text-lg font-extrabold tracking-[-0.02em] text-foreground">
+            {t("queuesTitle")}
+          </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">{t("queuesDesc")}</p>
         </div>
         <button
@@ -145,11 +147,11 @@ export default function QueuesExplorer() {
                 >
                   <span className="truncate font-mono text-xs text-foreground">{q.name}</span>
                   {q.failed > 0 ? (
-                    <span className="shrink-0 rounded-md bg-destructive/15 px-1.5 py-0.5 text-[11px] font-medium text-destructive tabular-nums">
+                    <span className="shrink-0 rounded-md bg-destructive/15 px-1.5 py-0.5 text-xs font-medium text-destructive tabular-nums">
                       {q.failed}
                     </span>
                   ) : q.waiting > 0 ? (
-                    <span className="shrink-0 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-medium text-amber-500 tabular-nums">
+                    <span className="shrink-0 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-xs font-medium text-amber-500 tabular-nums">
                       {q.waiting}
                     </span>
                   ) : null}
@@ -201,7 +203,7 @@ export default function QueuesExplorer() {
                       <span className="font-mono text-xs text-foreground">
                         #{j.id} · {j.name}
                       </span>
-                      <span className="flex items-center gap-3 text-[11px] text-muted-foreground tabular-nums">
+                      <span className="flex items-center gap-3 text-xs text-muted-foreground tabular-nums">
                         <span>{fmt(j.at)}</span>
                         {j.attempts > 0 && <span>{t("queueAttempts", { n: j.attempts })}</span>}
                         {state === "failed" && (
@@ -223,12 +225,12 @@ export default function QueuesExplorer() {
                     </div>
 
                     {j.failedReason && (
-                      <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-destructive/5 px-2.5 py-2 text-[11px] text-destructive">
+                      <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-destructive/5 px-2.5 py-2 text-xs text-destructive">
                         <AlertTriangle className="mt-px h-3 w-3 shrink-0" aria-hidden="true" />
                         <span className="break-all">{j.failedReason}</span>
                       </p>
                     )}
-                    <p className="mt-1.5 truncate font-mono text-[11px] text-muted-foreground">
+                    <p className="mt-1.5 truncate font-mono text-xs text-muted-foreground">
                       {j.preview}
                     </p>
                   </li>

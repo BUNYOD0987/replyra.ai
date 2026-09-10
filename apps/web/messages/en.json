@@ -183,7 +183,7 @@
     "menuDescription": "The app's side menu",
     "calls": "Calls",
     "supportConsole": "Admin console",
-    "admin": "Developer console",
+    "admin": "Console",
     "conversations": "Conversations",
     "waitingBadge": "{count, plural, one {# conversation} other {# conversations}} waiting for a reply"
   },
@@ -529,51 +529,24 @@
   },
   "integrationsB": {
     "title": "Integrations",
-    "subtitle": "Connect channels — one bot, all platforms",
+    "subtitle": "Connect channels — one agent answers everywhere",
     "channels": {
-      "telegram": {
-        "name": "Telegram",
-        "desc": "Via a bot token from @BotFather. Text only for now."
+      "instagram": {
+        "name": "Instagram Direct"
       },
       "whatsapp": {
-        "name": "WhatsApp Business",
-        "desc": "Same agent answering WhatsApp Business. Waiting on Meta approval."
-      },
-      "instagram": {
-        "name": "Instagram Direct",
-        "desc": "Same agent answering your DMs. Waiting on Meta approval."
-      },
-      "bitrix24": {
-        "name": "Bitrix24 CRM",
-        "desc": "Auto-creates leads from every channel."
-      },
-      "widget": {
-        "name": "Website widget",
-        "desc": "Chat on your site, answering from your documents."
-      },
-      "api": {
-        "name": "REST API",
-        "desc": "Keys and webhooks for your own integration. Not built yet."
-      },
-      "telegramAccount": {
-        "name": "Personal Telegram account",
-        "desc": "Replies from your own number over MTProto. Pauses when you answer yourself."
-      },
-      "amocrm": {
-        "name": "amoCRM",
-        "desc": "Deals created automatically from every channel."
+        "name": "WhatsApp Business"
       }
     },
-    "statusTitle": "Channel status",
-    "statusSubtitle": "What works today and what doesn't — no dressing up.",
-    "status": {
-      "live": "Live",
-      "review": "Waiting on Meta access",
-      "wip": "In development"
-    },
     "comingSoon": {
-      "badge": "Coming soon",
-      "note": "Connection opens as soon as Meta approves our app. The same agent that answers Telegram will pick these up."
+      "badge": "Waiting on Meta",
+      "note": "Connection opens as soon as Meta approves our app. The same agent that answers Telegram will pick these up.",
+      "button": "Coming soon"
+    },
+    "other": {
+      "title": "Another channel",
+      "desc": "Need a channel that isn’t listed? Message us and we’ll tell you when and how.",
+      "cta": "Message us on Telegram"
     }
   },
   "analyticsB": {
@@ -593,7 +566,7 @@
   },
   "billingB": {
     "title": "Billing",
-    "subtitle": "Your plan and usage",
+    "subtitle": "Plan, message limit and requests",
     "currentPlan": "Current plan",
     "usage": "Usage",
     "messages": "Messages",
@@ -621,12 +594,20 @@
     "perMonthEq": "≈ {price} UZS/mo",
     "payUnavailable": "Card payment is not connected yet. Message us on Telegram — we will activate the plan manually.",
     "payManual": "Activate manually",
-    "requestSent": "Request sent ✓",
+    "requestSent": "Request sent",
     "requestSentHint": "We've got it and will tell you how to pay. Open the bot for the confirmation and the rest of the conversation.",
-    "requestOpenTelegram": "Open in Telegram →",
+    "requestOpenTelegram": "Open in Telegram",
     "requestFailed": "Couldn't send the request. Please try again.",
     "payFailed": "Could not start the payment. Try again or message us.",
-    "paidUntil": "Paid until {date}"
+    "paidUntil": "Paid until {date}",
+    "yourPlan": "Your plan — {plan}",
+    "freeForever": "free forever",
+    "usageLine": "{used} of {total} messages this month",
+    "usageUnlimited": "{used} messages this month · no limit",
+    "limitNote": "When the limit runs out, the agent tells customers “an operator will contact you” and hands the conversation to you.",
+    "plansTitle": "Plans",
+    "periodLabel": "Billing period",
+    "yourPlanShort": "Your plan"
   },
   "settingsB": {
     "title": "Settings",
@@ -670,7 +651,8 @@
       "confirmButton": "Delete permanently",
       "cancel": "Cancel",
       "failed": "Deletion failed — try again or write to us"
-    }
+    },
+    "teamSoonBadge": "in progress"
   },
   "footer": {
     "themeLabel": "Theme",
@@ -1018,7 +1000,7 @@
   },
   "adminB": {
     "title": "Developer console",
-    "subtitle": "The whole platform at a glance — clients, plans, system health",
+    "subtitle": "Sales, customers and platform health",
     "users": "Users",
     "workspaces": "Clients",
     "conversations": "Conversations",

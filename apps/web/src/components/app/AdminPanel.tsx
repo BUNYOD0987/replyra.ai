@@ -163,23 +163,26 @@ export default function AdminPanel() {
   ] as const
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-5">
       {/* Global rollup */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {cards.map(({ key, icon: Icon, value }) => (
-          <div key={key} className="rounded-2xl border bg-card p-5 shadow-xs">
+          <div key={key} className="rounded-[20px] border bg-card p-5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                {t(key)}
-              </span>
+              <span className="text-[13px] text-muted-foreground">{t(key)}</span>
               <Icon className="h-4 w-4 text-muted-foreground" />
             </div>
-            <div className="mt-2 text-2xl font-bold tracking-tight text-foreground">
+            <div className="mt-1.5 font-mono text-[26px] leading-tight font-medium tracking-[-0.02em] text-foreground tabular-nums">
               {value ?? "…"}
             </div>
           </div>
         ))}
       </div>
+
+      {/* Продажи — сразу под цифрами: заявка на тариф — это деньги и человек,
+          который ждёт ответа. Внизу, под таблицей из сотни клиентов и журналом
+          ошибок, её было не найти. */}
+      <SalesCard />
 
       {/* Обращения владельцев — «написать разработчику» из настроек */}
       <SupportTab
@@ -204,9 +207,11 @@ export default function AdminPanel() {
       />
 
       {/* Payments feed — every provider webhook lands here */}
-      <div className="rounded-2xl border bg-card shadow-xs">
+      <div className="rounded-[20px] border bg-card">
         <div className="border-b px-6 py-4">
-          <h2 className="text-sm font-semibold text-foreground">{t("paymentsTitle")}</h2>
+          <h2 className="text-lg font-extrabold tracking-[-0.02em] text-foreground">
+            {t("paymentsTitle")}
+          </h2>
         </div>
         {payments.length === 0 ? (
           <p className="px-6 py-8 text-center text-sm text-muted-foreground">
@@ -261,9 +266,11 @@ export default function AdminPanel() {
       </div>
 
       {/* CRM connections — every portal/account linked on the platform */}
-      <div className="rounded-2xl border bg-card shadow-xs">
+      <div className="rounded-[20px] border bg-card">
         <div className="border-b px-6 py-4">
-          <h2 className="text-sm font-semibold text-foreground">{t("crmTitle")}</h2>
+          <h2 className="text-lg font-extrabold tracking-[-0.02em] text-foreground">
+            {t("crmTitle")}
+          </h2>
         </div>
         {crm.length === 0 ? (
           <p className="px-6 py-8 text-center text-sm text-muted-foreground">{t("crmEmpty")}</p>
@@ -290,7 +297,7 @@ export default function AdminPanel() {
                       <div className="text-xs text-muted-foreground">{c.ownerEmail ?? ""}</div>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                      <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold text-primary">
                         {c.system === "bitrix24" ? "Bitrix24" : "amoCRM"}
                       </span>
                     </td>
@@ -317,9 +324,11 @@ export default function AdminPanel() {
       </div>
 
       {/* Action journal — who did what, platform-wide */}
-      <div className="rounded-2xl border bg-card shadow-xs">
+      <div className="rounded-[20px] border bg-card">
         <div className="border-b px-6 py-4">
-          <h2 className="text-sm font-semibold text-foreground">{t("auditTitle")}</h2>
+          <h2 className="text-lg font-extrabold tracking-[-0.02em] text-foreground">
+            {t("auditTitle")}
+          </h2>
         </div>
         {audit.length === 0 ? (
           <p className="px-6 py-8 text-center text-sm text-muted-foreground">{t("auditEmpty")}</p>
@@ -353,9 +362,11 @@ export default function AdminPanel() {
       </div>
 
       {/* Ошибки платформы — API и воркеры, вместе со стеками */}
-      <div className="rounded-2xl border bg-card shadow-xs">
+      <div className="rounded-[20px] border bg-card">
         <div className="border-b px-6 py-4">
-          <h2 className="text-sm font-semibold text-foreground">{t("errorsTitle")}</h2>
+          <h2 className="text-lg font-extrabold tracking-[-0.02em] text-foreground">
+            {t("errorsTitle")}
+          </h2>
         </div>
         {errors.length === 0 ? (
           <p className="px-6 py-8 text-center text-sm text-success">{t("errorsEmpty")}</p>
@@ -369,7 +380,7 @@ export default function AdminPanel() {
                   </span>
                   <span
                     className={cn(
-                      "rounded px-1.5 py-0.5 text-[10px] font-semibold",
+                      "rounded px-1.5 py-0.5 text-[11px] font-semibold",
                       e.source === "api"
                         ? "bg-destructive/10 text-destructive"
                         : "bg-primary/10 text-primary",
@@ -385,7 +396,7 @@ export default function AdminPanel() {
                     <summary className="cursor-pointer text-xs text-muted-foreground">
                       {t("errorsStack")}
                     </summary>
-                    <pre className="mt-1 overflow-x-auto rounded-lg bg-accent/60 p-3 text-[11px] leading-relaxed text-muted-foreground">
+                    <pre className="mt-1 overflow-x-auto rounded-lg bg-accent/60 p-3 text-xs leading-relaxed text-muted-foreground">
                       {e.stack}
                     </pre>
                   </details>
@@ -395,10 +406,6 @@ export default function AdminPanel() {
           </ul>
         )}
       </div>
-
-      {/* Продажи — заявки на тариф и уведомления в Telegram. Выше служебного:
-          это деньги и люди, которые ждут ответа. */}
-      <SalesCard />
 
       {/* Управление support-админами — только developer */}
       <AdminsCard />

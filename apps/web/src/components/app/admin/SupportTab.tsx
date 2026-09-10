@@ -39,11 +39,13 @@ export default function SupportTab({
   const newSupport = items.filter((m) => m.status === "new").length
 
   return (
-    <div className="rounded-2xl border bg-card shadow-xs">
+    <div className="rounded-[20px] border bg-card">
       <div className="flex items-center gap-2 border-b px-6 py-4">
-        <h2 className="text-sm font-semibold text-foreground">{t("supportTitle")}</h2>
+        <h2 className="text-lg font-extrabold tracking-[-0.02em] text-foreground">
+          {t("supportTitle")}
+        </h2>
         {newSupport > 0 && (
-          <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">
+          <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">
             {newSupport}
           </span>
         )}
@@ -70,7 +72,7 @@ export default function SupportTab({
                     <button
                       type="button"
                       onClick={() => setReplyOpenId(replyOpenId === m.id ? null : m.id)}
-                      className="rounded-md bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground transition-colors hover:bg-primary/85 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
                     >
                       {t("supportReply")}
                     </button>
@@ -92,7 +94,7 @@ export default function SupportTab({
               </div>
 
               {m.reply && (
-                <div className="mt-2 ml-35 rounded-lg border-l-2 border-primary bg-primary/5 px-3 py-2">
+                <div className="mt-2 ml-35 rounded-lg border-l-2 border-primary bg-secondary px-3 py-2">
                   <p className="whitespace-pre-wrap break-words text-foreground">{m.reply}</p>
                 </div>
               )}
@@ -111,7 +113,7 @@ export default function SupportTab({
                     type="button"
                     onClick={() => onReply(m.id)}
                     disabled={replyingId === m.id || !(replyDrafts[m.id] ?? "").trim()}
-                    className="self-end rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
+                    className="self-end inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground transition-colors hover:bg-primary/85 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
                   >
                     {replyingId === m.id ? "…" : t("supportSendReply")}
                   </button>

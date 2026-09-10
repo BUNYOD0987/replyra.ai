@@ -281,7 +281,7 @@ export default function UserDetailDialog({
                       onChange={(e) => setReason(e.target.value)}
                       className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
                     />
-                    <p className="text-[11px] text-muted-foreground">{t("banReasonHint")}</p>
+                    <p className="text-xs text-muted-foreground">{t("banReasonHint")}</p>
                     <button
                       type="submit"
                       disabled={busy || !reason.trim()}

@@ -1,12 +1,13 @@
 "use client"
 
+import { Button } from "@/components/ui/button"
 import { useRouter } from "@/i18n/routing"
 import { api } from "@/lib/api"
 import { TELEGRAM_URL } from "@/lib/contacts"
 // Import from the /plans subpath, NOT the barrel: the @replyra/shared index
 // re-exports net.ts (node:dns) which cannot be bundled into a client component.
 import { BILLING_PERIODS, type BillingPeriodMonths, periodDiscountPct } from "@replyra/shared/plans"
-import { Check, Loader2, Sparkles } from "lucide-react"
+import { ArrowRight, Check, Loader2, Sparkles } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useCallback, useEffect, useState } from "react"
 
@@ -144,13 +145,18 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
     sub && sub.messageQuota > 0
       ? Math.min(100, Math.round((sub.usage / sub.messageQuota) * 100))
       : 0
+  const usageTone =
+    usagePct >= 100 ? "bg-destructive" : usagePct >= 80 ? "bg-warning" : "bg-foreground"
+  const currentPlanInfo = plans.find((p) => p.id === sub?.plan)
+  const enterprise = plans.find((p) => p.id === "enterprise")
+  const regular = plans.filter((p) => p.id !== "enterprise")
 
   return (
-    <div className="space-y-8">
+    <div className="flex flex-col gap-5">
       {payError && (
         <p
           role="alert"
-          className="rounded-xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+          className="rounded-[14px] bg-destructive/[0.08] px-4 py-3 text-sm font-medium text-destructive"
         >
           {payError}
         </p>
@@ -158,71 +164,83 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
       {loadError && (
         <div
           role="alert"
-          className="flex items-center justify-between rounded-lg border border-destructive/30 bg-destructive/[0.06] px-3 py-2 text-sm text-destructive"
+          className="flex items-center justify-between gap-3 rounded-[14px] bg-destructive/[0.08] px-4 py-3 text-sm font-medium text-destructive"
         >
           <span>{tc("loadError")}</span>
           <button
             type="button"
             onClick={() => void load()}
-            className="font-medium underline underline-offset-2 hover:opacity-80"
+            className="underline underline-offset-2"
           >
             {tc("retry")}
           </button>
         </div>
       )}
-      {/* Current subscription */}
+
+      {/* Текущий тариф и расход — одной полосой: цифра решает, отвечает ли
+          агент клиентам прямо сейчас. */}
       {sub && (
-        <div className="rounded-2xl border bg-card shadow-xs p-6">
-          <span className="text-xs text-muted-foreground uppercase tracking-wider">
-            {t("currentPlan")}
-          </span>
-          {/* Название из справочника тарифов, а не сырой английский id: на
-              карточках ниже тариф называется «Start», а здесь показывалось
-              «Free» — два разных слова про одно и то же. */}
-          <div className="mt-2 text-3xl font-bold text-foreground">
-            {plans.find((p) => p.id === sub.plan)?.name[locale] ?? sub.plan}
-          </div>
-          {sub.periodEnd && (
-            // До какой даты оплачено — этого в кабинете не было нигде, хотя
-            // после окончания периода агент переходит на бесплатный тариф и
-            // может замолчать на середине месяца.
-            <div className="mt-1 text-sm text-muted-foreground">
-              {t("paidUntil", {
-                date: new Date(sub.periodEnd).toLocaleDateString(
-                  locale === "en" ? "en-US" : "ru-RU",
-                  { day: "2-digit", month: "long", year: "numeric" },
-                ),
-              })}
-            </div>
-          )}
-          <div className="mt-6 max-w-md">
-            <div className="flex justify-between text-sm mb-2">
-              <span className="text-foreground/80">{t("messages")}</span>
-              <span className="text-muted-foreground">
-                {fmt(sub.usage)} / {sub.messageQuota === 0 ? "∞" : fmt(sub.messageQuota)}
+        <section className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-[20px] border bg-card p-5 sm:p-6">
+          <div className="flex min-w-0 flex-1 basis-80 flex-col gap-2.5">
+            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+              {/* Название из справочника тарифов, а не сырой id: на карточках
+                  ниже тариф называется «Start», а здесь показывалось «Free». */}
+              <h2 className="text-lg font-extrabold tracking-[-0.02em]">
+                {t("yourPlan", { plan: currentPlanInfo?.name[locale] ?? sub.plan })}
+              </h2>
+              <span className="text-sm text-muted-foreground">
+                {sub.periodEnd
+                  ? // До какой даты оплачено: после окончания периода агент
+                    // переходит на бесплатный тариф и может замолчать.
+                    t("paidUntil", {
+                      date: new Date(sub.periodEnd).toLocaleDateString(
+                        locale === "en" ? "en-US" : "ru-RU",
+                        { day: "2-digit", month: "long", year: "numeric" },
+                      ),
+                    })
+                  : currentPlanInfo && currentPlanInfo.priceUZS === 0
+                    ? t("freeForever")
+                    : null}
               </span>
             </div>
-            <div className="h-2.5 rounded-full bg-accent overflow-hidden">
-              <div className="h-full rounded-full bg-primary" style={{ width: `${usagePct}%` }} />
-            </div>
+            {sub.messageQuota > 0 && (
+              <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
+                <div
+                  className={`h-full rounded-full ${usageTone}`}
+                  style={{ width: `${usagePct}%` }}
+                />
+              </div>
+            )}
+            <span className="font-mono text-[13px] text-foreground/75 tabular-nums">
+              {sub.messageQuota === 0
+                ? t("usageUnlimited", { used: fmt(sub.usage) })
+                : t("usageLine", { used: fmt(sub.usage), total: fmt(sub.messageQuota) })}
+            </span>
           </div>
-        </div>
+          <p className="max-w-[20rem] text-[15px] leading-normal text-foreground/75">
+            {t("limitNote")}
+          </p>
+        </section>
       )}
 
-      {/* Billing period selector */}
-      <div className="flex justify-center">
-        <div className="inline-flex items-center gap-1 rounded-xl border bg-card p-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("plansTitle")}</h2>
+        <fieldset
+          aria-label={t("periodLabel")}
+          className="flex gap-0.5 rounded-full border bg-card p-1"
+        >
           {BILLING_PERIODS.map((p) => {
             const active = period === p.months
             return (
               <button
                 key={p.months}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setPeriod(p.months)}
-                className={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+                className={`flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-bold whitespace-nowrap transition-colors ${
                   active
                     ? "bg-primary text-primary-foreground"
-                    : "text-foreground/70 hover:text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {p.months === 1
@@ -231,171 +249,148 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                     ? t("periodQuarter")
                     : t("periodYear")}
                 {p.discountPct > 0 && (
-                  <span
-                    className={`text-[11px] font-semibold ${active ? "opacity-90" : "text-link"}`}
-                  >
-                    −{p.discountPct}%
-                  </span>
+                  <span className={active ? "opacity-90" : "text-link"}>−{p.discountPct}%</span>
                 )}
               </button>
             )
           })}
-        </div>
+        </fieldset>
       </div>
 
-      {/* Plans */}
-      <div className="grid md:grid-cols-3 gap-5">
-        {plans.map((plan) => {
+      <div className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {regular.map((plan) => {
           const isCurrent = sub?.plan === plan.id
           const paid = plan.priceUZS > 0
-          // Enterprise — «по договорённости»: priceUZS: 0 в plans.ts значил
-          // «цена по запросу», а карточка показывала «0 сум/мес» с безлимитом,
-          // будто самый дорогой тариф — бесплатный.
-          const byQuote = plan.id === "enterprise"
+          const isRequested = requested?.planId === plan.id
+          const total = periodTotal(plan.priceUZS, period)
           return (
             <div
               key={plan.id}
-              className={`rounded-2xl border bg-card shadow-xs p-6 flex flex-col ${
-                plan.popular ? "border-primary/50" : ""
+              className={`flex h-full flex-col gap-4 rounded-[20px] bg-card p-5 ${
+                isRequested || (plan.popular && !isCurrent)
+                  ? "border-[1.5px] border-foreground"
+                  : "border"
               }`}
             >
-              <div className="text-xl font-semibold text-foreground">{plan.name[locale]}</div>
-              <div className="mt-2">
-                <span className="text-2xl font-bold text-foreground">
-                  {byQuote
-                    ? t("byQuote")
-                    : plan.priceUZS === 0
-                      ? "0"
-                      : fmt(periodTotal(plan.priceUZS, period))}
-                </span>
-                {!byQuote && plan.priceUZS > 0 && period === 1 && (
-                  <span className="text-sm text-muted-foreground font-normal">
-                    {" "}
-                    {t("perMonth")}
+              <div className="flex flex-col gap-1.5">
+                <h3 className="text-lg font-extrabold tracking-[-0.02em]">{plan.name[locale]}</h3>
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-mono text-[26px] leading-tight font-medium tracking-[-0.02em] whitespace-nowrap tabular-nums">
+                    {paid ? fmt(total) : "0"}
+                  </span>
+                  {/* Валюта нужна при любом периоде: на «3 месяца» и «Год»
+                      карточка выводила голое число. */}
+                  <span className="text-[13px] text-muted-foreground">
+                    {paid ? (period === 1 ? t("perMonth") : t("currencyUnit")) : t("freeForever")}
+                  </span>
+                </div>
+                {paid && period > 1 && (
+                  <span className="text-xs text-muted-foreground">
+                    {t("perMonthEq", { price: fmt(Math.round(total / period)) })}
                   </span>
                 )}
-                {/* Валюта нужна и здесь: суффикс «сум/мес» показывался только
-                    при period === 1, поэтому на «3 месяца» и «Год» карточка
-                    выводила голое число («7 584 000» вместо «7 584 000 сум»).
-                    За период — единица без «/мес», период уже назван кнопкой
-                    выше; пересчёт на месяц идёт отдельной строкой ниже. */}
-                {!byQuote && plan.priceUZS > 0 && period > 1 && (
-                  <>
-                    <span className="text-sm text-muted-foreground font-normal">
-                      {" "}
-                      {t("currencyUnit")}
-                    </span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground font-normal">
-                      {t("perMonthEq", {
-                        price: fmt(Math.round(periodTotal(plan.priceUZS, period) / period)),
-                      })}
-                    </span>
-                  </>
-                )}
-              </div>
-              <div className="text-xs text-muted-foreground mt-1">
-                {byQuote
-                  ? t("customTerms")
-                  : plan.messageQuota === 0
+                <span className="text-[13px] text-foreground/75">
+                  {plan.messageQuota === 0
                     ? t("unlimited")
                     : `${fmt(plan.messageQuota)} ${t("messagesUnit")}`}
+                </span>
+                <span className="mt-1 inline-flex items-center gap-1.5 self-start rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-foreground/80">
+                  <Sparkles className="size-3" /> {plan.modelLabel}
+                </span>
               </div>
-              <div className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2 py-1 text-[11px] font-medium text-primary">
-                <Sparkles className="h-3 w-3" /> {plan.modelLabel}
-              </div>
-
-              <ul className="mt-4 space-y-2 flex-1">
-                {plan.features[locale]?.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-sm text-foreground/80">
-                    <Check className="h-4 w-4 text-success mt-0.5 shrink-0" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
 
               {isCurrent ? (
-                <div className="mt-5 text-center text-sm text-muted-foreground py-2.5">
-                  {t("currentPlan")}
-                </div>
-              ) : byQuote ? (
-                /* «Свяжитесь с нами» для тарифа по запросу вело на mailto с
-                   адресом на незарегистрированном домене: письмо отбивалось, а
-                   владелец считал, что заявку отправил. Telegram-канал живой. */
-                <a
-                  href={TELEGRAM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-5 rounded-lg border border-primary/50 px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary/10 text-center"
-                >
-                  {t("contactUs")}
-                </a>
-              ) : paid && providers.length === 0 ? (
+                <span className="inline-flex h-11 items-center justify-center rounded-full bg-secondary px-5 text-[15px] font-semibold text-muted-foreground">
+                  {t("yourPlanShort")}
+                </span>
+              ) : !paid ? null : providers.length === 0 ? (
                 /* Онлайн-оплата выключена (PAYMENTS_READY) — покупка идёт
                    заявкой: владелец получает уведомление и включает тариф
                    руками. Кнопка провайдера здесь привела бы только в тупик. */
-                requested?.planId === plan.id ? (
+                isRequested && requested ? (
                   <div
-                    className="mt-5 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2.5 text-sm"
+                    className="flex flex-col gap-1.5 rounded-2xl bg-online-soft p-3.5"
                     aria-live="polite"
                   >
-                    <p className="font-semibold text-foreground">{t("requestSent")}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{t("requestSentHint")}</p>
+                    <p className="flex items-center gap-1.5 text-[15px] font-bold text-link">
+                      <Check className="size-4" /> {t("requestSent")}
+                    </p>
+                    <p className="text-[13px] leading-normal text-foreground/80">
+                      {t("requestSentHint")}
+                    </p>
                     <a
                       href={requested.telegramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-link hover:underline"
+                      className="inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-link hover:underline"
                     >
                       {t("requestOpenTelegram")}
+                      <ArrowRight className="size-4" />
                     </a>
                   </div>
                 ) : (
-                  <button
-                    type="button"
+                  <Button
+                    variant="outline"
                     onClick={() => void requestPlan(plan.id)}
                     disabled={busy !== null}
-                    className="mt-5 flex items-center justify-center gap-2 rounded-lg border border-primary/50 px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
                   >
-                    {busy === `${plan.id}:request` ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : null}
+                    {busy === `${plan.id}:request` && <Loader2 className="size-4 animate-spin" />}
                     {t("payManual")}
-                  </button>
+                  </Button>
                 )
-              ) : paid ? (
+              ) : (
                 <div
-                  className={`mt-5 grid gap-2 ${providers.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}
+                  className={`grid gap-2 ${providers.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}
                 >
                   {providers.map((prov) => (
-                    <button
-                      key={prov}
-                      type="button"
-                      onClick={() => pay(plan.id, prov)}
-                      disabled={busy !== null}
-                      className="rounded-lg bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40 flex items-center justify-center gap-1.5 capitalize"
-                    >
+                    <Button key={prov} onClick={() => pay(plan.id, prov)} disabled={busy !== null}>
                       {busy === `${plan.id}:${prov}` ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <Loader2 className="size-4 animate-spin" />
                       ) : (
                         prov
                       )}
-                    </button>
+                    </Button>
                   ))}
                 </div>
-              ) : (
-                <div className="mt-5 text-center text-sm text-muted-foreground py-2.5">
-                  {t("free")}
-                </div>
               )}
+
+              <ul className="flex flex-col gap-2">
+                {plan.features[locale]?.map((f) => (
+                  <li key={f} className="flex items-start gap-2 text-sm text-foreground/80">
+                    <Check className="mt-0.5 size-4 shrink-0 text-online" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
             </div>
           )
         })}
       </div>
 
-      {/* Подпись обязана совпадать с тем, что человек видит на кнопках.
-          Раньше здесь всегда стояло «Оплата через Payme или Click. Тестовый
-          режим» — при том что режим не тестовый, а оплаты нет вовсе. */}
-      <p className="text-xs text-muted-foreground">
+      {/* Enterprise — «по договорённости»: priceUZS: 0 в plans.ts значил
+          «цена по запросу», и карточка показывала «0 сум/мес» с безлимитом,
+          будто самый дорогой тариф — бесплатный. Отдельной полосой: у него
+          нет цены, которую можно сравнить с соседями. */}
+      {enterprise && (
+        <section className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[20px] border bg-card p-5 sm:p-6">
+          <div className="min-w-0 flex-1 basis-72">
+            <h3 className="text-lg font-extrabold tracking-[-0.02em]">{enterprise.name[locale]}</h3>
+            <p className="mt-1 text-[15px] leading-normal text-foreground/75">
+              {enterprise.features[locale]?.slice(1).join(", ")}
+            </p>
+          </div>
+          {/* «Свяжитесь с нами» вело на mailto с адресом на незарегистрированном
+              домене: письмо отбивалось. Telegram-канал живой. */}
+          <Button asChild variant="outline">
+            <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
+              {t("contactUs")}
+            </a>
+          </Button>
+        </section>
+      )}
+
+      {/* Подпись обязана совпадать с тем, что человек видит на кнопках. */}
+      <p className="text-[13px] leading-normal text-muted-foreground">
         {providers.length === 0 ? t("payUnavailable") : t("payNote")}
       </p>
     </div>

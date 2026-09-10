@@ -69,13 +69,15 @@ export default function WorkflowRuns({ agentId }: { agentId: string }) {
   }
 
   return (
-    <div className="mt-6 rounded-2xl border bg-card p-6 shadow-xs">
+    <div className="mt-6 rounded-[20px] border bg-card p-6">
       <div className="mb-4 flex items-center gap-3">
         <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
           <ListChecks className="h-5 w-5" strokeWidth={1.5} />
         </div>
         <div>
-          <h3 className="font-semibold text-foreground">{t("title")}</h3>
+          <h3 className="text-[17px] font-extrabold tracking-[-0.01em] text-foreground">
+            {t("title")}
+          </h3>
           <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
         </div>
       </div>
@@ -93,7 +95,7 @@ export default function WorkflowRuns({ agentId }: { agentId: string }) {
               <button
                 type="button"
                 onClick={() => toggle(run.id)}
-                className="flex w-full items-center gap-3 rounded-lg border border-border bg-accent/40 px-3 py-2 text-left text-sm transition-colors duration-300 hover:bg-accent"
+                className="flex w-full items-center gap-3 rounded-lg border border-border bg-accent/40 px-3 py-2 text-left text-sm transition-colors hover:bg-accent"
               >
                 {openId === run.id ? (
                   <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />

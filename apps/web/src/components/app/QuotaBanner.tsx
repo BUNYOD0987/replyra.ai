@@ -47,7 +47,7 @@ export default async function QuotaBanner({
       </div>
       <Link
         href={`/${locale}/app/billing`}
-        className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+        className="shrink-0 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground transition-colors hover:bg-primary/85 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
       >
         {t("quotaCta")}
       </Link>
