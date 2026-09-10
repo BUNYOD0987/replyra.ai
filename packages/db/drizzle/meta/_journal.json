@@ -169,6 +169,13 @@
       "when": 1785842408799,
       "tag": "0023_regular_junta",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1789032553379,
+      "tag": "0024_faulty_manta",
+      "breakpoints": true
     }
   ]
 }

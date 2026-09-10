@@ -3,6 +3,7 @@ import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { APIError } from "better-auth/api"
 import { getBan } from "../services/ban"
+import { notifyStaff, signupNotice } from "../services/sales"
 
 if (!process.env.BETTER_AUTH_SECRET) {
   throw new Error("BETTER_AUTH_SECRET is not set")
@@ -102,6 +103,10 @@ export const auth = betterAuth({
             userId: user.id,
             role: "owner",
           })
+          // Владелец платформы узнаёт о регистрации сразу: первая живая
+          // пролежала незамеченной шесть дней. Не ждём — медленный Telegram
+          // не должен тормозить регистрацию; сбой отправки её тоже не ломает.
+          void notifyStaff(signupNotice(user.name, user.email))
         },
       },
     },

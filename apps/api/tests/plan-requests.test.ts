@@ -1,0 +1,134 @@
+import { db, schema } from "@replyra/db"
+import { getPlan, periodPriceUZS } from "@replyra/shared"
+import { eq } from "drizzle-orm"
+import { activatePlanRequest, cancelPlanRequest } from "../src/services/sales"
+import {
+  API_URL,
+  afterAll,
+  beforeAll,
+  cleanupByEmail,
+  cookieValue,
+  expect,
+  register,
+  test,
+  testEmail,
+} from "./helpers"
+
+/**
+ * Заявка на тариф — покупка, пока онлайн-оплата отложена. Раньше путь шёл в
+ * шесть шагов и два чата, и владелец не узнавал о покупателе. Проверяем:
+ * заявка знает аккаунт и сумму, не плодит дубли, закрыта от чужих, а
+ * активация включает тариф там, где его видит клиент, — в подписке.
+ */
+
+let email: string
+let cookie: string
+
+const post = (path: string, body: unknown, c = cookie) =>
+  fetch(`${API_URL}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", cookie: c },
+    body: JSON.stringify(body),
+  })
+
+beforeAll(async () => {
+  email = testEmail()
+  cookie = cookieValue((await register(email)).cookie)
+})
+
+afterAll(async () => {
+  await cleanupByEmail(email)
+})
+
+test("заявка на Lite за 3 месяца: сумма со скидкой и ссылка на бота-продавца", async () => {
+  const res = await post("/billing/requests", { planId: "lite", period: 3 })
+  expect(res.status).toBe(201)
+  const body = await res.json()
+  expect(body.planId).toBe("lite")
+  expect(body.periodMonths).toBe(3)
+  // Сумма фиксируется в момент заявки — та, что клиент видел на экране.
+  const lite = getPlan("lite")
+  if (!lite) throw new Error("тариф lite пропал из PLANS")
+  expect(body.amountUzs).toBe(periodPriceUZS(lite, 3))
+  expect(body.telegramUrl).toBe(`https://t.me/replyra_bot?start=req_${body.id}`)
+  // Параметр /start в Telegram — только [A-Za-z0-9_-] и не длиннее 64.
+  const payload = new URL(body.telegramUrl).searchParams.get("start") ?? ""
+  expect(payload).toMatch(/^[A-Za-z0-9_-]{1,64}$/)
+})
+
+test("повторный клик возвращает ту же заявку, а не дубль", async () => {
+  const a = await (await post("/billing/requests", { planId: "pro", period: 1 })).json()
+  const res = await post("/billing/requests", { planId: "pro", period: 1 })
+  expect(res.status).toBe(200)
+  expect((await res.json()).id).toBe(a.id)
+})
+
+test("Enterprise и бесплатный тариф через заявку не оформляются", async () => {
+  for (const planId of ["enterprise", "free", "no-such-plan"]) {
+    const res = await post("/billing/requests", { planId, period: 1 })
+    expect(res.status).toBe(400)
+    expect((await res.json()).error).toBe("invalid_plan")
+  }
+})
+
+test("период только из 1/3/12", async () => {
+  const res = await post("/billing/requests", { planId: "lite", period: 2 })
+  expect(res.status).toBe(400)
+  expect((await res.json()).error).toBe("invalid_period")
+})
+
+test("без входа заявку не создать", async () => {
+  const res = await fetch(`${API_URL}/billing/requests`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ planId: "lite" }),
+  })
+  expect(res.status).toBe(401)
+})
+
+test("обычному пользователю консоль продаж закрыта", async () => {
+  const get = (p: string) => fetch(`${API_URL}${p}`, { headers: { cookie } })
+  expect((await get("/admin/plan-requests")).status).toBe(403)
+  expect((await get("/admin/staff-telegram")).status).toBe(403)
+  expect((await post("/admin/staff-telegram/link", {})).status).toBe(403)
+  const id = "00000000-0000-0000-0000-000000000000"
+  expect((await post(`/admin/plan-requests/${id}/activate`, {})).status).toBe(403)
+  expect((await post(`/admin/plan-requests/${id}/cancel`, {})).status).toBe(403)
+})
+
+test("активация включает тариф в подписке — там, где его видит клиент", async () => {
+  const req = await (await post("/billing/requests", { planId: "business", period: 12 })).json()
+  const res = await activatePlanRequest(req.id, "dev@replyra.test")
+  expect(res.ok).toBe(true)
+
+  const sub = await (await fetch(`${API_URL}/billing/subscription`, { headers: { cookie } })).json()
+  expect(sub.plan).toBe("business")
+
+  const [row] = await db
+    .select()
+    .from(schema.planRequests)
+    .where(eq(schema.planRequests.id, req.id))
+  expect(row.status).toBe("done")
+  expect(row.handledBy).toBe("dev@replyra.test")
+})
+
+test("обработанную заявку нельзя включить или отменить второй раз", async () => {
+  const req = await (await post("/billing/requests", { planId: "lite", period: 12 })).json()
+  expect((await cancelPlanRequest(req.id, "dev@replyra.test")).ok).toBe(true)
+  expect(await activatePlanRequest(req.id, "dev@replyra.test")).toEqual({
+    ok: false,
+    error: "already_handled",
+  })
+  expect(await cancelPlanRequest(req.id, "dev@replyra.test")).toEqual({
+    ok: false,
+    error: "already_handled",
+  })
+})
+
+test("несуществующая заявка — not_found, а не падение", async () => {
+  const id = "00000000-0000-0000-0000-000000000000"
+  expect(await activatePlanRequest(id, "dev@replyra.test")).toEqual({
+    ok: false,
+    error: "not_found",
+  })
+})
