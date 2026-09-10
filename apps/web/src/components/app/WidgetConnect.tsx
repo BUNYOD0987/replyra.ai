@@ -1,5 +1,7 @@
 "use client"
 
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { Link } from "@/i18n/routing"
 import { api } from "@/lib/api"
 import { Check, Copy, Globe, Loader2, Trash2, TriangleAlert } from "lucide-react"
@@ -163,7 +165,7 @@ export default function WidgetConnect() {
 
       <div className="space-y-4">
         {widgets.map((w) => (
-          <div key={w.id} className="rounded-lg border border-border bg-accent/40 p-4">
+          <div key={w.id} className="rounded-2xl border bg-background/60 p-4 sm:p-5">
             <div className="mb-3 flex items-start justify-between gap-3">
               <div>
                 <p className="text-sm font-medium text-foreground">{t("snippetLabel")}</p>
@@ -172,60 +174,59 @@ export default function WidgetConnect() {
               <button
                 type="button"
                 onClick={() => remove(w.id)}
-                className="text-muted-foreground transition-colors hover:text-destructive"
+                className="-m-2 grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/[0.06] hover:text-destructive"
                 aria-label={t("remove")}
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="size-4" />
               </button>
             </div>
 
-            <div className="flex items-start gap-2">
-              <code className="flex-1 overflow-x-auto rounded-md bg-background px-3 py-2 font-mono text-xs text-foreground">
+            {/* Код виден целиком — с переносом, а не обрезан по краю: владелец
+                сверяет его глазами с тем, что вставил на сайт. */}
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start">
+              <code className="block min-w-0 flex-1 rounded-[14px] border bg-card px-4 py-3 font-mono text-[13px] leading-relaxed break-all whitespace-pre-wrap text-foreground">
                 {snippet(w)}
               </code>
-              <button
-                type="button"
-                onClick={() => copy(w)}
-                className="h-9 shrink-0 rounded-lg border border-border px-3 text-xs text-foreground transition-colors hover:bg-accent flex items-center gap-1.5"
-              >
+              <Button type="button" variant="outline" onClick={() => copy(w)} className="shrink-0">
                 {copied === w.id ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-success" /> {t("copied")}
+                    <Check className="text-success" /> {t("copied")}
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5" /> {t("copy")}
+                    <Copy /> {t("copy")}
                   </>
                 )}
-              </button>
+              </Button>
             </div>
 
             <div className="mt-4">
               <label
                 htmlFor={`origins-${w.id}`}
-                className="mb-1 block text-xs font-medium text-foreground/80"
+                className="mb-1.5 block text-[13px] font-semibold text-foreground/80"
               >
                 {t("originsLabel")}
               </label>
-              <div className="flex gap-2">
-                <input
+              <div className="flex flex-wrap gap-2.5">
+                <Input
                   id={`origins-${w.id}`}
                   value={origins[w.id] ?? ""}
                   onChange={(e) => setOrigins({ ...origins, [w.id]: e.target.value })}
                   placeholder="https://example.uz"
-                  className="h-9 flex-1 rounded-lg bg-background border border-border px-3 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-foreground"
+                  className="min-w-[10rem] flex-1 basis-48"
                 />
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={() => saveOrigins(w.id)}
-                  className="h-9 rounded-lg border border-border px-3 text-xs text-foreground transition-colors hover:bg-accent"
+                  className="h-12"
                 >
                   {savedId === w.id ? t("saved") : t("save")}
-                </button>
+                </Button>
               </div>
               {!(origins[w.id] ?? "").trim() && (
-                <p className="mt-2 flex items-start gap-1.5 text-xs text-warning">
-                  <TriangleAlert className="mt-0.5 h-3 w-3 shrink-0" />
+                <p className="mt-2 flex items-start gap-1.5 text-[13px] leading-snug text-warning">
+                  <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
                   {t("originsWarning")}
                 </p>
               )}

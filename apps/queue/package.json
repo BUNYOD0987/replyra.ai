@@ -23,6 +23,7 @@
     "big-integer": "^1.6.52",
     "bullmq": "^5.79.2",
     "drizzle-orm": "catalog:",
+    "fflate": "0.8.3",
     "grammy": "^1.44.0",
     "ioredis": "5.10.1",
     "postgres": "^3.4.9",

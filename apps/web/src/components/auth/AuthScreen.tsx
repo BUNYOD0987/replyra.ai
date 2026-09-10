@@ -16,7 +16,6 @@ import { type FormEvent, useEffect, useRef, useState } from "react"
 
 type Mode = "login" | "signup"
 type ErrorKey =
-  | "invalid_input"
   | "invalid_credentials"
   | "email_taken"
   | "rate_limit"
@@ -49,14 +48,25 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
   const [caps, setCaps] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<{ key: ErrorKey; detail?: string } | null>(null)
-  const [bad, setBad] = useState<Set<Field>>(new Set())
+  // Ошибка — под своим полем и своими словами. Раньше любое неверное поле
+  // давало одно общее «Неверные данные» над кнопкой, и человек угадывал, что
+  // не так: пустое имя, опечатка в почте или короткий пароль.
+  const [bad, setBad] = useState<Partial<Record<Field, string>>>({})
+  const [email, setEmail] = useState("")
   // Строка запроса (?next=) переезжает в ссылку «Войти ⇄ Зарегистрироваться».
   // Читаем после монтирования: useSearchParams увёл бы страницу в клиентский рендер.
   const [search, setSearch] = useState("")
   const first = useRef<HTMLInputElement>(null)
+  const emailRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    setSearch(window.location.search)
+    const params = new URLSearchParams(window.location.search)
+    // «Войти с этим email» из регистрации: почта уже набрана, осталось ввести пароль.
+    const presetEmail = params.get("email")
+    if (presetEmail && emailRef.current) emailRef.current.value = presetEmail
+    params.delete("email")
+    const rest = params.toString()
+    setSearch(rest ? `?${rest}` : "")
     // Фокус сразу в поле — только с мышью: на телефоне он открыл бы клавиатуру
     // поверх заголовка, человек не успел бы понять, куда попал.
     if (matchMedia("(min-width: 1024px) and (pointer: fine)").matches) {
@@ -64,9 +74,10 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
     }
   }, [])
 
-  function clear() {
+  function clear(e: FormEvent<HTMLFormElement>) {
     if (error) setError(null)
-    if (bad.size) setBad(new Set())
+    const field = (e.target as HTMLInputElement).name as Field
+    if (bad[field]) setBad(({ [field]: _, ...rest }) => rest)
   }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -76,17 +87,24 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
     const email = String(f.get("email") ?? "").trim()
     const password = String(f.get("password") ?? "")
 
-    const wrong = new Set<Field>()
-    if (signup && name.length < 2) wrong.add("name")
-    if (!EMAIL_RE.test(email)) wrong.add("email")
-    if (signup ? password.length < 8 : password.length === 0) wrong.add("password")
-    if (wrong.size) {
-      setBad(wrong)
-      setError({ key: "invalid_input" })
-      const firstBad = (["name", "email", "password"] as const).find((k) => wrong.has(k))
+    const wrong: Partial<Record<Field, string>> = {}
+    if (signup && name.length < 2) wrong.name = t("fieldErrors.name")
+    if (!email) wrong.email = t("fieldErrors.emailEmpty")
+    else if (!EMAIL_RE.test(email)) wrong.email = t("fieldErrors.emailInvalid")
+    if (signup && password.length < 8) {
+      wrong.password = password
+        ? t("fieldErrors.passwordShort", { count: 8 - password.length })
+        : t("fieldErrors.passwordNew")
+    }
+    if (!signup && !password) wrong.password = t("fieldErrors.passwordEmpty")
+    setError(null)
+    setBad(wrong)
+    const firstBad = (["name", "email", "password"] as const).find((k) => wrong[k])
+    if (firstBad) {
       e.currentTarget.querySelector<HTMLInputElement>(`[name="${firstBad}"]`)?.focus()
       return
     }
+    setEmail(email)
 
     setBusy(true)
     setError(null)
@@ -153,7 +171,7 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
             </div>
 
             {signup && (
-              <FieldBox id="auth-name" label={t("name")}>
+              <FieldBox id="auth-name" label={t("name")} error={bad.name}>
                 <Input
                   ref={first}
                   id="auth-name"
@@ -161,14 +179,18 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
                   autoComplete="name"
                   spellCheck={false}
                   placeholder={t("namePlaceholder")}
-                  aria-invalid={bad.has("name") || undefined}
+                  aria-invalid={bad.name ? true : undefined}
+                  aria-describedby={bad.name ? "auth-name-err" : undefined}
                 />
               </FieldBox>
             )}
 
-            <FieldBox id="auth-email" label={t("email")}>
+            <FieldBox id="auth-email" label={t("email")} error={bad.email}>
               <Input
-                ref={signup ? undefined : first}
+                ref={(el) => {
+                  emailRef.current = el
+                  if (!signup) first.current = el
+                }}
                 id="auth-email"
                 name="email"
                 type="email"
@@ -177,7 +199,8 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
                 autoCapitalize="off"
                 spellCheck={false}
                 placeholder={t("emailPlaceholder")}
-                aria-invalid={bad.has("email") || undefined}
+                aria-invalid={bad.email ? true : undefined}
+                aria-describedby={bad.email ? "auth-email-err" : undefined}
               />
             </FieldBox>
 
@@ -185,6 +208,7 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
               id="auth-password"
               label={t("password")}
               hint={signup ? t("passwordHint") : undefined}
+              error={bad.password}
             >
               <div className="relative">
                 <Input
@@ -194,8 +218,12 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
                   autoComplete={signup ? "new-password" : "current-password"}
                   enterKeyHint="go"
                   placeholder={t("passwordPlaceholder")}
-                  aria-invalid={bad.has("password") || undefined}
-                  aria-describedby={caps ? "auth-caps" : undefined}
+                  aria-invalid={bad.password ? true : undefined}
+                  aria-describedby={
+                    [bad.password && "auth-password-err", caps && "auth-caps"]
+                      .filter(Boolean)
+                      .join(" ") || undefined
+                  }
                   className="pr-14"
                   onKeyDown={(e) => setCaps(e.getModifierState?.("CapsLock") ?? false)}
                   onKeyUp={(e) => setCaps(e.getModifierState?.("CapsLock") ?? false)}
@@ -239,6 +267,14 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
                 {t(`errors.${error.key}`)}
                 {/* Причина бана — свободный текст владельца платформы, без перевода. */}
                 {error.detail ? ` ${error.detail}` : null}
+                {error.key === "email_taken" && (
+                  <Link
+                    href={`/login?email=${encodeURIComponent(email)}`}
+                    className="mt-1.5 block font-bold text-foreground underline underline-offset-2"
+                  >
+                    {t("fieldErrors.loginInstead")}
+                  </Link>
+                )}
               </p>
             )}
 
@@ -302,11 +338,13 @@ function FieldBox({
   id,
   label,
   hint,
+  error,
   children,
 }: {
   id: string
   label: string
   hint?: string
+  error?: string
   children: React.ReactNode
 }) {
   return (
@@ -319,6 +357,11 @@ function FieldBox({
         {hint && <span className="font-medium text-muted-foreground">{hint}</span>}
       </label>
       {children}
+      {error && (
+        <p id={`${id}-err`} className="text-[13px] leading-snug font-medium text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   )
 }

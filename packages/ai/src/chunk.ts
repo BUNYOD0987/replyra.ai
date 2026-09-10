@@ -4,7 +4,18 @@
  */
 export function chunkText(
   text: string,
-  opts: { maxChars?: number; overlapChars?: number } = {},
+  opts: {
+    maxChars?: number
+    overlapChars?: number
+    /**
+     * Перенос строки — тоже граница. Для таблиц (прайс из Excel/CSV — строка
+     * на товар) и абзацев Word: в строках прайса нет точек, весь лист шёл
+     * одним «предложением» и резался каждые maxChars посреди товара — цена
+     * уезжала в соседний кусок без названия. Для PDF не включать: там перенос
+     * — просто конец строки на странице, посреди фразы.
+     */
+    lines?: boolean
+  } = {},
 ): string[] {
   const maxChars = Math.max(1, opts.maxChars ?? 2000)
   // Clamp overlap strictly below maxChars so the hard-split loop below always
@@ -16,7 +27,18 @@ export function chunkText(
   if (!clean) return []
 
   // Split into sentences (keep the delimiter).
-  const sentences = clean.match(/[^.!?？。！]+[.!?？。！]*\s*/g) ?? [clean]
+  const toSentences = (t: string) => t.match(/[^.!?？。！]+[.!?？。！]*\s*/g) ?? [t]
+  const sentences = opts.lines
+    ? text
+        .split(/\n+/)
+        .map((l) => l.replace(/\s+/g, " ").trim())
+        .filter(Boolean)
+        .flatMap((line) => {
+          const parts = toSentences(line)
+          parts[parts.length - 1] = `${parts[parts.length - 1].trimEnd()} `
+          return parts
+        })
+    : toSentences(clean)
 
   // Hard-split any single "sentence" longer than maxChars — PDF extraction
   // often yields long delimiter-free runs; one oversized value would blow the

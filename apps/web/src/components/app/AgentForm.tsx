@@ -1,6 +1,7 @@
 "use client"
 
 import FormField from "@/components/app/FormField"
+import { Button } from "@/components/ui/button"
 import { useRouter } from "@/i18n/routing"
 import { api } from "@/lib/api"
 import { toDbTemperature, toSliderTemperature } from "@/lib/temperature"
@@ -61,12 +62,19 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
       setLoading(false)
       if (onSuccess) {
         onSuccess()
+      } else if (
+        !agent &&
+        new URLSearchParams(window.location.search).get("from") === "onboarding"
+      ) {
+        // Первый агент из чек-листа «три шага» — назад к нему: шаг отмечен,
+        // следующий («Загрузите знания») подсвечен кнопкой.
+        router.push("/app/dashboard")
       } else {
         router.push("/app/agents")
         router.refresh()
       }
     } catch {
-      setError("Error")
+      setError(t("errors.generic"))
       setLoading(false)
     }
   }
@@ -90,7 +98,7 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
         <div className="space-y-1.5">
           <label
             htmlFor="agent-language"
-            className="block text-xs font-medium text-foreground/80 uppercase tracking-wider"
+            className="block text-[13px] font-semibold text-foreground/80"
           >
             {t("fields.language")}
           </label>
@@ -120,7 +128,7 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
         <div className="space-y-1.5">
           <label
             htmlFor="agent-tone"
-            className="block text-xs font-medium text-foreground/80 uppercase tracking-wider"
+            className="block text-[13px] font-semibold text-foreground/80"
           >
             {t("fields.tone")}
           </label>
@@ -140,7 +148,7 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
       <div className="space-y-1.5">
         <label
           htmlFor="agent-prompt"
-          className="block text-xs font-medium text-foreground/80 uppercase tracking-wider"
+          className="block text-[13px] font-semibold text-foreground/80"
         >
           {t("fields.prompt")}
         </label>
@@ -178,9 +186,9 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
       <div className="space-y-1.5">
         <label
           htmlFor="agent-temperature"
-          className="block text-xs font-medium text-foreground/80 uppercase tracking-wider"
+          className="block text-[13px] font-semibold text-foreground/80"
         >
-          {t("fields.temperature")} — <span id="temp-val">{temp.toFixed(1)}</span>
+          {t("fields.temperature")}
         </label>
         <p className="text-xs text-muted-foreground">{t("fields.tempHint")}</p>
         <input
@@ -191,10 +199,6 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
           max="1"
           step="0.1"
           defaultValue={temp}
-          onChange={(e) => {
-            const el = document.getElementById("temp-val")
-            if (el) el.textContent = Number(e.target.value).toFixed(1)
-          }}
           className="w-full accent-primary"
         />
         <div className="flex justify-between text-xs text-muted-foreground">
@@ -210,27 +214,26 @@ export default function AgentForm({ agent, onSuccess, onCancel, frameless }: Pro
       )}
 
       <div className="flex justify-end gap-3 pt-2">
-        <button
+        <Button
           type="button"
+          variant="outline"
           onClick={onCancel ?? (() => router.push("/app/agents"))}
-          className="rounded-full border border-border px-5 py-2.5 text-sm text-foreground hover:bg-accent transition-colors"
         >
           {tCommon("cancel")}
-        </button>
-        <button
-          type="submit"
-          disabled={loading}
-          className="group flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-60"
-        >
+        </Button>
+        <Button type="submit" disabled={loading} aria-busy={loading} className="group">
           {loading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <Loader2 className="animate-spin" aria-hidden />
           ) : (
             <>
               {agent ? tCommon("save") : t("create")}
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight
+                className="transition-transform group-hover:translate-x-0.5"
+                aria-hidden
+              />
             </>
           )}
-        </button>
+        </Button>
       </div>
     </form>
   )

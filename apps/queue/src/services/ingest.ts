@@ -1,6 +1,7 @@
 import { safeFetch } from "@replyra/shared"
 import { extractText, getDocumentProxy } from "unpdf"
 import { crawlSite, htmlToText } from "./crawl"
+import { csvToText, decodeText, docxToText, isLegacyOffice, isZip, xlsxToText } from "./office"
 
 type SourceMeta = {
   text?: string
@@ -71,14 +72,43 @@ export async function extractSourceText(
 
   if (type === "file") {
     if (!blobBase64) throw new Error("file_missing")
-    const buf = Buffer.from(blobBase64, "base64")
-    const isPdf =
-      (meta.mime ?? "").includes("pdf") || (meta.name ?? "").toLowerCase().endsWith(".pdf")
-    if (isPdf) return pdfToText(new Uint8Array(buf))
-    return buf.toString("utf8")
+    return fileToText(new Uint8Array(Buffer.from(blobBase64, "base64")), meta)
   }
 
   return ""
+}
+
+/**
+ * Файл → текст по содержимому, а не только по расширению: прайс «price.xls»,
+ * который на деле .xlsx, или PDF без расширения читаются как надо. Раньше всё,
+ * что не PDF, декодировалось как UTF-8 — Word и Excel попадали в базу знаний
+ * двоичной кашей со статусом «Готов», а агент отвечал по мусору.
+ */
+export async function fileToText(
+  bytes: Uint8Array,
+  meta: Pick<SourceMeta, "mime" | "name">,
+): Promise<string> {
+  const mime = (meta.mime ?? "").toLowerCase()
+  const name = (meta.name ?? "").toLowerCase()
+  const ext = name.includes(".") ? name.slice(name.lastIndexOf(".") + 1) : ""
+
+  const isPdfMagic =
+    bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46
+  if (mime.includes("pdf") || ext === "pdf" || isPdfMagic) return pdfToText(bytes)
+  if (isLegacyOffice(bytes)) throw new Error("legacy_office")
+  if (isZip(bytes)) {
+    if (mime.includes("spreadsheetml") || ext === "xlsx" || ext === "xlsm") return xlsxToText(bytes)
+    if (mime.includes("wordprocessingml") || ext === "docx") return docxToText(bytes)
+    // Расширение потерялось или соврало — пробуем оба формата по содержимому.
+    try {
+      return docxToText(bytes)
+    } catch {
+      return xlsxToText(bytes)
+    }
+  }
+  const text = decodeText(bytes)
+  if (mime.includes("csv") || ext === "csv") return csvToText(text)
+  return text
 }
 
 async function pdfToText(data: Uint8Array): Promise<string> {
