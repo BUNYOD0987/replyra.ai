@@ -1202,5 +1202,113 @@
     "quotaLeft": "qoldi",
     "quotaUnlimited": "Cheklovsiz",
     "quotaOut": "Limit tugadi — agent javob bermaydi"
+  },
+  "home": {
+    "nav": {
+      "demo": "Demo",
+      "industries": "Sohalar",
+      "pricing": "Narxlar",
+      "faq": "FAQ",
+      "login": "Kirish",
+      "dashboard": "Boshqaruv paneli",
+      "start": "Bepul boshlash",
+      "menu": "Menyu"
+    },
+    "hero": {
+      "kicker": "Toshkent. Doʻkonlar bir soat oldin yopildi",
+      "title": "Doʻkoningiz yopiq. Agentingiz — yoʻq.",
+      "sub": "Replyra mijozlaringizga Telegram'da va saytdagi chatda javob beradi — oʻzbek, rus va ingliz tillarida. Kechayu kunduz, sizning narxlaringiz va qoidalaringiz boʻyicha.",
+      "ctaStart": "Bepul boshlash",
+      "ctaDemo": "Qanday javob berishini koʻrish",
+      "trust1": "Oʻzbek tili — ona tilidek",
+      "trust2": "15 daqiqada ishga tushadi",
+      "trust3": "Istalgan vaqtda bekor qilish"
+    },
+    "chat": {
+      "status": "Replyra agenti · onlayn",
+      "speed": "2 soniyada javob beradi",
+      "metaUz": "oʻzbekcha javob",
+      "metaRu": "ruscha javob",
+      "source": "narxlar boʻyicha: Narxlar — Barakat.pdf",
+      "foot": "Skript boʻyicha emas, yuklangan narxlar roʻyxati boʻyicha javob beradi",
+      "ask": "Agentga savol bering"
+    },
+    "demo": {
+      "label": "Demo",
+      "title": "Xaridor bilan suhbat mana shunday kechadi",
+      "sub": "Bu Barakat test doʻkonining haqiqiy agenti. Savolni tanlang — u doʻkon narxlari va FAQ boʻyicha javob beradi va javobni qayerdan olganini koʻrsatadi.",
+      "answer": "Agent javobi",
+      "typing": "Agent yozmoqda…",
+      "pick": "Savolni tanlang — javob shu yerda paydo boʻladi.",
+      "error": "Demo hozir javob bermayapti. Bir daqiqadan soʻng qayta urinib koʻring.",
+      "sources": "Manbalar",
+      "fallbackQ": "Agar mos kelmasa, mahsulotni qaytarish yoki almashtirish mumkinmi?",
+      "fallbackA": "Ha, chek boʻlsa, mahsulotni 10 kun ichida qaytarish yoki almashtirish mumkin — kiyilmagan va barcha yorliqlari joyida boʻlsa."
+    },
+    "industries": {
+      "title": "Bitta agent. Sohangizdagi minglab suhbat",
+      "toPricing": "Darhol narxlarga",
+      "shop": "Doʻkonlar va e-commerce",
+      "shopDesc": "Mavjudlik, narxlar, yetkazib berish va qaytarish — katalogingiz boʻyicha.",
+      "food": "Ovqat va kuryerlik xizmatlari",
+      "foodDesc": "Menyu, yetkazib berish hududi va vaqti — oshxona yopiq boʻlsa ham.",
+      "clinic": "Klinikalar, saloralar, taʼlim",
+      "clinicDesc": "Ish vaqti, narxlar, manzil va yozilish shartlari — agent javob beradi, siz yozib qoʻyasiz.",
+      "yours": "Sizning sohangiz",
+      "yoursDesc": "Agent sizning bilimlar bazangizda oʻrganadi — narxlar, FAQ, katalog. Siz qanday javob bersangiz, shunday javob beradi."
+    },
+    "steps": {
+      "title": "Ishlaydigan agentgacha uch qadam",
+      "k1": "1-qadam · 1 daqiqa",
+      "k2": "2-qadam",
+      "k3": "3-qadam",
+      "t1": "Agent yarating",
+      "d1": "Nomi, tili va biznesingiz haqida bir-ikki jumla.",
+      "t2": "Bilimlarni yuklang",
+      "d2": "Narxlar, FAQ, yetkazib berish shartlari — fayl, havola yoki matn koʻrinishida. Agent oʻylab topmay, shular boʻyicha javob beradi.",
+      "t3": "Kanalni ulang",
+      "d3": "Telegram-bot yoki saytdagi chat. Shundan soʻng agent mijozlarga javob bera boshlaydi."
+    },
+    "pricing": {
+      "label": "Narxlar",
+      "title": "Noldan Enterprise’gacha tariflar",
+      "forever": "doimiy",
+      "perMonth": "soʻm/oy",
+      "perPeriod": "soʻm, {months} oy uchun",
+      "monthly": "{price} soʻm/oy — {pct}% chegirma",
+      "badge": "Kichik doʻkon uchun",
+      "ctaFree": "Bepul boshlash",
+      "ctaPaid": "Tanlash",
+      "periodMonth": "Oylik",
+      "periodQuarter": "3 oy",
+      "periodYear": "Yillik",
+      "entTitle": "Enterprise — narx kelishuv asosida",
+      "entDesc": "Cheklanmagan agentlar va xabarlar, OʻRQ-547 qonuni boʻyicha oʻz serveringiz, white-label, shaxsiy integratsiya, 24/7 qoʻllab-quvvatlash.",
+      "entCta": "Loyihani muhokama qilish"
+    },
+    "faq": {
+      "title": "Koʻp beriladigan savollar"
+    },
+    "final": {
+      "title": "Boring, uxlang. Agent navbatchilikda.",
+      "sub": "Doimiy bepul, karta kerak emas. Mijozga birinchi javob — 15 daqiqadan soʻng.",
+      "ctaStart": "Bepul boshlash",
+      "ctaTelegram": "Telegramda yozing"
+    },
+    "footer": {
+      "tagline": "Oʻzbekiston biznesi uchun qoʻllab-quvvatlash AI-agentlari. Aloqa — @replyra_bot orqali.",
+      "product": "Mahsulot",
+      "company": "Kompaniya",
+      "docs": "Hujjatlar",
+      "about": "Biz haqimizda",
+      "contacts": "Aloqa",
+      "blog": "Blog",
+      "terms": "Ommaviy oferta",
+      "privacy": "Maxfiylik siyosati",
+      "deletion": "Maʼlumotlarni oʻchirish"
+    },
+    "sticky": {
+      "note": "Doimiy bepul · karta kerak emas"
+    }
   }
 }

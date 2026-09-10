@@ -1202,5 +1202,113 @@
     "quotaLeft": "left",
     "quotaUnlimited": "Unlimited",
     "quotaOut": "Quota spent — the agent is silent"
+  },
+  "home": {
+    "nav": {
+      "demo": "Demo",
+      "industries": "Industries",
+      "pricing": "Pricing",
+      "faq": "FAQ",
+      "login": "Log in",
+      "dashboard": "Dashboard",
+      "start": "Start free",
+      "menu": "Menu"
+    },
+    "hero": {
+      "kicker": "Tashkent. The shops closed an hour ago",
+      "title": "Your shop is closed. Your agent isn’t.",
+      "sub": "Replyra answers your customers on Telegram and in the chat on your site — in Uzbek, Russian and English. Around the clock, by your price list and your rules.",
+      "ctaStart": "Start free",
+      "ctaDemo": "See how it answers",
+      "trust1": "Uzbek — like a native",
+      "trust2": "Live in 15 minutes",
+      "trust3": "Cancel anytime"
+    },
+    "chat": {
+      "status": "Replyra agent · online",
+      "speed": "answers in 2 s",
+      "metaUz": "answered in Uzbek",
+      "metaRu": "answered in Russian",
+      "source": "from the price list: Narxlar — Barakat.pdf",
+      "foot": "Answers from the uploaded price list, not from a script",
+      "ask": "Ask the agent"
+    },
+    "demo": {
+      "label": "Demo",
+      "title": "This is how a conversation with a customer goes",
+      "sub": "This is the real agent of the Barakat test shop. Pick a question — it answers from the shop’s price list and FAQ and shows where the answer came from.",
+      "answer": "Agent’s answer",
+      "typing": "The agent is typing…",
+      "pick": "Pick a question — the answer appears here.",
+      "error": "The demo isn’t responding right now. Try again in a minute.",
+      "sources": "Sources",
+      "fallbackQ": "Can I return or exchange an item if it doesn’t fit?",
+      "fallbackA": "Yes — within 10 days with a receipt, if the item hasn’t been worn and all the tags are still on."
+    },
+    "industries": {
+      "title": "One agent. Thousands of conversations in your industry",
+      "toPricing": "Straight to pricing",
+      "shop": "Shops and e-commerce",
+      "shopDesc": "Stock, prices, delivery and returns — from your catalogue.",
+      "food": "Food and courier services",
+      "foodDesc": "Menu, delivery area and times — even when the kitchen is closed.",
+      "clinic": "Clinics, salons, education",
+      "clinicDesc": "Hours, prices, address and booking terms — the agent answers, you book.",
+      "yours": "Your industry",
+      "yoursDesc": "The agent learns from your knowledge base — price list, FAQ, catalogue. It answers the way you do."
+    },
+    "steps": {
+      "title": "Three steps to a working agent",
+      "k1": "step 1 · 1 minute",
+      "k2": "step 2",
+      "k3": "step 3",
+      "t1": "Create an agent",
+      "d1": "A name, a language and a couple of sentences about your business.",
+      "t2": "Upload your knowledge",
+      "d2": "Price list, FAQ, delivery terms — as a file, a link or plain text. The agent answers from these instead of making things up.",
+      "t3": "Connect a channel",
+      "d3": "A Telegram bot or a website chat. After that the agent starts answering customers."
+    },
+    "pricing": {
+      "label": "Pricing",
+      "title": "Plans from zero to Enterprise",
+      "forever": "forever",
+      "perMonth": "soʻm/mo",
+      "perPeriod": "soʻm for {months} months",
+      "monthly": "{price} soʻm/mo — {pct}% off",
+      "badge": "For a small shop",
+      "ctaFree": "Start free",
+      "ctaPaid": "Choose",
+      "periodMonth": "Monthly",
+      "periodQuarter": "3 months",
+      "periodYear": "Yearly",
+      "entTitle": "Enterprise — priced by agreement",
+      "entDesc": "Unlimited agents and messages, your own server under law ZRU-547, white-label, personal integration, 24/7 support.",
+      "entCta": "Discuss your project"
+    },
+    "faq": {
+      "title": "Frequently asked questions"
+    },
+    "final": {
+      "title": "Go to sleep. The agent is on shift.",
+      "sub": "Free forever, no card needed. Your first answer to a customer — in 15 minutes.",
+      "ctaStart": "Start free",
+      "ctaTelegram": "Message us on Telegram"
+    },
+    "footer": {
+      "tagline": "AI support agents for businesses in Uzbekistan. Contact us via @replyra_bot.",
+      "product": "Product",
+      "company": "Company",
+      "docs": "Legal",
+      "about": "About us",
+      "contacts": "Contact",
+      "blog": "Blog",
+      "terms": "Public offer",
+      "privacy": "Privacy policy",
+      "deletion": "Data deletion"
+    },
+    "sticky": {
+      "note": "Free forever · no card needed"
+    }
   }
 }
