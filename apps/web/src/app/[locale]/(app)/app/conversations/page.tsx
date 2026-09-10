@@ -5,7 +5,7 @@ import RetryButton from "@/components/app/RetryButton"
 import { serverApi } from "@/lib/api-server"
 import { buildAppPageMetadata } from "@/lib/seo"
 import { MessageSquare } from "lucide-react"
-import { getTranslations, setRequestLocale } from "next-intl/server"
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server"
 
 /**
  * The inbox.
@@ -34,6 +34,21 @@ export default async function ConversationsPage({
 
   const api = await serverApi()
   const { data, error } = await api.conversations.get({ query: { limit: "50" } })
+  // Подписи времени считает сервер: в браузере бывают урезанные языковые
+  // данные, и узбекское «4 soat oldin» превращалось там в «-4 h» — с
+  // расхождением гидратации в придачу. У Node полный ICU.
+  const format = await getFormatter()
+  const now = new Date()
+  const items = (Array.isArray(data) ? data : []).map((c) => ({
+    ...c,
+    when: format.relativeTime(new Date(c.lastMessageAt), { now, style: "short" }),
+    startedLabel: format.dateTime(new Date(c.startedAt), {
+      day: "numeric",
+      month: "long",
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+  }))
 
   return (
     <div>
@@ -45,8 +60,8 @@ export default async function ConversationsPage({
           title={t("error")}
           action={<RetryButton />}
         />
-      ) : data && data.length > 0 ? (
-        <ConversationsInbox items={data} now={new Date().toISOString()} initialOpenId={open} />
+      ) : items.length > 0 ? (
+        <ConversationsInbox items={items} initialOpenId={open} />
       ) : (
         <EmptyState
           icon={<MessageSquare className="h-6 w-6" strokeWidth={1.5} />}

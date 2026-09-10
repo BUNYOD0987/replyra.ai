@@ -32,6 +32,10 @@ type Item = {
   lastMessage: string
   lastRole: string | null
   messageCount: number
+  /** «4 ч назад» — готовая подпись с сервера (см. conversations/page.tsx). */
+  when: string
+  /** Дата и время первого сообщения — тоже с сервера. */
+  startedLabel: string
 }
 
 type TranscriptMessage = {
@@ -72,24 +76,19 @@ const PREV_KEYS = new Set(["ArrowUp", "k"])
  * человеку, где последнее слово за клиентом: одного статуса handoff мало, он
  * остаётся и после ответа оператора.
  *
- * `now` comes from the server render rather than `new Date()` here: relative
- * times computed independently on both sides land a minute apart often enough
- * that React reports a hydration mismatch, and next-intl warns about exactly
- * this. One instant, passed down, renders identically in both places.
+ * Относительное время и дата первого сообщения приходят готовыми подписями с
+ * сервера: и мгновение «сейчас» одно, и языковые данные полные.
  */
 export default function ConversationsInbox({
   items,
-  now,
   initialOpenId,
 }: {
   items: Item[]
-  now: string
   /** ?open=<id> — ссылка «Ответить» с панели ведёт сразу в нужный диалог. */
   initialOpenId?: string
 }) {
   const t = useTranslations("conversationsB")
   const format = useFormatter()
-  const nowDate = new Date(now)
   const [openId, setOpenId] = useState<string | null>(null)
   const [messages, setMessages] = useState<TranscriptMessage[]>([])
   const [loading, setLoading] = useState(false)
@@ -261,7 +260,7 @@ export default function ConversationsInbox({
           </div>
           <fieldset
             aria-label={t("filterLabel")}
-            className="flex gap-0.5 rounded-full border bg-background/60 p-1"
+            className="min-w-0 flex gap-0.5 rounded-full border bg-background/60 p-1"
           >
             {filters.map((f) => (
               <button
@@ -316,12 +315,7 @@ export default function ConversationsInbox({
                     {c.contactName ?? t("unknownContact")}
                   </span>
                   <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
-                    {/* short, а не narrow: narrow в русском даёт «-1 ч» —
-                        минус перед числом читается как ошибка вёрстки. */}
-                    {format.relativeTime(new Date(c.lastMessageAt), {
-                      now: nowDate,
-                      style: "short",
-                    })}
+                    {c.when}
                   </span>
                 </span>
                 <span className="truncate text-sm text-foreground/75">{c.lastMessage}</span>
@@ -363,10 +357,7 @@ export default function ConversationsInbox({
                   <p className="text-sm text-muted-foreground">
                     {t("waitingOldest", {
                       name: oldestWaiting.contactName ?? t("unknownContact"),
-                      time: format.relativeTime(new Date(oldestWaiting.lastMessageAt), {
-                        now: nowDate,
-                        style: "short",
-                      }),
+                      time: oldestWaiting.when,
                     })}
                   </p>
                 )}
@@ -492,15 +483,7 @@ export default function ConversationsInbox({
               [
                 [t("fieldName"), active.contactName ?? t("unknownContact")],
                 [t("fieldChannel"), channelLabel(active.channel)],
-                [
-                  t("fieldStarted"),
-                  format.dateTime(new Date(active.startedAt), {
-                    day: "numeric",
-                    month: "long",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }),
-                ],
+                [t("fieldStarted"), active.startedLabel],
                 [t("fieldAgent"), active.agentName],
                 [t("fieldMessages"), String(active.messageCount)],
               ] as const

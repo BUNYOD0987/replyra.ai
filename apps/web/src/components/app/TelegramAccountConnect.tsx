@@ -135,7 +135,7 @@ export default function TelegramAccountConnect() {
   }
 
   const inputCls =
-    "flex-1 h-12 rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50"
+    "min-w-[10rem] flex-1 basis-48 h-12 rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50"
   const btnCls =
     "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground transition-colors hover:bg-primary/85 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
 
@@ -175,7 +175,7 @@ export default function TelegramAccountConnect() {
       {!configured ? (
         <p className="text-xs text-muted-foreground mb-4">{t("errNotConfigured")}</p>
       ) : step === "phone" ? (
-        <form onSubmit={sendCode} className="flex flex-col sm:flex-row gap-2 mb-4">
+        <form onSubmit={sendCode} className="mb-4 flex flex-wrap gap-2.5">
           <input
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
@@ -191,7 +191,7 @@ export default function TelegramAccountConnect() {
             <select
               value={agentId}
               onChange={(e) => setAgentId(e.target.value)}
-              className="cursor-pointer h-12 rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50"
+              className="max-w-full min-w-0 cursor-pointer h-12 rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50"
             >
               <option value="">{t("agentPh")}</option>
               {agents.map((a) => (
@@ -207,7 +207,7 @@ export default function TelegramAccountConnect() {
           </button>
         </form>
       ) : (
-        <form onSubmit={verify} className="flex flex-col sm:flex-row gap-2 mb-4">
+        <form onSubmit={verify} className="mb-4 flex flex-wrap gap-2.5">
           <input
             value={code}
             onChange={(e) => setCode(e.target.value)}

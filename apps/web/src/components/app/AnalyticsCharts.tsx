@@ -244,7 +244,7 @@ export default function AnalyticsCharts({
           <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("trend")}</h2>
           <fieldset
             aria-label={t("trend")}
-            className="flex gap-0.5 rounded-full border bg-background/60 p-1"
+            className="min-w-0 flex gap-0.5 rounded-full border bg-background/60 p-1"
           >
             {RANGES.map((r) => (
               <button

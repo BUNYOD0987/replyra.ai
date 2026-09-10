@@ -165,12 +165,12 @@ export default function AdminPanel() {
   return (
     <div className="flex flex-col gap-5">
       {/* Global rollup */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {cards.map(({ key, icon: Icon, value }) => (
           <div key={key} className="rounded-[20px] border bg-card p-5">
             <div className="flex items-center justify-between">
-              <span className="text-[13px] text-muted-foreground">{t(key)}</span>
-              <Icon className="h-4 w-4 text-muted-foreground" />
+              <span className="min-w-0 truncate text-[13px] text-muted-foreground">{t(key)}</span>
+              <Icon className="size-4 shrink-0 text-muted-foreground" />
             </div>
             <div className="mt-1.5 font-mono text-[26px] leading-tight font-medium tracking-[-0.02em] text-foreground tabular-nums">
               {value ?? "…"}

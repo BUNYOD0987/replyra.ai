@@ -288,7 +288,7 @@ export default function KnowledgeManager() {
           <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("addTitle")}</h2>
           <fieldset
             aria-label={t("tabsLabel")}
-            className="flex max-w-full gap-0.5 overflow-x-auto rounded-full border bg-background/60 p-1"
+            className="min-w-0 flex max-w-full gap-0.5 overflow-x-auto rounded-full border bg-background/60 p-1"
           >
             {tabs.map((x) => (
               <button

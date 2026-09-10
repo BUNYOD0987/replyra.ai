@@ -227,7 +227,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
         <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("plansTitle")}</h2>
         <fieldset
           aria-label={t("periodLabel")}
-          className="flex gap-0.5 rounded-full border bg-card p-1"
+          className="min-w-0 flex gap-0.5 rounded-full border bg-card p-1"
         >
           {BILLING_PERIODS.map((p) => {
             const active = period === p.months

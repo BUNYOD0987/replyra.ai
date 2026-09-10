@@ -21,7 +21,10 @@ export default function LocaleSegment({ className }: { className?: string }) {
   return (
     <fieldset
       aria-label="Language"
-      className={cn("inline-flex gap-0.5 rounded-full border border-border bg-card p-1", className)}
+      className={cn(
+        "inline-flex min-w-0 gap-0.5 rounded-full border border-border bg-card p-1",
+        className,
+      )}
     >
       {routing.locales.map((l) => (
         <button
