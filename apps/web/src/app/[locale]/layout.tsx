@@ -10,17 +10,17 @@ import { headers } from "next/headers"
 import { notFound } from "next/navigation"
 import "../globals.css"
 
-// Единственный шрифт публичных страниц: каждый preload-файл конкурирует с
-// LCP-текстом героя на Slow 4G. Всё публичное (лендинг, маркетинг, blog, auth)
-// рендерится внутри `.landing` → Onest. Моно для цифр и времени подключается
-// только там, где оно есть: в кабинете ((app)/layout.tsx) и на главной.
+// Единственный шрифт сайта и кабинета: каждый preload-файл конкурирует с
+// LCP-текстом героя на Slow 4G. body берёт Onest через --font-body (см.
+// globals.css). Моно для цифр и времени подключается только там, где оно
+// есть: в кабинете ((app)/layout.tsx), на главной и на странице входа.
 const landing = Onest({
   // cyrillic: без него русский/узб-кириллица падали в system-ui.
   subsets: ["latin", "cyrillic"],
   variable: "--font-landing",
   // optional: swap перезаписывает LCP героя моментом прихода woff2 (~3s на
   // Slow 4G). С optional LCP = первый пейнт fallback-шрифта (метрически
-  // подогнан next/font'ом, CLS 0); Manrope включается из кэша со второго
+  // подогнан next/font'ом, CLS 0); Onest включается из кэша со второго
   // просмотра. Замеры: docs/plans §Д7#1, порог LCP < 2.5s.
   display: "optional",
 })

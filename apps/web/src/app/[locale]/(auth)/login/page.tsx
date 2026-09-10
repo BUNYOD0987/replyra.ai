@@ -1,6 +1,4 @@
-import "@/components/auth/night/auth-night.css"
-import NightAuth from "@/components/auth/night/NightAuth"
-import { nightFontClass } from "@/components/landing/night/fonts"
+import AuthScreen from "@/components/auth/AuthScreen"
 import { routing } from "@/i18n/routing"
 import { buildPageMetadata } from "@/lib/seo"
 import { hasLocale } from "next-intl"
@@ -24,5 +22,5 @@ export default async function LoginPage({ params }: Props) {
   const { locale } = await params
   if (!hasLocale(routing.locales, locale)) notFound()
   setRequestLocale(locale)
-  return <NightAuth locale={locale} mode="login" fontClass={nightFontClass} />
+  return <AuthScreen mode="login" />
 }

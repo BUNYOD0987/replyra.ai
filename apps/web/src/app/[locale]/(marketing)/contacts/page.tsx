@@ -1,4 +1,3 @@
-import FadeIn from "@/components/landing/FadeIn"
 import JsonLd from "@/components/seo/JsonLd"
 import { CONTACTS } from "@/lib/contacts"
 import { buildPageMetadata, contactPageJsonLd, orgJsonLd } from "@/lib/seo"
@@ -45,33 +44,31 @@ export default function ContactsPage({ params }: { params: Promise<{ locale: str
   return (
     <div>
       <JsonLd data={[orgJsonLd(), contactPageJsonLd(locale, t("title"))]} />
-      <FadeIn className="max-w-[720px]">
+      <div className="max-w-[720px]">
         <h1 className="text-[clamp(2.4rem,4.2vw,3.6rem)] font-extrabold leading-[1.06] tracking-[-0.03em]">
           {t("title")}
         </h1>
-        <p className="mt-5 text-[1.12rem] text-[var(--lp-muted)]">{t("sub")}</p>
-      </FadeIn>
+        <p className="mt-5 text-[1.12rem] text-muted-foreground">{t("sub")}</p>
+      </div>
       <div className="mt-14 grid gap-5 md:grid-cols-2">
         {channels.map((c, i) => (
-          <FadeIn key={c.label} delay={i * 0.08}>
+          <div key={c.label}>
             <a
               href={c.href}
-              className="block rounded-[22px] border border-[var(--lp-line)] bg-[var(--lp-card)] p-8 no-underline transition-all duration-500 ease-[var(--lp-ease)] hover:-translate-y-1.5 hover:shadow-[0_24px_50px_-30px_rgba(40,28,16,0.3)]"
+              className="block rounded-[20px] border border-border bg-card p-8 transition-colors hover:border-foreground/30"
             >
-              <div className="text-[0.78rem] font-extrabold uppercase tracking-[0.12em] text-[var(--lp-muted)]">
-                {c.label}
-              </div>
-              <div className="mt-3 text-[1.5rem] font-extrabold tracking-[-0.02em] text-[var(--lp-ink)]">
+              <div className="text-[13px] font-bold text-muted-foreground">{c.label}</div>
+              <div className="mt-3 text-[1.5rem] font-extrabold tracking-[-0.02em] text-foreground">
                 {c.value}
               </div>
-              <p className="mt-2 text-[0.95rem] text-[var(--lp-muted)]">{c.desc}</p>
+              <p className="mt-2 text-[0.95rem] text-muted-foreground">{c.desc}</p>
             </a>
-          </FadeIn>
+          </div>
         ))}
       </div>
-      <FadeIn className="mt-10">
-        <p className="text-[0.9rem] text-[var(--lp-muted)]">{t("note")}</p>
-      </FadeIn>
+      <div className="mt-10">
+        <p className="text-[0.9rem] text-muted-foreground">{t("note")}</p>
+      </div>
     </div>
   )
 }

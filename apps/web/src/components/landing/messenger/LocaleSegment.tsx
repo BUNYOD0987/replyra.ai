@@ -9,6 +9,9 @@ import { useTransition } from "react"
  * Язык сайта одним нажатием: три коротких кода рядом, текущий залит.
  * Выпадающий список прятал выбор за лишним кликом, а на лендинге язык — первое,
  * что ищет узбекоязычный посетитель, открывший русскую версию по ссылке.
+ *
+ * Строку запроса переносим в новую локаль: на странице входа в ней лежит
+ * ?next= (куда вернуть после входа), на лендинге — utm-метки рекламы.
  */
 export default function LocaleSegment({ className }: { className?: string }) {
   const locale = useLocale()
@@ -27,7 +30,11 @@ export default function LocaleSegment({ className }: { className?: string }) {
           lang={l}
           aria-pressed={l === locale}
           disabled={pending}
-          onClick={() => startTransition(() => router.replace(pathname, { locale: l }))}
+          onClick={() =>
+            startTransition(() =>
+              router.replace(`${pathname}${window.location.search}`, { locale: l }),
+            )
+          }
           className={cn(
             "h-9 min-w-10 rounded-full px-3 text-[13px] font-bold uppercase transition-colors",
             l === locale
