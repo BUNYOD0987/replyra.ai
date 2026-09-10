@@ -181,15 +181,11 @@
     "workspace": "Рабочее пространство",
     "menuTitle": "Меню",
     "menuDescription": "Боковое меню кабинета",
-    "groupMain": "Основное",
-    "groupProduct": "Продукт",
-    "groupAccount": "Аккаунт",
     "calls": "Звонки",
-    "groupAdmin": "Developer",
-    "groupSupport": "Поддержка",
     "supportConsole": "Админ-консоль",
     "admin": "Developer-консоль",
-    "conversations": "Диалоги"
+    "conversations": "Диалоги",
+    "waitingBadge": "{count, plural, one {# диалог ждёт} few {# диалога ждут} many {# диалогов ждут} other {# диалога ждут}} ответа"
   },
   "topbar": {
     "search": "Поиск…",
@@ -219,7 +215,6 @@
       "response": "Средний ответ"
     },
     "recentActivity": "Недавняя активность",
-    "trendTitle": "Динамика чатов",
     "quickActions": "Быстрые действия",
     "newAgent": "Новый агент",
     "uploadDoc": "Загрузить документ",
@@ -245,15 +240,6 @@
     "units": {
       "sec": "с",
       "min": "мин"
-    },
-    "chart": {
-      "title": "Диалоги",
-      "d7": "7 дней",
-      "d30": "30 дней",
-      "d90": "3 месяца",
-      "totalInRange": "{n} за {range}",
-      "emptyRange": "За {range} диалогов не было",
-      "emptyHint": "Линия появится, как только клиент напишет."
     },
     "channels": {
       "title": "Каналы",
@@ -281,7 +267,22 @@
     "quotaOutDesc": "Клиенты получают только «оператор свяжется с вами». Смените тариф, чтобы агент снова заработал.",
     "quotaSoonTitle": "Сообщения заканчиваются",
     "quotaSoonDesc": "Осталось {left}. Когда закончатся, агент перестанет отвечать.",
-    "quotaCta": "К тарифам"
+    "quotaCta": "К тарифам",
+    "subtitleFresh": "Три шага — и агент начнёт отвечать клиентам сам.",
+    "attention": {
+      "title": "Нужно ваше внимание",
+      "count": "{count, plural, one {# дело} few {# дела} many {# дел} other {# дела}}",
+      "waitingOne": "{name} ждёт человека",
+      "waitingMany": "{count, plural, one {# диалог ждёт} few {# диалога ждут} many {# диалогов ждут} other {# диалога ждут}} человека",
+      "waitingDesc": "«{text}» — бот передал диалог вам · {time}",
+      "reply": "Ответить",
+      "gaps": "{count, plural, one {# вопрос} few {# вопроса} many {# вопросов} other {# вопроса}} без ответа в базе знаний",
+      "gapsLots": "Больше 20 вопросов без ответа в базе знаний",
+      "gapsDesc": "Чаще всего спрашивают: «{query}» — {count, plural, one {# раз} few {# раза} many {# раз} other {# раза}}",
+      "addAnswers": "Добавить ответы",
+      "clear": "Всё спокойно",
+      "clearDesc": "Агент справляется сам. Если клиент позовёт человека или спросит то, чего нет в базе, дело появится здесь."
+    }
   },
   "agents": {
     "title": "ИИ-агенты",
@@ -1161,7 +1162,19 @@
     "waiting": "{count, plural, one {# диалог ждёт ответа} few {# диалога ждут ответа} many {# диалогов ждут ответа} other {# диалога ждут ответа}}",
     "waitingOldest": "Дольше всех без ответа — {name}, {time}",
     "allAnswered": "Все клиенты получили ответ",
-    "keyboardHint": "↑ ↓ — по списку, Enter — открыть, Esc — закрыть"
+    "keyboardHint": "↑ ↓ — по списку, Enter — открыть, Esc — закрыть",
+    "searchPh": "Имя или текст",
+    "filterAll": "Все",
+    "filterWaiting": "Ждут вас",
+    "filterBot": "Бот",
+    "filterEmpty": "Здесь пусто — попробуйте другой фильтр",
+    "fieldName": "Имя",
+    "fieldChannel": "Канал",
+    "fieldStarted": "Первое сообщение",
+    "fieldAgent": "Агент",
+    "fieldMessages": "Сообщений",
+    "openCrm": "Открыть CRM",
+    "filterLabel": "Какие диалоги показать"
   },
   "errorPage": {
     "title": "Что-то пошло не так",
@@ -1189,13 +1202,19 @@
       "title": "Подключите канал",
       "desc": "Telegram-бот или чат на вашем сайте. После этого агент начнёт отвечать клиентам.",
       "cta": "Подключить канал"
+    },
+    "preview": {
+      "label": "Как это будет выглядеть",
+      "source": "по прайсу магазина",
+      "note": "Так агент ответит вашим клиентам, когда вы загрузите прайс. Пример — из тестового магазина Barakat."
     }
   },
   "app": {
     "quotaLabel": "Сообщения",
-    "quotaLeft": "осталось",
     "quotaUnlimited": "Без ограничений",
-    "quotaOut": "Лимит исчерпан — агент молчит"
+    "quotaOut": "Лимит исчерпан — агент молчит",
+    "quotaOf": "{used} из {total}",
+    "quotaChange": "Сменить тариф"
   },
   "home": {
     "nav": {

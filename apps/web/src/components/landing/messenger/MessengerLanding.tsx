@@ -1,3 +1,4 @@
+import ChatBubble from "@/components/chat/ChatBubble"
 import { Button } from "@/components/ui/button"
 import { Link } from "@/i18n/routing"
 import { TELEGRAM_URL } from "@/lib/contacts"
@@ -27,35 +28,6 @@ const CHAT = {
   a1: "Ish vaqtimiz dushanbadan shanbagacha 9:00 dan 18:00 gacha. Yakshanba kuni dam olish kuni.",
   q2: "А доставка по Ташкенту сколько?",
   a2: "25 000 сум, 1–2 рабочих дня. От 500 000 сум — бесплатно.",
-}
-
-function Bubble({
-  side,
-  children,
-  meta,
-  lang,
-}: { side: "in" | "out"; children: React.ReactNode; meta?: React.ReactNode; lang?: string }) {
-  return side === "in" ? (
-    <div className="flex max-w-[78%] flex-col items-end gap-1 self-end">
-      <p
-        lang={lang}
-        className="rounded-[18px_18px_6px_18px] bg-online-soft px-4 py-3 text-[15px] leading-snug lg:text-base"
-      >
-        {children}
-      </p>
-      {meta && <span className="font-mono text-[11px] text-muted-foreground">{meta}</span>}
-    </div>
-  ) : (
-    <div className="flex max-w-[84%] flex-col gap-1.5 self-start">
-      <p
-        lang={lang}
-        className="rounded-[18px_18px_18px_6px] border border-border bg-card px-4 py-3 text-[15px] leading-snug lg:text-base"
-      >
-        {children}
-      </p>
-      {meta}
-    </div>
-  )
 }
 
 export default async function MessengerLanding() {
@@ -138,11 +110,11 @@ export default async function MessengerLanding() {
               </span>
             </div>
             <div className="flex flex-col gap-3.5 bg-background/60 px-4 py-5 lg:px-5 lg:py-6">
-              <Bubble side="in" lang="uz" meta="21:47">
+              <ChatBubble from="customer" lang="uz" meta="21:47">
                 {CHAT.q1}
-              </Bubble>
-              <Bubble
-                side="out"
+              </ChatBubble>
+              <ChatBubble
+                from="agent"
                 lang="uz"
                 meta={
                   <span className="font-mono text-[11px] text-muted-foreground">
@@ -151,12 +123,12 @@ export default async function MessengerLanding() {
                 }
               >
                 {CHAT.a1}
-              </Bubble>
-              <Bubble side="in" lang="ru" meta="21:48">
+              </ChatBubble>
+              <ChatBubble from="customer" lang="ru" meta="21:48">
                 {CHAT.q2}
-              </Bubble>
-              <Bubble
-                side="out"
+              </ChatBubble>
+              <ChatBubble
+                from="agent"
                 lang="ru"
                 meta={
                   <div className="flex flex-wrap items-center gap-2">
@@ -171,7 +143,7 @@ export default async function MessengerLanding() {
                 }
               >
                 {CHAT.a2}
-              </Bubble>
+              </ChatBubble>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-5 py-3 text-sm text-muted-foreground">
               <span>{t("chat.foot")}</span>

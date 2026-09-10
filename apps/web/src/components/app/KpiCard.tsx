@@ -2,14 +2,10 @@ import { cn } from "@/lib/utils"
 import { TrendingDown, TrendingUp } from "lucide-react"
 
 /**
- * Одна метрика в общей полосе — НЕ отдельная карточка.
+ * Показатель на панели: подпись, крупное моноширинное число, пояснение.
  *
- * Раньше четыре метрики были четырьмя карточками с той же рамкой, радиусом и
- * тенью, что у графика, таблицы и чеклиста ниже. Семь одинаковых блоков на
- * экране означают, что глазу негде зацепиться: «средний ответ» весил столько
- * же, сколько вся таблица диалогов. Метрики — это шапка сводки, а не семь
- * равных сущностей, поэтому теперь это одна полоса с волосяными разделителями
- * (их рисует родитель через gap-px), а главным блоком стал график.
+ * Четыре плитки стоят сеткой 2×2 рядом с «Нужно ваше внимание» — справка
+ * сбоку от дел, а не отчёт во всю ширину над ними.
  */
 export default function KpiCard({
   label,
@@ -33,14 +29,14 @@ export default function KpiCard({
   const TrendIcon = up ? TrendingUp : TrendingDown
 
   return (
-    <div className="flex flex-col gap-1 bg-card px-5 py-4">
+    <div className="flex min-w-0 flex-col gap-1.5 rounded-[20px] border bg-card p-5">
       <div className="flex items-center gap-2">
-        <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{label}</span>
+        <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">{label}</span>
         {delta !== undefined && (
           <span
             className={cn(
               "inline-flex shrink-0 items-center gap-0.5 font-mono text-[11px] tabular-nums",
-              good ? "text-success" : "text-destructive",
+              good ? "text-link" : "text-destructive",
             )}
           >
             <TrendIcon className="size-3" aria-hidden="true" />
@@ -50,12 +46,12 @@ export default function KpiCard({
         )}
       </div>
       <span className="flex items-baseline gap-1">
-        <span className="font-mono text-2xl font-semibold tabular-nums text-foreground">
+        <span className="font-mono text-[28px] leading-tight font-medium tracking-[-0.02em] tabular-nums text-foreground">
           {value}
         </span>
-        {unit && <span className="text-sm font-medium text-muted-foreground">{unit}</span>}
+        {unit && <span className="text-base font-medium text-muted-foreground">{unit}</span>}
       </span>
-      <p className="text-[11px] leading-snug text-muted-foreground">{insight}</p>
+      <p className="text-[13px] leading-snug text-foreground/75">{insight}</p>
     </div>
   )
 }

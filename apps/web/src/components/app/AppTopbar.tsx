@@ -9,55 +9,56 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Link } from "@/i18n/routing"
-import { Bot, Plug, Plus, Upload } from "lucide-react"
+import { Bot, ChevronDown, Plug, Plus, Upload } from "lucide-react"
 import { useTranslations } from "next-intl"
 
+/**
+ * Верхняя полоса кабинета. «Создать» — серая, а не чёрная: чёрная кнопка на
+ * экране одна, и это главное действие самой страницы, а не шапки.
+ */
 export default function AppTopbar() {
   const t = useTranslations("topbar")
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur-sm">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2.5 border-b bg-background/90 px-4 backdrop-blur-sm lg:px-8">
       <SidebarTrigger
-        className="-ml-1"
+        className="-ml-1 size-10 rounded-full"
         srLabel={t("toggleSidebar")}
         srLabelExpand={t("openSidebar")}
       />
-      <Separator orientation="vertical" className="mr-1 h-5" />
 
       <div className="flex-1" />
 
-      <div className="flex items-center gap-2">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button size="sm" className="gap-1.5" aria-label={t("quickCreate")}>
-              <Plus className="size-4" />
-              <span className="hidden sm:inline">{t("quickCreate")}</span>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem asChild>
-              <Link href="/app/agents/new">
-                <Bot className="size-4" /> {t("newAgent")}
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/app/knowledge">
-                <Upload className="size-4" /> {t("uploadDoc")}
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/app/integrations">
-                <Plug className="size-4" /> {t("connectChannel")}
-              </Link>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <ThemeToggle />
-        <LocaleSwitcher variant="app" />
-      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="secondary" size="sm" aria-label={t("quickCreate")}>
+            <Plus className="size-[17px]" />
+            <span className="hidden sm:inline">{t("quickCreate")}</span>
+            <ChevronDown className="hidden size-4 sm:block" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuItem asChild>
+            <Link href="/app/agents/new">
+              <Bot className="size-4" /> {t("newAgent")}
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/app/knowledge">
+              <Upload className="size-4" /> {t("uploadDoc")}
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/app/integrations">
+              <Plug className="size-4" /> {t("connectChannel")}
+            </Link>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <LocaleSwitcher />
+      <ThemeToggle />
     </header>
   )
 }

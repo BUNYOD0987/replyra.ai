@@ -1,5 +1,6 @@
 "use client"
 
+import ChatBubble from "@/components/chat/ChatBubble"
 import LocaleSegment from "@/components/landing/messenger/LocaleSegment"
 import Wordmark from "@/components/layout/Wordmark"
 import { Button } from "@/components/ui/button"
@@ -280,12 +281,17 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
           {signup ? t("panelTitleSignup") : t("panelTitleLogin")}
         </h2>
         <div className="flex flex-col gap-3 rounded-[20px] border border-border bg-background p-5">
-          <Bubble side="out" meta="22:04">
+          <ChatBubble from="customer" meta="22:04" size="sm" className="[&>p]:text-[15px]">
             {t("panelQ")}
-          </Bubble>
-          <Bubble side="in" meta={`22:04 · ${t("panelSource")}`}>
+          </ChatBubble>
+          <ChatBubble
+            from="agent"
+            meta={`22:04 · ${t("panelSource")}`}
+            size="sm"
+            className="[&>p]:text-[15px]"
+          >
             {t("panelA")}
-          </Bubble>
+          </ChatBubble>
         </div>
       </aside>
     </div>
@@ -313,35 +319,6 @@ function FieldBox({
         {hint && <span className="font-medium text-muted-foreground">{hint}</span>}
       </label>
       {children}
-    </div>
-  )
-}
-
-function Bubble({
-  side,
-  meta,
-  children,
-}: {
-  side: "in" | "out"
-  meta: string
-  children: React.ReactNode
-}) {
-  const out = side === "out"
-  return (
-    <div
-      className={cn("flex max-w-[80%] flex-col gap-1", out ? "items-end self-end" : "self-start")}
-    >
-      <div
-        className={cn(
-          "px-[15px] py-[11px] text-[15px] leading-[1.45]",
-          out
-            ? "rounded-[18px_18px_6px_18px] bg-online-soft"
-            : "rounded-[18px_18px_18px_6px] border border-border bg-card",
-        )}
-      >
-        {children}
-      </div>
-      <span className="font-mono text-[11px] text-muted-foreground tabular-nums">{meta}</span>
     </div>
   )
 }

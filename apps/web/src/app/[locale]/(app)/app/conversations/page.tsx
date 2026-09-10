@@ -22,10 +22,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function ConversationsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>
+  searchParams: Promise<{ open?: string }>
 }) {
   const { locale } = await params
+  const { open } = await searchParams
   setRequestLocale(locale)
   const t = await getTranslations("conversationsB")
 
@@ -43,7 +46,7 @@ export default async function ConversationsPage({
           action={<RetryButton />}
         />
       ) : data && data.length > 0 ? (
-        <ConversationsInbox items={data} now={new Date().toISOString()} />
+        <ConversationsInbox items={data} now={new Date().toISOString()} initialOpenId={open} />
       ) : (
         <EmptyState
           icon={<MessageSquare className="h-6 w-6" strokeWidth={1.5} />}

@@ -51,7 +51,8 @@ export default function KnowledgeGaps() {
   if (gaps === null) return null
 
   return (
-    <section className="rounded-2xl border bg-card shadow-xs p-6 mb-6">
+    // id — цель ссылки «Добавить ответы» с панели.
+    <section id="gaps" className="mb-6 scroll-mt-24 rounded-[20px] border bg-card p-6">
       <div className="flex items-center gap-3 mb-2">
         <div className="h-10 w-10 rounded-xl bg-warning/15 grid place-items-center text-warning">
           <HelpCircle className="h-5 w-5" strokeWidth={1.5} />
