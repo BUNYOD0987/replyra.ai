@@ -219,8 +219,8 @@ export const I18N: Record<string, Record<string, string>> = {
     "Удаление данных": "Maʼlumotlarni oʻchirish",
     "Пример разговора": "Suhbat namunasi",
     "онлайн · отвечает за секунду": "onlayn · bir soniyada javob beradi",
-    "Здравствуйте! Да, по воскресеньям работаем с 10:00 до 18:00.":
-      "Assalomu alaykum! Ha, yakshanba kunlari 10:00 dan 18:00 gacha ishlaymiz.",
+    "Здравствуйте! Нет, по воскресеньям выходной. Работаем с понедельника по субботу, 9:00–18:00.":
+      "Assalomu alaykum! Yakshanba — dam olish kuni. Dushanbadan shanbagacha 9:00 dan 18:00 gacha ishlaymiz.",
     "А доставка по Ташкенту сколько?": "Toshkent boʻylab yetkazib berish qancha?",
     "25 000 сум, 1–2 дня. От 500 000 сум — бесплатно.":
       "25 000 soʻm, 1–2 kun. 500 000 soʻmdan boshlab — bepul.",
@@ -439,8 +439,8 @@ export const I18N: Record<string, Record<string, string>> = {
     "Удаление данных": "Data deletion",
     "Пример разговора": "Sample conversation",
     "онлайн · отвечает за секунду": "online · answers in a second",
-    "Здравствуйте! Да, по воскресеньям работаем с 10:00 до 18:00.":
-      "Hello! Yes, we are open on Sundays from 10:00 to 18:00.",
+    "Здравствуйте! Нет, по воскресеньям выходной. Работаем с понедельника по субботу, 9:00–18:00.":
+      "Hello! Sunday is our day off. We are open Monday to Saturday, 9:00–18:00.",
     "А доставка по Ташкенту сколько?": "How much is delivery in Tashkent?",
     "25 000 сум, 1–2 дня. От 500 000 сум — бесплатно.":
       "25,000 UZS, 1–2 days. Free on orders over 500,000 UZS.",

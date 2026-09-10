@@ -351,7 +351,7 @@
     "subtitle": "Upload your price list, FAQ and service info — the agent answers from them, never invents",
     "upload": "Upload document",
     "dragDrop": "Drag a file here or click to browse",
-    "formats": "PDF, DOCX, TXT — up to 10 MB",
+    "formats": "PDF, TXT or Markdown — up to 10 MB",
     "orUrl": "or enter a URL",
     "urlPlaceholder": "https://company.uz/page",
     "addUrl": "Add",
