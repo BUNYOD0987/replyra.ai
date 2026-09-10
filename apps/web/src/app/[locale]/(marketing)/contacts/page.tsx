@@ -50,7 +50,7 @@ export default function ContactsPage({ params }: { params: Promise<{ locale: str
         </h1>
         <p className="mt-5 text-[1.12rem] text-muted-foreground">{t("sub")}</p>
       </div>
-      <div className="mt-14 grid gap-5 md:grid-cols-2">
+      <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2">
         {channels.map((c, i) => (
           <div key={c.label}>
             <a

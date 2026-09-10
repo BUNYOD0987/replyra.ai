@@ -54,7 +54,7 @@ export default function AboutPage({ params }: { params: Promise<{ locale: string
         </div>
       </div>
 
-      <div className="mt-20 grid gap-10 border-t border-border pt-14 md:grid-cols-3 md:gap-0">
+      <div className="mt-20 grid grid-cols-1 gap-10 border-t border-border pt-14 md:grid-cols-3 md:gap-0">
         {facts.map((f, i) => (
           <div key={f.v}>
             <div className={`md:px-10 ${i === 0 ? "md:pl-0" : "md:border-l md:border-border"}`}>
@@ -71,7 +71,7 @@ export default function AboutPage({ params }: { params: Promise<{ locale: string
             {t("valuesTitle")}
           </h2>
         </div>
-        <div className="mt-10 grid gap-10 md:grid-cols-3 md:gap-0">
+        <div className="mt-10 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-0">
           {values.map((v, i) => (
             <div key={v.t}>
               <div className={`md:px-10 ${i === 0 ? "md:pl-0" : "md:border-l md:border-border"}`}>

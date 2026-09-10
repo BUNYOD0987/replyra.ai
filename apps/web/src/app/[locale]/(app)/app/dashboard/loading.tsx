@@ -21,7 +21,7 @@ export default function DashboardLoading() {
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Skeleton className="h-80 rounded-xl lg:col-span-2" />
         <div className="space-y-4">
           <Skeleton className="h-44 rounded-xl" />

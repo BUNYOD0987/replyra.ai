@@ -35,7 +35,7 @@ export default async function SettingsPage({
     <div className="flex flex-col gap-5">
       <PageHeader className="mb-1 lg:mb-3" title={t("title")} subtitle={t("subtitle")} />
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
           <ProfileForm name={user?.name ?? ""} email={user?.email ?? ""} />
 

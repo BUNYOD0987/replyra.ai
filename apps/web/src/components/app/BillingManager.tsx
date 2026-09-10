@@ -257,7 +257,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
         </fieldset>
       </div>
 
-      <div className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {regular.map((plan) => {
           const isCurrent = sub?.plan === plan.id
           const paid = plan.priceUZS > 0

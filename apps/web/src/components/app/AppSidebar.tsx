@@ -173,7 +173,7 @@ export default function AppSidebar({
                     </Link>
                   </SidebarMenuButton>
                   {badge > 0 && (
-                    <SidebarMenuBadge className="top-2.5! right-2 h-[22px] min-w-[22px] rounded-full bg-warning px-1.5 font-mono text-[11px] text-white! peer-hover/menu-button:text-white">
+                    <SidebarMenuBadge className="top-2.5! right-2 h-[22px] min-w-[22px] rounded-full bg-warning px-1.5 font-mono text-[11px] text-warning-foreground! peer-hover/menu-button:text-warning-foreground">
                       {badge}
                       <span className="sr-only">{t("waitingBadge", { count: badge })}</span>
                     </SidebarMenuBadge>

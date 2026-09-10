@@ -17,7 +17,7 @@ export default function SiteFooter({ home = false }: { home?: boolean }) {
   const anchor = (id: string) => (home ? `#${id}` : `/#${id}`)
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))] lg:px-20 lg:pt-10 lg:pb-12">
+      <div className="mx-auto grid grid-cols-1 max-w-[1440px] gap-10 px-5 py-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))] lg:px-20 lg:pt-10 lg:pb-12">
         <div className="flex flex-col gap-2.5">
           <Wordmark className="text-xl" />
           <p className="max-w-[320px] text-sm leading-relaxed text-muted-foreground">

@@ -60,7 +60,7 @@ export default async function MessengerLanding() {
 
       <main className="mx-auto max-w-[1440px]">
         {/* ── Первый экран ── */}
-        <section className="grid items-center gap-10 px-5 pt-10 pb-14 lg:grid-cols-[0.92fr_1.08fr] lg:gap-16 lg:px-20 lg:pt-16 lg:pb-14">
+        <section className="grid grid-cols-1 items-center gap-10 px-5 pt-10 pb-14 lg:grid-cols-[0.92fr_1.08fr] lg:gap-16 lg:px-20 lg:pt-16 lg:pb-14">
           <div className="flex flex-col gap-6 lg:gap-7">
             <div className="flex items-center gap-2.5 text-sm font-medium">
               <span className="size-2 rounded-full bg-online ring-4 ring-online-soft" />
@@ -187,7 +187,7 @@ export default async function MessengerLanding() {
               <ArrowRight className="size-4" />
             </a>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {industries.map(([title, desc]) => (
               <div
                 key={title}
@@ -257,7 +257,7 @@ export default async function MessengerLanding() {
         </section>
 
         {/* ── Финал ── */}
-        <section className="mx-5 mb-16 grid items-center gap-8 rounded-[28px] border border-border bg-card p-8 lg:mx-20 lg:mb-[72px] lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12 lg:p-16">
+        <section className="mx-5 mb-16 grid grid-cols-1 items-center gap-8 rounded-[28px] border border-border bg-card p-8 lg:mx-20 lg:mb-[72px] lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12 lg:p-16">
           <div className="flex flex-col gap-3.5">
             <h2 className="text-[34px] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance lg:text-[52px]">
               {t("final.title")}

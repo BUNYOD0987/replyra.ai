@@ -131,7 +131,7 @@ export default function QueuesExplorer() {
         </button>
       </div>
 
-      <div className="grid lg:grid-cols-[260px_1fr]">
+      <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr]">
         {/* Очереди */}
         <ul className="border-b p-3 lg:border-r lg:border-b-0">
           {(queues ?? []).map((q) => {

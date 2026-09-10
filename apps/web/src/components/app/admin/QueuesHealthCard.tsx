@@ -125,7 +125,7 @@ export default function QueuesHealthCard() {
       </div>
 
       {rows && rows.length > 0 && (
-        <ul className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((q) => {
             const bad = !q.ok || q.failed > 0
             const warn = !bad && q.waiting > 0
