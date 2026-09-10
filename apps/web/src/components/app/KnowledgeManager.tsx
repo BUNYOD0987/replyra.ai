@@ -1,8 +1,28 @@
 "use client"
 
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { useRouter } from "@/i18n/routing"
 import { api } from "@/lib/api"
-import { CheckCircle2, FileText, Link2, Loader2, Trash2, Upload, X } from "lucide-react"
+import { cn } from "@/lib/utils"
+import {
+  AlignLeft,
+  FileText,
+  Globe,
+  Link2,
+  Loader2,
+  MoreVertical,
+  RefreshCw,
+  Upload,
+} from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useCallback, useEffect, useRef, useState } from "react"
 
@@ -16,20 +36,48 @@ type Source = {
   createdAt: string | Date
 }
 type Chunk = { chunkIndex: number; content: string }
+type Tab = "file" | "text" | "url" | "site"
 
+/** События страницы: «Добавить ответ» у пробела и «Загрузить файл» в шапке. */
+export const KNOWLEDGE_ANSWER = "knowledge:answer"
+export const KNOWLEDGE_UPLOAD = "knowledge:upload"
+export const KNOWLEDGE_GAP_RESOLVED = "knowledge:gap-resolved"
+export type AnswerDetail = { gapId: string; query: string }
+
+const TYPE_ICON: Record<string, typeof FileText> = {
+  file: FileText,
+  text: AlignLeft,
+  url: Link2,
+  site: Globe,
+}
+
+/**
+ * Добавление знаний и список источников.
+ *
+ * Четыре способа добавить — вкладками одной карточки: раньше это были три
+ * карточки разного веса, и «весь сайт» выглядел главным действием, хотя
+ * чаще всего загружают прайс файлом.
+ */
 export default function KnowledgeManager() {
   const tc = useTranslations("common")
   const t = useTranslations("knowledge")
   const router = useRouter()
   const [sources, setSources] = useState<Source[]>([])
+  const [loaded, setLoaded] = useState(false)
   const [loadError, setLoadError] = useState(false)
+  const [tab, setTab] = useState<Tab>("file")
   const [name, setName] = useState("")
   const [text, setText] = useState("")
   const [url, setUrl] = useState("")
   const [busy, setBusy] = useState(false)
+  const [dragging, setDragging] = useState(false)
   const [addError, setAddError] = useState("")
   const [openChunks, setOpenChunks] = useState<Chunk[] | null>(null)
+  // Пробел, на который сейчас пишут ответ: после сохранения закрываем его сами.
+  const [answering, setAnswering] = useState<AnswerDetail | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+  const cardRef = useRef<HTMLElement>(null)
+  const textRef = useRef<HTMLTextAreaElement>(null)
 
   const refresh = useCallback(async () => {
     try {
@@ -48,6 +96,8 @@ export default function KnowledgeManager() {
     } catch {
       // Network failure (Eden throws on fetch rejection)
       setLoadError(true)
+    } finally {
+      setLoaded(true)
     }
   }, [router])
 
@@ -59,11 +109,33 @@ export default function KnowledgeManager() {
   useEffect(() => {
     const pending = sources.some((s) => s.status === "pending" || s.status === "processing")
     if (!pending) return
-    const t = setInterval(() => {
+    const timer = setInterval(() => {
       void refresh()
     }, 3000)
-    return () => clearInterval(t)
+    return () => clearInterval(timer)
   }, [sources, refresh])
+
+  useEffect(() => {
+    function onAnswer(e: Event) {
+      const detail = (e as CustomEvent<AnswerDetail>).detail
+      setAnswering(detail)
+      setTab("text")
+      setName(detail.query)
+      setAddError("")
+      cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+      setTimeout(() => textRef.current?.focus({ preventScroll: true }), 350)
+    }
+    function onUpload() {
+      setTab("file")
+      fileRef.current?.click()
+    }
+    window.addEventListener(KNOWLEDGE_ANSWER, onAnswer)
+    window.addEventListener(KNOWLEDGE_UPLOAD, onUpload)
+    return () => {
+      window.removeEventListener(KNOWLEDGE_ANSWER, onAnswer)
+      window.removeEventListener(KNOWLEDGE_UPLOAD, onUpload)
+    }
+  }, [])
 
   /**
    * Разбор отказа API в человеческий текст.
@@ -86,83 +158,67 @@ export default function KnowledgeManager() {
     return /^https?:\/\//i.test(v) ? v : `https://${v}`
   }
 
-  async function addText() {
+  async function run(op: () => Promise<{ error: unknown }>, onOk: () => void) {
+    setBusy(true)
+    setAddError("")
+    try {
+      const { error } = await op()
+      if (error) {
+        setAddError(failed(error))
+        return
+      }
+      onOk()
+      await refresh()
+    } catch {
+      setAddError(t("errAddFailed"))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function addText() {
     if (!text.trim()) return
-    setBusy(true)
-    setAddError("")
-    try {
-      const { error } = await api.knowledge.sources.text.post({
-        name: name.trim() || t("textSourceName"),
-        text: text.trim(),
-      })
-      if (error) {
-        setAddError(failed(error))
-        return
-      }
-      setText("")
-      setName("")
-      await refresh()
-    } catch {
-      setAddError(t("errAddFailed"))
-    } finally {
-      setBusy(false)
-    }
+    const gap = answering
+    void run(
+      () =>
+        api.knowledge.sources.text.post({
+          name: name.trim() || t("textSourceName"),
+          text: text.trim(),
+        }),
+      () => {
+        setText("")
+        setName("")
+        setAnswering(null)
+        // Ответ на вопрос из «О чём спрашивают» — вопрос закрыт: второй раз
+        // отмечать «Добавил» вручную владелец не должен.
+        if (gap) {
+          void api.knowledge
+            .gaps({ id: gap.gapId })
+            .resolve.post()
+            .catch(() => {})
+          window.dispatchEvent(new CustomEvent(KNOWLEDGE_GAP_RESOLVED, { detail: gap.gapId }))
+        }
+      },
+    )
   }
 
-  async function addUrl() {
+  function addUrl(site: boolean) {
     if (!url.trim()) return
-    setBusy(true)
-    setAddError("")
-    try {
-      const { error } = await api.knowledge.sources.url.post({ url: normalizeUrl(url) })
-      if (error) {
-        setAddError(failed(error))
-        return
-      }
-      setUrl("")
-      await refresh()
-    } catch {
-      setAddError(t("errAddFailed"))
-    } finally {
-      setBusy(false)
-    }
+    const target = normalizeUrl(url)
+    void run(
+      () =>
+        site
+          ? api.knowledge.sources.site.post({ url: target })
+          : api.knowledge.sources.url.post({ url: target }),
+      () => setUrl(""),
+    )
   }
 
-  /** Import the whole site, not just the page that was typed. */
-  async function addSite() {
-    if (!url.trim()) return
-    setBusy(true)
-    setAddError("")
-    try {
-      const { error } = await api.knowledge.sources.site.post({ url: normalizeUrl(url) })
-      if (error) {
-        setAddError(failed(error))
-        return
-      }
-      setUrl("")
-      await refresh()
-    } catch {
-      setAddError(t("errAddFailed"))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function addFile(file: File) {
-    setBusy(true)
-    setAddError("")
-    try {
-      const { error } = await api.knowledge.sources.file.post({ file })
-      if (error) {
-        setAddError(failed(error))
-        return
-      }
-      await refresh()
-    } catch {
-      setAddError(t("errAddFailed"))
-    } finally {
-      setBusy(false)
-    }
+  function addFile(file: File) {
+    void run(
+      () => api.knowledge.sources.file.post({ file }),
+      () => {},
+    )
   }
 
   /**
@@ -210,220 +266,286 @@ export default function KnowledgeManager() {
     setOpenChunks((data as Chunk[]) ?? [])
   }
 
+  const tabs: { key: Tab; label: string }[] = [
+    { key: "file", label: t("tabFile") },
+    { key: "text", label: t("tabText") },
+    { key: "url", label: t("tabUrl") },
+    { key: "site", label: t("tabSite") },
+  ]
+  const typeLabel = (type: string) =>
+    ({ file: t("tabFile"), text: t("tabText"), url: t("tabUrl"), site: t("typeSite") })[type] ??
+    type
+
   return (
-    <div className="space-y-6">
-      {addError && (
-        <p
-          role="alert"
-          className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive"
-        >
-          {addError}
-        </p>
-      )}
-      {loadError && (
-        <div
-          role="alert"
-          className="flex items-center justify-between rounded-lg border border-destructive/30 bg-destructive/[0.06] px-3 py-2 text-sm text-destructive"
-        >
-          <span>{tc("loadError")}</span>
-          <button
-            type="button"
-            onClick={() => void refresh()}
-            className="font-medium underline underline-offset-2 hover:opacity-80"
+    <div className="flex flex-col gap-5">
+      {/* ── Добавить знания ── */}
+      <section
+        ref={cardRef}
+        id="add"
+        className="flex scroll-mt-24 flex-col gap-4 rounded-[20px] border bg-card p-5 sm:p-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("addTitle")}</h2>
+          <fieldset
+            aria-label={t("tabsLabel")}
+            className="flex max-w-full gap-0.5 overflow-x-auto rounded-full border bg-background/60 p-1"
           >
-            {tc("retry")}
-          </button>
-        </div>
-      )}
-      {/* Add sources */}
-      <div className="grid md:grid-cols-[1.4fr_1fr] gap-4">
-        <div className="rounded-2xl border bg-card shadow-xs p-5">
-          <div className="text-sm font-medium text-foreground mb-3">{t("addText")}</div>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={t("namePlaceholder")}
-            className="w-full mb-2 rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/60"
-          />
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={t("textPlaceholder")}
-            rows={4}
-            className="w-full rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/60 resize-none"
-          />
-          <button
-            type="button"
-            onClick={addText}
-            disabled={busy || !text.trim()}
-            className="mt-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
-          >
-            {t("add")}
-          </button>
+            {tabs.map((x) => (
+              <button
+                key={x.key}
+                type="button"
+                aria-pressed={tab === x.key}
+                onClick={() => {
+                  setTab(x.key)
+                  setAddError("")
+                }}
+                className={cn(
+                  "h-9 shrink-0 rounded-full px-3.5 text-[13px] font-bold whitespace-nowrap transition-colors",
+                  tab === x.key
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {x.label}
+              </button>
+            ))}
+          </fieldset>
         </div>
 
-        <div className="space-y-4">
-          <div className="rounded-2xl border bg-card shadow-xs p-5">
-            <div className="flex items-center gap-2 mb-3 text-sm text-muted-foreground">
-              <Link2 className="h-4 w-4" /> {t("viaUrl")}
-            </div>
-            <input
-              type="url"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://…"
-              className="w-full mb-2 rounded-lg bg-accent/50 border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/60"
-            />
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={addSite}
-                disabled={busy || !url.trim()}
-                className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
-              >
-                {t("importSite")}
-              </button>
-              <button
-                type="button"
-                onClick={addUrl}
-                disabled={busy || !url.trim()}
-                className="rounded-lg bg-accent/50 border border-border px-4 py-2 text-sm text-foreground hover:bg-accent disabled:opacity-40"
-              >
-                {t("addUrlOnly")}
-              </button>
-            </div>
-            <p className="mt-2 text-[11px] text-muted-foreground">{t("importSiteHint")}</p>
-          </div>
-
+        {tab === "file" && (
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            disabled={busy}
-            className="w-full rounded-2xl bg-card shadow-xs p-5 border-dashed border-2 border-border flex flex-col items-center justify-center text-center hover:border-primary/40 disabled:opacity-40"
-          >
-            <Upload className="h-5 w-5 text-primary mb-2" />
-            <span className="text-sm text-foreground">{t("uploadFile")}</span>
-            <span className="text-xs text-muted-foreground">PDF, TXT, MD</span>
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".pdf,.txt,.md,text/plain,application/pdf"
-            className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0]
-              if (f) addFile(f)
-              e.target.value = ""
+            onDragOver={(e) => {
+              e.preventDefault()
+              setDragging(true)
             }}
-          />
-        </div>
-      </div>
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault()
+              setDragging(false)
+              const f = e.dataTransfer.files?.[0]
+              if (f) addFile(f)
+            }}
+            disabled={busy}
+            className={cn(
+              "flex flex-col items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed px-5 py-10 text-center transition-colors disabled:opacity-60",
+              dragging
+                ? "border-foreground bg-secondary"
+                : "border-input hover:border-foreground/40",
+            )}
+          >
+            {busy ? (
+              <Loader2 className="size-5 animate-spin text-muted-foreground" />
+            ) : (
+              <Upload className="size-5 text-foreground" />
+            )}
+            <span className="text-base font-bold text-foreground">{t("dragDrop")}</span>
+            <span className="text-sm text-muted-foreground">{t("formats")}</span>
+          </button>
+        )}
 
-      {/* Sources list */}
-      <div>
-        <h3 className="text-base font-semibold text-foreground mb-3">{t("sources")}</h3>
-        <div className="rounded-2xl border bg-card shadow-xs overflow-hidden">
-          {sources.length === 0 && (
-            <div className="flex flex-col items-center px-5 py-10 text-center">
-              <div className="mb-3 grid h-12 w-12 place-items-center rounded-xl border border-border bg-accent/50 text-muted-foreground">
-                <FileText className="h-5 w-5" strokeWidth={1.5} />
-              </div>
-              <div className="text-sm font-medium text-foreground">{t("empty")}</div>
-              <p className="mt-1 max-w-sm text-xs text-muted-foreground">{t("emptyHint")}</p>
-            </div>
-          )}
-          {sources.map((s, i) => (
-            <div
-              key={s.id}
-              className={`flex items-center gap-4 px-5 py-4 ${
-                i !== sources.length - 1 ? "border-b border-border" : ""
-              }`}
-            >
-              <div className="h-9 w-9 rounded-lg bg-accent border border-border grid place-items-center text-muted-foreground">
-                <FileText className="h-4 w-4" strokeWidth={1.5} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium text-foreground truncate">{s.name}</div>
-                <div className="text-xs text-muted-foreground">
-                  {s.type}
-                  {s.status === "error" && errorReason(s) && (
-                    <span className="ml-1.5 text-destructive">· {errorReason(s)}</span>
-                  )}
-                </div>
-              </div>
-              <StatusBadge status={s.status} />
-              {s.status === "error" && (
-                <button
-                  type="button"
-                  onClick={() => reingest(s.id)}
-                  className="text-xs text-link hover:underline"
-                >
-                  {t("retryIngest")}
-                </button>
-              )}
-              {s.status === "ready" && (
-                <button
-                  type="button"
-                  onClick={() => viewChunks(s.id)}
-                  className="text-xs text-muted-foreground hover:text-link"
-                >
-                  {t("viewChunks")}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => remove(s.id)}
-                className="text-muted-foreground hover:text-red-400"
-                aria-label={t("remove")}
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Chunks modal */}
-      {openChunks && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4">
-          <div className="rounded-2xl border bg-card shadow-xs max-w-2xl w-full max-h-[80vh] overflow-hidden flex flex-col">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-              <span className="text-sm font-medium text-foreground">
-                {t("chunksCount", { count: openChunks.length })}
-              </span>
-              <button type="button" onClick={() => setOpenChunks(null)} aria-label={t("close")}>
-                <X className="h-5 w-5 text-muted-foreground" />
-              </button>
-            </div>
-            <div className="overflow-y-auto p-5 space-y-3">
-              {openChunks.map((c) => (
-                <div
-                  key={c.chunkIndex}
-                  className="rounded-lg border border-border bg-accent/50 p-3 text-xs text-foreground/80"
-                >
-                  <span className="text-muted-foreground">#{c.chunkIndex}</span> {c.content}
-                </div>
-              ))}
-            </div>
+        {tab === "text" && (
+          <div className="flex flex-col gap-3">
+            {answering && <p className="text-sm text-foreground/75">{t("answerHint")}</p>}
+            <Input
+              id="knowledge-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={t("namePlaceholder")}
+              aria-label={t("namePlaceholder")}
+            />
+            <Textarea
+              id="knowledge-text"
+              ref={textRef}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={t("textPlaceholder")}
+              aria-label={t("textPlaceholder")}
+              rows={5}
+              className="min-h-32"
+            />
+            <Button className="self-start" onClick={addText} disabled={busy || !text.trim()}>
+              {busy && <Loader2 className="size-4 animate-spin" />}
+              {t("add")}
+            </Button>
           </div>
-        </div>
-      )}
+        )}
+
+        {(tab === "url" || tab === "site") && (
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5 sm:flex-row">
+              <Input
+                id="knowledge-url"
+                type="url"
+                inputMode="url"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder={t("urlPlaceholder")}
+                aria-label={t("urlPlaceholder")}
+                className="flex-1"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") addUrl(tab === "site")
+                }}
+              />
+              <Button
+                className="h-12"
+                onClick={() => addUrl(tab === "site")}
+                disabled={busy || !url.trim()}
+              >
+                {busy && <Loader2 className="size-4 animate-spin" />}
+                {tab === "site" ? t("importSite") : t("addPage")}
+              </Button>
+            </div>
+            <p className="text-[13px] text-muted-foreground">
+              {tab === "site" ? t("importSiteHint") : t("urlHint")}
+            </p>
+          </div>
+        )}
+
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".pdf,.txt,.md,text/plain,application/pdf"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            if (f) addFile(f)
+            e.target.value = ""
+          }}
+        />
+
+        {addError && (
+          <p
+            role="alert"
+            className="rounded-[14px] bg-destructive/[0.08] px-3.5 py-3 text-sm font-medium text-destructive"
+          >
+            {addError}
+          </p>
+        )}
+      </section>
+
+      {/* ── Источники ── */}
+      <section className="rounded-[20px] border bg-card px-5 pt-5 pb-2 sm:px-6">
+        <h2 className="pb-3 text-lg font-extrabold tracking-[-0.02em]">
+          {sources.length > 0 ? t("sourcesCount", { count: sources.length }) : t("sources")}
+        </h2>
+        {loadError && (
+          <div
+            role="alert"
+            className="mb-3 flex items-center justify-between gap-3 rounded-[14px] bg-destructive/[0.08] px-3.5 py-3 text-sm font-medium text-destructive"
+          >
+            <span>{tc("loadError")}</span>
+            <button
+              type="button"
+              onClick={() => void refresh()}
+              className="underline underline-offset-2"
+            >
+              {tc("retry")}
+            </button>
+          </div>
+        )}
+        {loaded && sources.length === 0 && !loadError && (
+          <div className="flex flex-col items-center gap-1.5 border-t px-5 py-10 text-center">
+            <FileText className="mb-1 size-6 text-muted-foreground" strokeWidth={1.5} />
+            <div className="text-[15px] font-bold text-foreground">{t("empty")}</div>
+            <p className="max-w-sm text-sm text-muted-foreground">{t("emptyHint")}</p>
+          </div>
+        )}
+        <ul>
+          {sources.map((s) => {
+            const Icon = TYPE_ICON[s.type] ?? FileText
+            const reason = s.status === "error" ? errorReason(s) : ""
+            return (
+              <li
+                key={s.id}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 border-t py-3.5 md:grid-cols-[minmax(0,1.6fr)_6rem_10rem_minmax(0,1fr)_auto]"
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <Icon className="size-[17px] shrink-0 text-muted-foreground" aria-hidden />
+                  <span className="truncate text-[15px] font-bold text-foreground">{s.name}</span>
+                </span>
+                <span className="hidden text-sm text-foreground/75 md:block">
+                  {typeLabel(s.type)}
+                </span>
+                <span className="order-3 md:order-none">
+                  <StatusChip status={s.status} />
+                </span>
+                <span className="order-4 min-w-0 truncate font-mono text-xs text-muted-foreground md:order-none">
+                  {reason}
+                </span>
+                <span className="row-span-2 flex justify-end md:row-span-1">
+                  {s.status === "error" ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => reingest(s.id)}
+                      disabled={busy}
+                    >
+                      <RefreshCw className="size-4" />
+                      {t("retryIngest")}
+                    </Button>
+                  ) : null}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" aria-label={t("actions")}>
+                        <MoreVertical className="size-[18px]" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-52">
+                      {s.status === "ready" && (
+                        <DropdownMenuItem onSelect={() => void viewChunks(s.id)}>
+                          {t("viewChunks")}
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuItem variant="destructive" onSelect={() => void remove(s.id)}>
+                        {t("remove")}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+
+      <Dialog open={openChunks !== null} onOpenChange={(o) => !o && setOpenChunks(null)}>
+        <DialogContent className="max-w-2xl" closeLabel={t("close")}>
+          <DialogHeader>
+            <DialogTitle>{t("chunksCount", { count: openChunks?.length ?? 0 })}</DialogTitle>
+          </DialogHeader>
+          <div className="flex max-h-[60vh] flex-col gap-2.5 overflow-y-auto">
+            {openChunks?.map((c) => (
+              <div
+                key={c.chunkIndex}
+                className="rounded-[14px] border bg-background p-3 text-sm leading-relaxed text-foreground/85"
+              >
+                <span className="font-mono text-xs text-muted-foreground">#{c.chunkIndex}</span>{" "}
+                {c.content}
+              </div>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
 
-function StatusBadge({ status }: { status: string }) {
+function StatusChip({ status }: { status: string }) {
   const t = useTranslations("knowledge")
-  if (status === "ready")
-    return (
-      <span className="flex items-center gap-1.5 text-xs text-success">
-        <CheckCircle2 className="h-3.5 w-3.5" /> {t("ready")}
-      </span>
-    )
-  if (status === "error") return <span className="text-xs text-red-400">{t("error")}</span>
+  const [tone, dot, label] =
+    status === "ready"
+      ? ["bg-online-soft text-link", "bg-online", t("status.indexed")]
+      : status === "error"
+        ? ["bg-destructive/10 text-destructive", "bg-destructive", t("status.failed")]
+        : ["bg-brand/15 text-foreground", "bg-brand animate-pulse", t("status.processing")]
   return (
-    <span className="flex items-center gap-1.5 text-xs text-primary">
-      <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("processing")}
+    <span
+      className={`inline-flex h-[26px] items-center gap-1.5 rounded-full px-2.5 text-xs font-bold whitespace-nowrap ${tone}`}
+    >
+      <span className={`size-1.5 rounded-full ${dot}`} aria-hidden />
+      {label}
     </span>
   )
 }

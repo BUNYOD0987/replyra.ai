@@ -1,7 +1,13 @@
 "use client"
 
+import {
+  type AnswerDetail,
+  KNOWLEDGE_ANSWER,
+  KNOWLEDGE_GAP_RESOLVED,
+} from "@/components/app/KnowledgeManager"
+import { Button } from "@/components/ui/button"
 import { api } from "@/lib/api"
-import { Check, HelpCircle } from "lucide-react"
+import { Check } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 
@@ -16,6 +22,10 @@ type GapsResponse = { gaps: Gap[]; hasConversations: boolean }
  * The report a scripted bot cannot produce: not "the agent replied 400 times"
  * but "eleven people asked about delivery to Samarkand and got nothing."
  * Every line is a concrete thing to add to the knowledge base.
+ *
+ * «Добавить ответ» открывает вкладку «Текст» с вопросом в названии; после
+ * сохранения вопрос закрывается сам (KNOWLEDGE_GAP_RESOLVED). «Добавил» —
+ * для тех, кто дописал ответ в документ и загрузил его заново.
  */
 export default function KnowledgeGaps() {
   const t = useTranslations("knowledge")
@@ -37,6 +47,12 @@ export default function KnowledgeGaps() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: load once on mount
   useEffect(() => {
     refresh().catch(() => setError(true))
+    function onResolved(e: Event) {
+      const id = (e as CustomEvent<string>).detail
+      setGaps((prev) => prev?.filter((g) => g.id !== id) ?? null)
+    }
+    window.addEventListener(KNOWLEDGE_GAP_RESOLVED, onResolved)
+    return () => window.removeEventListener(KNOWLEDGE_GAP_RESOLVED, onResolved)
   }, [])
 
   async function resolve(id: string) {
@@ -47,49 +63,50 @@ export default function KnowledgeGaps() {
       .catch(() => {})
   }
 
-  if (error) return <p className="text-xs text-destructive">{t("gapsError")}</p>
+  function answer(g: Gap) {
+    window.dispatchEvent(
+      new CustomEvent<AnswerDetail>(KNOWLEDGE_ANSWER, { detail: { gapId: g.id, query: g.query } }),
+    )
+  }
+
+  if (error) return <p className="text-sm text-destructive">{t("gapsError")}</p>
   if (gaps === null) return null
 
   return (
     // id — цель ссылки «Добавить ответы» с панели.
-    <section id="gaps" className="mb-6 scroll-mt-24 rounded-[20px] border bg-card p-6">
-      <div className="flex items-center gap-3 mb-2">
-        <div className="h-10 w-10 rounded-xl bg-warning/15 grid place-items-center text-warning">
-          <HelpCircle className="h-5 w-5" strokeWidth={1.5} />
-        </div>
-        <div>
-          <h3 className="font-semibold text-foreground">{t("gapsTitle")}</h3>
-          <p className="text-xs text-muted-foreground">{t("gapsDesc")}</p>
-        </div>
-      </div>
+    <section
+      id="gaps"
+      className="scroll-mt-24 rounded-[20px] border bg-card px-5 pt-5 pb-2 sm:px-6"
+    >
+      <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("gapsTitle")}</h2>
+      <p className="mt-1 pb-3 text-sm leading-normal text-foreground/75">{t("gapsDesc")}</p>
 
       {gaps.length === 0 ? (
-        <p className="mt-3 text-xs text-muted-foreground">
+        <p className="border-t py-5 text-sm text-muted-foreground">
           {/* «Бот находил ответ на всё» — утверждение о прошлом. Пока диалогов
               не было, утверждать нечего: говорим, что список ждёт первых
               вопросов. */}
           {t(hasConversations ? "gapsEmpty" : "gapsNoConversations")}
         </p>
       ) : (
-        <ul className="mt-4 space-y-2">
+        <ul>
           {gaps.map((g) => (
-            <li
-              key={g.id}
-              className="flex items-center justify-between gap-3 rounded-lg border border-border bg-accent/40 px-3 py-2"
-            >
-              <div className="min-w-0">
-                <p className="truncate text-sm text-foreground">{g.query}</p>
-                <p className="text-[11px] text-muted-foreground">
-                  {t("gapsCount", { count: g.askedCount })}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => resolve(g.id)}
-                className="shrink-0 flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-[11px] text-muted-foreground transition-colors hover:text-foreground hover:bg-accent"
-              >
-                <Check className="h-3 w-3" /> {t("gapsResolve")}
-              </button>
+            <li key={g.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t py-3.5">
+              <span className="min-w-0 flex-1 basis-60 text-[15px] font-bold text-foreground">
+                «{g.query}»
+              </span>
+              <span className="font-mono text-xs text-muted-foreground">
+                {t("gapsCount", { count: g.askedCount })}
+              </span>
+              <span className="flex items-center gap-1">
+                <Button variant="outline" size="sm" onClick={() => answer(g)}>
+                  {t("gapsAnswer")}
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => resolve(g.id)}>
+                  <Check className="size-4" />
+                  {t("gapsResolve")}
+                </Button>
+              </span>
             </li>
           ))}
         </ul>

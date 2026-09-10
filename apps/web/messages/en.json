@@ -339,7 +339,18 @@
       "agentLimit": "Your plan allows {limit} agent(s). Upgrade on the Billing page to create more."
     },
     "deleteChannelsWarn": "Deleting the agent breaks its connected channels ({n}) — the bot, number or widget will stop answering.",
-    "deleteAnyway": "Delete anyway"
+    "deleteAnyway": "Delete anyway",
+    "configure": "Configure",
+    "test": "Test",
+    "toneLine": "Fallback language: {language} · tone: {tone}",
+    "langNames": {
+      "uz": "Uzbek",
+      "ru": "Russian",
+      "en": "English"
+    },
+    "upsellTitle": "A second agent comes with {plan}",
+    "upsellDesc": "For example, a separate agent for wholesale buyers with its own price list.",
+    "upsellCta": "Compare plans"
   },
   "promptStudio": {
     "title": "Playground",
@@ -349,17 +360,18 @@
     "inputPlaceholder": "Type a message…",
     "stop": "Stop",
     "send": "Send",
-    "testMode": "test mode",
+    "testMode": "test mode — customers don’t see this",
     "error": "Something went wrong. Please try again.",
     "emptyHint": "Start a conversation with your agent — type a message.",
     "errorQuota": "Plan messages ran out — the agent will not answer. Change the plan on the Billing page.",
     "copy": "Copy answer",
     "copied": "Copied",
-    "regenerate": "Answer again"
+    "regenerate": "Answer again",
+    "testFor": "Testing: {name}"
   },
   "knowledge": {
     "title": "Knowledge Base",
-    "subtitle": "Upload your price list, FAQ and service info — the agent answers from them, never invents",
+    "subtitle": "Your agent answers only from these documents — and says so honestly when there’s no answer",
     "upload": "Upload document",
     "dragDrop": "Drag a file here or click to browse",
     "formats": "PDF, TXT or Markdown — up to 10 MB",
@@ -407,7 +419,20 @@
     "retryIngest": "Retry",
     "errNoPages": "could not read a single page",
     "errEnqueue": "processing did not start",
-    "errFileMissing": "file not found"
+    "errFileMissing": "file not found",
+    "addTitle": "Add knowledge",
+    "tabsLabel": "How to add",
+    "tabFile": "File",
+    "tabText": "Text",
+    "tabUrl": "Link",
+    "tabSite": "Whole site",
+    "typeSite": "Site",
+    "addPage": "Add page",
+    "urlHint": "We’ll read just this page.",
+    "gapsAnswer": "Add answer",
+    "answerHint": "Write the answer to the customer’s question — your agent will use it from now on.",
+    "actions": "Actions",
+    "sourcesCount": "Sources · {count}"
   },
   "workflowB": {
     "title": "Agent playbooks",

@@ -1,21 +1,33 @@
 "use client"
 
+import ChatBubble from "@/components/chat/ChatBubble"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { useChat } from "@ai-sdk/react"
 import type { AgentUIMessage } from "@replyra/ai"
 import { DefaultChatTransport } from "ai"
-import { AlertCircle, Check, Copy, Loader2, RefreshCw, Send, Sparkles, Square } from "lucide-react"
+import { AlertCircle, Check, Copy, Loader2, RefreshCw, Send, Square } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
 
+/**
+ * Тест агента: владелец пишет так, как написал бы клиент, и видит ответ.
+ * Клиенты этот диалог не видят. `embedded` — панель рядом со списком агентов,
+ * без него — отдельная страница Playground.
+ */
 export default function Playground({
   agentId,
   agentName,
+  embedded = false,
+  className,
 }: {
   agentId: string
   agentName: string
+  embedded?: boolean
+  className?: string
 }) {
   const t = useTranslations("promptStudio")
   const [input, setInput] = useState("")
@@ -77,137 +89,130 @@ export default function Playground({
     sendMessage({ text: textOf(lastUser) })
   }
 
+  const lastAgentIdx = messages.findLastIndex((m) => m.role !== "user")
+
   return (
-    <div className="flex flex-col h-[600px] rounded-2xl border bg-card shadow-xs overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center gap-3 px-5 py-4 border-b border-border">
-        <div className="h-9 w-9 rounded-xl bg-primary/15 grid place-items-center">
-          <Sparkles className="h-4 w-4 text-primary" />
+    <div
+      className={cn(
+        "flex flex-col gap-4 rounded-[20px] border bg-card p-5",
+        embedded ? "h-[560px] lg:h-[calc(100dvh-15rem)] lg:max-h-[760px]" : "h-[640px]",
+        className,
+      )}
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <div className="min-w-0">
+          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("test")}</h2>
+          <p className="truncate text-[13px] text-muted-foreground">
+            {t("testFor", { name: agentName })}
+          </p>
         </div>
-        <div>
-          <div className="text-sm font-medium text-foreground">{agentName}</div>
-          <div className="text-[11px] text-muted-foreground">Playground · {t("testMode")}</div>
-        </div>
+        <span className="text-xs text-muted-foreground">{t("testMode")}</span>
       </div>
 
-      {/* Messages */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 py-5 space-y-3">
+      <div
+        ref={scrollRef}
+        className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-2xl bg-background p-4"
+      >
         {messages.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground">
-            <Sparkles className="h-8 w-8 mb-3 opacity-50" />
-            <p className="text-sm">{t("emptyHint")}</p>
-          </div>
+          <p className="m-auto max-w-[18rem] text-center text-sm text-muted-foreground">
+            {t("emptyHint")}
+          </p>
         )}
         {messages.map((m, i) => {
           const text = textOf(m)
-          const isAgent = m.role !== "user"
-          const isLast = i === messages.length - 1
+          if (m.role === "user") {
+            return (
+              <ChatBubble key={m.id} from="customer" size="sm">
+                <span className="whitespace-pre-wrap">{text}</span>
+              </ChatBubble>
+            )
+          }
+          const isLast = i === lastAgentIdx
           return (
-            <div
+            <ChatBubble
               key={m.id}
-              className={cn("group flex flex-col", m.role === "user" ? "items-end" : "items-start")}
-            >
-              <div
-                className={cn(
-                  "max-w-[80%] px-4 py-2.5 text-sm leading-relaxed rounded-2xl whitespace-pre-wrap",
-                  m.role === "user"
-                    ? "bg-primary text-primary-foreground rounded-tr-md"
-                    : "bg-accent text-foreground rounded-tl-md border border-border",
-                )}
-              >
-                {text}
-              </div>
-              {/* Действия над ответом агента. На тач-устройствах hover не
-                  существует, поэтому у последнего ответа они видны всегда. */}
-              {isAgent && text && !busy && (
-                <div
-                  className={cn(
-                    "mt-1 flex items-center gap-1 transition-opacity duration-300",
-                    isLast
-                      ? "opacity-100"
-                      : "opacity-0 group-hover:opacity-100 focus-within:opacity-100",
-                  )}
-                >
-                  <button
-                    type="button"
-                    onClick={() => copy(m)}
-                    aria-label={t("copy")}
-                    title={t("copy")}
-                    className="rounded-md p-1.5 text-muted-foreground transition-colors duration-300 hover:bg-accent hover:text-foreground"
-                  >
-                    {copiedId === m.id ? (
-                      <Check className="h-3.5 w-3.5 text-success" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5" />
+              from="agent"
+              size="sm"
+              className="group"
+              meta={
+                text && !busy ? (
+                  // Действия над ответом. На тач-устройствах hover не существует,
+                  // поэтому у последнего ответа они видны всегда.
+                  <div
+                    className={cn(
+                      "flex flex-wrap items-center gap-1 transition-opacity",
+                      isLast
+                        ? "opacity-100"
+                        : "opacity-0 group-hover:opacity-100 focus-within:opacity-100",
                     )}
-                  </button>
-                  {isLast && (
-                    <button
-                      type="button"
-                      onClick={regenerate}
-                      aria-label={t("regenerate")}
-                      title={t("regenerate")}
-                      className="rounded-md p-1.5 text-muted-foreground transition-colors duration-300 hover:bg-accent hover:text-foreground"
+                  >
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-9 px-3 text-[13px]"
+                      onClick={() => copy(m)}
                     >
-                      <RefreshCw className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
+                      {copiedId === m.id ? (
+                        <Check className="size-4 text-link" />
+                      ) : (
+                        <Copy className="size-4" />
+                      )}
+                      {copiedId === m.id ? t("copied") : t("copy")}
+                    </Button>
+                    {isLast && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-9 px-3 text-[13px]"
+                        onClick={regenerate}
+                      >
+                        <RefreshCw className="size-4" />
+                        {t("regenerate")}
+                      </Button>
+                    )}
+                  </div>
+                ) : undefined
+              }
+            >
+              <span className="whitespace-pre-wrap">{text}</span>
+            </ChatBubble>
           )
         })}
         {status === "submitted" && (
-          <div className="flex justify-start">
-            <div className="bg-accent border border-border rounded-2xl rounded-tl-md px-4 py-3">
-              <Loader2 className="h-4 w-4 animate-spin text-primary" />
-            </div>
+          <div className="self-start rounded-[18px_18px_18px_6px] border bg-card px-4 py-3">
+            <Loader2 className="size-4 animate-spin text-muted-foreground" />
           </div>
         )}
         {/* Квота — отдельный случай, а не «попробуйте ещё раз»: пробовать
             бесполезно, пока не сменён тариф. Раньше владелец видел общий совет
             и жал отправку снова и снова. */}
-        {error && /402|quota/i.test(error.message) && (
-          <p className="flex items-center gap-1.5 text-xs text-destructive">
-            <AlertCircle className="h-3.5 w-3.5" /> {t("errorQuota")}
+        {error && (
+          <p className="flex items-center gap-1.5 text-sm font-medium text-destructive">
+            <AlertCircle className="size-4 shrink-0" />
+            {/402|quota/i.test(error.message) ? t("errorQuota") : t("error")}
           </p>
-        )}
-        {error && !/402|quota/i.test(error.message) && (
-          <div className="flex items-center gap-1.5 text-[11px] text-red-400/80">
-            <AlertCircle className="h-3.5 w-3.5" /> {t("error")}
-          </div>
         )}
       </div>
 
-      {/* Composer */}
-      <form
-        onSubmit={handleSubmit}
-        className="flex items-center gap-2 px-5 py-4 border-t border-border"
-      >
-        <input
+      <form onSubmit={handleSubmit} className="flex items-center gap-2.5">
+        <Input
+          id={`playground-${agentId}`}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={t("inputPlaceholder")}
-          className="flex-1 rounded-full bg-accent/50 border border-border px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/60"
+          aria-label={t("inputPlaceholder")}
+          className="flex-1 rounded-full border-[1.5px]"
         />
         {busy ? (
-          <button
-            type="button"
-            onClick={() => stop()}
-            className="h-9 w-9 rounded-full bg-accent grid place-items-center text-foreground hover:bg-accent/80 transition-colors"
-            aria-label={t("stop")}
-          >
-            <Square className="h-3.5 w-3.5" />
-          </button>
+          <Button type="button" variant="outline" className="h-12" onClick={() => stop()}>
+            <Square className="size-3.5" />
+            <span className="hidden sm:inline">{t("stop")}</span>
+          </Button>
         ) : (
-          <button
-            type="submit"
-            disabled={!input.trim()}
-            className="h-9 w-9 rounded-full bg-primary grid place-items-center text-primary-foreground hover:bg-primary/90 disabled:opacity-40 transition-colors"
-            aria-label={t("send")}
-          >
-            <Send className="h-4 w-4" />
-          </button>
+          <Button type="submit" className="h-12" disabled={!input.trim()}>
+            <Send className="size-4" />
+            <span className="hidden sm:inline">{t("send")}</span>
+          </Button>
         )}
       </form>
     </div>

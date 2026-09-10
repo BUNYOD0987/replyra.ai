@@ -13,20 +13,30 @@ import {
 import { useRouter } from "@/i18n/routing"
 import { Link } from "@/i18n/routing"
 import { api } from "@/lib/api"
-import { cn } from "@/lib/utils"
 import type { Agent } from "@replyra/db/schema"
-import { Bot, Globe, MessageSquare, Pause, Pencil, Play, Trash2 } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { Pause, Play } from "lucide-react"
+import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 
-export default function AgentCard({ agent }: { agent: Agent }) {
+/**
+ * Карточка агента: кто он, в каком состоянии и что с ним можно сделать.
+ * «Проверить» открывает тест рядом (onTest) — раньше ради одного вопроса
+ * приходилось уходить на отдельную страницу Playground и возвращаться.
+ */
+export default function AgentCard({
+  agent,
+  selected = false,
+  onTest,
+}: {
+  agent: Agent
+  /** Этот агент сейчас открыт в тесте справа. */
+  selected?: boolean
+  onTest?: () => void
+}) {
   const t = useTranslations("agents")
   const tc = useTranslations("common")
-  // Кнопка карточки и заголовок страницы, куда она ведёт, должны называться
-  // одинаково: раньше здесь было зашитое «Playground», а страница звалась
-  // «Prompt Studio» — два имени одного экрана, оба мимо словаря локалей.
-  const tp = useTranslations("promptStudio")
   const router = useRouter()
+  const locale = useLocale()
   const [busy, setBusy] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [deleteFailed, setDeleteFailed] = useState(false)
@@ -74,58 +84,75 @@ export default function AgentCard({ agent }: { agent: Agent }) {
   }
 
   const isActive = agent.status === "active"
+  const toneKey = `fields.tone${agent.tone.charAt(0).toUpperCase()}${agent.tone.slice(1)}`
+  const language = ["uz", "ru", "en"].includes(agent.language)
+    ? t(`langNames.${agent.language}` as never)
+    : agent.language
 
   return (
-    <div className="rounded-2xl border bg-card shadow-xs p-6">
-      <div className="flex items-start justify-between mb-4">
-        <div className="h-11 w-11 rounded-xl bg-primary/15 grid place-items-center">
-          <Bot className="h-5 w-5 text-primary" />
+    <div
+      className={`flex flex-col gap-4 rounded-[20px] border bg-card p-5 transition-colors sm:p-6 ${
+        selected ? "border-foreground/35" : ""
+      }`}
+    >
+      <div className="flex items-start gap-3.5">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-base font-extrabold text-brand-foreground">
+          {agent.name.charAt(0).toUpperCase()}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-lg font-extrabold tracking-[-0.01em] text-foreground">
+            {agent.name}
+          </h3>
+          <p className="text-[13px] leading-snug text-muted-foreground">
+            {t("toneLine", {
+              language,
+              tone: t(toneKey as never).toLocaleLowerCase(locale),
+            })}
+          </p>
         </div>
-        <Badge variant={isActive ? "success" : "secondary"}>{t(`status.${agent.status}`)}</Badge>
+        <Badge variant={isActive ? "success" : "default"}>
+          <span
+            className={`size-1.5 rounded-full ${isActive ? "bg-online" : "bg-muted-foreground"}`}
+            aria-hidden
+          />
+          {t(`status.${agent.status}`)}
+        </Badge>
       </div>
 
-      <h3 className="text-lg font-semibold text-foreground">{agent.name}</h3>
-      <div className="mt-2 space-y-1 text-sm text-muted-foreground">
-        <div className="flex items-center gap-2">
-          <Globe className="h-3.5 w-3.5" /> {agent.language} ·{" "}
-          {t(`fields.tone${agent.tone.charAt(0).toUpperCase()}${agent.tone.slice(1)}` as never)}
-        </div>
-      </div>
-
-      {/* Actions */}
-      <div className="mt-5 flex items-center gap-2">
-        <Link
-          href={`/app/agents/${agent.id}/playground`}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent/50 border border-border px-3 py-2 text-xs text-foreground transition-all duration-300 hover:bg-accent hover:border-primary/20"
-        >
-          <MessageSquare className="h-3.5 w-3.5" />
-          {tp("title")}
-        </Link>
-        <Link
-          href={`/app/agents/${agent.id}/edit`}
-          className="inline-flex items-center justify-center rounded-lg border border-border px-2.5 py-2 text-muted-foreground transition-all duration-300 hover:text-foreground hover:border-primary/20"
-          title={tc("edit")}
-        >
-          <Pencil className="h-3.5 w-3.5" />
-        </Link>
-        <button
-          type="button"
+      <div className="flex flex-wrap items-center gap-2">
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/app/agents/${agent.id}/edit`}>{t("configure")}</Link>
+        </Button>
+        {onTest ? (
+          <Button variant="ghost" size="sm" onClick={onTest} aria-pressed={selected}>
+            {t("test")}
+          </Button>
+        ) : (
+          <Button asChild variant="ghost" size="sm">
+            <Link href={`/app/agents/${agent.id}/playground`}>{t("test")}</Link>
+          </Button>
+        )}
+        {/* Пауза — иконкой: с подписью «Приостановить» четыре кнопки не
+            помещались в карточку, и «Удалить» уезжала на вторую строку. */}
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={toggleStatus}
           disabled={busy}
+          aria-label={isActive ? t("pause") : t("activate")}
           title={isActive ? t("pause") : t("activate")}
-          className="inline-flex items-center justify-center rounded-lg border border-border px-2.5 py-2 text-muted-foreground transition-all duration-300 hover:text-primary hover:border-primary/20 disabled:opacity-50"
         >
-          {isActive ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-        </button>
-        <button
-          type="button"
+          {isActive ? <Pause className="size-4" /> : <Play className="size-4" />}
+        </Button>
+        <Button
+          variant="danger"
+          size="sm"
+          className="ml-auto"
           onClick={() => setConfirmOpen(true)}
           disabled={busy}
-          title={t("delete")}
-          className="inline-flex items-center justify-center rounded-lg border border-border px-2.5 py-2 text-muted-foreground transition-all duration-300 hover:text-destructive hover:border-destructive/20 disabled:opacity-50"
         >
-          <Trash2 className="h-3.5 w-3.5" />
-        </button>
+          {t("delete")}
+        </Button>
       </div>
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>

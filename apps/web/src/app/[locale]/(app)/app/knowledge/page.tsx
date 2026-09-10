@@ -1,5 +1,6 @@
 import KnowledgeGaps from "@/components/app/KnowledgeGaps"
 import KnowledgeManager from "@/components/app/KnowledgeManager"
+import KnowledgeUploadButton from "@/components/app/KnowledgeUploadButton"
 import PageHeader from "@/components/app/PageHeader"
 import { buildAppPageMetadata } from "@/lib/seo"
 import { getTranslations, setRequestLocale } from "next-intl/server"
@@ -20,10 +21,15 @@ export default async function KnowledgePage({
   const t = await getTranslations("knowledge")
 
   return (
-    <div>
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
-      <KnowledgeGaps />
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        className="mb-1 lg:mb-3"
+        title={t("title")}
+        subtitle={t("subtitle")}
+        action={<KnowledgeUploadButton label={t("uploadFile")} />}
+      />
       <KnowledgeManager />
+      <KnowledgeGaps />
     </div>
   )
 }
