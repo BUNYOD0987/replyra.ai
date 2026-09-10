@@ -21,13 +21,17 @@ type Sub = { plan: string; messageQuota: number; usage: number }
  * Полоса чёрная, к 80 % оранжевеет, на исходе краснеет — к концу и надо
  * реагировать. В свёрнутом меню карточка прячется: в 48 px она не читается.
  */
-export default function SidebarQuota() {
+export default function SidebarQuota({ initial = null }: { initial?: Sub | null }) {
   const t = useTranslations("app")
   const locale = useLocale() as "uz" | "ru" | "en"
   const format = useFormatter()
-  const [sub, setSub] = useState<Sub | null>(null)
+  // С сервера — вместе со страницей; запрос из браузера только если сервер
+  // не смог (например, API ответил ошибкой).
+  const [sub, setSub] = useState<Sub | null>(initial)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: только при монтировании
   useEffect(() => {
+    if (initial) return
     let alive = true
     api.billing.subscription
       .get()

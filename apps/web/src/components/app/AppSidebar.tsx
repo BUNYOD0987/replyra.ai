@@ -18,6 +18,7 @@ import {
 import { Link, usePathname, useRouter } from "@/i18n/routing"
 import { api } from "@/lib/api"
 import { signOut } from "@/lib/auth-client"
+import type { Subscription } from "@/lib/cabinet-data"
 import type { PlatformRole } from "@/lib/platform-role"
 import {
   BarChart3,
@@ -74,9 +75,11 @@ const WAITING_TTL_MS = 30_000
  * Перепроверяем при переходах между страницами — ответив в «Диалогах»,
  * владелец видит, как бейдж гаснет.
  */
-function useWaitingCount(pathname: string): number {
-  const [count, setCount] = useState(0)
-  const last = useRef(0)
+function useWaitingCount(pathname: string, initial: number | null): number {
+  // Первое значение приходит с сервера вместе со страницей — без запроса из
+  // браузера бейдж виден сразу, а не через полсекунды после загрузки.
+  const [count, setCount] = useState(initial ?? 0)
+  const last = useRef(initial == null ? 0 : Date.now())
   // biome-ignore lint/correctness/useExhaustiveDependencies: pathname — повод перепроверить
   useEffect(() => {
     if (Date.now() - last.current < WAITING_TTL_MS) return
@@ -100,10 +103,15 @@ export default function AppSidebar({
   userName,
   userEmail,
   role = null,
+  initialWaiting = null,
+  initialSubscription = null,
 }: {
   userName: string
   userEmail: string
   role?: PlatformRole
+  /** Сколько диалогов ждут человека — посчитано на сервере при загрузке. */
+  initialWaiting?: number | null
+  initialSubscription?: Subscription | null
 }) {
   const t = useTranslations("sidebar")
   const tt = useTranslations("topbar")
@@ -112,7 +120,7 @@ export default function AppSidebar({
   const router = useRouter()
   const [loggingOut, setLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState("")
-  const waiting = useWaitingCount(pathname)
+  const waiting = useWaitingCount(pathname, initialWaiting)
 
   async function logout() {
     setLoggingOut(true)
@@ -226,7 +234,7 @@ export default function AppSidebar({
       <SidebarFooter className="gap-3.5 pb-4">
         {/* Остаток сообщений — то, из-за чего агент замолкает. Держим на виду,
             а не прячем на странице «Оплаты». */}
-        <SidebarQuota />
+        <SidebarQuota initial={initialSubscription} />
         <div className="mx-1 flex items-center gap-2.5 group-data-[collapsible=icon]:mx-0 group-data-[collapsible=icon]:flex-col">
           <Link
             href="/app/settings"

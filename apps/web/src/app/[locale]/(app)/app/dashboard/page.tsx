@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Link } from "@/i18n/routing"
 import { serverApi } from "@/lib/api-server"
 import { getUser } from "@/lib/auth-server"
+import { getSubscription, getWaitingConversations } from "@/lib/cabinet-data"
 import { buildAppPageMetadata } from "@/lib/seo"
 import { AlertCircle, BarChart3, Plus, Upload } from "lucide-react"
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server"
@@ -46,16 +47,16 @@ export default async function DashboardPage({
   const firstName = (user.name ?? "").trim().split(/\s+/)[0] ?? ""
 
   const api = await serverApi()
-  // Всё параллельно: четыре запроса подряд — четыре межконтинентальных
-  // round-trip'а до первого экрана. Диалоги и пробелы — для «Нужно ваше
-  // внимание»; их сбой не должен ронять панель, поэтому они необязательны.
-  const [{ data, error }, subRes, convRes, gapsRes] = await Promise.all([
+  // Всё параллельно. Подписка и список диалогов — из кэша рендера: их же
+  // берёт меню (layout), второй раз к API не ходим. Диалоги и пробелы нужны
+  // «Нужно ваше внимание»; их сбой не должен ронять панель.
+  const [{ data, error }, subscription, waitingList, gapsRes] = await Promise.all([
     api.metrics.overview.get(),
-    api.billing.subscription.get(),
-    api.conversations.get({ query: { limit: "50" } }).catch(() => null),
+    getSubscription(),
+    getWaitingConversations(),
     api.knowledge.gaps.get().catch(() => null),
   ])
-  const sub = subRes.data as { messageQuota: number; usage: number } | undefined
+  const sub = subscription ?? undefined
 
   if (error) {
     // Only auth failures go to login; anything else is an API problem.
@@ -94,8 +95,7 @@ export default async function DashboardPage({
 
   // «Ждёт человека» — диалог передан владельцу, а последнее слово за клиентом.
   // Одного статуса handoff мало: он остаётся и после ответа оператора.
-  const conversations = Array.isArray(convRes?.data) ? convRes.data : []
-  const waiting = conversations.filter((c) => c.status === "handoff" && c.lastRole === "user")
+  const waiting = waitingList ?? []
   const gapsData = gapsRes?.data as { gaps?: { query: string; askedCount: number }[] } | undefined
   const gaps = gapsData?.gaps ?? []
 
