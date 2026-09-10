@@ -1,104 +1,61 @@
 "use client"
 
-import { usePathname, useRouter } from "@/i18n/routing"
-import { routing } from "@/i18n/routing"
-import { cn } from "@/lib/utils"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { routing, usePathname, useRouter } from "@/i18n/routing"
 import { Check, Globe } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useTransition } from "react"
-import { useEffect, useRef, useState } from "react"
 
 const LABELS: Record<string, string> = {
-  uz: "O'zbekcha",
+  uz: "O‘zbekcha",
   ru: "Русский",
   en: "English",
 }
 
-export default function LocaleSwitcher({
-  variant = "landing",
-}: {
-  variant?: "landing" | "app"
-}) {
+/**
+ * Язык кабинета: круглая кнопка с глобусом и меню из трёх языков.
+ * Строку запроса переносим — иначе смена языка сбрасывала открытый диалог
+ * (?open=) и фильтры страницы.
+ */
+export default function LocaleSwitcher() {
   const locale = useLocale()
   const t = useTranslations("meta")
   const router = useRouter()
   const pathname = usePathname()
-  const [isPending, startTransition] = useTransition()
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    function onClick(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false)
-      }
-    }
-    document.addEventListener("mousedown", onClick)
-    return () => document.removeEventListener("mousedown", onClick)
-  }, [])
+  const [pending, startTransition] = useTransition()
 
   function onSelect(next: string) {
-    if (next === locale) {
-      setOpen(false)
-      return
-    }
+    if (next === locale) return
     startTransition(() => {
-      router.replace(pathname, { locale: next as typeof locale })
-      setOpen(false)
+      router.replace(`${pathname}${window.location.search}`, { locale: next as typeof locale })
     })
   }
 
   return (
-    <div className="relative" ref={ref}>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-label={`${t("langLabel")}: ${locale.toUpperCase()}`}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        disabled={isPending}
-        className={cn(
-          "flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs transition-colors",
-          variant === "app"
-            ? "border-border text-muted-foreground hover:text-foreground"
-            : "border-white/30 text-white/90 hover:border-white/60 hover:text-white",
-        )}
-      >
-        <Globe className="h-3.5 w-3.5" />
-        <span className="uppercase">{locale}</span>
-      </button>
-
-      {open && (
-        <div
-          role="menu"
-          aria-label={t("langLabel")}
-          className={cn(
-            "absolute right-0 mt-2 w-40 overflow-hidden rounded-2xl border z-50",
-            variant === "app"
-              ? "border-border bg-popover text-popover-foreground shadow-md"
-              : "border-border bg-popover text-popover-foreground shadow-[var(--shadow-card)]",
-          )}
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          disabled={pending}
+          aria-label={`${t("langLabel")}: ${locale.toUpperCase()}`}
+          className="grid size-11 place-items-center rounded-full border border-border bg-card text-foreground/75 transition-colors hover:border-foreground/30 hover:text-foreground"
         >
-          {routing.locales.map((l) => (
-            <button
-              type="button"
-              key={l}
-              role="menuitem"
-              aria-current={l === locale ? "true" : undefined}
-              onClick={() => onSelect(l)}
-              className={cn(
-                "flex w-full items-center justify-between px-4 py-2.5 text-sm transition-colors",
-                l === locale
-                  ? "text-primary"
-                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-              )}
-            >
-              {LABELS[l]}
-              {l === locale && <Check className="h-3.5 w-3.5" />}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+          <Globe className="size-[18px]" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-44">
+        {routing.locales.map((l) => (
+          <DropdownMenuItem key={l} lang={l} onSelect={() => onSelect(l)}>
+            <span className="flex-1">{LABELS[l]}</span>
+            {l === locale && <Check className="size-4 text-link" />}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

@@ -2,18 +2,20 @@ import { cn } from "@/lib/utils"
 import { type VariantProps, cva } from "class-variance-authority"
 import type * as React from "react"
 
+/** Метка-пилюля «Мессенджера»: 26 px, жирный 12. Цвет — только по смыслу статуса. */
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium transition-all duration-300",
+  "inline-flex h-[26px] items-center gap-1.5 rounded-full border border-transparent px-2.5 text-xs font-bold whitespace-nowrap",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-primary/15 text-primary",
-        secondary: "border-transparent bg-secondary/15 text-secondary",
+        default: "bg-secondary text-foreground/80",
+        secondary: "bg-secondary text-foreground/80",
         outline: "border-border text-foreground",
-        success: "border-transparent bg-success/15 text-success",
-        destructive: "border-transparent bg-destructive/15 text-destructive",
-        gradient:
-          "border-transparent text-primary-foreground [background:linear-gradient(135deg,var(--color-gold)_0%,var(--color-gold-deep)_100%)]",
+        success: "bg-online-soft text-link",
+        warning: "bg-warning/12 text-warning",
+        destructive: "bg-destructive/10 text-destructive",
+        // Бывший золотой градиент: золото — только знак бренда, поэтому мягкая заливка.
+        gradient: "bg-brand/20 text-foreground",
       },
     },
     defaultVariants: {

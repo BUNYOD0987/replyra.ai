@@ -181,15 +181,11 @@
     "workspace": "Workspace",
     "menuTitle": "Menu",
     "menuDescription": "The app's side menu",
-    "groupMain": "Main",
-    "groupProduct": "Product",
-    "groupAccount": "Account",
     "calls": "Calls",
-    "groupAdmin": "Developer",
-    "groupSupport": "Support",
     "supportConsole": "Admin console",
     "admin": "Developer console",
-    "conversations": "Conversations"
+    "conversations": "Conversations",
+    "waitingBadge": "{count, plural, one {# conversation} other {# conversations}} waiting for a reply"
   },
   "topbar": {
     "search": "Search…",
@@ -219,7 +215,6 @@
       "response": "Avg. response"
     },
     "recentActivity": "Recent activity",
-    "trendTitle": "Chats over time",
     "quickActions": "Quick actions",
     "newAgent": "New agent",
     "uploadDoc": "Upload document",
@@ -245,15 +240,6 @@
     "units": {
       "sec": "s",
       "min": "min"
-    },
-    "chart": {
-      "title": "Conversations",
-      "d7": "7 days",
-      "d30": "30 days",
-      "d90": "3 months",
-      "totalInRange": "{n} in {range}",
-      "emptyRange": "No conversations in {range}",
-      "emptyHint": "The line appears as soon as a customer writes."
     },
     "channels": {
       "title": "Channels",
@@ -281,7 +267,22 @@
     "quotaOutDesc": "Customers only get «an operator will contact you». Change the plan to bring the agent back.",
     "quotaSoonTitle": "Messages are running out",
     "quotaSoonDesc": "{left} left. When they run out, the agent stops answering.",
-    "quotaCta": "See plans"
+    "quotaCta": "See plans",
+    "subtitleFresh": "Three steps and your agent starts answering customers on its own.",
+    "attention": {
+      "title": "Needs your attention",
+      "count": "{count, plural, one {# item} other {# items}}",
+      "waitingOne": "{name} is waiting for a human",
+      "waitingMany": "{count, plural, one {# conversation is} other {# conversations are}} waiting for a human",
+      "waitingDesc": "“{text}” — the bot handed it to you · {time}",
+      "reply": "Reply",
+      "gaps": "{count, plural, one {# question} other {# questions}} with no answer in the knowledge base",
+      "gapsLots": "More than 20 questions with no answer in the knowledge base",
+      "gapsDesc": "Asked most: “{query}” — {count, plural, one {# time} other {# times}}",
+      "addAnswers": "Add answers",
+      "clear": "All quiet",
+      "clearDesc": "Your agent is handling it. If a customer asks for a human or asks something the knowledge base can’t answer, it will show up here."
+    }
   },
   "agents": {
     "title": "AI Agents",
@@ -1161,7 +1162,19 @@
     "waiting": "{count, plural, one {# conversation is waiting for a reply} other {# conversations are waiting for a reply}}",
     "waitingOldest": "Longest without a reply — {name}, {time}",
     "allAnswered": "Every customer has been answered",
-    "keyboardHint": "↑ ↓ to move, Enter to open, Esc to close"
+    "keyboardHint": "↑ ↓ to move, Enter to open, Esc to close",
+    "searchPh": "Name or text",
+    "filterAll": "All",
+    "filterWaiting": "Waiting for you",
+    "filterBot": "Bot",
+    "filterEmpty": "Nothing here — try another filter",
+    "fieldName": "Name",
+    "fieldChannel": "Channel",
+    "fieldStarted": "First message",
+    "fieldAgent": "Agent",
+    "fieldMessages": "Messages",
+    "openCrm": "Open CRM",
+    "filterLabel": "Which conversations to show"
   },
   "errorPage": {
     "title": "Something went wrong",
@@ -1189,13 +1202,19 @@
       "title": "Connect a channel",
       "desc": "A Telegram bot or the chat on your website. After this the agent starts answering customers.",
       "cta": "Connect a channel"
+    },
+    "preview": {
+      "label": "What it will look like",
+      "source": "from the store’s price list",
+      "note": "This is how your agent will answer customers once you upload a price list. Example from the Barakat test store."
     }
   },
   "app": {
     "quotaLabel": "Messages",
-    "quotaLeft": "left",
     "quotaUnlimited": "Unlimited",
-    "quotaOut": "Quota spent — the agent is silent"
+    "quotaOut": "Quota spent — the agent is silent",
+    "quotaOf": "{used} of {total}",
+    "quotaChange": "Change plan"
   },
   "home": {
     "nav": {

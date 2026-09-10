@@ -181,15 +181,11 @@
     "workspace": "Ish maydoni",
     "menuTitle": "Menyu",
     "menuDescription": "Kabinetning yon menyusi",
-    "groupMain": "Asosiy",
-    "groupProduct": "Mahsulot",
-    "groupAccount": "Hisob",
     "calls": "Qo'ng'iroqlar",
-    "groupAdmin": "Developer",
-    "groupSupport": "Qo'llab-quvvatlash",
     "supportConsole": "Admin-konsol",
     "admin": "Developer-konsol",
-    "conversations": "Suhbatlar"
+    "conversations": "Suhbatlar",
+    "waitingBadge": "{count} ta suhbat javob kutmoqda"
   },
   "topbar": {
     "search": "Qidirish…",
@@ -219,7 +215,6 @@
       "response": "O'rtacha javob"
     },
     "recentActivity": "So'nggi faollik",
-    "trendTitle": "Chatlar dinamikasi",
     "quickActions": "Tezkor amallar",
     "newAgent": "Yangi agent",
     "uploadDoc": "Hujjat yuklash",
@@ -245,15 +240,6 @@
     "units": {
       "sec": "s",
       "min": "daq"
-    },
-    "chart": {
-      "title": "Suhbatlar",
-      "d7": "7 kun",
-      "d30": "30 kun",
-      "d90": "3 oy",
-      "totalInRange": "{range}: {n} ta",
-      "emptyRange": "{range} ichida suhbat boʻlmagan",
-      "emptyHint": "Mijoz yozishi bilan bu yerda chiziq paydo boʻladi."
     },
     "channels": {
       "title": "Kanallar",
@@ -281,7 +267,22 @@
     "quotaOutDesc": "Mijozlar faqat «operator bog'lanadi» degan javobni oladi. Agent yana ishlashi uchun tarifni o'zgartiring.",
     "quotaSoonTitle": "Xabarlar tugab qolmoqda",
     "quotaSoonDesc": "{left} ta qoldi. Tugagach, agent javob bermay qo'yadi.",
-    "quotaCta": "Tariflarga"
+    "quotaCta": "Tariflarga",
+    "subtitleFresh": "Uch qadam — va agent mijozlarga o‘zi javob bera boshlaydi.",
+    "attention": {
+      "title": "E’tiboringiz kerak",
+      "count": "{count} ta ish",
+      "waitingOne": "{name} odamni kutmoqda",
+      "waitingMany": "{count} ta suhbat odamni kutmoqda",
+      "waitingDesc": "«{text}» — bot suhbatni sizga topshirdi · {time}",
+      "reply": "Javob berish",
+      "gaps": "Bilimlar bazasida javobsiz {count} ta savol",
+      "gapsLots": "Bilimlar bazasida 20 dan ortiq javobsiz savol",
+      "gapsDesc": "Eng ko‘p so‘ralgani: «{query}» — {count} marta",
+      "addAnswers": "Javob qo‘shish",
+      "clear": "Hammasi joyida",
+      "clearDesc": "Agent o‘zi uddalayapti. Mijoz odamni chaqirsa yoki bazada yo‘q narsani so‘rasa, ish shu yerda paydo bo‘ladi."
+    }
   },
   "agents": {
     "title": "AI Agentlar",
@@ -1161,7 +1162,19 @@
     "waiting": "{count, plural, one {# suhbat javob kutmoqda} other {# suhbat javob kutmoqda}}",
     "waitingOldest": "Eng uzoq javobsiz — {name}, {time}",
     "allAnswered": "Barcha mijozlar javob oldi",
-    "keyboardHint": "↑ ↓ — roʻyxat boʻylab, Enter — ochish, Esc — yopish"
+    "keyboardHint": "↑ ↓ — roʻyxat boʻylab, Enter — ochish, Esc — yopish",
+    "searchPh": "Ism yoki matn",
+    "filterAll": "Hammasi",
+    "filterWaiting": "Sizni kutmoqda",
+    "filterBot": "Bot",
+    "filterEmpty": "Bu yerda bo‘sh — boshqa filtrni tanlang",
+    "fieldName": "Ism",
+    "fieldChannel": "Kanal",
+    "fieldStarted": "Birinchi xabar",
+    "fieldAgent": "Agent",
+    "fieldMessages": "Xabarlar",
+    "openCrm": "CRM’ni ochish",
+    "filterLabel": "Qaysi suhbatlarni ko‘rsatish"
   },
   "errorPage": {
     "title": "Nimadir noto'g'ri ketdi",
@@ -1189,13 +1202,19 @@
       "title": "Kanalni ulang",
       "desc": "Telegram-bot yoki saytingizdagi chat. Shundan soʻng agent mijozlarga javob bera boshlaydi.",
       "cta": "Kanalni ulash"
+    },
+    "preview": {
+      "label": "Qanday ko‘rinadi",
+      "source": "do‘kon narxlari bo‘yicha",
+      "note": "Narxlarni yuklaganingizdan so‘ng agent mijozlaringizga shunday javob beradi. Misol — Barakat test do‘konidan."
     }
   },
   "app": {
     "quotaLabel": "Xabarlar",
-    "quotaLeft": "qoldi",
     "quotaUnlimited": "Cheklovsiz",
-    "quotaOut": "Limit tugadi — agent javob bermaydi"
+    "quotaOut": "Limit tugadi — agent javob bermaydi",
+    "quotaOf": "{used} / {total}",
+    "quotaChange": "Tarifni o‘zgartirish"
   },
   "home": {
     "nav": {

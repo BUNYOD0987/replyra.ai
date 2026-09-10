@@ -2,12 +2,17 @@ import { cn } from "@/lib/utils"
 import { type VariantProps, cva } from "class-variance-authority"
 import type * as React from "react"
 
+/**
+ * Карточка «Мессенджера»: белая на сером фоне, скругление 20, волосяная рамка
+ * и без тени — отделяет рамка, а не подъём. pro/glass оставлены как синонимы
+ * для старых вызовов.
+ */
 const cardVariants = cva("flex flex-col gap-6", {
   variants: {
     variant: {
-      default: "bg-card text-card-foreground rounded-xl border py-6 shadow-xs",
-      pro: "bg-card text-card-foreground rounded-xl border py-6 shadow-xs",
-      glass: "bg-card text-card-foreground rounded-xl border py-6 shadow-xs",
+      default: "bg-card text-card-foreground rounded-[20px] border py-6",
+      pro: "bg-card text-card-foreground rounded-[20px] border py-6",
+      glass: "bg-card text-card-foreground rounded-[20px] border py-6",
     },
   },
   defaultVariants: { variant: "default" },
@@ -35,7 +40,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-title"
-      className={cn("font-semibold leading-none tracking-tight", className)}
+      className={cn("text-lg leading-tight font-extrabold tracking-[-0.02em]", className)}
       {...props}
     />
   )

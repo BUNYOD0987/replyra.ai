@@ -1,7 +1,14 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Bot, FileText, MessageSquareText } from "lucide-react"
 
 type Item = { type: string; label: string; at: string; channel?: string }
 
+const ICON = {
+  agentCreated: Bot,
+  docUploaded: FileText,
+  conversationStarted: MessageSquareText,
+} as const
+
+/** «Недавняя активность»: что происходило без владельца — строка, иконка, время. */
 export default function ActivityFeed({
   title,
   emptyLabel,
@@ -16,36 +23,26 @@ export default function ActivityFeed({
   formatTime: (iso: string) => string
 }) {
   return (
-    // См. ChannelsCard: боковая колонка отступает по контрасту, чтобы график
-    // читался как главный блок сводки.
-    <Card className="gap-4 bg-card/60 py-5 shadow-none">
-      <CardHeader>
-        <CardTitle className="text-sm">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        {items.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">{emptyLabel}</p>
-        ) : (
-          <div className="space-y-1">
-            {items.map((a, i) => (
-              <div
-                key={`${a.type}-${a.at}-${i}`}
-                className="-mx-2 flex items-baseline gap-2.5 rounded-lg border-b border-border px-2 py-2 transition-colors last:border-0 hover:bg-accent/50"
-              >
-                <span
-                  className={`h-1.5 w-1.5 shrink-0 translate-y-[-2px] rounded-full ${
-                    a.type === "conversationStarted" ? "bg-chart-2" : "bg-primary"
-                  }`}
-                />
-                <span className="min-w-0 flex-1 truncate text-[13px]">{render(a)}</span>
-                <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+    <section className="rounded-[20px] border bg-card px-5 pt-5 pb-2 sm:px-6">
+      <h2 className="pb-3 text-lg font-extrabold tracking-[-0.02em]">{title}</h2>
+      {items.length === 0 ? (
+        <p className="border-t py-6 text-center text-sm text-muted-foreground">{emptyLabel}</p>
+      ) : (
+        <ul>
+          {items.map((a, i) => {
+            const Icon = ICON[a.type as keyof typeof ICON] ?? MessageSquareText
+            return (
+              <li key={`${a.type}-${a.at}-${i}`} className="flex items-center gap-3 border-t py-3">
+                <Icon className="size-[17px] shrink-0 text-muted-foreground" aria-hidden />
+                <span className="min-w-0 flex-1 truncate text-sm">{render(a)}</span>
+                <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
                   {formatTime(a.at)}
                 </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </CardContent>
-    </Card>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
   )
 }
