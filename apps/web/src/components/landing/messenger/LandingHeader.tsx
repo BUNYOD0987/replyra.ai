@@ -35,7 +35,7 @@ export default function LandingHeader({ home = false }: { home?: boolean }) {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
       <div className="mx-auto flex h-[68px] max-w-[1440px] items-center gap-6 px-5 lg:h-[76px] lg:gap-10 lg:px-20">
-        <Link href="/" className="text-[19px] lg:text-xl" aria-label="Replyra">
+        <Link href="/" className="text-[19px] lg:text-xl">
           <Wordmark />
         </Link>
         <nav className="hidden flex-1 gap-7 text-[15px] font-medium text-muted-foreground lg:flex">
