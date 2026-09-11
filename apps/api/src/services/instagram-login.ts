@@ -59,13 +59,20 @@ type Fetch = typeof fetch
  * Три запроса: код → короткий токен (1 час) → долгий (~60 дней) → /me.
  * Идентификатор берём из /me (`user_id`), а не из ответа на обмен кода: там
  * app-scoped id, а вебхуки и Send API адресуют аккаунт его профессиональным
- * id — с чужим id входящие сообщения просто не находили бы аккаунт.
+ * id — с чужим id входящие сообщения просто не находили бы аккаунт. App-scoped
+ * id тоже сохраняем: под ним приходят deauthorize и запрос на удаление данных.
  */
 export async function connectWithInstagramCode(
   rawCode: string,
   redirectUri: string,
   f: Fetch = fetch,
-): Promise<{ accessToken: string; expiresAt: Date; igUserId: string; igUsername: string | null }> {
+): Promise<{
+  accessToken: string
+  expiresAt: Date
+  igUserId: string
+  igAppUserId: string | null
+  igUsername: string | null
+}> {
   const { appId, appSecret } = igLoginConfig()
   // Instagram дописывает к коду «#_» — это не часть кода.
   const code = rawCode.replace(/#_$/, "")
@@ -81,8 +88,8 @@ export async function connectWithInstagramCode(
       code,
     }),
   })
-    .then((r) => r.json() as Promise<{ access_token?: string }>)
-    .catch(() => ({}) as { access_token?: string })
+    .then((r) => r.json() as Promise<{ access_token?: string; user_id?: string | number }>)
+    .catch(() => ({}) as { access_token?: string; user_id?: string | number })
   if (!short.access_token) throw new InstagramLoginError("token_exchange_failed")
 
   const long = await f(
@@ -108,6 +115,7 @@ export async function connectWithInstagramCode(
     accessToken: long.access_token,
     expiresAt: new Date(Date.now() + (long.expires_in ?? 60 * 24 * 3600) * 1000),
     igUserId: String(me.user_id),
+    igAppUserId: short.user_id ? String(short.user_id) : null,
     igUsername: me.username ?? null,
   }
 }
