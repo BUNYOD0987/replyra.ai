@@ -6,6 +6,7 @@ import TelegramAccountConnect from "@/components/app/TelegramAccountConnect"
 import TelegramConnect from "@/components/app/TelegramConnect"
 import WhatsAppConnect from "@/components/app/WhatsAppConnect"
 import WidgetConnect from "@/components/app/WidgetConnect"
+import { getPlatformRole } from "@/lib/auth-server"
 import { TELEGRAM_URL } from "@/lib/contacts"
 import { buildAppPageMetadata } from "@/lib/seo"
 import { ArrowRight, Instagram, MessageCircle, Plug } from "lucide-react"
@@ -68,7 +69,12 @@ export default async function IntegrationsPage({
   const { locale } = await params
   setRequestLocale(locale)
   const t = await getTranslations("integrationsB")
-  const metaReady = process.env.NEXT_PUBLIC_META_CHANNELS_READY === "true"
+  // Разработчик платформы видит Instagram и WhatsApp до одобрения Meta: так
+  // вход проверяется на проде его же аккаунтом-тестировщиком, а клиенты по-
+  // прежнему видят «скоро» — у них до проверки Meta подключение не заработает.
+  const metaReady =
+    process.env.NEXT_PUBLIC_META_CHANNELS_READY === "true" ||
+    (await getPlatformRole()) === "developer"
 
   return (
     <div className="flex flex-col gap-5">
