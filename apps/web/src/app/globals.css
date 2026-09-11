@@ -539,3 +539,35 @@ body {
     border-color: color-mix(in oklab, var(--online) 55%, var(--border));
   }
 }
+
+/* ── Главная всегда тёмная (решение владельца 2026-09-11) ──
+   MessengerLanding обёрнут в .dark — токены тёмной темы действуют только на
+   главной, кабинет и остальные страницы по-прежнему по теме устройства.
+   Фон <html> тоже тёмный: иначе при оттягивании страницы на iPhone и в полосе
+   прокрутки проглядывала светлая тема устройства. В @layer base — правило
+   глобальное (STATUS.md: вне слоя оно перебивало бы утилиты). */
+@layer base {
+  html:has(.landing-night) {
+    background-color: #0e110f;
+    color-scheme: dark;
+  }
+}
+
+@layer components {
+  /* Greenflare из Aura (github.com/CristianOlivera1/Aura, MIT): изумрудная
+     вспышка, растворяющаяся в чёрном. В оригинале слои размыты фильтром и
+     сложены через screen; здесь те же градиенты одним фоном без blur — на
+     почти чёрной основе screen почти не отличается от обычного наложения,
+     а размытие большого слоя тормозило бы прокрутку на слабых телефонах.
+     Низ уходит в фон страницы маской, без шва. */
+  .landing-flare {
+    background: radial-gradient(
+        26% 46% at 72% 46%,
+        rgb(48 145 76 / 0.38) 0%,
+        rgb(28 83 48 / 0.18) 42%,
+        transparent 86%
+      ), linear-gradient(112deg, transparent 32%, rgb(47 132 74 / 0.16) 50%, transparent 68%),
+      radial-gradient(45% 70% at 20% 52%, rgb(24 70 38 / 0.12) 0%, transparent 80%), #040704;
+    mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  }
+}

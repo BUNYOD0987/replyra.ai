@@ -55,7 +55,8 @@ export default function SiteFooter({ home = false }: { home?: boolean }) {
       </div>
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-border px-5 py-5 text-[13px] text-muted-foreground lg:px-20">
         <span>© 2026 Replyra.AI</span>
-        <ThemeSwitch />
+        {/* Главная всегда тёмная — переключатель там ничего бы не менял. */}
+        {!home && <ThemeSwitch />}
       </div>
     </footer>
   )
