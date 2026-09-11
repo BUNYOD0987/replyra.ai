@@ -68,6 +68,8 @@ test("код → долгий токен → профессиональный id
   const before = Date.now()
   const r = await connectWithInstagramCode("AQCode123#_", "https://api.example/cb", f)
   expect(r.igUserId).toBe("17841400000000001")
+  // App-scoped id — отдельно: под ним придут deauthorize и удаление данных.
+  expect(r.igAppUserId).toBe("111")
   expect(r.igUsername).toBe("dilnoza.style")
   expect(r.accessToken).toBe("long")
   expect(r.expiresAt.getTime()).toBeGreaterThanOrEqual(before + 59 * 24 * 3600 * 1000)

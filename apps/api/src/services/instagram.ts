@@ -1,7 +1,7 @@
 import { db, schema } from "@replyra/db"
 import type { InstagramAccount } from "@replyra/db/schema"
 import { decryptSecret, encryptSecret, generateWebhookSecret } from "@replyra/shared"
-import { and, eq } from "drizzle-orm"
+import { and, eq, or } from "drizzle-orm"
 import {
   InstagramLoginError,
   buildInstagramLoginUrl,
@@ -61,6 +61,7 @@ export async function connectInstagramLoginAccount(
       workspaceId,
       agentId,
       igUserId: acc.igUserId,
+      igAppUserId: acc.igAppUserId,
       igUsername: acc.igUsername,
       pageId: null,
       accessTokenEncrypted: token,
@@ -72,6 +73,7 @@ export async function connectInstagramLoginAccount(
       target: [schema.instagramAccounts.workspaceId, schema.instagramAccounts.igUserId],
       set: {
         agentId,
+        igAppUserId: acc.igAppUserId,
         igUsername: acc.igUsername,
         pageId: null,
         accessTokenEncrypted: token,
@@ -275,6 +277,17 @@ export async function deleteAccount(workspaceId: string, accountId: string): Pro
 }
 
 /**
+ * `user_id` из signed_request Meta — это app-scoped id входа через Instagram
+ * (он же приходит при обмене кода), а не профессиональный id аккаунта.
+ * Сверяем с обоими: у старых строк и входа через Facebook app-scoped id нет.
+ */
+const byMetaUserId = (userId: string) =>
+  or(
+    eq(schema.instagramAccounts.igAppUserId, userId),
+    eq(schema.instagramAccounts.igUserId, userId),
+  )
+
+/**
  * Пользователь отозвал доступ приложению в Instagram (Meta прислала
  * deauthorize): токен уже мёртв, слать «отписку» некуда. Помечаем все его
  * подключения `reauth` — кабинет покажет «войдите заново», а вебхуки и
@@ -284,7 +297,7 @@ export async function revokeAccountsByIgUserId(igUserId: string): Promise<number
   const rows = await db
     .update(schema.instagramAccounts)
     .set({ status: "reauth", updatedAt: new Date() })
-    .where(eq(schema.instagramAccounts.igUserId, igUserId))
+    .where(byMetaUserId(igUserId))
     .returning({ id: schema.instagramAccounts.id })
   return rows.length
 }
@@ -298,7 +311,7 @@ export async function revokeAccountsByIgUserId(igUserId: string): Promise<number
 export async function purgeAccountsByIgUserId(igUserId: string): Promise<number> {
   const rows = await db
     .delete(schema.instagramAccounts)
-    .where(eq(schema.instagramAccounts.igUserId, igUserId))
+    .where(byMetaUserId(igUserId))
     .returning({ id: schema.instagramAccounts.id })
   return rows.length
 }

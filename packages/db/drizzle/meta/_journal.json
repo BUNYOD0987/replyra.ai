@@ -183,6 +183,13 @@
       "when": 1789120051940,
       "tag": "0025_instagram_login",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1789137952461,
+      "tag": "0026_instagram_app_user_id",
+      "breakpoints": true
     }
   ]
 }

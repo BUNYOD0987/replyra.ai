@@ -1,0 +1,1 @@
+ALTER TABLE "instagram_accounts" ADD COLUMN "ig_app_user_id" text;

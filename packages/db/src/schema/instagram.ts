@@ -19,6 +19,10 @@ export const instagramAccounts = pgTable(
     // The IG business account id — Meta uses it as the recipient id when a
     // customer DMs the account, and as the routing key in the global webhook.
     igUserId: text("ig_user_id").notNull(),
+    // App-scoped id из обмена кода при входе через Instagram — под ним Meta
+    // присылает deauthorize и запрос на удаление данных; вебхуки же адресуют
+    // аккаунт профессиональным id выше. Пусто у входа через Facebook.
+    igAppUserId: text("ig_app_user_id"),
     igUsername: text("ig_username"),
     // Facebook Page the IG account is tied to (вход через Facebook): Send API
     // идёт через неё. Пусто — аккаунт подключён входом через Instagram, без
