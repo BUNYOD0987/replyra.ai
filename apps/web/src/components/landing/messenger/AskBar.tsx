@@ -39,11 +39,20 @@ export default function AskBar({
     return () => clearInterval(id)
   }, [off, questions.length])
 
+  // Финал и подвал: там строка перекрывала бы кнопки и огромное имя.
   useEffect(() => {
-    const footer = document.querySelector("footer")
-    if (!footer || typeof IntersectionObserver === "undefined") return
-    const io = new IntersectionObserver(([e]) => setNearFooter(Boolean(e?.isIntersecting)))
-    io.observe(footer)
+    if (typeof IntersectionObserver === "undefined") return
+    const zones = document.querySelectorAll("[data-askbar-hide], footer")
+    if (zones.length === 0) return
+    const seen = new Set<Element>()
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) seen.add(e.target)
+        else seen.delete(e.target)
+      }
+      setNearFooter(seen.size > 0)
+    })
+    for (const z of zones) io.observe(z)
     return () => io.disconnect()
   }, [])
 

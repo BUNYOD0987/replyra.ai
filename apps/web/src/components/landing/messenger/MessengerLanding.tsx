@@ -305,7 +305,10 @@ export default async function MessengerLanding() {
         {/* ── Финал — слайд (deck.gallery): одна фраза во всю ширину, второе
             свечение Greenflare снизу и настоящее время Ташкента: «21:47»
             наверху — постановка, здесь — сейчас. ── */}
-        <section className="relative isolate overflow-hidden px-5 pt-24 pb-28 lg:px-20 lg:pt-36 lg:pb-40">
+        <section
+          data-askbar-hide
+          className="relative isolate overflow-hidden px-5 pt-24 pb-28 lg:px-20 lg:pt-36 lg:pb-40"
+        >
           <div
             aria-hidden
             className="landing-flare-end pointer-events-none absolute inset-0 -z-10"
