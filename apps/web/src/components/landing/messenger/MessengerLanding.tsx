@@ -88,7 +88,15 @@ export default async function MessengerLanding() {
     "text-[32px] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance lg:text-[44px]"
 
   return (
-    <div className="min-h-screen bg-background pb-32 text-foreground md:pb-0">
+    // Главная всегда тёмная: .dark включает тёмные токены только здесь,
+    // кабинет и остальные страницы — по теме устройства (globals.css).
+    <div className="landing-night dark relative isolate min-h-screen bg-background pb-32 text-foreground md:pb-0">
+      {/* Greenflare за шапкой и первым экраном — во всю ширину окна, а не
+          в пределах max-w main. */}
+      <div
+        aria-hidden
+        className="landing-flare pointer-events-none absolute inset-x-0 top-0 -z-10 h-[1180px] lg:h-[960px]"
+      />
       <LandingHeader home />
 
       <main className="mx-auto max-w-[1440px]">

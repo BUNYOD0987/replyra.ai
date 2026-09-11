@@ -8,6 +8,7 @@ import {
   softwareAppJsonLd,
   webSiteJsonLd,
 } from "@/lib/seo"
+import type { Viewport } from "next"
 import { hasLocale } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { JetBrains_Mono } from "next/font/google"
@@ -24,6 +25,10 @@ const mono = JetBrains_Mono({
 })
 
 type Props = { params: Promise<{ locale: string }> }
+
+// Главная всегда тёмная (Greenflare): панель браузера того же цвета при любой
+// теме устройства, иначе на светлом телефоне сверху была бы светлая полоса.
+export const viewport: Viewport = { themeColor: "#0e110f" }
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params
