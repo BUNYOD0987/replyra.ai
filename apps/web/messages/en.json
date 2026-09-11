@@ -1387,7 +1387,8 @@
       "title": "Go to sleep. The agent is on shift.",
       "sub": "Free forever, no card needed. Your first answer to a customer — in 15 minutes.",
       "ctaStart": "Start free",
-      "ctaTelegram": "Message us on Telegram"
+      "ctaTelegram": "Message us on Telegram",
+      "now": "Right now in Tashkent"
     },
     "footer": {
       "tagline": "AI support agents for businesses in Uzbekistan. Contact us via @replyra_bot.",
@@ -1405,7 +1406,8 @@
       "note": "Free forever · no card needed"
     },
     "cursor": {
-      "ask": "Ask the agent"
+      "ask": "Ask the agent",
+      "top": "Back to top"
     },
     "askBar": {
       "aria": "Ask the Barakat agent"

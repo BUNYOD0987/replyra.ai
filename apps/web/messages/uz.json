@@ -1387,7 +1387,8 @@
       "title": "Boring, uxlang. Agent navbatchilikda.",
       "sub": "Doimiy bepul, karta kerak emas. Mijozga birinchi javob — 15 daqiqadan soʻng.",
       "ctaStart": "Bepul boshlash",
-      "ctaTelegram": "Telegramda yozing"
+      "ctaTelegram": "Telegramda yozing",
+      "now": "Hozir Toshkentda"
     },
     "footer": {
       "tagline": "Oʻzbekiston biznesi uchun qoʻllab-quvvatlash AI-agentlari. Aloqa — @replyra_bot orqali.",
@@ -1405,7 +1406,8 @@
       "note": "Doimiy bepul · karta kerak emas"
     },
     "cursor": {
-      "ask": "Agentdan soʻrash"
+      "ask": "Agentdan soʻrash",
+      "top": "Yuqoriga"
     },
     "askBar": {
       "aria": "Barakat agentidan soʻrash"
