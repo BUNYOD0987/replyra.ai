@@ -9,6 +9,7 @@ import CursorLabel from "./CursorLabel"
 import DemoFlow from "./DemoFlow"
 import DemoPicker from "./DemoPicker"
 import DitherNight from "./DitherNight"
+import IndustryTiles from "./IndustryTiles"
 import LandingHeader from "./LandingHeader"
 import LiveHeroChat, { type HeroTurn } from "./LiveHeroChat"
 import PricingSection from "./PricingSection"
@@ -45,12 +46,6 @@ export default async function MessengerLanding() {
   const t = await getTranslations("home")
   const tf = await getTranslations("faq")
 
-  const industries = [
-    ["shop", "shopDesc"],
-    ["food", "foodDesc"],
-    ["clinic", "clinicDesc"],
-    ["yours", "yoursDesc"],
-  ] as const
   const steps = [
     ["k1", "t1", "d1"],
     ["k2", "t2", "d2"],
@@ -221,21 +216,7 @@ export default async function MessengerLanding() {
               <ArrowRight className="size-4" />
             </a>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {industries.map(([title, desc]) => (
-              <div
-                key={title}
-                className="flex flex-col gap-2.5 rounded-[20px] border border-border bg-card p-6"
-              >
-                <span className="text-lg font-bold tracking-[-0.01em]">
-                  {t(`industries.${title}`)}
-                </span>
-                <p className="text-[15px] leading-relaxed text-muted-foreground">
-                  {t(`industries.${desc}`)}
-                </p>
-              </div>
-            ))}
-          </div>
+          <IndustryTiles />
         </section>
 
         {/* ── Три шага: настоящая последовательность, отсюда и номера ── */}
