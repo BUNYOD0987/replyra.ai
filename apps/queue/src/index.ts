@@ -11,7 +11,12 @@ import { pauseUserbotIntake, startUserbots, stopUserbots } from "./services/tele
 import { processIngestion } from "./workers/ingestion.worker"
 import { processInstagramInbound } from "./workers/instagram-inbound.worker"
 import { makeInstagramOutboundProcessor } from "./workers/instagram-outbound.worker"
-import { PRUNE_ERRORS_TASK, WARM_WEB_TASK, processMaintenance } from "./workers/maintenance.worker"
+import {
+  PRUNE_ERRORS_TASK,
+  REFRESH_IG_TOKENS_TASK,
+  WARM_WEB_TASK,
+  processMaintenance,
+} from "./workers/maintenance.worker"
 import { processTelegramInbound } from "./workers/telegram-inbound.worker"
 import { makeOutboundProcessor } from "./workers/telegram-outbound.worker"
 import { processWhatsappInbound } from "./workers/whatsapp-inbound.worker"
@@ -207,6 +212,21 @@ void getQueue(QUEUE.maintenance)
     },
   )
   .catch((e) => console.error("[queue] не удалось поставить подогрев веба в расписание:", e))
+
+/**
+ * Продление токенов входа через Instagram: раз в сутки, в 5 утра по Ташкенту.
+ * Токен живёт ~60 дней — без продления бот клиента молча замолчал бы в директе.
+ */
+void getQueue(QUEUE.maintenance)
+  .add(
+    REFRESH_IG_TOKENS_TASK,
+    { task: REFRESH_IG_TOKENS_TASK, at: 0 },
+    {
+      jobId: `repeat:${REFRESH_IG_TOKENS_TASK}`,
+      repeat: { pattern: "0 5 * * *", tz: "Asia/Tashkent" },
+    },
+  )
+  .catch((e) => console.error("[queue] не удалось поставить продление токенов Instagram:", e))
 
 // Personal Telegram accounts have no webhook — they need a live MTProto
 // connection per account, so they are held open by this process rather than

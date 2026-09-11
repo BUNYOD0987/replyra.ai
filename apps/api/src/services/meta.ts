@@ -21,14 +21,18 @@ export const META_OAUTH_REDIRECT_URL =
  *  Decodes the hex digests to bytes so the timing-safe compare is over the
  *  actual HMAC bytes (not the UTF-8 of the hex string). */
 export function verifyMetaSignature(rawBody: string, signature: string): boolean {
-  if (!META_APP_SECRET) return false
+  // Вебхуки входа через Instagram Meta подписывает секретом приложения; по
+  // документации — общим (FB_APP_SECRET), но на практике встречается и секрет
+  // Instagram-приложения. Принимаем подпись любым из двух — оба наши.
+  const secrets = [META_APP_SECRET, process.env.INSTAGRAM_APP_SECRET ?? ""].filter(Boolean)
   const expected = signature.startsWith("sha256=") ? signature.slice(7) : signature
-  const hmac = createHmac("sha256", META_APP_SECRET).update(rawBody).digest("hex")
   const a = Buffer.from(expected, "hex")
-  const b = Buffer.from(hmac, "hex")
-  // Different lengths means at least one is malformed hex — never equal.
-  if (a.length !== b.length) return false
-  return timingSafeEqual(a, b)
+  return secrets.some((secret) => {
+    const b = Buffer.from(createHmac("sha256", secret).update(rawBody).digest("hex"), "hex")
+    // Different lengths means at least one is malformed hex — never equal.
+    if (a.length !== b.length) return false
+    return timingSafeEqual(a, b)
+  })
 }
 
 /**

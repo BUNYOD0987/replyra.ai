@@ -1,6 +1,8 @@
 "use client"
 
+import { Button } from "@/components/ui/button"
 import { api } from "@/lib/api"
+import { cn } from "@/lib/utils"
 import { Instagram, Loader2, Trash2 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
@@ -13,13 +15,23 @@ type Account = {
 }
 type Agent = { id: string; name: string }
 
+/** Причина из ?reason= (или ответа API) → фраза для владельца. */
+const ERROR_KEYS: Record<string, string> = {
+  channel_not_in_plan: "errNotInPlan",
+  channel_limit_reached: "errChannelLimit",
+  denied: "errDenied",
+  expired: "errExpired",
+  no_instagram_business_account: "errNoBusiness",
+}
+
 /**
  * Instagram connection card.
  *
- * Unlike Telegram (paste a token), Instagram connects via Meta OAuth: the
- * "Connect" button redirects to Facebook, which calls back to the API which
- * exchanges the code and stores the account. So here we only (1) request the
- * authorize URL and redirect, and (2) list/remove connected accounts.
+ * Unlike Telegram (paste a token), Instagram connects via OAuth: the "Connect"
+ * button redirects to Instagram (или Facebook — зависит от ключей на сервере),
+ * which calls back to the API which exchanges the code and stores the account.
+ * API всегда возвращает сюда с ?ig=connected или ?ig=error&reason=… — эта
+ * карточка превращает их в понятную фразу и убирает параметры из адреса.
  */
 export default function InstagramConnect() {
   const t = useTranslations("connect.instagram")
@@ -28,6 +40,19 @@ export default function InstagramConnect() {
   const [accounts, setAccounts] = useState<Account[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  const [notice, setNotice] = useState<"connected" | null>(null)
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const ig = params.get("ig")
+    if (!ig) return
+    if (ig === "connected") setNotice("connected")
+    else setError(params.get("reason") ?? "oauth_failed")
+    params.delete("ig")
+    params.delete("reason")
+    const rest = params.toString()
+    window.history.replaceState(null, "", `${window.location.pathname}${rest ? `?${rest}` : ""}`)
+  }, [])
 
   async function refresh() {
     const [a, acc] = await Promise.all([api.agents.get(), api.instagram.accounts.get()])
@@ -94,26 +119,20 @@ export default function InstagramConnect() {
             </option>
           ))}
         </select>
-        <button
-          type="button"
-          onClick={connect}
-          disabled={loading}
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground transition-colors hover:bg-primary/85 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
-        >
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+        <Button type="button" onClick={connect} disabled={loading} className="h-12">
+          {loading ? <Loader2 className="animate-spin" aria-hidden /> : null}
           {t("submit")}
-        </button>
+        </Button>
       </div>
 
+      {notice === "connected" && (
+        <output className="mb-3 block text-[13px] leading-snug font-medium text-link">
+          {t("connected")}
+        </output>
+      )}
       {error && (
-        <p className="text-xs text-destructive mb-3">
-          {t(
-            error === "channel_not_in_plan"
-              ? "errNotInPlan"
-              : error === "channel_limit_reached"
-                ? "errChannelLimit"
-                : "err",
-          )}
+        <p role="alert" className="mb-3 text-[13px] leading-snug text-destructive">
+          {t(ERROR_KEYS[error] ?? "err")}
         </p>
       )}
 
@@ -124,9 +143,16 @@ export default function InstagramConnect() {
             key={acc.id}
             className="flex items-center justify-between gap-3 rounded-2xl border px-4 py-3"
           >
-            <div className="text-sm text-foreground">
-              @{acc.igUsername ?? "instagram"}{" "}
-              <span className="text-xs text-success">· {acc.status}</span>
+            <div className="min-w-0 text-sm text-foreground">
+              <span className="font-bold">@{acc.igUsername ?? "instagram"}</span>{" "}
+              <span
+                className={cn(
+                  "text-[13px]",
+                  acc.status === "active" ? "text-link" : "text-destructive",
+                )}
+              >
+                · {t(acc.status === "active" ? "statusActive" : "statusReauth")}
+              </span>
             </div>
             <button
               type="button"

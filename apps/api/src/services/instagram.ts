@@ -3,6 +3,14 @@ import type { InstagramAccount } from "@replyra/db/schema"
 import { decryptSecret, encryptSecret, generateWebhookSecret } from "@replyra/shared"
 import { and, eq } from "drizzle-orm"
 import {
+  InstagramLoginError,
+  buildInstagramLoginUrl,
+  connectWithInstagramCode,
+  igLoginEnabled,
+  subscribeInstagramMessages,
+  unsubscribeInstagramMessages,
+} from "./instagram-login"
+import {
   META_GRAPH,
   META_OAUTH_REDIRECT_URL,
   buildMetaOAuthUrl,
@@ -21,10 +29,59 @@ export class InstagramError extends Error {
 
 const IG_SCOPES = "pages_show_list,instagram_basic,instagram_manage_messages,pages_messaging"
 
-/** Build the Facebook OAuth authorize URL for Instagram. `state` embeds the
- *  workspaceId so the callback can scope the new account. */
+/** Адрес входа: через Instagram, если заданы его ключи, иначе через Facebook.
+ *  `state` — одноразовый ключ, привязка к воркспейсу хранится на сервере. */
 export function buildOAuthUrl(_workspaceId: string, state: string): string {
+  if (igLoginEnabled()) return buildInstagramLoginUrl(META_OAUTH_REDIRECT_URL, state)
   return buildMetaOAuthUrl(IG_SCOPES, META_OAUTH_REDIRECT_URL, state)
+}
+
+/**
+ * Вход через Instagram: код → токен и профиль → подписка на сообщения →
+ * запись аккаунта без страницы Facebook (page_id пуст — по нему отправка
+ * и отключение идут через graph.instagram.com).
+ */
+export async function connectInstagramLoginAccount(
+  workspaceId: string,
+  agentId: string | null,
+  code: string,
+): Promise<InstagramAccount> {
+  let acc: Awaited<ReturnType<typeof connectWithInstagramCode>>
+  try {
+    acc = await connectWithInstagramCode(code, META_OAUTH_REDIRECT_URL)
+    await subscribeInstagramMessages(acc.accessToken)
+  } catch (e) {
+    // Только свои коды: причина уходит в адрес редиректа, текст чужой ошибки там не нужен.
+    throw new InstagramError(e instanceof InstagramLoginError ? e.code : "oauth_failed")
+  }
+  const token = encryptSecret(acc.accessToken)
+  const [row] = await db
+    .insert(schema.instagramAccounts)
+    .values({
+      workspaceId,
+      agentId,
+      igUserId: acc.igUserId,
+      igUsername: acc.igUsername,
+      pageId: null,
+      accessTokenEncrypted: token,
+      tokenExpiresAt: acc.expiresAt,
+      verifyToken: generateWebhookSecret(),
+      status: "active",
+    })
+    .onConflictDoUpdate({
+      target: [schema.instagramAccounts.workspaceId, schema.instagramAccounts.igUserId],
+      set: {
+        agentId,
+        igUsername: acc.igUsername,
+        pageId: null,
+        accessTokenEncrypted: token,
+        tokenExpiresAt: acc.expiresAt,
+        status: "active",
+        updatedAt: new Date(),
+      },
+    })
+    .returning()
+  return row
 }
 
 /** Exchange the OAuth code for a LONG-lived user token (~60 days).
@@ -200,9 +257,13 @@ export async function deleteAccount(workspaceId: string, accountId: string): Pro
   if (!row) return
   // Best-effort unsubscribe; ignore failures (token may already be revoked).
   const token = decryptSecret(row.accessTokenEncrypted)
-  await fetch(`${META_GRAPH}/${row.pageId}/subscribed_apps?access_token=${token}`, {
-    method: "DELETE",
-  }).catch(() => {})
+  if (row.pageId) {
+    await fetch(`${META_GRAPH}/${row.pageId}/subscribed_apps?access_token=${token}`, {
+      method: "DELETE",
+    }).catch(() => {})
+  } else {
+    await unsubscribeInstagramMessages(token)
+  }
   await db
     .delete(schema.instagramAccounts)
     .where(

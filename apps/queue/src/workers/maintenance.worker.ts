@@ -1,5 +1,6 @@
 import { type MaintenancePayload, maintenancePayload } from "@replyra/queues"
 import type { Job } from "bullmq"
+import { refreshInstagramTokens } from "../services/instagram-tokens"
 import { warmWeb } from "../services/keep-warm"
 import { pruneOldErrors } from "../services/prune"
 
@@ -7,6 +8,8 @@ import { pruneOldErrors } from "../services/prune"
 export const PRUNE_ERRORS_TASK = "prune-errors"
 /** Подогрев веба на Vercel — см. services/keep-warm. */
 export const WARM_WEB_TASK = "warm-web"
+/** Продление токенов входа через Instagram — см. services/instagram-tokens. */
+export const REFRESH_IG_TOKENS_TASK = "refresh-ig-tokens"
 
 /**
  * Обслуживание. Раньше был только эхо-ответ для e2e-теста; теперь сюда же
@@ -19,6 +22,13 @@ export async function processMaintenance(job: Job): Promise<{ ok: true; task: st
 
   if (data.task === WARM_WEB_TASK) {
     await warmWeb()
+  }
+
+  if (data.task === REFRESH_IG_TOKENS_TASK) {
+    const r = await refreshInstagramTokens()
+    if (r.refreshed || r.failed) {
+      console.log(`[queue] токены Instagram: продлено ${r.refreshed}, не продлено ${r.failed}`)
+    }
   }
 
   if (data.task === PRUNE_ERRORS_TASK) {

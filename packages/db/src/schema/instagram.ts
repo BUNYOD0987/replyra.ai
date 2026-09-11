@@ -20,10 +20,15 @@ export const instagramAccounts = pgTable(
     // customer DMs the account, and as the routing key in the global webhook.
     igUserId: text("ig_user_id").notNull(),
     igUsername: text("ig_username"),
-    // Facebook Page the IG account is tied to; Send API calls go through it.
-    pageId: text("page_id").notNull(),
-    // AES-256-GCM Page Access Token (long-lived), via shared encryptSecret.
+    // Facebook Page the IG account is tied to (вход через Facebook): Send API
+    // идёт через неё. Пусто — аккаунт подключён входом через Instagram, без
+    // страницы: у магазинов в Узбекистане её часто просто нет.
+    pageId: text("page_id"),
+    // AES-256-GCM: Page Access Token (Facebook) или Instagram User token.
     accessTokenEncrypted: text("access_token_encrypted").notNull(),
+    // Срок токена входа через Instagram (~60 дней). Воркер продлевает его
+    // заранее; у Page-токена срока нет — поле пустое.
+    tokenExpiresAt: timestamp("token_expires_at", { withTimezone: true }),
     // Random per-account token echoed back during Meta webhook verification.
     verifyToken: text("verify_token").notNull(),
     status: text("status").default("active").notNull(),

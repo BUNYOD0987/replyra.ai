@@ -6,14 +6,58 @@
 > **Порядок обязателен:** Business Verification → Tech Provider → App Review.
 > Верификация требует собственный домен (Meta отвергает `*.vercel.app` как
 > «общий хостинг») и юрлицо. Пока их нет, подавать заявку бессмысленно.
+>
+> **С 11.09.2026 Instagram подключается входом через Instagram** (Instagram
+> API with Instagram Login), а не через Facebook: клиенту не нужна страница
+> Facebook, а в заявку идут два разрешения вместо пяти. Вход через Facebook
+> остался запасным — он включается сам, если на сервере нет
+> `INSTAGRAM_APP_ID` / `INSTAGRAM_APP_SECRET`.
+
+## Вход через Instagram: что настроить (11.09.2026)
+
+Страница приложения → «Сценарии использования» → Instagram API →
+«Настройка API для входа в Instagram».
+
+| Где | Что |
+|---|---|
+| Ключи на сервер | «ID приложения Instagram» и «Секрет приложения Instagram» с этой страницы → `.env.deploy`: `INSTAGRAM_APP_ID=…`, `INSTAGRAM_APP_SECRET=…` (это НЕ `FB_APP_ID`/`FB_APP_SECRET`), затем `/bbb` |
+| Шаг 4, OAuth redirect URI | `https://api.replyra.flexart.app/instagram/oauth/callback` |
+| Шаг 3, Webhooks | URL `https://api.replyra.flexart.app/instagram/webhook`, verify token = `META_VERIFY_TOKEN` с сервера, поле `messages` |
+| Шаг 2, тестировщик | «Роли приложения» → «Тестировщики Instagram» → свой профессиональный аккаунт → принять приглашение в Instagram: «Настройки» → «Приложения и сайты» → «Приглашения тестировщика» |
+| Режим Live | Вебхуки о сообщениях Meta присылает только приложению в режиме Live. Для Live нужны URL политики и удаления данных; до проверки работает только для аккаунтов с ролью в приложении |
+
+Токен входа живёт ~60 дней — воркер продлевает его каждую ночь
+(`apps/queue/src/services/instagram-tokens.ts`). Если токен отозван, аккаунт
+получает статус `reauth`, и кабинет просит войти заново.
+
+### instagram_business_basic
+
+> Used to read the connected professional account's id and username, so the
+> business owner can confirm in our dashboard which account is connected and
+> incoming conversations are attributed to it. We do not read media, followers
+> or insights.
+
+### instagram_business_manage_messages
+
+> Replyra is a customer-support platform for small businesses in Uzbekistan.
+> The business owner connects their own Instagram professional account and an
+> AI agent answers customers' direct messages from the owner's own documents —
+> price lists, delivery terms, FAQ. This permission is used to receive the
+> messages customers send to the connected account and to send the reply in
+> the same conversation. Without it the product cannot work on Instagram at all.
+> We never message anyone who has not written first and never send bulk or
+> promotional messages.
+
+Всё, что ниже про `instagram_manage_messages`, `pages_*`, — для запасного
+входа через Facebook; при входе через Instagram эти разрешения не запрашивать.
 
 ## Перед подачей: заполнить в консоли приложения
 
 | Поле в настройках приложения | Значение |
 |---|---|
-| Privacy Policy URL | `https://replyra.ai/en/privacy` |
-| Terms of Service URL | `https://replyra.ai/en/terms` |
-| User Data Deletion | `https://replyra.ai/en/data-deletion` |
+| Privacy Policy URL | `https://replyra.flexart.app/en/privacy` (после покупки домена — `replyra.ai`) |
+| Terms of Service URL | `https://replyra.flexart.app/en/terms` |
+| User Data Deletion | `https://replyra.flexart.app/en/data-deletion` |
 | Категория | Business / Messaging |
 | Redirect URI (Instagram) | `https://api.replyra.ai/instagram/oauth/callback` |
 | Redirect URI (WhatsApp) | `https://api.replyra.ai/whatsapp/oauth/callback` |
@@ -90,8 +134,8 @@ Meta требует видео, где **разрешение используе
 2. **Вход владельца** (15 сек). Логин в кабинет, показать, что это его рабочее
    пространство: его агент, его база знаний.
 3. **Подключение Instagram** (40 сек). «Интеграции» → «Подключить Instagram» →
-   диалог Facebook Login → выбор своей страницы → возврат в кабинет, аккаунт
-   отображается как подключённый. **Это ключевой кадр** — здесь видно, что
+   окно входа Instagram → «Разрешить» → возврат в кабинет с «Instagram
+   подключён», аккаунт отображается как подключённый. **Это ключевой кадр** — здесь видно, что
    разрешение запрашивается у владельца аккаунта и им же выдаётся.
 4. **Живой диалог** (60 сек). С другого телефона (аккаунт покупателя) написать
    в Direct вопрос, на который есть ответ в базе знаний, например «Сколько
@@ -142,8 +186,15 @@ Meta проверяет с **своего** аккаунта, поэтому н�
 
 ## Что уже готово в коде
 
-- OAuth-флоу для обоих каналов, включая поддержку «Входа через Facebook для
-  компаний» (`META_LOGIN_CONFIG_ID` — пусто, работает классический флоу).
+- Вход через Instagram (`services/instagram-login.ts`): код → долгий токен →
+  профессиональный id из `/me` → подписка на `messages`; ночное продление
+  токена; отправка через `graph.instagram.com/me/messages`.
+- Любой исход входа возвращает в кабинет с понятной причиной (отказ, устаревшая
+  ссылка, личный аккаунт) — раньше показывался голый JSON, а успешный вход
+  оставлял на пустой странице (`set.redirect` в Elysia 1.4 не работает).
+- Запасной OAuth через Facebook для обоих каналов, включая поддержку «Входа
+  через Facebook для компаний» (`META_LOGIN_CONFIG_ID` — пусто, работает
+  классический флоу).
 - Приём вебхуков с проверкой подписи `X-Hub-Signature-256` и рукопожатием
   `hub.verify_token`.
 - Подписка приложения на страницу с полями `messages`, `messaging_postbacks`.

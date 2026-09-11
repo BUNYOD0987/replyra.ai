@@ -915,16 +915,22 @@
     },
     "instagram": {
       "title": "Instagram Direct",
-      "desc": "Connect your Instagram business account via Facebook.",
+      "desc": "Your agent replies in the Direct messages of your professional Instagram account.",
       "agentPh": "Choose an agent…",
       "submit": "Connect Instagram",
       "empty": "No Instagram accounts connected.",
-      "err": "Could not connect. You need an Instagram business account linked to a Facebook Page.",
+      "err": "Couldn't connect. A professional Instagram account (business or creator) is required.",
       "remove": "Remove",
       "errNotInPlan": "The Start plan includes Telegram only. Instagram and WhatsApp open from the Pro plan — upgrade on the Billing page.",
       "errChannelLimit": "Your plan's channel limit is reached. Upgrade on the Billing page to connect another channel.",
       "noAgents": "You need an agent first — it is what answers customers in this channel.",
-      "noAgentsCta": "Create an agent →"
+      "noAgentsCta": "Create an agent →",
+      "connected": "Instagram connected — your agent is already replying in Direct.",
+      "errDenied": "You cancelled the Instagram login — the connection wasn't completed.",
+      "errExpired": "The login link has expired. Press “Connect Instagram” again.",
+      "errNoBusiness": "This is a personal account. Switch it to professional: Instagram → Settings → “Account type and tools” — then connect again.",
+      "statusActive": "working",
+      "statusReauth": "log in again — Instagram access expired"
     },
     "whatsapp": {
       "title": "WhatsApp Business",
@@ -937,7 +943,10 @@
       "errNotInPlan": "The Start plan includes Telegram only. Instagram and WhatsApp open from the Pro plan — upgrade on the Billing page.",
       "errChannelLimit": "Your plan's channel limit is reached. Upgrade on the Billing page to connect another channel.",
       "noAgents": "You need an agent first — it is what answers customers in this channel.",
-      "noAgentsCta": "Create an agent →"
+      "noAgentsCta": "Create an agent →",
+      "connected": "WhatsApp connected — your agent is already replying to customers.",
+      "errDenied": "You cancelled the login — the connection wasn't completed.",
+      "errExpired": "The login link has expired. Press “Connect WhatsApp” again."
     },
     "bitrix24": {
       "title": "Bitrix24 CRM",
