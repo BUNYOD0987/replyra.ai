@@ -319,14 +319,19 @@ export default async function MessengerLanding() {
               <TashkentClock />
               <span className="text-muted-foreground">{t("final.now")}</span>
             </div>
+            {/* Каждая фраза со своей строки: на телефоне «Агент» прилипал к
+                «спать.» и рвал смысл. */}
             <h2 className="text-[52px] leading-[0.94] font-extrabold tracking-[-0.045em] text-balance sm:text-[72px] lg:text-[112px]">
-              {finalLead && <span className="text-muted-foreground">{finalLead}</span>} {finalPunch}
+              {finalLead && <span className="block text-muted-foreground">{finalLead}</span>}
+              {finalPunch}
             </h2>
             <p className="max-w-[560px] text-[17px] leading-relaxed text-muted-foreground lg:text-xl">
               {t("final.sub")}
             </p>
             <div className="flex flex-wrap items-center gap-3">
-              <Button asChild size="lg">
+              {/* На телефоне «Начать бесплатно» уже в липкой панели внизу —
+                  здесь была бы вторая такая же кнопка вплотную к ней. */}
+              <Button asChild size="lg" className="hidden md:inline-flex">
                 <Link href="/signup" className="group/cta">
                   {t("final.ctaStart")}
                   <SlideArrow />
