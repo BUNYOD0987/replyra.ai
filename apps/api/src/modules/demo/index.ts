@@ -3,6 +3,7 @@ import { db, schema } from "@replyra/db"
 import { and, eq, inArray } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { createDailyLimiter } from "../../lib/daily-limiter"
+import { buildSnippets, createAnswerCache } from "./answer"
 import { DEMO_QUESTIONS, buildDemoSystemPrompt, demoQuestionsFor } from "./prompt"
 
 /**
@@ -13,7 +14,8 @@ import { DEMO_QUESTIONS, buildDemoSystemPrompt, demoQuestionsFor } from "./promp
  *  - only whitelisted questions (no free text — nothing to inject, and the
  *    cache hit rate is ~100%)
  *  - per-IP daily budget + global daily generation cap
- *  - answers cached 1h per question
+ *  - answers cached 1h per question; a cache hit spends neither AI nor the
+ *    per-IP budget (the landing auto-asks the first question on every visit)
  *  - single grounded completion with a hard maxOutputTokens — no tool loop
  *
  * Requires DEMO_WORKSPACE_ID (seeded by scripts/seed-demo.ts). Without it the
@@ -21,8 +23,8 @@ import { DEMO_QUESTIONS, buildDemoSystemPrompt, demoQuestionsFor } from "./promp
  */
 
 const limiter = createDailyLimiter({ perKey: 10, global: 200 })
-const cache = new Map<string, { text: string; sources: string[]; at: number }>()
 const CACHE_TTL_MS = 60 * 60 * 1000
+const cache = createAnswerCache(CACHE_TTL_MS)
 
 /**
  * The per-IP key for the demo limiter.
@@ -129,14 +131,15 @@ export const demoModule = new Elysia({ prefix: "/demo" })
         return { error: "unknown_question" as const }
       }
 
+      // Ответ из кэша не тратит ни ИИ, ни лимит посетителя: демо само
+      // спрашивает первый вопрос при загрузке главной, и без этого каждое
+      // открытие страницы съедало бы одну из 10 попыток в сутки.
+      const hit = cache.get(body.q)
+      if (hit) return hit
+
       if (!limiter.allowKey(clientIp(request))) {
         set.status = 429
         return { error: "rate_limited" as const }
-      }
-
-      const hit = cache.get(body.q)
-      if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
-        return { text: hit.text, sources: hit.sources }
       }
 
       // Only an actual generation spends the global daily budget.
@@ -156,7 +159,10 @@ export const demoModule = new Elysia({ prefix: "/demo" })
         .select({ id: schema.knowledgeSources.id, name: schema.knowledgeSources.name })
         .from(schema.knowledgeSources)
         .where(inArray(schema.knowledgeSources.id, sourceIds))
-      const sources = sourceRows.map((s) => s.name)
+      // Источники — в порядке релевантности чанков, а не в порядке строк БД.
+      const names = new Map(sourceRows.map((s) => [s.id, s.name]))
+      const sources = sourceIds.flatMap((id) => names.get(id) ?? [])
+      const snippets = buildSnippets(chunks, names, question.text)
 
       const text = await generateGroundedAnswer({
         system: buildDemoSystemPrompt(question.lang, chunks.map((c) => c.content).join("\n---\n")),
@@ -164,8 +170,9 @@ export const demoModule = new Elysia({ prefix: "/demo" })
         maxOutputTokens: 220,
       })
 
-      cache.set(body.q, { text, sources, at: Date.now() })
-      return { text, sources }
+      const answer = { text, sources, snippets }
+      cache.set(body.q, answer)
+      return answer
     },
     {
       body: t.Object({ q: t.String({ maxLength: 32 }) }),
