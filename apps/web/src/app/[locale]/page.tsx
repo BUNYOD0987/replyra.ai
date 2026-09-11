@@ -15,13 +15,18 @@ import { JetBrains_Mono } from "next/font/google"
 import { notFound } from "next/navigation"
 
 /* Моно — только для цифр и времени (цены, «21:47», шаги). Текст страницы —
- * Onest с <body>. optional и без preload: этот файл не должен спорить с
- * заголовком первого экрана за сеть — порог LCP < 2.5 с на Slow 4G. */
+ * Onest с <body>.
+ *
+ * Раньше стоял `display: optional` без preload, чтобы файл не спорил с
+ * заголовком за сеть. На деле optional даёт шрифту ~100 мс, и на проде
+ * (замер 11.09.2026 с холодным кэшем и даже с тёплым) цифры всегда
+ * оставались в Arial — моно не видел никто. swap показывает шрифт, как
+ * только он пришёл; предзагружается только латиница (цифры, время),
+ * кириллические подписи подтягивают свой файл по мере надобности. */
 const mono = JetBrains_Mono({
-  subsets: ["latin", "cyrillic"],
+  subsets: ["latin"],
   variable: "--font-mono",
-  display: "optional",
-  preload: false,
+  display: "swap",
 })
 
 type Props = { params: Promise<{ locale: string }> }
