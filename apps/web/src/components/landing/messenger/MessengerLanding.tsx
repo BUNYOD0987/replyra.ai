@@ -14,6 +14,8 @@ import LandingHeader from "./LandingHeader"
 import LiveHeroChat, { type HeroTurn } from "./LiveHeroChat"
 import PricingSection from "./PricingSection"
 import SiteFooter from "./SiteFooter"
+import { ChannelScreen, CreateAgentScreen, KnowledgeScreen, StepHeading } from "./StepScreens"
+import StepsRail from "./StepsRail"
 import StickyCta from "./StickyCta"
 
 /**
@@ -219,22 +221,49 @@ export default async function MessengerLanding() {
           <IndustryTiles />
         </section>
 
-        {/* ── Три шага: настоящая последовательность, отсюда и номера ── */}
+        {/* ── Три шага: слева закреплённый список, справа мини-экраны
+            кабинета; StepsRail подсвечивает пункт, чей экран на виду. На
+            телефоне подпись шага стоит над своим экраном. ── */}
         <section
-          className={`${section} grid gap-10 lg:grid-cols-[300px_repeat(3,minmax(0,1fr))] lg:gap-12`}
+          className={`${section} steps grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16`}
         >
-          <h2 className="text-[28px] leading-tight font-extrabold tracking-[-0.025em] lg:text-[32px]">
-            {t("steps.title")}
-          </h2>
-          {steps.map(([k, title, desc]) => (
-            <div key={k} className="flex flex-col gap-2.5">
-              <span className="font-mono text-[13px] text-link">{t(`steps.${k}`)}</span>
-              <span className="text-xl font-bold tracking-[-0.01em]">{t(`steps.${title}`)}</span>
-              <p className="text-base leading-relaxed text-muted-foreground">
-                {t(`steps.${desc}`)}
-              </p>
+          <StepsRail>
+            <div className="hidden flex-col gap-8 self-start lg:sticky lg:top-28 lg:flex">
+              <h2 className={h2}>{t("steps.title")}</h2>
+              <ol className="flex flex-col gap-6">
+                {steps.map(([k, title, desc], i) => (
+                  <li key={k}>
+                    <StepHeading
+                      n={i + 1}
+                      kicker={t(`steps.${k}`)}
+                      title={t(`steps.${title}`)}
+                      desc={t(`steps.${desc}`)}
+                    />
+                  </li>
+                ))}
+              </ol>
             </div>
-          ))}
+            <h2 className={`${h2} lg:hidden`}>{t("steps.title")}</h2>
+            <div className="flex flex-col gap-8 lg:gap-6">
+              {steps.map(([k, title, desc], i) => (
+                <div key={k} data-step={i + 1} className="flex flex-col gap-4">
+                  <StepHeading
+                    n={i + 1}
+                    kicker={t(`steps.${k}`)}
+                    title={t(`steps.${title}`)}
+                    desc={t(`steps.${desc}`)}
+                    className="lg:hidden"
+                    rail={false}
+                  />
+                  <div aria-hidden>
+                    {i === 0 && <CreateAgentScreen />}
+                    {i === 1 && <KnowledgeScreen />}
+                    {i === 2 && <ChannelScreen />}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </StepsRail>
         </section>
 
         {/* ── Тарифы ── */}

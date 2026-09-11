@@ -593,3 +593,16 @@ body {
     mask-image: linear-gradient(to bottom, #000 72%, transparent);
   }
 }
+
+@layer utilities {
+  /* Шаги (StepsRail): экран на виду — его пункт в полный цвет, остальные
+     приглушены. Без JS атрибута нет, и приглушать нечего. */
+  .steps-rail[data-active] [data-rail] {
+    opacity: 0.4;
+  }
+  .steps-rail[data-active="1"] [data-rail="1"],
+  .steps-rail[data-active="2"] [data-rail="2"],
+  .steps-rail[data-active="3"] [data-rail="3"] {
+    opacity: 1;
+  }
+}

@@ -1351,7 +1351,17 @@
       "t2": "Upload your knowledge",
       "d2": "Price list, FAQ, delivery terms — as a file, a link or plain text. The agent answers from these instead of making things up.",
       "t3": "Connect a channel",
-      "d3": "A Telegram bot or a website chat. After that the agent starts answering customers."
+      "d3": "A Telegram bot or a website chat. After that the agent starts answering customers.",
+      "screen": {
+        "name": "Name",
+        "value": "Barakat Market",
+        "create": "Create agent",
+        "reading": "Reading…",
+        "ready": "Ready",
+        "connected": "connected",
+        "firstQ": "Hi, are you open?",
+        "firstA": "Yes, until 18:00. How can I help?"
+      }
     },
     "pricing": {
       "label": "Pricing",
