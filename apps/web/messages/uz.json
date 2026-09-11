@@ -1351,7 +1351,17 @@
       "t2": "Bilimlarni yuklang",
       "d2": "Narxlar, FAQ, yetkazib berish shartlari — fayl, havola yoki matn koʻrinishida. Agent oʻylab topmay, shular boʻyicha javob beradi.",
       "t3": "Kanalni ulang",
-      "d3": "Telegram-bot yoki saytdagi chat. Shundan soʻng agent mijozlarga javob bera boshlaydi."
+      "d3": "Telegram-bot yoki saytdagi chat. Shundan soʻng agent mijozlarga javob bera boshlaydi.",
+      "screen": {
+        "name": "Nomi",
+        "value": "Barakat Market",
+        "create": "Agent yaratish",
+        "reading": "Oʻqiyapman…",
+        "ready": "Tayyor",
+        "connected": "ulangan",
+        "firstQ": "Salom, ishlayapsizmi?",
+        "firstA": "Ha, 18:00 gacha. Qanday yordam beray?"
+      }
     },
     "pricing": {
       "label": "Narxlar",
