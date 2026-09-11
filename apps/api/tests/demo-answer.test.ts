@@ -6,7 +6,8 @@ const PRICE = `NARXLAR (2026-yil iyul):
 
 Доставка по Ташкенту: 25 000 сум, 1–2 рабочих дня. При заказе от 500 000 сум — доставка бесплатная.
 Доставка в регионы Узбекистана: через BTS, 3–5 дней, от 35 000 сум.`
-const FAQ = "Ish vaqti: dushanba–shanba 9:00 dan 18:00 gacha. Yakshanba — dam olish kuni, ishlamaymiz."
+const FAQ =
+  "Ish vaqti: dushanba–shanba 9:00 dan 18:00 gacha. Yakshanba — dam olish kuni, ishlamaymiz."
 const names = new Map([
   ["p", "Narxlar — Barakat.pdf"],
   ["f", "FAQ — Barakat.md"],
