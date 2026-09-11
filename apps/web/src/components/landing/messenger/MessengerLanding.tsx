@@ -5,6 +5,8 @@ import { TELEGRAM_URL } from "@/lib/contacts"
 import { splitLead } from "@/lib/landing-motion"
 import { ArrowRight, Check, Plus } from "lucide-react"
 import { getTranslations } from "next-intl/server"
+import CursorLabel from "./CursorLabel"
+import DemoFlow from "./DemoFlow"
 import DemoPicker from "./DemoPicker"
 import DitherNight from "./DitherNight"
 import LandingHeader from "./LandingHeader"
@@ -176,11 +178,13 @@ export default async function MessengerLanding() {
         </section>
 
         {/* ── Живое демо ── */}
+        {/* Слева заголовок и путь вопроса, справа само демо; на телефоне
+            схема уходит под ответ, чтобы вопросы были сразу под заголовком. */}
         <section
           id="demo"
-          className={`${section} grid scroll-mt-24 gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16`}
+          className={`${section} demo grid scroll-mt-24 gap-x-16 gap-y-10 [grid-template-areas:'head'_'picker'_'flow'] lg:grid-cols-[0.8fr_1.2fr] lg:[grid-template-areas:'head_picker'_'flow_picker']`}
         >
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 [grid-area:head]">
             <span className="text-xs font-bold tracking-[0.08em] text-muted-foreground uppercase">
               {t("demo.label")}
             </span>
@@ -189,7 +193,12 @@ export default async function MessengerLanding() {
               {t("demo.sub")}
             </p>
           </div>
-          <DemoPicker />
+          <div className="min-w-0 [grid-area:picker]">
+            <DemoPicker />
+          </div>
+          <div className="[grid-area:flow] lg:self-start">
+            <DemoFlow />
+          </div>
         </section>
 
         {/* ── Отрасли ── */}
@@ -302,6 +311,7 @@ export default async function MessengerLanding() {
       <SiteFooter home />
 
       <StickyCta />
+      <CursorLabel />
     </div>
   )
 }

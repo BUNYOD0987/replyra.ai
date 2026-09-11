@@ -13,22 +13,24 @@ const names = new Map([
   ["f", "FAQ — Barakat.md"],
 ])
 
+const DELIVERY =
+  "Доставка по Ташкенту: 25 000 сум, 1–2 рабочих дня. При заказе от 500 000 сум — доставка бесплатная. Доставка в регионы Узбекистана: через BTS, 3–5 дней, от 35 000 сум."
+const DELIVERY_Q = "Сколько стоит доставка по Ташкенту и как быстро привезёте?"
+
 describe("buildSnippets", () => {
-  test("берёт строку чанка, ближе всего к вопросу", () => {
-    const s = buildSnippets(
-      [{ sourceId: "p", content: PRICE }],
-      names,
-      "Сколько стоит доставка по Ташкенту и как быстро привезёте?",
-    )
-    expect(s).toEqual([
-      {
-        source: "Narxlar — Barakat.pdf",
-        text: "Доставка по Ташкенту: 25 000 сум, 1–2 рабочих дня. При заказе от 500 000 сум — доставка бесплатная.",
-      },
-    ])
+  test("берёт предложения чанка, ближе всего к вопросу", () => {
+    const s = buildSnippets([{ sourceId: "p", content: PRICE }], names, DELIVERY_Q)
+    expect(s).toEqual([{ source: "Narxlar — Barakat.pdf", text: DELIVERY }])
   })
 
-  test("один фрагмент на источник, неизвестные пропускаются, не больше limit", () => {
+  // Так чанк выглядит на самом деле: chunkText схлопывает переносы в пробелы.
+  test("работает и на чанке в одну строку", () => {
+    const flat = PRICE.replace(/\s+/g, " ")
+    const s = buildSnippets([{ sourceId: "p", content: flat }], names, DELIVERY_Q)
+    expect(s[0]?.text).toBe(DELIVERY)
+  })
+
+  test("один фрагмент на источник, чанки без совпадений не показываются", () => {
     const s = buildSnippets(
       [
         { sourceId: "f", content: FAQ },
@@ -38,10 +40,27 @@ describe("buildSnippets", () => {
       ],
       names,
       "Yakshanba kuni ishlaysizmi?",
-      2,
     )
-    expect(s.map((x) => x.source)).toEqual(["FAQ — Barakat.md", "Narxlar — Barakat.pdf"])
-    expect(s[0]?.text).toBe(FAQ)
+    expect(s).toEqual([
+      { source: "FAQ — Barakat.md", text: "Yakshanba — dam olish kuni, ishlamaymiz." },
+    ])
+  })
+
+  test("второй источник — только если совпадает с вопросом не хуже первого", () => {
+    const address =
+      "Адрес: Ташкент, Чиланзарский район, ул. Бунёдкор 12. Ориентир — метро Чиланзар."
+    const weak = buildSnippets(
+      [
+        { sourceId: "p", content: PRICE },
+        { sourceId: "f", content: address },
+      ],
+      names,
+      DELIVERY_Q,
+    )
+    expect(weak.map((x) => x.source)).toEqual(["Narxlar — Barakat.pdf"])
+
+    const s = buildSnippets([{ sourceId: "f", content: address }], names, "Какой у вас адрес?")
+    expect(s[0]?.text).toBe("Адрес: Ташкент, Чиланзарский район, ул. Бунёдкор 12.")
   })
 })
 
