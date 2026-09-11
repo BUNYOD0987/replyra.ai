@@ -1329,7 +1329,17 @@
       "clinic": "Clinics, salons, education",
       "clinicDesc": "Hours, prices, address and booking terms — the agent answers, you book.",
       "yours": "Your industry",
-      "yoursDesc": "The agent learns from your knowledge base — price list, FAQ, catalogue. It answers the way you do."
+      "yoursDesc": "The agent learns from your knowledge base — price list, FAQ, catalogue. It answers the way you do.",
+      "dialog": {
+        "shopQ": "Do you have size 42?",
+        "shopA": "Yes, 3 pairs in stock. Delivery in Tashkent tomorrow.",
+        "foodQ": "Is the kitchen still open?",
+        "foodA": "We take orders until 23:30. Yunusabad is 30–40 minutes.",
+        "clinicQ": "Can I book for tomorrow?",
+        "clinicA": "Yes, 10:30 and 15:00 are free. Which works better?"
+      },
+      "learned": "learned",
+      "yoursReady": "Ready to answer from your documents"
     },
     "steps": {
       "title": "Three steps to a working agent",
@@ -1389,6 +1399,11 @@
     },
     "askBar": {
       "aria": "Ask the Barakat agent"
+    },
+    "files": {
+      "price": "Prices.xlsx",
+      "terms": "Terms.docx",
+      "catalog": "Catalogue.pdf"
     }
   }
 }

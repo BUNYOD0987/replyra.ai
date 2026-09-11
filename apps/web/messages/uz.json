@@ -1329,7 +1329,17 @@
       "clinic": "Klinikalar, saloralar, taʼlim",
       "clinicDesc": "Ish vaqti, narxlar, manzil va yozilish shartlari — agent javob beradi, siz yozib qoʻyasiz.",
       "yours": "Sizning sohangiz",
-      "yoursDesc": "Agent sizning bilimlar bazangizda oʻrganadi — narxlar, FAQ, katalog. Siz qanday javob bersangiz, shunday javob beradi."
+      "yoursDesc": "Agent sizning bilimlar bazangizda oʻrganadi — narxlar, FAQ, katalog. Siz qanday javob bersangiz, shunday javob beradi.",
+      "dialog": {
+        "shopQ": "42 oʻlcham bormi?",
+        "shopA": "Ha, bor, 3 juft. Toshkent boʻylab yetkazib berish — ertaga.",
+        "foodQ": "Oshxona hali ishlayaptimi?",
+        "foodA": "Buyurtmalarni 23:30 gacha qabul qilamiz. Yunusobod — 30–40 daqiqa.",
+        "clinicQ": "Ertaga yozilsa boʻladimi?",
+        "clinicA": "Ha, 10:30 va 15:00 boʻsh. Qaysi vaqt qulay?"
+      },
+      "learned": "oʻrganildi",
+      "yoursReady": "Hujjatlaringiz boʻyicha javob berishga tayyorman"
     },
     "steps": {
       "title": "Ishlaydigan agentgacha uch qadam",
@@ -1389,6 +1399,11 @@
     },
     "askBar": {
       "aria": "Barakat agentidan soʻrash"
+    },
+    "files": {
+      "price": "Narxlar.xlsx",
+      "terms": "Shartlar.docx",
+      "catalog": "Katalog.pdf"
     }
   }
 }
