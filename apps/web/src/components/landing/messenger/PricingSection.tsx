@@ -78,18 +78,20 @@ export default function PricingSection() {
                 featured ? "border-2 border-foreground" : "border border-border",
               )}
             >
-              <span
-                className={cn(
-                  "h-[26px] w-fit rounded-full px-2.5 text-xs font-bold leading-[26px]",
-                  featured ? "bg-brand/20 text-foreground" : "invisible",
+              {/* Бейдж — в строку с названием: невидимая полоса под него у
+                  остальных тарифов читалась как сдвиг вёрстки. */}
+              <div className="flex min-h-7 flex-wrap items-center gap-2">
+                <span className="text-xl font-extrabold">{plan.name[locale]}</span>
+                {featured && (
+                  <span className="rounded-full bg-brand/20 px-2.5 py-1 text-xs font-bold text-brand">
+                    {t("badge")}
+                  </span>
                 )}
-              >
-                {t("badge")}
-              </span>
-              <span className="text-xl font-extrabold">{plan.name[locale]}</span>
+              </div>
               <div className="flex flex-col gap-1">
                 <div className="flex items-baseline gap-2">
-                  <span className="font-mono text-[32px] font-medium tracking-tight">
+                  {/* Цена — Onest с табличными цифрами: моно читалась как код. */}
+                  <span className="text-[34px] font-extrabold tracking-[-0.02em] tabular-nums">
                     {fmt.format(total)}
                   </span>
                   <span className="text-sm text-muted-foreground">
@@ -122,16 +124,14 @@ export default function PricingSection() {
         })}
       </div>
 
-      <div className="flex flex-col items-start gap-5 rounded-[22px] bg-primary p-6 text-primary-foreground sm:flex-row sm:items-center lg:p-7">
+      {/* Раньше блок был сплошным bg-primary: на всегда тёмной главной это
+          белый прямоугольник, спорящий с кнопками. Теперь карточка. */}
+      <div className="flex flex-col items-start gap-5 rounded-[22px] border border-border bg-card p-6 sm:flex-row sm:items-center lg:p-7">
         <div className="flex flex-1 flex-col gap-1.5">
           <span className="text-xl font-extrabold">{t("entTitle")}</span>
-          <span className="text-[15px] leading-relaxed opacity-75">{t("entDesc")}</span>
+          <span className="text-[15px] leading-relaxed text-muted-foreground">{t("entDesc")}</span>
         </div>
-        <Button
-          asChild
-          variant="outline"
-          className="shrink-0 border-transparent bg-primary-foreground text-primary hover:border-transparent hover:bg-primary-foreground/90"
-        >
+        <Button asChild className="shrink-0">
           <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
             {t("entCta")}
           </a>
