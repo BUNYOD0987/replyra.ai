@@ -915,16 +915,22 @@
     },
     "instagram": {
       "title": "Instagram Direct",
-      "desc": "Instagram biznes akkountingizni Facebook orqali ulang.",
+      "desc": "Agent Instagram professional akkauntingiz Directʼiga javob beradi.",
       "agentPh": "Agent tanlang…",
       "submit": "Instagram ulash",
       "empty": "Ulangan Instagram akkountlar yoʻq.",
-      "err": "Ulab boʻlmadi. Facebook sahifasiga bogʻlangan Instagram biznes akkount kerak.",
+      "err": "Ulab boʻlmadi. Instagram professional akkaunti (biznes yoki muallif) kerak.",
       "remove": "Oʻchirish",
       "errNotInPlan": "Start tarifida faqat Telegram mavjud. Instagram va WhatsApp Pro tarifidan boshlab ochiladi — «Toʻlovlar» sahifasida tarifni yangilang.",
       "errChannelLimit": "Tarifingizdagi kanallar limiti tugadi. Yana bitta kanal ulash uchun «Toʻlovlar» sahifasida tarifni yangilang.",
       "noAgents": "Avval agent kerak — mijozlarga shu kanalda aynan u javob beradi.",
-      "noAgentsCta": "Agent yaratish →"
+      "noAgentsCta": "Agent yaratish →",
+      "connected": "Instagram ulandi — agent Directʼda javob bera boshladi.",
+      "errDenied": "Instagramʼga kirishni bekor qildingiz — ulanish tugallanmadi.",
+      "errExpired": "Kirish havolasi eskirgan. «Instagramʼni ulash» tugmasini yana bosing.",
+      "errNoBusiness": "Bu shaxsiy akkaunt. Uni professional akkauntga oʻtkazing: Instagram → Sozlamalar → «Akkaunt turi va vositalar» — va qayta ulang.",
+      "statusActive": "ishlayapti",
+      "statusReauth": "qayta kiring — Instagram ruxsati tugagan"
     },
     "whatsapp": {
       "title": "WhatsApp Business",
@@ -937,7 +943,10 @@
       "errNotInPlan": "Start tarifida faqat Telegram mavjud. Instagram va WhatsApp Pro tarifidan boshlab ochiladi — «Toʻlovlar» sahifasida tarifni yangilang.",
       "errChannelLimit": "Tarifingizdagi kanallar limiti tugadi. Yana bitta kanal ulash uchun «Toʻlovlar» sahifasida tarifni yangilang.",
       "noAgents": "Avval agent kerak — mijozlarga shu kanalda aynan u javob beradi.",
-      "noAgentsCta": "Agent yaratish →"
+      "noAgentsCta": "Agent yaratish →",
+      "connected": "WhatsApp ulandi — agent mijozlarga javob bera boshladi.",
+      "errDenied": "Kirishni bekor qildingiz — ulanish tugallanmadi.",
+      "errExpired": "Kirish havolasi eskirgan. «WhatsAppʼni ulash» tugmasini yana bosing."
     },
     "bitrix24": {
       "title": "Bitrix24 CRM",

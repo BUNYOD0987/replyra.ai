@@ -180,28 +180,25 @@ export const whatsappModule = new Elysia({
   // Step 2 of OAuth: Meta redirects here with ?code=...&state=...
   .get(
     "/oauth/callback",
-    async ({ query, set }) => {
+    async ({ query, redirect }) => {
+      // Любой исход — назад в кабинет с причиной (как у Instagram). redirect(),
+      // а не set.redirect: в Elysia 1.4 присваивание ничего не делало.
+      const webUrl = process.env.WEB_URL ?? "http://localhost:3000"
+      const back = (result: string) => redirect(`${webUrl}/app/integrations?wa=${result}`, 302)
       const code = query.code
       const state = query.state ?? ""
-      if (!code || !state) {
-        set.status = 400
-        return { error: "missing_code_or_state" }
+      if (query.error || !code || !state) {
+        return back(query.error ? "error&reason=denied" : "error&reason=missing_code")
       }
       // Resolve the binding from the server-side store. A forged or replayed
       // state resolves to null and is rejected before any token exchange.
       const bound = await consumeOAuthState(state)
-      if (!bound) {
-        set.status = 400
-        return { error: "invalid_state" }
-      }
+      if (!bound) return back("error&reason=expired")
       const { workspaceId, agentId } = bound
       try {
         const { accessToken } = await exchangeCodeForToken(code)
         const phones = await listPhoneNumbers(accessToken)
-        if (phones.length === 0) {
-          set.status = 400
-          return { error: "no_whatsapp_number" }
-        }
+        if (phones.length === 0) return back("error&reason=no_whatsapp_number")
         // Connect the first available number. (UI picker for multi-number later.)
         const p = phones[0]
         await connectAccount(
@@ -212,14 +209,9 @@ export const whatsappModule = new Elysia({
           p.wabaId,
           accessToken,
         )
-        const webUrl = process.env.WEB_URL ?? "http://localhost:3000"
-        set.redirect = `${webUrl}/uz/app/integrations?wa=connected`
-        return
+        return back("connected")
       } catch (e) {
-        set.status = 400
-        return {
-          error: e instanceof WhatsappError ? e.code : "oauth_failed",
-        }
+        return back(`error&reason=${e instanceof WhatsappError ? e.code : "oauth_failed"}`)
       }
     },
     {
@@ -227,6 +219,8 @@ export const whatsappModule = new Elysia({
         code: t.Optional(t.String()),
         state: t.Optional(t.String()),
         error: t.Optional(t.String()),
+        error_reason: t.Optional(t.String()),
+        error_description: t.Optional(t.String()),
       }),
       detail: { summary: "OAuth callback — exchange code for token" },
     },

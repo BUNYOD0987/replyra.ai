@@ -43,3 +43,14 @@ test("handles sha256= prefix and bare hex equally", () => {
   expect(verifyMetaSignature(raw, `sha256=${hex}`)).toBe(true)
   expect(verifyMetaSignature(raw, hex)).toBe(true)
 })
+
+test("вход через Instagram: подпись секретом Instagram-приложения тоже принимается", () => {
+  process.env.INSTAGRAM_APP_SECRET = "ig-app-secret-xyz"
+  const raw = '{"object":"instagram","entry":[]}'
+  const igSig = `sha256=${createHmac("sha256", "ig-app-secret-xyz").update(raw).digest("hex")}`
+  expect(verifyMetaSignature(raw, igSig)).toBe(true)
+  // Чужой секрет по-прежнему не проходит.
+  const bad = `sha256=${createHmac("sha256", "someone-else").update(raw).digest("hex")}`
+  expect(verifyMetaSignature(raw, bad)).toBe(false)
+  process.env.INSTAGRAM_APP_SECRET = ""
+})

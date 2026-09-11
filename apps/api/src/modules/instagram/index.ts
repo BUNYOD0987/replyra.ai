@@ -4,12 +4,14 @@ import {
   InstagramError,
   buildOAuthUrl,
   connectAccount,
+  connectInstagramLoginAccount,
   deleteAccount,
   exchangeCodeForToken,
   getAccountByIgUserId,
   listAccounts,
   listPagesWithInstagram,
 } from "../../services/instagram"
+import { igLoginEnabled } from "../../services/instagram-login"
 import { verifyMetaSignature } from "../../services/meta"
 import { consumeOAuthState, createOAuthState } from "../../services/oauth-state"
 import { checkChannelLimit } from "../../services/plan-limits"
@@ -154,27 +156,35 @@ export const instagramModule = new Elysia({
   // IG business account found. (UI can later offer a picker for multi-Page.)
   .get(
     "/oauth/callback",
-    async ({ query, set }) => {
+    async ({ query, redirect }) => {
+      // Любой исход возвращает человека в кабинет с понятной причиной — раньше
+      // отказ от входа или просроченная ссылка показывали голый JSON
+      // {"error":"invalid_state"} на пустой странице API.
+      const webUrl = process.env.WEB_URL ?? "http://localhost:3000"
+      // redirect(), а не set.redirect: в Elysia 1.4 присваивание молча
+      // ничего не делало — человек после входа оставался на пустой странице.
+      const back = (result: string) => redirect(`${webUrl}/app/integrations?ig=${result}`, 302)
       const code = query.code
       const state = query.state ?? ""
-      if (!code || !state) {
-        set.status = 400
-        return { error: "missing_code_or_state" }
+      if (query.error || !code || !state) {
+        return back(query.error ? "error&reason=denied" : "error&reason=missing_code")
       }
       // Resolve the binding from the server-side store. A forged or replayed
       // state resolves to null and is rejected before any token exchange.
       const bound = await consumeOAuthState(state)
       if (!bound) {
-        set.status = 400
-        return { error: "invalid_state" }
+        return back("error&reason=expired")
       }
       const { workspaceId, agentId } = bound
       try {
+        if (igLoginEnabled()) {
+          await connectInstagramLoginAccount(workspaceId, agentId, code)
+          return back("connected")
+        }
         const { accessToken } = await exchangeCodeForToken(code)
         const pages = await listPagesWithInstagram(accessToken)
         if (pages.length === 0) {
-          set.status = 400
-          return { error: "no_instagram_business_account" }
+          return back("error&reason=no_instagram_business_account")
         }
         const p = pages[0]
         await connectAccount(
@@ -185,22 +195,19 @@ export const instagramModule = new Elysia({
           p.igUserId,
           p.igUsername,
         )
-        // Redirect back to the web integrations page on success.
-        const webUrl = process.env.WEB_URL ?? "http://localhost:3000"
-        set.redirect = `${webUrl}/uz/app/integrations?ig=connected`
-        return
+        return back("connected")
       } catch (e) {
-        set.status = 400
-        return {
-          error: e instanceof InstagramError ? e.code : "oauth_failed",
-        }
+        return back(`error&reason=${e instanceof InstagramError ? e.code : "oauth_failed"}`)
       }
     },
     {
       query: t.Object({
         code: t.Optional(t.String()),
         state: t.Optional(t.String()),
-        error: t.Optional(t.String()), // user may deny the consent
+        // Отказ от входа: Instagram/Facebook присылают error и пояснения.
+        error: t.Optional(t.String()),
+        error_reason: t.Optional(t.String()),
+        error_description: t.Optional(t.String()),
       }),
       detail: { summary: "OAuth callback — exchange code for token" },
     },

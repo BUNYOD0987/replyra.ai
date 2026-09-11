@@ -27,6 +27,21 @@ export default function WhatsAppConnect() {
   const [accounts, setAccounts] = useState<Account[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  const [connected, setConnected] = useState(false)
+
+  // API возвращает сюда из Meta с ?wa=connected или ?wa=error&reason=… —
+  // показываем итог словами и убираем параметры из адреса.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const wa = params.get("wa")
+    if (!wa) return
+    if (wa === "connected") setConnected(true)
+    else setError(params.get("reason") ?? "oauth_failed")
+    params.delete("wa")
+    params.delete("reason")
+    const rest = params.toString()
+    window.history.replaceState(null, "", `${window.location.pathname}${rest ? `?${rest}` : ""}`)
+  }, [])
 
   async function refresh() {
     const [a, acc] = await Promise.all([api.agents.get(), api.whatsapp.accounts.get()])
@@ -101,14 +116,23 @@ export default function WhatsAppConnect() {
         </button>
       </div>
 
+      {connected && (
+        <output className="mb-3 block text-[13px] leading-snug font-medium text-link">
+          {t("connected")}
+        </output>
+      )}
       {error && (
-        <p className="text-xs text-destructive mb-3">
+        <p role="alert" className="mb-3 text-[13px] leading-snug text-destructive">
           {t(
             error === "channel_not_in_plan"
               ? "errNotInPlan"
               : error === "channel_limit_reached"
                 ? "errChannelLimit"
-                : "err",
+                : error === "denied"
+                  ? "errDenied"
+                  : error === "expired"
+                    ? "errExpired"
+                    : "err",
           )}
         </p>
       )}
