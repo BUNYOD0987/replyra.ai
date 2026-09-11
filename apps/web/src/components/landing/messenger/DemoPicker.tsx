@@ -1,14 +1,17 @@
 "use client"
 
+import ChatBubble from "@/components/chat/ChatBubble"
+import { WORD_FADE_MS, motionVars, streamWords } from "@/lib/landing-motion"
 import { cn } from "@/lib/utils"
 import { FileText } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import SourceFragment from "./SourceFragment"
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
 
 type Question = { id: string; text: string }
-type Answer = { text: string; sources: string[] }
+type Answer = { text: string; sources: string[]; snippets: { source: string; text: string }[] }
 
 /**
  * Живое демо: настоящий агент тестового магазина Barakat.
@@ -17,12 +20,20 @@ type Answer = { text: string; sources: string[] }
  * (белый список и лимиты). Поле «спросите что угодно» стало бы отдельной
  * функцией со своими токенами и злоупотреблениями, а обещать её без неё — врать.
  *
+ * Первый вопрос задаётся сам, когда секция подъезжает к экрану: пустая
+ * карточка «выберите вопрос» ничего не доказывала. Ответ из кэша API не
+ * тратит лимит посетителя (modules/demo/answer.ts). Ответ проявляется по
+ * словам, под ним — строка документа, откуда он взят; по data-answered CSS
+ * подсвечивает ветку «да» в схеме рядом (DemoFlow).
+ *
  * `enabled` — серверный признак «демо-база засеяна». Без него вопросы не
  * показываем: иначе клик приводил бы к 503 и пустоте под вопросом.
  */
 export default function DemoPicker() {
   const t = useTranslations("home.demo")
+  const th = useTranslations("home")
   const locale = useLocale()
+  const rootRef = useRef<HTMLDivElement>(null)
   const [questions, setQuestions] = useState<Question[]>([])
   const [loaded, setLoaded] = useState(false)
   const [picked, setPicked] = useState<string | null>(null)
@@ -43,7 +54,7 @@ export default function DemoPicker() {
     }
   }, [locale])
 
-  async function ask(q: Question) {
+  const ask = useCallback(async (q: Question) => {
     setPicked(q.id)
     setAnswer(null)
     setState("loading")
@@ -55,12 +66,29 @@ export default function DemoPicker() {
       })
       const d = (await r.json()) as Partial<Answer>
       if (!r.ok || !d.text) throw new Error("demo")
-      setAnswer({ text: d.text, sources: d.sources ?? [] })
+      setAnswer({ text: d.text, sources: d.sources ?? [], snippets: d.snippets ?? [] })
       setState("idle")
     } catch {
       setState("error")
     }
-  }
+  }, [])
+
+  // Первый вопрос — сам, когда демо подъезжает к экрану (за 200 px до него).
+  const first = questions[0]
+  useEffect(() => {
+    const el = rootRef.current
+    if (!el || !first || picked || typeof IntersectionObserver === "undefined") return
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return
+        io.disconnect()
+        void ask(first)
+      },
+      { rootMargin: "200px 0px" },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [first, picked, ask])
 
   // Пока вопросы едут — заглушки того же размера, чтобы секция не прыгала.
   if (!loaded) {
@@ -78,19 +106,19 @@ export default function DemoPicker() {
   if (questions.length === 0) {
     return (
       <div className="flex flex-col gap-3 rounded-[20px] border border-border bg-card p-5 lg:p-6">
-        <p className="self-end rounded-[18px_18px_6px_18px] bg-online-soft px-4 py-3 text-[15px] leading-snug">
-          {t("fallbackQ")}
-        </p>
-        <p className="max-w-[88%] rounded-[18px_18px_18px_6px] border border-border bg-background px-4 py-3 text-[15px] leading-relaxed">
-          {t("fallbackA")}
-        </p>
+        <ChatBubble from="customer">{t("fallbackQ")}</ChatBubble>
+        <ChatBubble from="agent">{t("fallbackA")}</ChatBubble>
       </div>
     )
   }
 
+  const words = answer ? streamWords(answer.text, 0) : []
+  const wordsEnd = (words.at(-1)?.at ?? 0) + WORD_FADE_MS
+  const answered = state === "idle" && answer !== null
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+    <div ref={rootRef} className="flex flex-col gap-4">
+      <div data-cursor={th("cursor.ask")} className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         {questions.map((q) => (
           <button
             key={q.id}
@@ -99,7 +127,7 @@ export default function DemoPicker() {
             disabled={state === "loading"}
             aria-pressed={picked === q.id}
             className={cn(
-              "min-h-[52px] rounded-2xl px-4 py-3 text-left text-[15px] leading-snug transition-colors disabled:opacity-60",
+              "min-h-[52px] rounded-2xl px-4 py-3 text-left text-[15px] leading-snug transition-[border-color,background-color,scale] duration-200 active:scale-[0.98] disabled:opacity-60",
               picked === q.id
                 ? "border-[1.5px] border-foreground bg-secondary font-semibold"
                 : "border border-input bg-card hover:border-foreground/40",
@@ -109,34 +137,60 @@ export default function DemoPicker() {
           </button>
         ))}
       </div>
-      <div className="rounded-[20px] border border-border bg-card p-5 lg:p-6" aria-live="polite">
+      <div
+        aria-live="polite"
+        data-answered={answered ? "" : undefined}
+        className="min-h-[200px] rounded-[20px] border border-border bg-card p-5 lg:p-6"
+      >
         <div className="mb-3 flex items-center gap-2.5">
           <span className="size-2 rounded-full bg-online" />
           <span className="text-sm font-bold">{t("answer")}</span>
         </div>
-        {state === "loading" && <p className="text-[17px] text-muted-foreground">{t("typing")}</p>}
+        {state === "loading" && (
+          <p className="text-[17px]">
+            <span className="shimmer-text font-medium">{t("thinking")}</span>
+          </p>
+        )}
         {state === "error" && <p className="text-[17px] text-muted-foreground">{t("error")}</p>}
         {state === "idle" && !answer && (
           <p className="text-[17px] text-muted-foreground">{t("pick")}</p>
         )}
-        {state === "idle" && answer && (
-          <>
-            <p className="text-[17px] leading-relaxed text-pretty">{answer.text}</p>
-            {answer.sources.length > 0 && (
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <span className="sr-only">{t("sources")}</span>
-                {answer.sources.map((s) => (
-                  <span
-                    key={s}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground"
-                  >
-                    <FileText className="size-3.5" />
-                    {s}
-                  </span>
-                ))}
-              </div>
-            )}
-          </>
+        {answered && (
+          // key — чтобы новый ответ проигрывался с начала, а не дописывался.
+          <div key={picked} data-play="" className="live-chat flex flex-col gap-4">
+            <p className="text-[17px] leading-relaxed text-pretty">
+              {words.map((w) => (
+                <span key={w.at} className="lc-word" style={motionVars({ at: w.at })}>
+                  {w.text}
+                </span>
+              ))}
+            </p>
+            {answer.snippets.length > 0
+              ? answer.snippets.map((s, i) => (
+                  <SourceFragment
+                    key={s.source}
+                    source={s.source}
+                    text={s.text}
+                    label={th("chat.fragment")}
+                    className="lc-rise max-w-full"
+                    style={motionVars({ at: wordsEnd + 150 + i * 120 })}
+                  />
+                ))
+              : answer.sources.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="sr-only">{t("sources")}</span>
+                    {answer.sources.map((s) => (
+                      <span
+                        key={s}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground"
+                      >
+                        <FileText className="size-3.5" />
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                )}
+          </div>
         )}
       </div>
     </div>

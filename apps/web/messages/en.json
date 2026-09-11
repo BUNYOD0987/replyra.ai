@@ -1306,12 +1306,18 @@
       "title": "This is how a conversation with a customer goes",
       "sub": "This is the real agent of the Barakat test shop. Pick a question — it answers from the shop’s price list and FAQ and shows where the answer came from.",
       "answer": "Agent’s answer",
-      "typing": "The agent is typing…",
       "pick": "Pick a question — the answer appears here.",
       "error": "The demo isn’t responding right now. Try again in a minute.",
       "sources": "Sources",
       "fallbackQ": "Can I return or exchange an item if it doesn’t fit?",
-      "fallbackA": "Yes — within 10 days with a receipt, if the item hasn’t been worn and all the tags are still on."
+      "fallbackA": "Yes — within 10 days with a receipt, if the item hasn’t been worn and all the tags are still on.",
+      "thinking": "Looking through Barakat’s documents",
+      "flowQuestion": "Customer question",
+      "flowCheck": "In your documents?",
+      "flowYes": "yes",
+      "flowNo": "no",
+      "flowYesText": "Answers on its own, from your document",
+      "flowNoText": "Promises to check and logs the question for you"
     },
     "industries": {
       "title": "One agent. Thousands of conversations in your industry",

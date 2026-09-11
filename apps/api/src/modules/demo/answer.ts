@@ -25,27 +25,58 @@ function stems(s: string): Set<string> {
   return new Set(words.map((w) => w.slice(0, 5)))
 }
 
-/** Строка чанка, где больше всего корней вопроса; при ничьей — первая. */
-function bestLine(content: string, query: string): string {
-  const q = stems(query)
-  let best = ""
-  let bestScore = -1
-  for (const line of content.split(/\n+/)) {
-    const text = line.replace(/^[-•\s]+/, "").trim()
-    if (!text) continue
-    let score = 0
-    for (const s of stems(text)) if (q.has(s)) score++
-    if (score > bestScore) {
-      best = text
-      bestScore = score
-    }
-  }
-  return best
+// Нарезчик (chunkText) схлопывает переносы в пробелы, поэтому делим по
+// концам предложений и пунктам списка « - », а не только по строкам.
+// «ул. Бунёдкор» — не конец предложения: частые сокращения пропускаем.
+const SENTENCE_BREAK =
+  /\n+|(?<=[.!?…])(?<!(?:^|\s)(?:ул|пр|д|г|т|им|см|тел|кв|стр)\.)\s+(?=[\p{Lu}«"“(\d])|\s+[-•]\s+/u
+
+function sentences(content: string): string[] {
+  return content
+    .split(SENTENCE_BREAK)
+    .map((s) => s.replace(/^[-•\s]+/, "").trim())
+    .filter(Boolean)
 }
 
 /**
- * По одному фрагменту на источник, в порядке релевантности чанков. Чанки без
- * имени источника пропускаются: фрагмент без подписи «откуда» хуже, чем ничего.
+ * Предложение чанка, где больше всего корней вопроса (при ничьей — первое),
+ * плюс идущие следом предложения на ту же тему, пока влезают в лимит:
+ * «Доставка по Ташкенту: 25 000 сум…» тянет за собой «При заказе от 500 000…».
+ * `score` — сколько корней вопроса нашлось в лучшем предложении.
+ */
+function bestPassage(
+  content: string,
+  query: string,
+  max = SNIPPET_MAX,
+): { text: string; score: number } {
+  const q = stems(query)
+  const parts = sentences(content)
+  const scores = parts.map((p) => {
+    let n = 0
+    for (const s of stems(p)) if (q.has(s)) n++
+    return n
+  })
+  let best = 0
+  scores.forEach((s, i) => {
+    if (s > (scores[best] ?? 0)) best = i
+  })
+  let out = parts[best] ?? ""
+  for (let i = best + 1; i < parts.length && (scores[i] ?? 0) > 0; i++) {
+    const next = `${out} ${parts[i]}`
+    if (next.length > max) break
+    out = next
+  }
+  return { text: out, score: scores[best] ?? 0 }
+}
+
+/**
+ * По одному фрагменту на источник, в порядке релевантности чанков.
+ *
+ * Показываем только то, что правда относится к вопросу: фрагмент без единого
+ * совпадения не берём, а второй источник — лишь если он совпадает не хуже
+ * первого. Поиск возвращает до четырёх чанков, и без этого к ответу про
+ * доставку прилипала строка с адресом магазина. Чанки без имени источника
+ * пропускаются: фрагмент без подписи «откуда» хуже, чем ничего.
  */
 export function buildSnippets(
   chunks: ReadonlyArray<{ sourceId: string; content: string }>,
@@ -55,11 +86,15 @@ export function buildSnippets(
 ): DemoSnippet[] {
   const out: DemoSnippet[] = []
   const seen = new Set<string>()
+  let firstScore = 0
   for (const c of chunks) {
     const source = names.get(c.sourceId)
     if (!source || seen.has(c.sourceId)) continue
     seen.add(c.sourceId)
-    out.push({ source, text: clipText(bestLine(c.content, query)) })
+    const { text, score } = bestPassage(c.content, query)
+    if (score === 0 || score < firstScore) continue
+    if (out.length === 0) firstScore = score
+    out.push({ source, text: clipText(text) })
     if (out.length >= limit) break
   }
   return out

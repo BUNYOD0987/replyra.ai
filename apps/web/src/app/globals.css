@@ -521,3 +521,21 @@ body {
     }
   }
 }
+
+/* Подсветка перебивает утилиты (bg-card, border-border) — поэтому в слое
+   utilities, а не components: у слоя components приоритет ниже. */
+@layer utilities {
+  /* Путь вопроса (DemoFlow): демо рядом получило ответ — ветка «да» зелёная. */
+  .demo:has([data-answered]) .flow-yes::before,
+  .demo:has([data-answered]) .flow-yes::after {
+    background-color: var(--online);
+  }
+  .demo:has([data-answered]) .flow-yes .flow-tag {
+    border-color: transparent;
+    background-color: var(--online-soft);
+    color: var(--link);
+  }
+  .demo:has([data-answered]) .flow-yes .flow-node {
+    border-color: color-mix(in oklab, var(--online) 55%, var(--border));
+  }
+}

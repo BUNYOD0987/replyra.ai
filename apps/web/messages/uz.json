@@ -1306,12 +1306,18 @@
       "title": "Xaridor bilan suhbat mana shunday kechadi",
       "sub": "Bu Barakat test doʻkonining haqiqiy agenti. Savolni tanlang — u doʻkon narxlari va FAQ boʻyicha javob beradi va javobni qayerdan olganini koʻrsatadi.",
       "answer": "Agent javobi",
-      "typing": "Agent yozmoqda…",
       "pick": "Savolni tanlang — javob shu yerda paydo boʻladi.",
       "error": "Demo hozir javob bermayapti. Bir daqiqadan soʻng qayta urinib koʻring.",
       "sources": "Manbalar",
       "fallbackQ": "Agar mos kelmasa, mahsulotni qaytarish yoki almashtirish mumkinmi?",
-      "fallbackA": "Ha, chek boʻlsa, mahsulotni 10 kun ichida qaytarish yoki almashtirish mumkin — kiyilmagan va barcha yorliqlari joyida boʻlsa."
+      "fallbackA": "Ha, chek boʻlsa, mahsulotni 10 kun ichida qaytarish yoki almashtirish mumkin — kiyilmagan va barcha yorliqlari joyida boʻlsa.",
+      "thinking": "Barakat hujjatlaridan javob qidiryapman",
+      "flowQuestion": "Xaridor savoli",
+      "flowCheck": "Hujjatlaringizda bormi?",
+      "flowYes": "ha",
+      "flowNo": "yoʻq",
+      "flowYesText": "Hujjatingiz boʻyicha oʻzi javob beradi",
+      "flowNoText": "Aniqlashtirishni vaʼda qiladi va savolni kabinetingizga yozadi"
     },
     "industries": {
       "title": "Bitta agent. Sohangizdagi minglab suhbat",
