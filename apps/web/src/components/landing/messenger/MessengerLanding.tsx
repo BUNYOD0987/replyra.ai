@@ -1,11 +1,14 @@
-import ChatBubble from "@/components/chat/ChatBubble"
 import { Button } from "@/components/ui/button"
+import { SlideArrow } from "@/components/ui/slide-arrow"
 import { Link } from "@/i18n/routing"
 import { TELEGRAM_URL } from "@/lib/contacts"
-import { ArrowRight, Check, FileText, Plus } from "lucide-react"
+import { splitLead } from "@/lib/landing-motion"
+import { ArrowRight, Check, Plus } from "lucide-react"
 import { getTranslations } from "next-intl/server"
 import DemoPicker from "./DemoPicker"
+import DitherNight from "./DitherNight"
 import LandingHeader from "./LandingHeader"
+import LiveHeroChat, { type HeroTurn } from "./LiveHeroChat"
 import PricingSection from "./PricingSection"
 import SiteFooter from "./SiteFooter"
 import StickyCta from "./StickyCta"
@@ -30,6 +33,12 @@ const CHAT = {
   a2: "25 000 сум, 1–2 рабочих дня. От 500 000 сум — бесплатно.",
 }
 
+// Имена и строка — как в демо-базе (scripts/seed-demo.ts): карточка
+// «откуда ответ» показывает настоящий фрагмент прайса, а не пересказ.
+const SOURCES = { faq: "FAQ — Barakat.md", price: "Narxlar — Barakat.pdf" }
+const PRICE_LINE =
+  "Доставка по Ташкенту: 25 000 сум, 1–2 рабочих дня. При заказе от 500 000 сум — доставка бесплатная."
+
 export default async function MessengerLanding() {
   const t = await getTranslations("home")
   const tf = await getTranslations("faq")
@@ -50,6 +59,28 @@ export default async function MessengerLanding() {
     a: tf(`items.${i + 1}.a`),
   }))
 
+  const [lead, punch] = splitLead(t("hero.title"))
+  const turns: HeroTurn[] = [
+    { from: "customer", lang: "uz", text: CHAT.q1, time: "21:47" },
+    {
+      from: "agent",
+      lang: "uz",
+      text: CHAT.a1,
+      time: "21:47",
+      meta: t("chat.metaUz"),
+      searching: t("chat.searching", { source: SOURCES.faq }),
+    },
+    { from: "customer", lang: "ru", text: CHAT.q2, time: "21:48" },
+    {
+      from: "agent",
+      lang: "ru",
+      text: CHAT.a2,
+      time: "21:48",
+      meta: t("chat.metaRu"),
+      searching: t("chat.searching", { source: SOURCES.price }),
+    },
+  ]
+
   const section = "mx-5 border-t border-border py-16 lg:mx-20 lg:py-[72px]"
   const h2 =
     "text-[32px] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance lg:text-[44px]"
@@ -60,102 +91,88 @@ export default async function MessengerLanding() {
 
       <main className="mx-auto max-w-[1440px]">
         {/* ── Первый экран ── */}
-        <section className="grid grid-cols-1 items-center gap-10 px-5 pt-10 pb-14 lg:grid-cols-[0.92fr_1.08fr] lg:gap-16 lg:px-20 lg:pt-16 lg:pb-14">
-          <div className="flex flex-col gap-6 lg:gap-7">
+        {/* Области сетки: на телефоне «доверие» уходит под чат, иначе из
+            переписки над липкой кнопкой был виден один пузырь. */}
+        <section className="grid grid-cols-1 gap-y-7 overflow-x-clip px-5 pt-7 pb-12 [grid-template-areas:'copy'_'chat'_'trust'] lg:grid-cols-[0.92fr_1.08fr] lg:gap-x-16 lg:px-20 lg:pt-16 lg:pb-14 lg:[grid-template-areas:'copy_chat'_'trust_chat']">
+          <div className="flex flex-col gap-5 [grid-area:copy] lg:gap-7 lg:self-end">
             <div className="flex items-center gap-2.5 text-sm font-medium">
               <span className="size-2 rounded-full bg-online ring-4 ring-online-soft" />
               <span className="font-mono text-[13px] text-link">21:47</span>
               <span className="text-muted-foreground">{t("hero.kicker")}</span>
             </div>
+            {/* Два тона, как у 21st.dev и Rachel How: завязка приглушена,
+                ударная часть — в полный цвет. */}
             <h1 className="text-[40px] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-5xl lg:text-[68px] lg:leading-none">
-              {t("hero.title")}
+              {lead && <span className="text-muted-foreground">{lead}</span>} {punch}
             </h1>
-            <p className="max-w-[520px] text-[17px] leading-relaxed text-muted-foreground lg:text-[19px]">
+            <p className="max-w-[520px] text-base leading-relaxed text-muted-foreground sm:text-[17px] lg:text-[19px]">
               {t("hero.sub")}
             </p>
             {/* На телефоне основное действие живёт в липкой панели внизу — здесь
                 оно было бы дублем и отодвигало чат за край первого экрана. */}
             <div className="hidden flex-wrap items-center gap-3 md:flex">
               <Button asChild size="lg">
-                <Link href="/signup">
+                <Link href="/signup" className="group/cta">
                   {t("hero.ctaStart")}
-                  <ArrowRight className="size-[18px]" />
+                  <SlideArrow />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
                 <a href="#demo">{t("hero.ctaDemo")}</a>
               </Button>
             </div>
-            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-              {(["trust1", "trust2", "trust3"] as const).map((k) => (
-                <li key={k} className="flex items-center gap-1.5">
-                  <Check className="size-4 text-online" strokeWidth={2.6} />
-                  {t(`hero.${k}`)}
-                </li>
-              ))}
-            </ul>
           </div>
 
-          <div className="overflow-hidden rounded-[22px] border border-border bg-card shadow-[0_30px_60px_-36px_rgba(18,22,19,0.35)]">
-            <div className="flex items-center gap-3 border-b border-border px-5 py-4">
-              <span className="grid size-10 place-items-center rounded-full bg-brand text-[17px] font-extrabold text-brand-foreground">
-                B
-              </span>
-              <div className="flex flex-1 flex-col">
-                <span className="text-[15px] font-bold">Barakat Market</span>
-                <span className="text-[13px] text-link">{t("chat.status")}</span>
+          <div className="relative isolate [grid-area:chat]">
+            <DitherNight className="pointer-events-none absolute -inset-y-10 inset-x-0 -z-10 lg:-inset-x-14" />
+            <div
+              data-cursor={t("cursor.ask")}
+              className="relative overflow-hidden rounded-[22px] border border-border bg-card shadow-[0_30px_60px_-36px_rgba(18,22,19,0.35)]"
+            >
+              <div className="flex items-center gap-3 border-b border-border px-5 py-4">
+                <span className="grid size-10 place-items-center rounded-full bg-brand text-[17px] font-extrabold text-brand-foreground">
+                  B
+                </span>
+                <div className="flex flex-1 flex-col">
+                  <span className="text-[15px] font-bold">Barakat Market</span>
+                  <span className="text-[13px] text-link">{t("chat.status")}</span>
+                </div>
+                <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
+                  {t("chat.speed")}
+                </span>
               </div>
-              <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
-                {t("chat.speed")}
-              </span>
-            </div>
-            <div className="flex flex-col gap-3.5 bg-background/60 px-4 py-5 lg:px-5 lg:py-6">
-              <ChatBubble from="customer" lang="uz" meta="21:47">
-                {CHAT.q1}
-              </ChatBubble>
-              <ChatBubble
-                from="agent"
-                lang="uz"
-                meta={
-                  <span className="font-mono text-[11px] text-muted-foreground">
-                    21:47 · {t("chat.metaUz")}
-                  </span>
-                }
-              >
-                {CHAT.a1}
-              </ChatBubble>
-              <ChatBubble from="customer" lang="ru" meta="21:48">
-                {CHAT.q2}
-              </ChatBubble>
-              <ChatBubble
-                from="agent"
-                lang="ru"
-                meta={
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground">
-                      <FileText className="size-3.5" />
-                      {t("chat.source")}
-                    </span>
-                    <span className="font-mono text-[11px] text-muted-foreground">
-                      21:48 · {t("chat.metaRu")}
-                    </span>
-                  </div>
-                }
-              >
-                {CHAT.a2}
-              </ChatBubble>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-5 py-3 text-sm text-muted-foreground">
-              <span>{t("chat.foot")}</span>
-              <a
-                href="#demo"
-                className="inline-flex min-h-11 items-center gap-1.5 font-bold text-link hover:underline"
-              >
-                {t("chat.ask")}
-                <ArrowRight className="size-4" />
-              </a>
+              <LiveHeroChat
+                turns={turns}
+                fragment={{
+                  source: SOURCES.price,
+                  text: PRICE_LINE,
+                  label: t("chat.fragment"),
+                  lang: "ru",
+                }}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-5 py-3 text-sm text-muted-foreground">
+                <span>{t("chat.foot")}</span>
+                {/* Ссылка растянута на всю карточку: клик по переписке ведёт в
+                    демо, где агенту можно задать вопрос самому. */}
+                <a
+                  href="#demo"
+                  className="inline-flex min-h-11 items-center gap-1.5 font-bold text-link after:absolute after:inset-0 after:content-[''] hover:underline"
+                >
+                  {t("chat.ask")}
+                  <ArrowRight className="size-4" />
+                </a>
+              </div>
             </div>
           </div>
+
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground [grid-area:trust] lg:self-start">
+            {(["trust1", "trust2", "trust3"] as const).map((k) => (
+              <li key={k} className="flex items-center gap-1.5">
+                <Check className="size-4 text-online" strokeWidth={2.6} />
+                {t(`hero.${k}`)}
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* ── Живое демо ── */}

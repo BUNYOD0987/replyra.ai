@@ -1296,9 +1296,10 @@
       "speed": "2 soniyada javob beradi",
       "metaUz": "oʻzbekcha javob",
       "metaRu": "ruscha javob",
-      "source": "narxlar boʻyicha: Narxlar — Barakat.pdf",
       "foot": "Skript boʻyicha emas, yuklangan narxlar roʻyxati boʻyicha javob beradi",
-      "ask": "Agentga savol bering"
+      "ask": "Agentga savol bering",
+      "searching": "{source} ichidan qidiryapman",
+      "fragment": "javob shu yerdan olingan"
     },
     "demo": {
       "label": "Demo",
@@ -1376,6 +1377,9 @@
     },
     "sticky": {
       "note": "Doimiy bepul · karta kerak emas"
+    },
+    "cursor": {
+      "ask": "Agentdan soʻrash"
     }
   }
 }

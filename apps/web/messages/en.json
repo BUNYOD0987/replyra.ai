@@ -1296,9 +1296,10 @@
       "speed": "answers in 2 s",
       "metaUz": "answered in Uzbek",
       "metaRu": "answered in Russian",
-      "source": "from the price list: Narxlar — Barakat.pdf",
       "foot": "Answers from the uploaded price list, not from a script",
-      "ask": "Ask the agent"
+      "ask": "Ask the agent",
+      "searching": "Searching {source}",
+      "fragment": "answer comes from here"
     },
     "demo": {
       "label": "Demo",
@@ -1376,6 +1377,9 @@
     },
     "sticky": {
       "note": "Free forever · no card needed"
+    },
+    "cursor": {
+      "ask": "Ask the agent"
     }
   }
 }

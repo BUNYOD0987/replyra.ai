@@ -11,6 +11,8 @@ export default function ChatBubble({
   lang,
   size = "md",
   className,
+  bubbleClassName,
+  style,
   children,
 }: {
   from: "customer" | "agent"
@@ -20,11 +22,16 @@ export default function ChatBubble({
   /** sm — для карточек кабинета, md — для лендинга и входа. */
   size?: "sm" | "md"
   className?: string
+  /** Классы самого пузыря (у внешнего блока — className). */
+  bubbleClassName?: string
+  /** Для CSS-переменных анимации живого чата на главной. */
+  style?: React.CSSProperties
   children: React.ReactNode
 }) {
   const customer = from === "customer"
   return (
     <div
+      style={style}
       className={cn(
         "flex flex-col gap-1",
         customer ? "max-w-[78%] items-end self-end" : "max-w-[84%] self-start",
@@ -39,6 +46,7 @@ export default function ChatBubble({
           customer
             ? "rounded-[18px_18px_6px_18px] bg-online-soft"
             : "rounded-[18px_18px_18px_6px] border border-border bg-card",
+          bubbleClassName,
         )}
       >
         {children}
