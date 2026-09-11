@@ -3,6 +3,7 @@ import { Link } from "@/i18n/routing"
 import { TELEGRAM_URL } from "@/lib/contacts"
 import { useTranslations } from "next-intl"
 import ThemeSwitch from "../ThemeSwitch"
+import BackToTop from "./BackToTop"
 
 /**
  * Подвал сайта — один на главной и на вторичных страницах (О нас, Контакты,
@@ -17,8 +18,19 @@ export default function SiteFooter({ home = false }: { home?: boolean }) {
   const anchor = (id: string) => (home ? `#${id}` : `/#${id}`)
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto grid grid-cols-1 max-w-[1440px] gap-10 px-5 py-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))] lg:px-20 lg:pt-10 lg:pb-12">
-        <div className="flex flex-col gap-2.5">
+      {/* Огромное имя, обрезанное снизу (footer.design), — кнопка «наверх».
+          Размер от ширины окна, высота обёртки 0.6em: низ букв уходит под
+          колонки ссылок. */}
+      <div className="mx-auto max-w-[1440px] overflow-hidden px-5 pt-6 [font-size:27vw] lg:px-20 lg:pt-8 lg:[font-size:17.5vw]">
+        <BackToTop
+          label={t("cursor.top")}
+          className="block h-[0.6em] w-full cursor-pointer text-left leading-none font-extrabold tracking-[-0.06em] text-foreground/[0.09] transition-colors duration-500 select-none hover:text-foreground/[0.16]"
+        >
+          replyra
+        </BackToTop>
+      </div>
+      <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-x-6 gap-y-10 border-t border-border px-5 py-10 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))] lg:px-20 lg:pt-10 lg:pb-12">
+        <div className="col-span-2 flex flex-col gap-2.5 lg:col-span-1">
           <Wordmark className="text-xl" />
           <p className="max-w-[320px] text-sm leading-relaxed text-muted-foreground">
             {t("footer.tagline")}

@@ -606,3 +606,18 @@ body {
     opacity: 1;
   }
 }
+
+@layer components {
+  /* Второе свечение Greenflare под финалом: зеркально первому — вспышка
+     слева внизу, луч в другую сторону; верх уходит в фон маской. */
+  .landing-flare-end {
+    background: radial-gradient(
+        30% 50% at 26% 78%,
+        rgb(48 145 76 / 0.34) 0%,
+        rgb(28 83 48 / 0.16) 44%,
+        transparent 86%
+      ), linear-gradient(-112deg, transparent 34%, rgb(47 132 74 / 0.14) 50%, transparent 66%),
+      radial-gradient(45% 70% at 82% 40%, rgb(24 70 38 / 0.1) 0%, transparent 80%), #040704;
+    mask-image: linear-gradient(to top, #000 60%, transparent);
+  }
+}

@@ -17,6 +17,7 @@ import SiteFooter from "./SiteFooter"
 import { ChannelScreen, CreateAgentScreen, KnowledgeScreen, StepHeading } from "./StepScreens"
 import StepsRail from "./StepsRail"
 import StickyCta from "./StickyCta"
+import TashkentClock from "./TashkentClock"
 
 /**
  * Лендинг «Мессенджер» (направление C редизайна от 10.09.2026).
@@ -59,6 +60,7 @@ export default async function MessengerLanding() {
   }))
 
   const [lead, punch] = splitLead(t("hero.title"))
+  const [finalLead, finalPunch] = splitLead(t("final.title"))
   const turns: HeroTurn[] = [
     { from: "customer", lang: "uz", text: CHAT.q1, time: "21:47" },
     {
@@ -300,28 +302,39 @@ export default async function MessengerLanding() {
           </div>
         </section>
 
-        {/* ── Финал ── */}
-        <section className="mx-5 mb-16 grid grid-cols-1 items-center gap-8 rounded-[28px] border border-border bg-card p-8 lg:mx-20 lg:mb-[72px] lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12 lg:p-16">
-          <div className="flex flex-col gap-3.5">
-            <h2 className="text-[34px] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance lg:text-[52px]">
-              {t("final.title")}
+        {/* ── Финал — слайд (deck.gallery): одна фраза во всю ширину, второе
+            свечение Greenflare снизу и настоящее время Ташкента: «21:47»
+            наверху — постановка, здесь — сейчас. ── */}
+        <section className="relative isolate overflow-hidden px-5 pt-24 pb-28 lg:px-20 lg:pt-36 lg:pb-40">
+          <div
+            aria-hidden
+            className="landing-flare-end pointer-events-none absolute inset-0 -z-10"
+          />
+          <div className="flex flex-col gap-8 lg:gap-10">
+            <div className="flex items-center gap-2.5 text-sm font-medium">
+              <span className="size-2 rounded-full bg-online ring-4 ring-online-soft" />
+              <TashkentClock />
+              <span className="text-muted-foreground">{t("final.now")}</span>
+            </div>
+            <h2 className="text-[52px] leading-[0.94] font-extrabold tracking-[-0.045em] text-balance sm:text-[72px] lg:text-[112px]">
+              {finalLead && <span className="text-muted-foreground">{finalLead}</span>} {finalPunch}
             </h2>
-            <p className="text-[17px] leading-relaxed text-muted-foreground lg:text-lg">
+            <p className="max-w-[560px] text-[17px] leading-relaxed text-muted-foreground lg:text-xl">
               {t("final.sub")}
             </p>
-          </div>
-          <div className="flex flex-col gap-2.5">
-            <Button asChild size="lg">
-              <Link href="/signup">
-                {t("final.ctaStart")}
-                <ArrowRight className="size-[18px]" />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
-                {t("final.ctaTelegram")}
-              </a>
-            </Button>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button asChild size="lg">
+                <Link href="/signup" className="group/cta">
+                  {t("final.ctaStart")}
+                  <SlideArrow />
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
+                  {t("final.ctaTelegram")}
+                </a>
+              </Button>
+            </div>
           </div>
         </section>
       </main>
