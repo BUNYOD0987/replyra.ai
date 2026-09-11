@@ -15,14 +15,16 @@ export default function BackToTop({
   children: React.ReactNode
 }) {
   return (
+    // Имя кнопки начинается с видимого текста «replyra»: читалка называет
+    // то же, что видно, а низкоконтрастное огромное слово скрыто от неё.
     <button
       type="button"
-      aria-label={label}
+      aria-label={`replyra — ${label}`}
       data-cursor={label}
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       className={className}
     >
-      {children}
+      <span aria-hidden>{children}</span>
     </button>
   )
 }
