@@ -22,6 +22,8 @@
 |---|---|
 | Ключи на сервер | «ID приложения Instagram» и «Секрет приложения Instagram» с этой страницы → `.env.deploy`: `INSTAGRAM_APP_ID=…`, `INSTAGRAM_APP_SECRET=…` (это НЕ `FB_APP_ID`/`FB_APP_SECRET`), затем `/bbb` |
 | Шаг 4, OAuth redirect URI | `https://api.replyra.flexart.app/instagram/oauth/callback` |
+| Шаг 4 → «Настройки входа от имени компании», URL обратного вызова на деавторизацию | `https://api.replyra.flexart.app/instagram/deauthorize` — Meta шлёт `signed_request`, подключения этого аккаунта получают статус `reauth` (11.09.2026) |
+| Там же, URL запроса на удаление данных | `https://api.replyra.flexart.app/instagram/data-deletion` — подключения и токены удаляются, в ответ Meta получает код `ig-…` и адрес `/data-deletion?code=…`, где пользователь видит подтверждение |
 | Шаг 3, Webhooks | URL `https://api.replyra.flexart.app/instagram/webhook`, verify token = `META_VERIFY_TOKEN` с сервера, поле `messages` |
 | Шаг 2, тестировщик | «Роли приложения» → «Тестировщики Instagram» → свой профессиональный аккаунт → принять приглашение в Instagram: «Настройки» → «Приложения и сайты» → «Приглашения тестировщика» |
 | Режим Live | Вебхуки о сообщениях Meta присылает только приложению в режиме Live. Для Live нужны URL политики и удаления данных; до проверки работает только для аккаунтов с ролью в приложении |
@@ -57,7 +59,7 @@
 |---|---|
 | Privacy Policy URL | `https://replyra.flexart.app/en/privacy` (после покупки домена — `replyra.ai`) |
 | Terms of Service URL | `https://replyra.flexart.app/en/terms` |
-| User Data Deletion | `https://replyra.flexart.app/en/data-deletion` |
+| User Data Deletion | либо инструкция `https://replyra.flexart.app/en/data-deletion`, либо (лучше для ревью) callback `https://api.replyra.flexart.app/instagram/data-deletion` |
 | Категория | Business / Messaging |
 | Redirect URI (Instagram) | `https://api.replyra.ai/instagram/oauth/callback` |
 | Redirect URI (WhatsApp) | `https://api.replyra.ai/whatsapp/oauth/callback` |

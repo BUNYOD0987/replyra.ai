@@ -715,7 +715,9 @@
     "updated": "Updated",
     "draft": "Draft. Requires legal review before publication.",
     "deletionTitle": "Data deletion",
-    "deletionDescription": "What data Replyra.AI stores and how to delete it — yourself or on request."
+    "deletionDescription": "What data Replyra.AI stores and how to delete it — yourself or on request.",
+    "deletionConfirmedTitle": "Request received",
+    "deletionConfirmedBody": "Confirmation code {code}. Your Instagram account connection and its access tokens have been deleted. Keep the code: you can check the status by messaging us with it."
   },
   "callsB": {
     "title": "Voice Calls",

@@ -10,9 +10,12 @@ import {
   getAccountByIgUserId,
   listAccounts,
   listPagesWithInstagram,
+  purgeAccountsByIgUserId,
+  revokeAccountsByIgUserId,
 } from "../../services/instagram"
 import { igLoginEnabled } from "../../services/instagram-login"
 import { verifyMetaSignature } from "../../services/meta"
+import { deletionConfirmationCode, parseSignedRequest } from "../../services/meta-signed-request"
 import { consumeOAuthState, createOAuthState } from "../../services/oauth-state"
 import { checkChannelLimit } from "../../services/plan-limits"
 import { requireUserWorkspace } from "../../services/workspace"
@@ -26,6 +29,10 @@ import { authPlugin } from "../auth/plugin"
  * inside the payload. Signature is verified via X-Hub-Signature-256
  * (HMAC-SHA256 of the raw body with the app secret), not a shared header.
  */
+// Секреты, которыми Meta могла подписать запрос: приложения Instagram и общего.
+const metaSecrets = () =>
+  [process.env.INSTAGRAM_APP_SECRET ?? "", process.env.FB_APP_SECRET ?? ""].filter(Boolean)
+
 export const instagramModule = new Elysia({
   prefix: "/instagram",
   tags: ["instagram"],
@@ -109,6 +116,51 @@ export const instagramModule = new Elysia({
     },
     {
       detail: { summary: "Instagram inbound webhook (Meta Graph API)" },
+    },
+  )
+
+  /* ── Meta: отзыв доступа и удаление данных (без auth) ──────────────
+       Оба адреса указываются в «Настройках входа» приложения Meta и
+       обязательны для проверки. Meta шлёт form-urlencoded `signed_request`,
+       подписанный секретом приложения; неверная подпись — 400, иначе любой
+       мог бы отключить чужой аккаунт. */
+  .post(
+    "/deauthorize",
+    async ({ body, set }) => {
+      const parsed = parseSignedRequest(body.signed_request, metaSecrets())
+      if (!parsed) {
+        set.status = 400
+        return { error: "bad_signed_request" as const }
+      }
+      const revoked = await revokeAccountsByIgUserId(parsed.userId)
+      console.log(`[instagram] deauthorize ${parsed.userId}: ${revoked} accounts → reauth`)
+      return { ok: true as const }
+    },
+    {
+      body: t.Object({ signed_request: t.String() }),
+      detail: { summary: "Meta deauthorize callback (signed_request)" },
+    },
+  )
+  .post(
+    "/data-deletion",
+    async ({ body, set }) => {
+      const parsed = parseSignedRequest(body.signed_request, metaSecrets())
+      if (!parsed) {
+        set.status = 400
+        return { error: "bad_signed_request" as const }
+      }
+      const removed = await purgeAccountsByIgUserId(parsed.userId)
+      const code = deletionConfirmationCode(parsed.userId, parsed.issuedAt)
+      console.log(`[instagram] data deletion ${parsed.userId}: ${removed} accounts, code ${code}`)
+      // Формат ответа задан Meta: адрес, где пользователь увидит статус, и код.
+      return {
+        url: `${process.env.WEB_URL ?? "http://localhost:3000"}/data-deletion?code=${code}`,
+        confirmation_code: code,
+      }
+    },
+    {
+      body: t.Object({ signed_request: t.String() }),
+      detail: { summary: "Meta data deletion request callback (signed_request)" },
     },
   )
 
