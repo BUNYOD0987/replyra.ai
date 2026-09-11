@@ -715,7 +715,9 @@
     "updated": "Yangilangan",
     "draft": "Qoralama. Chop etishdan oldin yurist tekshiruvi talab qilinadi.",
     "deletionTitle": "Maʼlumotlarni oʻchirish",
-    "deletionDescription": "Replyra.AI qanday maʼlumotlarni saqlaydi va ularni qanday oʻchirish mumkin — oʻzingiz yoki soʻrov orqali."
+    "deletionDescription": "Replyra.AI qanday maʼlumotlarni saqlaydi va ularni qanday oʻchirish mumkin — oʻzingiz yoki soʻrov orqali.",
+    "deletionConfirmedTitle": "Soʻrov qabul qilindi",
+    "deletionConfirmedBody": "Tasdiqlash kodi {code}. Instagram akkauntingiz ulanishi va uning kirish tokenlari oʻchirildi. Kodni saqlab qoʻying: bizga yozib, holatni shu kod boʻyicha aniqlashtirish mumkin."
   },
   "callsB": {
     "title": "Ovozli qoʻngʻiroqlar",

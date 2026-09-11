@@ -273,3 +273,32 @@ export async function deleteAccount(workspaceId: string, accountId: string): Pro
       ),
     )
 }
+
+/**
+ * Пользователь отозвал доступ приложению в Instagram (Meta прислала
+ * deauthorize): токен уже мёртв, слать «отписку» некуда. Помечаем все его
+ * подключения `reauth` — кабинет покажет «войдите заново», а вебхуки и
+ * воркер продления такие аккаунты пропускают. Возвращает число строк.
+ */
+export async function revokeAccountsByIgUserId(igUserId: string): Promise<number> {
+  const rows = await db
+    .update(schema.instagramAccounts)
+    .set({ status: "reauth", updatedAt: new Date() })
+    .where(eq(schema.instagramAccounts.igUserId, igUserId))
+    .returning({ id: schema.instagramAccounts.id })
+  return rows.length
+}
+
+/**
+ * Запрос Meta на удаление данных пользователя: стираем подключения этого
+ * Instagram-аккаунта во всех воркспейсах вместе с токенами. Переписка с
+ * покупателями остаётся у владельца бизнеса — это его данные, а не данные
+ * аккаунта, который отозвал доступ.
+ */
+export async function purgeAccountsByIgUserId(igUserId: string): Promise<number> {
+  const rows = await db
+    .delete(schema.instagramAccounts)
+    .where(eq(schema.instagramAccounts.igUserId, igUserId))
+    .returning({ id: schema.instagramAccounts.id })
+  return rows.length
+}
