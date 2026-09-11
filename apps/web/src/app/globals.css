@@ -471,6 +471,15 @@ body {
     translate: 0 -2px;
   }
 }
+@keyframes lc-caret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
 @keyframes shimmer-text {
   from {
     background-position: 150% 0;
@@ -483,6 +492,16 @@ body {
 @layer components {
   .lc-think {
     opacity: 0;
+  }
+  /* Мигающая каретка после печатающегося текста (строка вопроса). */
+  .lc-caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    border-radius: 1px;
+    background: currentColor;
   }
   /* Блик по тексту «ищу в …» — Shimmer из Beautiful UI (MIT). */
   .shimmer-text {
@@ -515,6 +534,9 @@ body {
     }
     .lc-dot {
       animation: lc-dot 900ms ease-in-out infinite;
+    }
+    .lc-caret {
+      animation: lc-caret 1s step-end infinite;
     }
     .shimmer-text {
       animation: shimmer-text 1.4s linear infinite;

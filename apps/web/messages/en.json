@@ -1386,6 +1386,9 @@
     },
     "cursor": {
       "ask": "Ask the agent"
+    },
+    "askBar": {
+      "aria": "Ask the Barakat agent"
     }
   }
 }

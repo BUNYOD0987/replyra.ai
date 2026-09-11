@@ -1386,6 +1386,9 @@
     },
     "cursor": {
       "ask": "Agentdan soʻrash"
+    },
+    "askBar": {
+      "aria": "Barakat agentidan soʻrash"
     }
   }
 }

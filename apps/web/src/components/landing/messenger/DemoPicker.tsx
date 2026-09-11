@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import { FileText } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useCallback, useEffect, useRef, useState } from "react"
+import AskBar from "./AskBar"
 import SourceFragment from "./SourceFragment"
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
@@ -39,6 +40,9 @@ export default function DemoPicker() {
   const [picked, setPicked] = useState<string | null>(null)
   const [answer, setAnswer] = useState<Answer | null>(null)
   const [state, setState] = useState<"idle" | "loading" | "error">("idle")
+  // Демо на экране — строка вопроса внизу (AskBar) прячется, чтобы не
+  // дублировать вопросы.
+  const [inView, setInView] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -90,6 +94,18 @@ export default function DemoPicker() {
     return () => io.disconnect()
   }, [first, picked, ask])
 
+  // До загрузки вопросов рендерится заглушка без ref, поэтому наблюдатель
+  // ставится на элемент через callback-ref, а не в эффекте при монтировании.
+  // Стабильная ссылка: новая функция на каждый рендер заставляла бы React 19
+  // пересоздавать наблюдатель при каждом изменении состояния.
+  const rootCallback = useCallback((el: HTMLDivElement | null) => {
+    rootRef.current = el
+    if (!el || typeof IntersectionObserver === "undefined") return
+    const io = new IntersectionObserver(([e]) => setInView(Boolean(e?.isIntersecting)))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
   // Пока вопросы едут — заглушки того же размера, чтобы секция не прыгала.
   if (!loaded) {
     return (
@@ -117,7 +133,7 @@ export default function DemoPicker() {
   const answered = state === "idle" && answer !== null
 
   return (
-    <div ref={rootRef} className="flex flex-col gap-4">
+    <div ref={rootCallback} className="flex flex-col gap-4">
       <div data-cursor={th("cursor.ask")} className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         {questions.map((q) => (
           <button
@@ -193,6 +209,7 @@ export default function DemoPicker() {
           </div>
         )}
       </div>
+      <AskBar questions={questions} onAsk={ask} hidden={inView} label={th("askBar.aria")} />
     </div>
   )
 }
