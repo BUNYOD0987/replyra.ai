@@ -32,9 +32,15 @@ export default function AppShell({
         />
         <SidebarInset className="bg-background">
           <AppTopbar />
-          {/* pb-24 на телефоне — место под нижнюю панель, чтобы она не
-              закрывала последние строки страницы. */}
-          <main className="flex-1 px-4 pt-6 pb-24 md:pb-8 lg:px-10 lg:py-8">{children}</main>
+          {/* --app-bottom-nav — высота нижней панели телефона (MobileNav:
+              h-16 + рамка 1px + вырез экрана снизу). Отступ main на неё
+              опирается, чтобы панель не закрывала конец страницы: прежние
+              pb-24 не учитывали safe-area, и на iPhone с полоской «домой»
+              панель была выше отступа. Той же переменной считает высоту
+              песочница — её поле ввода обязано помещаться над панелью. */}
+          <main className="flex-1 px-4 pt-6 pb-[calc(var(--app-bottom-nav)_+_1.5rem)] [--app-bottom-nav:calc(4rem_+_1px_+_env(safe-area-inset-bottom))] md:pb-8 md:[--app-bottom-nav:0px] lg:px-10 lg:py-8">
+            {children}
+          </main>
         </SidebarInset>
         <MobileNav />
       </WaitingCountProvider>
