@@ -16,7 +16,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
 /**
  * Тест агента: владелец пишет так, как написал бы клиент, и видит ответ.
  * Клиенты этот диалог не видят. `embedded` — панель рядом со списком агентов,
- * без него — отдельная страница Playground.
+ * без него — отдельная страница песочницы.
  */
 export default function Playground({
   agentId,
