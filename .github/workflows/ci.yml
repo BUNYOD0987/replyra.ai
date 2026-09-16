@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # release-candidate — сюда scripts/ci-gate.sh кладёт коммит перед релизом
+    # и ждёт зелёный прогон, прежде чем деплоить и пушить main.
+    branches: [main, release-candidate]
   pull_request:
     branches: [main]
 
