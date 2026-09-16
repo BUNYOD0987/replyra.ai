@@ -1,5 +1,10 @@
 {
   "framework": "nextjs",
+  "git": {
+    "deploymentEnabled": {
+      "release-candidate": false
+    }
+  },
   "regions": ["fra1"],
   "functions": {
     "src/app/api/**/route.ts": {
