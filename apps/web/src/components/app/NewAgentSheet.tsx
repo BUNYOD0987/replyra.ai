@@ -1,13 +1,15 @@
 "use client"
 
 import AgentForm from "@/components/app/AgentForm"
+import AgentLimitNotice from "@/components/app/AgentLimitNotice"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { useRouter } from "@/i18n/routing"
+import type { AgentLimit } from "@/lib/agent-limit"
 import { Plus } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 
-export default function NewAgentSheet({ label }: { label: string }) {
+export default function NewAgentSheet({ label, limit }: { label: string; limit?: AgentLimit }) {
   const t = useTranslations("agents")
   const tc = useTranslations("common")
   const router = useRouter()
@@ -28,14 +30,20 @@ export default function NewAgentSheet({ label }: { label: string }) {
           <SheetTitle>{t("newTitle")}</SheetTitle>
         </SheetHeader>
         <div className="px-4 pb-6">
-          <AgentForm
-            frameless
-            onSuccess={() => {
-              setOpen(false)
-              router.refresh()
-            }}
-            onCancel={() => setOpen(false)}
-          />
+          {limit?.reached ? (
+            // Лимит тарифа исчерпан — формы нет. Раньше её можно было
+            // заполнить целиком, и только отправка отвечала 403.
+            <AgentLimitNotice limit={limit.limit} upsellPlan={limit.upsellPlan} explain />
+          ) : (
+            <AgentForm
+              frameless
+              onSuccess={() => {
+                setOpen(false)
+                router.refresh()
+              }}
+              onCancel={() => setOpen(false)}
+            />
+          )}
         </div>
       </SheetContent>
     </Sheet>
