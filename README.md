@@ -4,8 +4,8 @@ AI customer-support agents for Uzbek businesses. A client uploads their document
 assembles an agent, and connects their channels — the agent then answers customers
 on its own, in Russian and Uzbek, and hands the hard cases to a human.
 
-Multi-tenant: one workspace per client. ~44,000 lines, 513 automated tests, three
-interface languages kept at full parity (1,147 keys, checked in CI).
+Multi-tenant: one workspace per client. ~44,000 lines, 556 automated tests, three
+interface languages kept at full parity (1,165 keys, checked in CI).
 
 ## What works today
 
