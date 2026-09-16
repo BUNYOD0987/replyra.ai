@@ -1,11 +1,10 @@
 import EmptyState from "@/components/app/EmptyState"
 import PageHeader from "@/components/app/PageHeader"
 import { serverApi } from "@/lib/api-server"
-import { getUser } from "@/lib/auth-server"
+import { getUser, redirectToLogin } from "@/lib/auth-server"
 import { buildAppPageMetadata } from "@/lib/seo"
 import { Phone } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
-import { redirect } from "next/navigation"
 
 /**
  * Voice calls.
@@ -36,11 +35,11 @@ export default async function CallsPage({
   const t = await getTranslations("callsB")
 
   const user = await getUser()
-  if (!user) redirect(`/${locale}/login`)
+  if (!user) return redirectToLogin(locale)
 
   const api = await serverApi()
   const { error } = await api.agents.get()
-  if (error) redirect(`/${locale}/login`)
+  if (error) return redirectToLogin(locale)
 
   const { data: voiceStatus } = await api.voice.status.get()
   const { data: calls, error: callsError } = voiceStatus?.enabled
