@@ -1004,6 +1004,7 @@
       "saved": "Saved",
       "errCreate": "Couldn't create the widget. Please try again.",
       "errSave": "Couldn't save the domains.",
+      "errOriginsInvalid": "Doesn't look like a website address: {list}. Enter domains separated by commas — for example, shop.uz, mysite.com",
       "errDelete": "Couldn't delete the widget.",
       "errCopy": "Couldn't copy. Select the code manually.",
       "noAgents": "You need an agent first — it is what answers customers in this channel.",

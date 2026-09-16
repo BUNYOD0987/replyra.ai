@@ -1004,6 +1004,7 @@
       "saved": "Saqlandi",
       "errCreate": "Vidjet yaratib boʻlmadi. Qayta urinib koʻring.",
       "errSave": "Domenlarni saqlab boʻlmadi.",
+      "errOriginsInvalid": "Sayt manziliga oʻxshamaydi: {list}. Domenlarni vergul bilan kiriting — masalan, shop.uz, mysite.com",
       "errDelete": "Vidjetni oʻchirib boʻlmadi.",
       "errCopy": "Nusxalab boʻlmadi. Kodni qoʻlda belgilang.",
       "noAgents": "Avval agent kerak — mijozlarga shu kanalda aynan u javob beradi.",
