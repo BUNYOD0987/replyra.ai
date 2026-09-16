@@ -613,6 +613,8 @@
     "requestSentHint": "We've got it and will tell you how to pay. Open the bot for the confirmation and the rest of the conversation.",
     "requestOpenTelegram": "Open in Telegram",
     "requestFailed": "Couldn't send the request. Please try again.",
+    "requestAwaiting": "awaiting confirmation",
+    "requestPending": "You've already requested {plan} — it's awaiting confirmation. You can send a new request once it's handled.",
     "payFailed": "Could not start the payment. Try again or message us.",
     "paidUntil": "Paid until {date}",
     "yourPlan": "Your plan — {plan}",

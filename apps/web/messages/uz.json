@@ -613,6 +613,8 @@
     "requestSentHint": "Uni oldik va qanday toʻlashni yozamiz. Botni oching — u yerda tasdiq va keyingi yozishmalar.",
     "requestOpenTelegram": "Telegramda ochish",
     "requestFailed": "Arizani yuborib boʻlmadi. Yana urinib koʻring.",
+    "requestAwaiting": "tasdiqlanishini kutmoqda",
+    "requestPending": "{plan} tarifiga ariza allaqachon yuborilgan — u tasdiqlanishini kutmoqda. Yangisini javobdan keyin yuborish mumkin.",
     "payFailed": "Toʻlovni boshlab boʻlmadi. Qayta urinib koʻring yoki bizga yozing.",
     "paidUntil": "{date} gacha toʻlangan",
     "yourPlan": "Sizning tarifingiz — {plan}",

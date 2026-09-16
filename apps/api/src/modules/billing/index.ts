@@ -1,3 +1,4 @@
+import type { PlanRequest } from "@replyra/db/schema"
 import {
   BILLING_PERIODS,
   type BillingPeriodMonths,
@@ -12,9 +13,20 @@ import {
 import { Elysia, t } from "elysia"
 import { createCheckoutSession } from "../../services/billing"
 import { buildCheckoutUrl, isProviderConfigured } from "../../services/checkout-url"
-import { createPlanRequest } from "../../services/sales"
+import { createPlanRequest, getPendingPlanRequest, salesBotLink } from "../../services/sales"
 import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
+
+/** Заявка глазами клиента: без служебных полей консоли продаж. */
+function requestView(r: PlanRequest) {
+  return {
+    id: r.id,
+    planId: r.planId,
+    periodMonths: r.periodMonths,
+    amountUzs: r.amountUzs,
+    telegramUrl: salesBotLink(`req_${r.id}`),
+  }
+}
 
 /**
  * Public billing module: plans list + authenticated checkout link generation.
@@ -60,22 +72,36 @@ export const billingModule = new Elysia({ prefix: "/billing", tags: ["billing"] 
         periodMonths: body.period ?? 1,
       })
       if (!res.ok) {
+        // Уже ждёт заявка на другой тариф или период: вторую не принимаем, а
+        // возвращаем ту, что ждёт, — кабинет покажет, на что она.
+        if (res.error === "request_pending") {
+          set.status = 409
+          return { error: res.error, request: requestView(res.request) }
+        }
         set.status = 400
         return { error: res.error }
       }
       set.status = res.reused ? 200 : 201
-      return {
-        id: res.request.id,
-        planId: res.request.planId,
-        periodMonths: res.request.periodMonths,
-        amountUzs: res.request.amountUzs,
-        telegramUrl: res.telegramUrl,
-      }
+      return requestView(res.request)
     },
     {
       auth: true,
       body: t.Object({ planId: t.String(), period: t.Optional(t.Number()) }),
     },
+  )
+  /**
+   * Ожидающая заявка воркспейса. Без неё после перезагрузки страница тарифов
+   * забывала об отправленной заявке: кнопка снова была активна, и человек,
+   * не видя подтверждения, отправлял вторую.
+   */
+  .get(
+    "/requests/pending",
+    async ({ user }) => {
+      const ws = await requireUserWorkspace(user.id)
+      const pending = await getPendingPlanRequest(ws.id)
+      return { request: pending ? requestView(pending) : null }
+    },
+    { auth: true },
   )
   // Authenticated: generate a checkout URL for a plan + provider
   .post(
