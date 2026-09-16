@@ -41,6 +41,10 @@ const FROM_PLATFORM = new Set([
  */
 const RESERVED = new Map([
   [
+    "AI_GATEWAY_API_KEY",
+    "пакет ai читает его сам (модели вида «google/gemini-…» идут через шлюз), в коде имени нет; ещё его проверяет preflight в deploy.sh",
+  ],
+  [
     "NEXT_PUBLIC_VAPI_PUBLIC_KEY",
     "ключ браузерного SDK голоса; канал за флагом NEXT_PUBLIC_VOICE_READY, SDK не написан",
   ],

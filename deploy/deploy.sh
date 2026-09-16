@@ -84,4 +84,4 @@ COMPOSE="docker compose --env-file .env.prod -f deploy/docker-compose.prod.yml"
 sleep 5
 "${SSH[@]}" "cd $DIR && $COMPOSE exec -T api \
   bun -e \"fetch('http://localhost:3002/health').then(r=>r.text()).then(t=>{console.log('health:',t)})\""
-echo "OK: деплой прошёл. Снаружи проверяй https://api.replyra.ai/health после настройки DNS."
+echo "OK: деплой прошёл. Снаружи: https://api.replyra.flexart.app/health"
