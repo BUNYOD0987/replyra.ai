@@ -3,8 +3,9 @@
 import { Link } from "@/i18n/routing"
 import { cn } from "@/lib/utils"
 import { getPlan } from "@replyra/shared/plans"
-import { useLocale, useTranslations } from "next-intl"
+import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { useCallback, useEffect, useState } from "react"
+import ConfirmDialog from "./ConfirmDialog"
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
 
@@ -22,13 +23,6 @@ type Req = {
   workspaceName: string | null
 }
 
-function fmtDate(iso: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return "—"
-  const p = (n: number) => String(n).padStart(2, "0")
-  return `${p(d.getDate())}.${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`
-}
-
 /**
  * Продажи руками, пока онлайн-оплата отложена: уведомления владельцу в
  * Telegram и заявки на тариф с кнопкой «Включить».
@@ -38,14 +32,35 @@ function fmtDate(iso: string): string {
  * списке воркспейсов. Теперь заявка приходит уведомлением и включается одной
  * кнопкой — а бот сам пишет клиенту, что тариф включён.
  */
-export default function SalesCard() {
+export default function SalesCard({
+  onActivated,
+}: {
+  /** Тариф включён — таблица клиентов перечитывает строки, иначе в ней до
+   * перезагрузки страницы оставался прежний тариф и прежний расход. */
+  onActivated?: () => void
+}) {
   const t = useTranslations("adminB")
   const locale = useLocale() as "ru" | "uz" | "en"
+  const format = useFormatter()
   const [requests, setRequests] = useState<Req[]>([])
   const [linked, setLinked] = useState<number | null>(null)
   const [linkUrl, setLinkUrl] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [notice, setNotice] = useState<{ id: string; text: string; ok: boolean } | null>(null)
+  // Заявка, которую собираются включить. Держим саму строку, а не id: после
+  // load() её статус станет «done», а текст диалога не должен меняться, пока
+  // тот закрывается.
+  const [confirmReq, setConfirmReq] = useState<Req | null>(null)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+
+  // Время — в часовом поясе кабинета (Asia/Tashkent из провайдера), а не
+  // браузера: getHours() показывал бы владельцу в поездке чужие часы.
+  const fmtDate = (iso: string) => {
+    const d = new Date(iso)
+    return Number.isNaN(d.getTime())
+      ? "—"
+      : format.dateTime(d, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+  }
 
   const load = useCallback(async () => {
     try {
@@ -119,6 +134,7 @@ export default function SalesCard() {
           ok: true,
           text: body?.notified ? t("salesActivatedNotified") : t("salesActivatedSilent"),
         })
+        onActivated?.()
       }
       await load()
     } catch {
@@ -233,7 +249,10 @@ export default function SalesCard() {
                   <div className="mt-2 flex gap-2">
                     <button
                       type="button"
-                      onClick={() => void act(r.id, "activate")}
+                      onClick={() => {
+                        setConfirmReq(r)
+                        setConfirmOpen(true)
+                      }}
                       disabled={busyId !== null}
                       className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground transition-colors hover:bg-primary/85 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
                     >
@@ -265,6 +284,31 @@ export default function SalesCard() {
           })}
         </ul>
       )}
+
+      {/* Включение — это деньги и сообщение клиенту от бота: одного промаха
+          мышью хватало, чтобы выдать тариф не той заявке. Итог (успех или
+          отказ) показывается под самой заявкой, как и раньше. */}
+      <ConfirmDialog
+        open={confirmOpen}
+        title={t("salesConfirmTitle")}
+        description={
+          confirmReq
+            ? t("salesConfirmDesc", {
+                plan: getPlan(confirmReq.planId)?.name[locale] ?? confirmReq.planId,
+                months: confirmReq.periodMonths,
+                client: confirmReq.userEmail ?? confirmReq.workspaceName ?? "—",
+                amount: new Intl.NumberFormat("ru-RU").format(confirmReq.amountUzs),
+              })
+            : ""
+        }
+        confirmLabel={t("salesActivate")}
+        busy={confirmReq !== null && busyId === confirmReq.id}
+        onConfirm={() => {
+          if (!confirmReq) return
+          void act(confirmReq.id, "activate").finally(() => setConfirmOpen(false))
+        }}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </div>
   )
 }

@@ -306,12 +306,26 @@ export async function getWorkspaceSubscription(workspaceId: string) {
     .from(schema.subscriptions)
     .where(eq(schema.subscriptions.workspaceId, workspaceId))
     .limit(1)
+  return effectiveSubscription(workspaceId, rows[0])
+}
+
+/**
+ * Какой тариф у воркспейса на самом деле, по его строке из subscriptions.
+ *
+ * Вынесено из getWorkspaceSubscription, чтобы консоль разработчика, читающая
+ * подписки всех клиентов одним запросом, применяла ТО ЖЕ правило. Пока она
+ * читала кэш workspaces.plan, клиент с истёкшим периодом видел у себя «Start»,
+ * а консоль — его прежний платный тариф.
+ */
+export function effectiveSubscription(
+  workspaceId: string,
+  sub: typeof schema.subscriptions.$inferSelect | undefined,
+) {
   // Подписка действует до periodEnd, а не вечно. periodEnd записывался при
   // активации и не читался НИГДЕ: оплата за один месяц давала платный тариф
   // навсегда — ни джобы истечения, ни перевода в expired в коде нет. Проверяем
   // срок здесь, в единственной точке, через которую доступ к тарифу и
   // спрашивают: истекла — возвращаем free-дефолт, как будто платежа не было.
-  const sub = rows[0]
   const notExpired = !sub?.periodEnd || sub.periodEnd.getTime() > Date.now()
   if (sub && sub.status === "active" && notExpired) return sub
   // Default: free tier

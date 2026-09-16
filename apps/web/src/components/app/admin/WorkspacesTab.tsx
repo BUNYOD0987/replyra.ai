@@ -1,10 +1,11 @@
 "use client"
 
-import { cn } from "@/lib/utils"
-import { useTranslations } from "next-intl"
+import { getPlan } from "@replyra/shared/plans"
+import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
+import ConfirmDialog from "./ConfirmDialog"
 import UserDetailDialog from "./UserDetailDialog"
-import { PLAN_IDS, type PlanId, type Workspace } from "./admin-types"
+import { ASSIGNABLE_PLANS, type PlanId, type Workspace } from "./admin-types"
 
 const nf = new Intl.NumberFormat("ru-RU")
 
@@ -15,10 +16,14 @@ function fmtDate(iso: string): string {
     : `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`
 }
 
-const CHANNEL_BADGES: Array<{ key: keyof Workspace["channels"]; label: string }> = [
+// Порядок и состав — как в карточке пользователя: сайт тоже канал, и без него
+// колонка писала «—» клиенту с работающим виджетом.
+const CHANNEL_BADGES: Array<{ key: keyof Workspace["channels"]; label: string | null }> = [
   { key: "telegram", label: "TG" },
   { key: "instagram", label: "IG" },
   { key: "whatsapp", label: "WA" },
+  // null — подпись из словаря диалогов, та же, что видит клиент.
+  { key: "widget", label: null },
   { key: "bitrix24", label: "B24" },
   { key: "amocrm", label: "amo" },
 ]
@@ -33,20 +38,46 @@ export default function WorkspacesTab({
   canEditPlan,
   canModerate = false,
   onChangePlan,
-  savingId,
-  rowError,
 }: {
   rows: Workspace[]
   canEditPlan: boolean
   /** Бан и удаление. Отдельно от canEditPlan: это куда более тяжёлое право,
    * и сваливать их в один флаг значит однажды выдать оба вместе по ошибке. */
   canModerate?: boolean
-  onChangePlan?: (id: string, plan: PlanId) => void
-  savingId?: string | null
-  rowError?: string | null
+  /** Сменить тариф; true — получилось (строки родитель перечитает сам). */
+  onChangePlan?: (id: string, plan: PlanId) => Promise<boolean>
 }) {
   const t = useTranslations("adminB")
+  const tConv = useTranslations("conversationsB")
+  const locale = useLocale() as "ru" | "uz" | "en"
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  // Выбор в select — только намерение. Пока смена не подтверждена, строка не
+  // меняется, и контролируемый select сам возвращается к прежнему тарифу.
+  // Текст диалога снимаем в момент выбора и не сбрасываем при закрытии: иначе
+  // во время анимации закрытия он превращался бы в «— → —» или, после
+  // перечитывания строк, в «Lite → Lite».
+  const [pending, setPending] = useState<{
+    id: string
+    plan: PlanId
+    from: string
+    client: string
+  } | null>(null)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [planError, setPlanError] = useState(false)
+
+  // Имя тарифа, как у клиента на странице «Оплата»: у id "free" имя «Start».
+  const planName = (id: string) => getPlan(id)?.name[locale] ?? id
+
+  async function confirmPlan() {
+    if (!pending || !onChangePlan) return
+    setSaving(true)
+    setPlanError(false)
+    const ok = await onChangePlan(pending.id, pending.plan)
+    setSaving(false)
+    if (ok) setConfirmOpen(false)
+    else setPlanError(true)
+  }
 
   return (
     <div className="rounded-[20px] border bg-card">
@@ -94,9 +125,9 @@ export default function WorkspacesTab({
                       {CHANNEL_BADGES.filter(({ key }) => w.channels[key]).map(({ key, label }) => (
                         <span
                           key={key}
-                          className="rounded bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold text-primary"
+                          className="whitespace-nowrap rounded bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold text-primary"
                         >
-                          {label}
+                          {label ?? tConv(`channel_${key}` as Parameters<typeof tConv>[0])}
                         </span>
                       ))}
                       {CHANNEL_BADGES.every(({ key }) => !w.channels[key]) && (
@@ -120,30 +151,38 @@ export default function WorkspacesTab({
                   </td>
                   <td className="px-4 py-3">
                     {canEditPlan ? (
-                      <>
-                        <select
-                          value={w.plan}
-                          disabled={savingId === w.id}
-                          onChange={(e) => onChangePlan?.(w.id, e.target.value as PlanId)}
-                          aria-label={t("changePlan")}
-                          className={cn(
-                            "h-12 rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50",
-                            savingId === w.id && "opacity-50",
-                            rowError === w.id && "border-destructive",
-                          )}
-                        >
-                          {PLAN_IDS.map((p) => (
-                            <option key={p} value={p} className="capitalize">
-                              {p}
-                            </option>
-                          ))}
-                        </select>
-                        {rowError === w.id && (
-                          <span className="ml-2 text-xs text-destructive">{t("planErr")}</span>
+                      <select
+                        value={w.plan}
+                        disabled={saving && pending?.id === w.id}
+                        onChange={(e) => {
+                          setPlanError(false)
+                          setPending({
+                            id: w.id,
+                            plan: e.target.value as PlanId,
+                            from: w.plan,
+                            client: w.ownerEmail ?? w.name,
+                          })
+                          setConfirmOpen(true)
+                        }}
+                        aria-label={t("changePlan")}
+                        className="h-12 rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50"
+                      >
+                        {/* Легаси-алиас "start" назначить нельзя, но показать
+                            его надо как есть — иначе select молча изобразил бы
+                            первый тариф списка. */}
+                        {!ASSIGNABLE_PLANS.includes(w.plan as PlanId) && (
+                          <option value={w.plan} disabled>
+                            {planName(w.plan)}
+                          </option>
                         )}
-                      </>
+                        {ASSIGNABLE_PLANS.map((p) => (
+                          <option key={p} value={p}>
+                            {planName(p)}
+                          </option>
+                        ))}
+                      </select>
                     ) : (
-                      <span className="capitalize">{w.plan}</span>
+                      <span>{planName(w.plan)}</span>
                     )}
                   </td>
                 </tr>
@@ -156,6 +195,24 @@ export default function WorkspacesTab({
         workspaceId={selectedId}
         canModerate={canModerate}
         onClose={() => setSelectedId(null)}
+      />
+      <ConfirmDialog
+        open={confirmOpen}
+        title={t("planConfirmTitle")}
+        description={
+          pending
+            ? t("planConfirmDesc", {
+                client: pending.client,
+                from: planName(pending.from),
+                to: planName(pending.plan),
+              })
+            : ""
+        }
+        confirmLabel={t("changePlan")}
+        busy={saving}
+        error={planError ? t("planErr") : null}
+        onConfirm={() => void confirmPlan()}
+        onCancel={() => setConfirmOpen(false)}
       />
     </div>
   )
