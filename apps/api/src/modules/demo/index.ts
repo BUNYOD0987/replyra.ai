@@ -2,6 +2,7 @@ import { generateGroundedAnswer, retrieveChunks } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import { and, eq, inArray } from "drizzle-orm"
 import { Elysia, t } from "elysia"
+import { clientIpOf } from "../../lib/client-ip"
 import { createDailyLimiter } from "../../lib/daily-limiter"
 import { buildSnippets, createAnswerCache } from "./answer"
 import { DEMO_QUESTIONS, buildDemoSystemPrompt, demoQuestionsFor } from "./prompt"
@@ -25,20 +26,6 @@ import { DEMO_QUESTIONS, buildDemoSystemPrompt, demoQuestionsFor } from "./promp
 const limiter = createDailyLimiter({ perKey: 10, global: 200 })
 const CACHE_TTL_MS = 60 * 60 * 1000
 const cache = createAnswerCache(CACHE_TTL_MS)
-
-/**
- * The per-IP key for the demo limiter.
- *
- * Takes the RIGHTMOST X-Forwarded-For entry, not the leftmost. The header is a
- * chain that each proxy appends to, so the left end is whatever the client
- * typed — a fresh fake IP per request defeated the 10/day limit entirely. The
- * right end is what our own edge observed, which the client cannot forge.
- *
- * TRUSTED_PROXY_HOPS accounts for proxies we control in front of the API
- * (Cloudflare, a load balancer): each one appends an entry, so the address we
- * want sits that many places from the end.
- */
-const TRUSTED_PROXY_HOPS = Number(process.env.TRUSTED_PROXY_HOPS ?? 0)
 
 /**
  * Готово ли демо отвечать: переменная задана И в этом воркспейсе есть хотя бы
@@ -68,30 +55,6 @@ async function isDemoReady(): Promise<boolean> {
   const value = rows.length > 0
   readyCache = { value, at: Date.now() }
   return value
-}
-
-function clientIp(request: Request): string {
-  // Сначала x-vercel-forwarded-for: его ставит сам Vercel, и через прокси его
-  // не подделать. Без этого в боевой топологии (браузер → rewrite Vercel →
-  // Caddy → api) в правом элементе X-Forwarded-For оказывался egress-адрес
-  // Vercel, один и тот же для ВСЕХ посетителей: лимит «10 вопросов в сутки на
-  // человека» превращался в «10 вопросов в сутки на весь мир», и демо на
-  // лендинге умирало после десятого любопытного.
-  const vercel = request.headers.get("x-vercel-forwarded-for")
-  if (vercel) {
-    const first = vercel.split(",")[0]?.trim()
-    if (first) return first
-  }
-  const fwd = request.headers.get("x-forwarded-for")
-  if (fwd) {
-    const chain = fwd
-      .split(",")
-      .map((p) => p.trim())
-      .filter(Boolean)
-    const ip = chain[chain.length - 1 - TRUSTED_PROXY_HOPS]
-    if (ip) return ip
-  }
-  return request.headers.get("x-real-ip") ?? "unknown"
 }
 
 export const demoModule = new Elysia({ prefix: "/demo" })
@@ -137,7 +100,7 @@ export const demoModule = new Elysia({ prefix: "/demo" })
       const hit = cache.get(body.q)
       if (hit) return hit
 
-      if (!limiter.allowKey(clientIp(request))) {
+      if (!limiter.allowKey(clientIpOf(request))) {
         set.status = 429
         return { error: "rate_limited" as const }
       }

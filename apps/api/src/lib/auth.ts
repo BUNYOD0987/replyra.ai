@@ -4,6 +4,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { APIError } from "better-auth/api"
 import { getBan } from "../services/ban"
 import { notifyStaff, signupNotice } from "../services/sales"
+import { FORWARDED_CLIENT_IP_HEADER } from "./client-ip"
 
 if (!process.env.BETTER_AUTH_SECRET) {
   throw new Error("BETTER_AUTH_SECRET is not set")
@@ -32,16 +33,18 @@ export const auth = betterAuth({
     maxPasswordLength: 100,
   },
   advanced: {
-    // Реальный IP клиента вместо IP прокси Vercel: без этого лимит «5 входов
-    // в минуту на IP» делился на ВСЕХ посетителей сразу (каждый запрос
-    // приходит с одного egress-IP Vercel) — вход ловил 429 от чужих попыток.
-    // x-vercel-forwarded-for ставит сам Vercel, через него заголовок не
-    // подделать; прямым обращением к sslip-хосту — можно, что растягивает
-    // перебор паролей. Осознанный компромисс временной схемы без домена:
-    // после покупки домена API уйдёт за тот же origin и заголовок станет
-    // доверенным по всей цепочке.
+    // Лимит считается по IP, и IP здесь — только уже проверенный: заголовок
+    // выставляет withResolvedClientIp (lib/request-limit.ts) в обёртке вокруг
+    // auth.handler, перезаписывая всё, что прислал клиент. Сам better-auth
+    // проверить общий секрет не умеет, поэтому список из одного заголовка.
+    //
+    // Раньше первым шёл x-vercel-forwarded-for: браузер ходит к API напрямую,
+    // мимо Vercel, серверные запросы сайта его сами не ставили — надёжного
+    // источника не осталось, а подделать мог любой и обходить лимит на вход и
+    // регистрацию. А серверный /get-session всех посетителей делил один адрес
+    // Vercel и одну корзину.
     ipAddress: {
-      ipAddressHeaders: ["x-vercel-forwarded-for", "x-forwarded-for"],
+      ipAddressHeaders: [FORWARDED_CLIENT_IP_HEADER],
     },
     cookiePrefix: "replyra",
     // Cookie topology, controlled by COOKIE_DOMAIN:

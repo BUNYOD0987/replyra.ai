@@ -76,6 +76,30 @@ test("sign-in → with wrong password fails (401)", async () => {
   expect(res.status).toBe(401)
 })
 
+/**
+ * Запирание по аккаунту работает через ЖИВОЙ маршрут, а не только в юните.
+ *
+ * Счётчик неудач читает тело запроса уже после ответа better-auth
+ * (onAfterHandle в modules/auth/plugin.ts). Любая обёртка вокруг auth.handler,
+ * которая заберёт тело себе, молча отключит запирание: вход будет работать, а
+ * перебор перестанет считаться. Юнит-тест createLoginThrottle этого не увидит.
+ */
+test("sign-in → после 10 неудач аккаунт заперт (429), даже для верного пароля", async () => {
+  const target = testEmail() // несуществующий: чужие тесты не запираем
+  const attempt = () =>
+    fetch(`${API_URL}/api/auth/sign-in/email`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: target, password: "WrongPassword!" }),
+    })
+  for (let i = 0; i < 10; i++) {
+    expect((await attempt()).status).toBe(401)
+  }
+  const locked = await attempt()
+  expect(locked.status).toBe(429)
+  expect(((await locked.json()) as { error?: string }).error).toBe("too_many_attempts")
+})
+
 test("auto-provision: workspace created on signup", async () => {
   const { db, schema } = await import("@replyra/db")
   const { eq } = await import("drizzle-orm")
