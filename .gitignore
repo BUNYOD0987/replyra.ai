@@ -21,15 +21,26 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env — all real secrets live here, never commit
+# env — all real secrets live here, never commit.
+# Перечисляем семейства явно, а не шаблоном `.env*`: тот же glob накрывал бы и
+# шаблоны вроде .env.production.example, и новый файл молча не попал бы в git.
 .env
-.env*.local
+.env.local
+.env.development
+.env.production
+.env.prod
+.env.deploy
+.env.vercel
+.env.vercel.prod
+.env.supabase
+.env*local
 # Backup copies of .env (created during migrations/switches). These contain
 # live secrets — they leaked once via .env.supabase.bak, never again.
 .env.*.bak
 *.env.bak
 apps/*/.env
 apps/*/.env.*.bak
+# .env.example is the committed template — never ignore it.
 
 # vercel
 .vercel
@@ -49,7 +60,6 @@ next-env.d.ts
 
 # Local knowledge-source files (dev)
 .data/
-.env*
 
 # Local-only: unrelated project parked in this worktree + agent tooling artifacts
 myApp/

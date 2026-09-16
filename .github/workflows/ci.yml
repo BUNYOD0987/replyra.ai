@@ -83,6 +83,13 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # The repo carried 27 known advisories (2 critical, in next 16.2.10) and
+      # nothing failed — `bun audit` was nobody's step, so a CVE could sit in
+      # the tree indefinitely. It is a step now: a new advisory blocks the
+      # build instead of being found by whoever happens to read the lockfile.
+      - name: Audit dependencies
+        run: bun audit
+
       - name: Setup Turbo cache
         uses: actions/cache@v4
         with:
@@ -98,6 +105,13 @@ jobs:
 
       - name: i18n key parity (ru = uz = en)
         run: node scripts/check-i18n-parity.mjs
+
+      # .env.example drifted to 29 keys against 54 read by the code, and the key
+      # pair the newest feature needs (INSTAGRAM_APP_ID/SECRET) was documented
+      # nowhere — a new stand came up with that flow silently off. Same shape as
+      # the locale check above: the file and the code are compared on every push.
+      - name: Env docs match code
+        run: node scripts/check-env-docs.mjs
 
       # apps/queue files run one process each: bun's mock.module registry is
       # global per process, so a file that mocks a module under test in another

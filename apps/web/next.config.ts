@@ -6,10 +6,13 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts")
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // Skip tsc during builds — Eden Treaty types from @replyra/api are inferred
-  // from raw TS exports and can produce false-positive errors in CI. The
-  // runtime is unaffected; type checking runs separately via `check-types`.
-  typescript: { ignoreBuildErrors: true },
+  // Типы проверяются и здесь, и отдельным прогоном в CI (`bunx turbo
+  // check-types`). Раньше тут стоял `ignoreBuildErrors: true` — билд оставался
+  // зелёным при красных типах, а ошибка всплывала только в том прогоне, который
+  // легко забыть. Причина, по которой его поставили (ложные срабатывания типов
+  // Eden Treaty из @replyra/api), больше не воспроизводится: `tsc --noEmit` по
+  // apps/web проходит чисто.
+  typescript: { ignoreBuildErrors: false },
   // Monorepo root (where the root bun.lock lives) — tells Next.js where the
   // workspace root is so file tracing & lockfile detection are unambiguous.
   outputFileTracingRoot: path.join(__dirname, "../.."),

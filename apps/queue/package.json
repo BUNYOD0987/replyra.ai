@@ -28,7 +28,7 @@
     "ioredis": "5.10.1",
     "postgres": "^3.4.9",
     "telegram": "^2.26.22",
-    "undici": "^6.21.0",
+    "undici": "^6.28.0",
     "unpdf": "^1.6.2"
   },
   "devDependencies": {
