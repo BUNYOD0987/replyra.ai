@@ -2,8 +2,13 @@
 
 import { useTranslations } from "next-intl"
 import { useCallback, useEffect, useState } from "react"
+import ConfirmDialog from "./ConfirmDialog"
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
+
+// Та же проверка, что в API (modules/admins): опечатку ловим до запроса, а
+// не отвечаем на неё «попробуйте ещё раз» — повтор тут не поможет никогда.
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 type AdminRow = { email: string; grantedBy: string; createdAt: string }
 
@@ -25,6 +30,10 @@ export default function AdminsCard() {
   const [email, setEmail] = useState("")
   const [busy, setBusy] = useState(false)
   const [addError, setAddError] = useState("")
+  const [removeTarget, setRemoveTarget] = useState<string | null>(null)
+  const [removeOpen, setRemoveOpen] = useState(false)
+  const [removing, setRemoving] = useState(false)
+  const [removeError, setRemoveError] = useState(false)
 
   // useCallback, чтобы load можно было честно указать в зависимостях эффекта:
   // обычная функция пересоздаётся каждый рендер, и линтер справедливо ругался.
@@ -48,6 +57,10 @@ export default function AdminsCard() {
   async function add() {
     const value = email.trim()
     if (!value) return
+    if (!EMAIL_RE.test(value)) {
+      setAddError(t("adminInvalidEmail"))
+      return
+    }
     setBusy(true)
     try {
       const res = await fetch(`${API}/admin/admins`, {
@@ -63,9 +76,16 @@ export default function AdminsCard() {
       } else {
         // Раньше отказ проходил бесшумно: поле оставалось заполненным, а
         // владелец считал, что админ добавлен.
+        // Причины различаем: «попробуйте ещё раз» уместно только для сбоя, а
+        // на неверный адрес или незарегистрированного человека повтор даст то
+        // же самое. 422 — адрес не прошёл схему запроса (слишком короткий).
         const payload = (await res.json().catch(() => null)) as { error?: string } | null
         setAddError(
-          payload?.error === "user_not_registered" ? t("adminNotRegistered") : t("addAdminError"),
+          payload?.error === "user_not_registered"
+            ? t("adminNotRegistered")
+            : payload?.error === "invalid_email" || res.status === 422
+              ? t("adminInvalidEmail")
+              : t("addAdminError"),
         )
       }
     } catch {
@@ -76,15 +96,27 @@ export default function AdminsCard() {
     }
   }
 
-  async function remove(target: string) {
+  /** Снять права — только после подтверждения в диалоге. Неудача остаётся
+   * в диалоге: раньше отказ проходил молча, и админ оставался в списке. */
+  async function remove() {
+    if (!removeTarget) return
+    setRemoving(true)
+    setRemoveError(false)
     try {
-      const res = await fetch(`${API}/admin/admins/${encodeURIComponent(target)}`, {
+      const res = await fetch(`${API}/admin/admins/${encodeURIComponent(removeTarget)}`, {
         method: "DELETE",
         credentials: "include",
       })
-      if (res.ok) await load()
+      if (!res.ok) {
+        setRemoveError(true)
+        return
+      }
+      await load()
+      setRemoveOpen(false)
     } catch {
-      // no-op
+      setRemoveError(true)
+    } finally {
+      setRemoving(false)
     }
   }
 
@@ -101,7 +133,10 @@ export default function AdminsCard() {
         <input
           type="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => {
+            setEmail(e.target.value)
+            setAddError("")
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter") add()
           }}
@@ -138,7 +173,11 @@ export default function AdminsCard() {
               </div>
               <button
                 type="button"
-                onClick={() => remove(a.email)}
+                onClick={() => {
+                  setRemoveTarget(a.email)
+                  setRemoveError(false)
+                  setRemoveOpen(true)
+                }}
                 className="shrink-0 rounded-md border border-destructive/40 px-2.5 py-1 text-xs font-medium text-destructive hover:bg-destructive/10"
               >
                 {t("adminsRemove")}
@@ -147,6 +186,18 @@ export default function AdminsCard() {
           ))}
         </ul>
       )}
+
+      <ConfirmDialog
+        open={removeOpen}
+        title={t("adminRemoveTitle")}
+        description={t("adminRemoveDesc", { email: removeTarget ?? "" })}
+        confirmLabel={t("adminsRemove")}
+        destructive
+        busy={removing}
+        error={removeError ? t("actionFailed") : null}
+        onConfirm={() => void remove()}
+        onCancel={() => setRemoveOpen(false)}
+      />
     </div>
   )
 }
