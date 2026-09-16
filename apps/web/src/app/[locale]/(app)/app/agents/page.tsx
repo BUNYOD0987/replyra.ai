@@ -3,10 +3,10 @@ import EmptyState from "@/components/app/EmptyState"
 import NewAgentSheet from "@/components/app/NewAgentSheet"
 import PageHeader from "@/components/app/PageHeader"
 import RetryButton from "@/components/app/RetryButton"
+import { agentLimit } from "@/lib/agent-limit"
 import { serverApi } from "@/lib/api-server"
 import { getUser } from "@/lib/auth-server"
 import { buildAppPageMetadata } from "@/lib/seo"
-import { PLANS, type PlanId, getPlan } from "@replyra/shared/plans"
 import { Bot } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { redirect } from "next/navigation"
@@ -52,12 +52,14 @@ export default async function AgentsPage({
     )
   }
 
+  const limit = agentLimit(subRes.data, agents?.length ?? 0, locale)
+
   return (
     <div>
       <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
-        action={<NewAgentSheet label={t("new")} />}
+        action={<NewAgentSheet label={t("new")} limit={limit} />}
       />
 
       {!agents || agents.length === 0 ? (
@@ -67,26 +69,8 @@ export default async function AgentsPage({
           action={<NewAgentSheet label={t("new")} />}
         />
       ) : (
-        <AgentsBoard agents={agents} upsellPlan={upsellPlan(subRes.data, agents.length, locale)} />
+        <AgentsBoard agents={agents} limit={limit} />
       )}
     </div>
   )
-}
-
-/** Порядок, в котором тарифы предлагаются апгрейдом. */
-const LADDER: PlanId[] = ["free", "lite", "pro", "business"]
-
-/**
- * Когда лимит агентов исчерпан, называем ближайший тариф, где их больше.
- * Раньше лимит всплывал только ошибкой при создании — владелец узнавал о нём,
- * уже заполнив форму нового агента.
- */
-function upsellPlan(sub: unknown, count: number, locale: string): string | null {
-  const plan = getPlan((sub as { plan?: string } | null)?.plan ?? "")
-  if (!plan || plan.agentLimit === 0 || count < plan.agentLimit) return null
-  const from = LADDER.indexOf(plan.id === "start" ? "free" : plan.id)
-  const next = LADDER.slice(from + 1)
-    .map((id) => PLANS[id])
-    .find((p) => p.agentLimit === 0 || p.agentLimit > plan.agentLimit)
-  return next ? next.name[locale as "uz" | "ru" | "en"] : null
 }
