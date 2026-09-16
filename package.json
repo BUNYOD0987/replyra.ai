@@ -20,19 +20,23 @@
     "lint": "biome check .",
     "format": "biome format --write .",
     "check": "biome check .",
+    "audit": "bun audit",
+    "check-env": "node scripts/check-env-docs.mjs",
     "check-types": "turbo check-types",
     "db:generate": "bun --filter @replyra/db generate",
     "db:migrate": "bun --filter @replyra/db migrate",
     "db:studio": "bun --filter @replyra/db studio"
   },
   "devDependencies": {
-    "@biomejs/biome": "^1.9.0",
+    "@biomejs/biome": "^1.9.4",
     "drizzle-orm": "catalog:",
-    "turbo": "^2.10.0"
+    "turbo": "^2.10.13"
   },
   "overrides": {
-    "esbuild": "0.27.7",
-    "@esbuild/win32-x64": "0.27.7",
-    "postcss": "^8.5.10"
+    "esbuild": "0.28.2",
+    "@esbuild/win32-x64": "0.28.2",
+    "postcss": "^8.5.23",
+    "ip-address": "^10.7.1",
+    "js-yaml": "^3.15.2"
   }
 }
