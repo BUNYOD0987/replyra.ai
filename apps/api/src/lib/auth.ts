@@ -96,7 +96,11 @@ export const auth = betterAuth({
           const [workspace] = await db
             .insert(schema.workspaces)
             .values({
-              name: `${user.name}'s workspace`,
+              // Просто имя человека. «QA Владелец's workspace» — английский
+              // притяжательный в русском и узбекском интерфейсе, а языка
+              // интерфейса в этом хуке нет, так что нейтральное имя без
+              // склеек. Пустое имя (вход без него) — часть email до «@».
+              name: user.name.trim() || user.email.split("@")[0],
               ownerId: user.id,
               plan: "free",
             })
