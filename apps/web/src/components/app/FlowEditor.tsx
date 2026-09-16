@@ -175,6 +175,48 @@ function CustomNode({ data, selected }: NodeProps) {
 
 const nodeTypes: NodeTypes = { custom: CustomNode }
 
+/**
+ * Предупреждение React Flow 002 («created a new nodeTypes or edgeTypes
+ * object») — ложное. nodeTypes и так объявлен на уровне модуля, а edgeTypes
+ * мы не передаём вовсе. Причина в dev-режиме React 19: в StrictMode он
+ * вызывает функцию useMemo дважды при монтировании, и reactflow 11 во втором
+ * вызове видит «те же ключи ещё раз» — отсюда ровно два предупреждения, по
+ * одному на nodeTypes и edgeTypes. В продакшен-сборке эта проверка вырезана.
+ * Глушим только 002; остальные ошибки библиотеки идут в консоль как раньше.
+ */
+function onFlowError(code: string, message: string) {
+  if (code === "002") return
+  console.warn(`[React Flow] ${message}`)
+}
+
+/** Ширина карточки узла (w-[200px] в CustomNode) и запас между узлами. */
+const NODE_WIDTH = 200
+const NODE_HEIGHT = 80
+const NODE_GAP = 24
+
+/**
+ * Свободное место под новый узел: от точки `from` вниз, пока не перестанет
+ * задевать существующие. Раньше позиция была случайной в квадрате 250×250 у
+ * начала координат — новый блок ложился поверх «Старта» или «ИИ», и казалось,
+ * что кнопка палитры ничего не добавила.
+ */
+function freeSpot(nodes: Node[], from: { x: number; y: number }) {
+  const overlaps = (x: number, y: number) =>
+    nodes.some((n) => {
+      const w = n.width ?? NODE_WIDTH
+      const h = n.height ?? NODE_HEIGHT
+      return (
+        x < n.position.x + w + NODE_GAP &&
+        x + NODE_WIDTH + NODE_GAP > n.position.x &&
+        y < n.position.y + h + NODE_GAP &&
+        y + NODE_HEIGHT + NODE_GAP > n.position.y
+      )
+    })
+  let { x, y } = from
+  for (let i = 0; i < 40 && overlaps(x, y); i++) y += NODE_HEIGHT + NODE_GAP
+  return { x, y }
+}
+
 /* ── Main component ── */
 
 export default function FlowEditor(props: {
@@ -225,7 +267,8 @@ function FlowEditorInner({
   const editNode = nodes.find((n) => n.id === editNodeId) ?? null
 
   // ReactFlow hooks for node deletion
-  const { getNode, getEdges, deleteElements } = useReactFlow()
+  const { getNode, getEdges, deleteElements, screenToFlowPosition } = useReactFlow()
+  const canvasRef = useRef<HTMLDivElement>(null)
 
   const onConnect = useCallback(
     (params: Connection) => setEdges((eds) => addEdge({ ...params, animated: true }, eds)),
@@ -257,13 +300,22 @@ function FlowEditorInner({
   }, [nodes, edges])
 
   function addNode(type: string, labelKey: string) {
-    const newNode: Node = {
-      id: `${type}-${Date.now()}`,
-      type: "custom",
-      position: { x: Math.random() * 250 + 50, y: Math.random() * 250 + 50 },
-      data: { label: t(`nodes.${labelKey}`), nodeType: type },
-    }
-    setNodes((nds) => [...nds, newNode])
+    // Новый блок — в центре того, что человек сейчас видит на холсте (а не у
+    // начала координат, которое после прокрутки может быть за краем), и
+    // ниже, если центр занят.
+    const rect = canvasRef.current?.getBoundingClientRect()
+    const center = rect
+      ? screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
+      : { x: NODE_WIDTH, y: NODE_HEIGHT }
+    setNodes((nds) => [
+      ...nds,
+      {
+        id: `${type}-${Date.now()}`,
+        type: "custom",
+        position: freeSpot(nds, { x: center.x - NODE_WIDTH / 2, y: center.y - NODE_HEIGHT / 2 }),
+        data: { label: t(`nodes.${labelKey}`), nodeType: type },
+      },
+    ])
   }
 
   async function toggleEnabled() {
@@ -364,7 +416,12 @@ function FlowEditorInner({
     // доставалась палитре: полотну оставалось ~88px — редактировать сценарий
     // с телефона было физически невозможно. Поэтому на узких экранах контейнер
     // авто-высоты, палитра — горизонтальная лента, а полотну задана своя высота.
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[210px_1fr] lg:h-[calc(100vh-280px)] lg:min-h-[600px]">
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[210px_1fr] lg:grid-rows-[auto_minmax(0,1fr)] lg:h-[calc(100vh-280px)] lg:min-h-[600px]">
+      {/* Как настроить и соединить блоки — словами, на виду: ни одиночное
+          нажатие, ни перетаскивание от точки сами о себе не рассказывают. */}
+      <p className="text-sm leading-normal text-muted-foreground lg:col-span-2">
+        {t("canvasHint")}
+      </p>
       {/* Palette */}
       <div className="shrink-0 overflow-x-auto rounded-[20px] border bg-card p-3 lg:overflow-x-visible lg:overflow-y-auto lg:p-4">
         <p className="mb-3 text-xs font-bold tracking-[0.08em] text-muted-foreground uppercase">
@@ -391,6 +448,7 @@ function FlowEditorInner({
 
       {/* Canvas */}
       <div
+        ref={canvasRef}
         className="relative h-[62svh] min-h-[420px] overflow-hidden rounded-[20px] border bg-background/60 lg:h-auto lg:min-h-0"
         onKeyDown={onKeyDown}
       >
@@ -444,19 +502,38 @@ function FlowEditorInner({
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
           nodeTypes={nodeTypes}
-          onNodeDoubleClick={(_e, node) => setEditNodeId(node.id)}
+          onError={onFlowError}
+          // Настройки блока — одиночным нажатием. Было только двойным кликом
+          // и без подсказки: на телефоне двойного тапа по узлу по сути нет,
+          // и открыть настройки было нельзя. После перетаскивания click не
+          // приходит (его гасит d3-drag), так что сдвинуть блок можно, не
+          // открывая панель. Нажатие на точку соединения — не «настроить».
+          onNodeClick={(event, node) => {
+            if ((event.target as HTMLElement).closest(".react-flow__handle")) return
+            setEditNodeId(node.id)
+          }}
+          // Отступ по краям и minZoom ниже умолчания (0.5): на телефоне
+          // (холст ~330px) цепочка «Старт → ИИ → Финиш» шириной 680px в 0.5
+          // не влезала, «Финиш» обрезался справа, а «Старт» лип к краю.
           fitView
+          fitViewOptions={{ padding: 0.15 }}
+          minZoom={0.25}
           proOptions={{ hideAttribution: true }}
         >
           <Background gap={18} size={1.5} color="var(--input)" />
-          <Controls className="!rounded-xl !border !bg-card !shadow-none" />
+          {/* Кнопки масштаба — под тему. Стили reactflow вне @layer и
+              сильнее утилит, поэтому только через «!»: без них кнопки
+              оставались белыми с чёрными значками на тёмной теме. */}
+          <Controls className="!overflow-hidden !rounded-xl !border !bg-card !shadow-none [&>button]:!border-b-border [&>button]:!bg-card [&>button]:!text-foreground [&>button:hover]:!bg-secondary [&_svg]:!fill-current" />
+          {/* Мини-карта на узком холсте закрывала бо́льшую его часть — там
+              она не нужна: весь сценарий и так виден после fitView. */}
           <MiniMap
             nodeColor={(n) => {
               const def = NODE_DEFS.find((d) => d.type === (n.data as NodeData)?.nodeType)
               return def?.dot ?? "var(--muted-foreground)"
             }}
             maskColor="color-mix(in oklab, var(--foreground) 4%, transparent)"
-            className="!rounded-xl !border !bg-card"
+            className="!rounded-xl !border !bg-card max-md:!hidden"
           />
         </ReactFlow>
       </div>
