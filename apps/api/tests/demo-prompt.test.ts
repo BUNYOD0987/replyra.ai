@@ -13,6 +13,20 @@ describe("landing demo prompt", () => {
     }
   })
 
+  test("у каждого английского вопроса есть запрос фрагмента на языке базы", () => {
+    // База демо русско-узбекская, фрагмент «откуда ответ» ищется по корням
+    // слов: без такого запроса на /en ответ приходил без карточки источника.
+    const docTexts = Object.values(DEMO_QUESTIONS)
+      .filter((q) => q.lang !== "en")
+      .map((q) => q.text)
+    const en = Object.values(DEMO_QUESTIONS).filter((q) => q.lang === "en")
+    expect(en.length).toBeGreaterThan(0)
+    for (const q of en) {
+      expect(q.snippetQuery).toBeDefined()
+      expect(docTexts).toContain(q.snippetQuery as string)
+    }
+  })
+
   test("английский вопрос → явная директива отвечать по-английски", () => {
     // Локаль /en заявляет английский одним из трёх языков продукта, но все
     // вопросы демо были узбекскими и русскими: англоязычный посетитель не

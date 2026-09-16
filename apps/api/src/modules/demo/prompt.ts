@@ -10,19 +10,45 @@
 
 export type DemoLang = "ru" | "uz" | "en"
 
+export type DemoQuestion = {
+  text: string
+  lang: DemoLang
+  /**
+   * Запрос для поиска фрагмента «откуда взят ответ» — на языке документа.
+   *
+   * Фрагмент ищется по совпадению корней слов (buildSnippets), а база демо
+   * написана по-узбекски и по-русски: английский вопрос не совпадал с ней ни
+   * одним корнем, и на /en ответ приходил без карточки источника. Поиск
+   * чанков по смыслу (эмбеддинги) язык не смущает — он по-прежнему идёт по
+   * `text`; подменяется только строка для подсветки фрагмента.
+   */
+  snippetQuery?: string
+}
+
+const DELIVERY_RU = "Сколько стоит доставка по Ташкенту и как быстро привезёте?"
+const RETURNS_RU = "Можно ли вернуть или обменять товар, если не подойдёт?"
+
 /** Id вопросов — стабильная поверхность API для лендинга; тексты — реальные
  * запросы, нарочно смешанные, чтобы показать мультиязычность. */
-export const DEMO_QUESTIONS: Record<string, { text: string; lang: DemoLang }> = {
+export const DEMO_QUESTIONS: Record<string, DemoQuestion> = {
   hours: { text: "Ish vaqtingiz qanday? Yakshanba kuni ishlaysizmi?", lang: "uz" },
-  delivery: { text: "Сколько стоит доставка по Ташкенту и как быстро привезёте?", lang: "ru" },
+  delivery: { text: DELIVERY_RU, lang: "ru" },
   price: { text: "Sizda eng arzon ko‘ylak qancha turadi?", lang: "uz" },
-  returns: { text: "Можно ли вернуть или обменять товар, если не подойдёт?", lang: "ru" },
+  returns: { text: RETURNS_RU, lang: "ru" },
   // Английская витрина была пустой обманкой: локаль /en обещает английский, а
   // все четыре вопроса приходили на узбекском и русском, и агент отвечал на
   // них же. Посетитель англоязычной страницы не видел ни одного ответа на
   // своём языке — при том что английский заявлен как один из трёх языков.
-  deliveryEn: { text: "How much is delivery in Tashkent and how fast is it?", lang: "en" },
-  returnsEn: { text: "Can I return or exchange an item if it does not fit?", lang: "en" },
+  deliveryEn: {
+    text: "How much is delivery in Tashkent and how fast is it?",
+    lang: "en",
+    snippetQuery: DELIVERY_RU,
+  },
+  returnsEn: {
+    text: "Can I return or exchange an item if it does not fit?",
+    lang: "en",
+    snippetQuery: RETURNS_RU,
+  },
 }
 
 /**

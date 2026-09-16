@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { buildSnippets, clipText, createAnswerCache } from "../src/modules/demo/answer"
+import { DEMO_QUESTIONS } from "../src/modules/demo/prompt"
 
 const PRICE = `NARXLAR (2026-yil iyul):
 - Yozgi ko'ylak (paxta) — 180 000 so'mdan boshlab.
@@ -61,6 +62,48 @@ describe("buildSnippets", () => {
 
     const s = buildSnippets([{ sourceId: "f", content: address }], names, "Какой у вас адрес?")
     expect(s[0]?.text).toBe("Адрес: Ташкент, Чиланзарский район, ул. Бунёдкор 12.")
+  })
+})
+
+/**
+ * Английские вопросы демо. База магазина русско-узбекская, фрагмент ищется по
+ * корням слов — и английский вопрос не совпадал с ней ни одним: на /en ответ
+ * приходил с `"snippets":[]`, без карточки «откуда взят ответ».
+ */
+describe("buildSnippets для английских вопросов", () => {
+  // Как в scripts/seed-demo.ts, в одну строку — так чанк выглядит после chunkText.
+  const RETURNS_FAQ =
+    "Часто задаваемые вопросы — магазин «Barakat». Адрес: Ташкент, Чиланзарский район, ул. Бунёдкор 12. Ориентир — метро Чиланзар. Возврат и обмен: товар можно вернуть или обменять в течение 10 дней с чеком, если вещь не носили и ярлыки на месте. Деньги возвращаем тем же способом, каким платили."
+  const flatPrice = PRICE.replace(/\s+/g, " ")
+
+  test("английский текст вопроса с базой не совпадает — поэтому нужен snippetQuery", () => {
+    const s = buildSnippets(
+      [{ sourceId: "p", content: flatPrice }],
+      names,
+      DEMO_QUESTIONS.deliveryEn.text,
+    )
+    expect(s).toEqual([])
+  })
+
+  test("доставка: запрос на языке документа находит строку прайса", () => {
+    const q = DEMO_QUESTIONS.deliveryEn
+    const s = buildSnippets(
+      [{ sourceId: "p", content: flatPrice }],
+      names,
+      q.snippetQuery ?? q.text,
+    )
+    expect(s).toEqual([{ source: "Narxlar — Barakat.pdf", text: DELIVERY }])
+  })
+
+  test("возврат: запрос на языке документа находит строку FAQ", () => {
+    const q = DEMO_QUESTIONS.returnsEn
+    const s = buildSnippets(
+      [{ sourceId: "f", content: RETURNS_FAQ }],
+      names,
+      q.snippetQuery ?? q.text,
+    )
+    expect(s[0]?.source).toBe("FAQ — Barakat.md")
+    expect(s[0]?.text).toStartWith("Возврат и обмен: товар можно вернуть или обменять")
   })
 })
 

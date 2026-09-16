@@ -63,7 +63,13 @@ export default function PricingSection() {
         ))}
       </fieldset>
 
-      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {/* Карточки — подсетка (subgrid) на 4 строки: название, цена, кнопка,
+          состав. Строки общие для карточек одного ряда, поэтому кнопки стоят
+          на одной линии при любой высоте блока цены. Раньше в режимах
+          «3 месяца» и «Год» кнопка Start (у неё нет строки «в месяц»)
+          стояла выше платных на 34 px, а перенос подписи периода добавлял
+          разницу уже между платными. */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {ORDER.map((id) => {
           const plan = PLANS[id]
           const featured = id === FEATURED
@@ -74,7 +80,7 @@ export default function PricingSection() {
             <div
               key={id}
               className={cn(
-                "flex flex-col gap-4 rounded-[22px] bg-card p-6",
+                "row-span-4 grid grid-rows-subgrid gap-4 rounded-[22px] bg-card p-6",
                 featured ? "border-2 border-foreground" : "border border-border",
               )}
             >
@@ -89,12 +95,13 @@ export default function PricingSection() {
                 )}
               </div>
               <div className="flex flex-col gap-1">
-                <div className="flex items-baseline gap-2">
+                {/* Подпись периода переносится целиком, а не «сум за 12 / мес.». */}
+                <div className="flex flex-wrap items-baseline gap-x-2">
                   {/* Цена — Onest с табличными цифрами: моно читалась как код. */}
                   <span className="text-[34px] font-extrabold tracking-[-0.02em] tabular-nums">
                     {fmt.format(total)}
                   </span>
-                  <span className="text-sm text-muted-foreground">
+                  <span className="text-sm whitespace-nowrap text-muted-foreground">
                     {free
                       ? t("forever")
                       : months === 1

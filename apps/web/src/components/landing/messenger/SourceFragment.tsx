@@ -30,14 +30,21 @@ export default function SourceFragment({
         className,
       )}
     >
-      <figcaption className="flex items-center gap-2 border-b border-border px-3.5 py-2 text-[12.5px]">
-        {ext && (
-          <span className="grid h-4 min-w-6 place-items-center rounded-[4px] bg-foreground px-1 text-[8px] font-extrabold tracking-wide text-background">
-            {ext}
-          </span>
-        )}
-        <span className="min-w-0 truncate font-semibold">{source}</span>
-        {label && <span className="ml-auto shrink-0 pl-2 text-muted-foreground">{label}</span>}
+      {/* Имя файла важнее подписи: не влезают в строку — подпись уходит на
+          вторую целиком, а имя остаётся полным. Было наоборот: на телефоне
+          (390, /uz) имя резалось до «Narxlar…», а «javob shu yerdan olingan»
+          стояла целиком. Бейдж и имя — одним блоком, чтобы при переносе не
+          разойтись; имя обрезается, только если длиннее всей строки. */}
+      <figcaption className="flex flex-wrap items-center gap-x-4 gap-y-0.5 border-b border-border px-3.5 py-2 text-[12.5px]">
+        <span className="flex min-w-0 items-center gap-2">
+          {ext && (
+            <span className="grid h-4 min-w-6 shrink-0 place-items-center rounded-[4px] bg-foreground px-1 text-[8px] font-extrabold tracking-wide text-background">
+              {ext}
+            </span>
+          )}
+          <span className="min-w-0 truncate font-semibold">{source}</span>
+        </span>
+        {label && <span className="ml-auto shrink-0 text-muted-foreground">{label}</span>}
       </figcaption>
       <blockquote
         lang={lang}

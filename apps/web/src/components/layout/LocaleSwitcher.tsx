@@ -6,10 +6,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { routing, usePathname, useRouter } from "@/i18n/routing"
+import { routing, usePathname } from "@/i18n/routing"
+import { switchLocale } from "@/i18n/switch-locale"
 import { Check, Globe } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
-import { useTransition } from "react"
 
 const LABELS: Record<string, string> = {
   uz: "Oʻzbekcha",
@@ -19,21 +19,18 @@ const LABELS: Record<string, string> = {
 
 /**
  * Язык кабинета: круглая кнопка с глобусом и меню из трёх языков.
+ * Переключение — полной загрузкой страницы (почему — см. switchLocale).
  * Строку запроса переносим — иначе смена языка сбрасывала открытый диалог
  * (?open=) и фильтры страницы.
  */
 export default function LocaleSwitcher() {
   const locale = useLocale()
   const t = useTranslations("meta")
-  const router = useRouter()
   const pathname = usePathname()
-  const [pending, startTransition] = useTransition()
 
-  function onSelect(next: string) {
+  function onSelect(next: (typeof routing.locales)[number]) {
     if (next === locale) return
-    startTransition(() => {
-      router.replace(`${pathname}${window.location.search}`, { locale: next as typeof locale })
-    })
+    switchLocale(pathname, next)
   }
 
   return (
@@ -41,7 +38,6 @@ export default function LocaleSwitcher() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          disabled={pending}
           aria-label={`${t("langLabel")}: ${locale.toUpperCase()}`}
           className="grid size-11 place-items-center rounded-full border border-border bg-card text-foreground/75 transition-colors hover:border-foreground/30 hover:text-foreground"
         >

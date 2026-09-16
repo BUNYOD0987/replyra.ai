@@ -184,7 +184,7 @@ export const PLANS: Record<PlanId, Plan> = {
         "Barcha kanallar",
         "15 000 xabar/oy",
         "Eng kuchli AI: Gemini 3.5 Flash",
-        "Priority qoʻllab-quvvatlash",
+        "Ustuvor qoʻllab-quvvatlash",
       ],
       ru: [
         "Всё из Pro",
@@ -219,7 +219,7 @@ export const PLANS: Record<PlanId, Plan> = {
         "Businessʼdagi hammasi",
         "Cheksiz agentlar va xabarlar",
         "Eng kuchli AI: Gemini 3.1 Pro",
-        "Oʻz serveringiz (ZRU-547)",
+        "Oʻz serveringiz (OʻRQ-547)",
         "White-label",
         "Shaxsiy integratsiya",
         "24/7 qoʻllab-quvvatlash",
