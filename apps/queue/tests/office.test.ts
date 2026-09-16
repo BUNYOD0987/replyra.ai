@@ -127,6 +127,15 @@ describe("CSV и текст", () => {
     expect(await fileToText(bytes, { name: "p.csv", mime: "text/csv" })).toBe("Цена | 100")
   })
 
+  test("windows-1251: Ё, Ў и знаки вне алфавита", async () => {
+    // «Ёлка Ўзбек №5 «я» — 1 €» в windows-1251
+    const bytes = new Uint8Array([
+      0xa8, 0xeb, 0xea, 0xe0, 0x20, 0xa1, 0xe7, 0xe1, 0xe5, 0xea, 0x20, 0xb9, 0x35, 0x20, 0xab,
+      0xff, 0xbb, 0x20, 0x97, 0x20, 0x31, 0x20, 0x88,
+    ])
+    expect(await fileToText(bytes, { name: "a.txt" })).toBe("Ёлка Ўзбек №5 «я» — 1 €")
+  })
+
   test("TXT в UTF-8 с меткой BOM", async () => {
     const bytes = new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode("Salom")])
     expect(await fileToText(bytes, { name: "a.txt" })).toBe("Salom")

@@ -297,6 +297,28 @@ export function decodeText(b: Uint8Array): string {
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(b).replace(/^\uFEFF/, "")
   } catch {
-    return new TextDecoder("windows-1251").decode(b)
+    return decodeWindows1251(b)
   }
+}
+
+// Байты 0x80–0xBF windows-1251; 0xC0–0xFF — подряд «А»…«я» (U+0410–U+044F).
+const CP1251_80_BF =
+  "ЂЃ‚ѓ„…†‡€‰Љ‹ЊЌЋЏђ‘’“”•–—\u0098™љ›њќћџ\u00a0ЎўЈ¤Ґ¦§Ё©Є«¬\u00ad®Ї°±Ііґµ¶·ё№є»јЅѕї"
+
+/**
+ * windows-1251 по таблице: `TextDecoder` в Bun 1.3.x (прод и CI) этой
+ * кодировки не знает и бросает RangeError, а в 1.4 на машине разработчика
+ * она есть — локально тесты зелёные, а на сервере русский CSV не загружался.
+ */
+export function decodeWindows1251(b: Uint8Array): string {
+  const codes = new Array<number>(b.length)
+  for (let i = 0; i < b.length; i++) {
+    const x = b[i] as number
+    codes[i] = x < 0x80 ? x : x < 0xc0 ? CP1251_80_BF.charCodeAt(x - 0x80) : x + 0x350
+  }
+  let out = ""
+  for (let i = 0; i < codes.length; i += 8192) {
+    out += String.fromCharCode(...codes.slice(i, i + 8192))
+  }
+  return out
 }

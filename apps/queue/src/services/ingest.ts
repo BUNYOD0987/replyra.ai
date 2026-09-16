@@ -1,7 +1,15 @@
 import { safeFetch } from "@replyra/shared"
 import { extractText, getDocumentProxy } from "unpdf"
 import { crawlSite, htmlToText } from "./crawl"
-import { csvToText, decodeText, docxToText, isLegacyOffice, isZip, xlsxToText } from "./office"
+import {
+  csvToText,
+  decodeText,
+  decodeWindows1251,
+  docxToText,
+  isLegacyOffice,
+  isZip,
+  xlsxToText,
+} from "./office"
 
 type SourceMeta = {
   text?: string
@@ -45,6 +53,9 @@ export async function extractSourceText(
     // знаки — и это тоже уходило в базу со статусом «Готов».
     const charset = /charset=([\w-]+)/i.exec(contentType)?.[1]?.toLowerCase()
     const decode = (cs?: string) => {
+      // Своя таблица: TextDecoder в Bun 1.3.x windows-1251 не знает и молча
+      // уходил в UTF-8 — ровно те вопросительные знаки, от которых защищались.
+      if (cs === "windows-1251" || cs === "cp1251") return decodeWindows1251(buf)
       try {
         return new TextDecoder(cs || "utf-8").decode(buf)
       } catch {
