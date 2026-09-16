@@ -25,6 +25,14 @@ if [ "$BRANCH" != "main" ]; then
   exit 1
 fi
 
+# main на GitHub мог уйти вперёд (слили PR в вебе). Без этой проверки релиз
+# задеплоил бы API и упал только на последнем `git push` — прод впереди main.
+git fetch -q origin main
+if ! git merge-base --is-ancestor origin/main HEAD; then
+  echo "❌ origin/main ушёл вперёд — сначала git pull --rebase, потом снова." >&2
+  exit 1
+fi
+
 if [ "${SKIP_CHECKS:-}" != "1" ]; then
   echo "▶ Проверки (SKIP_CHECKS=1 — пропустить)…"
   bun run lint

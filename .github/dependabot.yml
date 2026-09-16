@@ -3,7 +3,9 @@
 # минорные бампы — мажорные обновления ломают и решаются руками.
 version: 2
 updates:
-  - package-ecosystem: "npm"
+  # "bun", а не "npm": npm-экосистема правила только package.json без bun.lock,
+  # и каждый такой PR падал в CI на --frozen-lockfile.
+  - package-ecosystem: "bun"
     directory: "/"
     schedule:
       interval: "weekly"

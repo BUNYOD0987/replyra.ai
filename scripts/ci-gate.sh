@@ -52,7 +52,7 @@ URL="$(gh run view "$ID" --json url -q .url)"
 echo "  $URL"
 
 STATUS="" CONCLUSION=""
-for ((t = 0; ; t += 15)); do
+for ((t = 0; ; t += 10)); do
   # Сетевой сбой gh не валит релиз сразу — просто спрашиваем снова.
   read -r STATUS CONCLUSION < <(gh run view "$ID" --json status,conclusion \
     -q '"\(.status) \(.conclusion)"' 2>/dev/null || echo "unknown")
@@ -61,7 +61,7 @@ for ((t = 0; ; t += 15)); do
     echo "❌ CI идёт дольше $((WAIT_CI_S / 60)) мин — релиз остановлен, main не тронут." >&2
     exit 1
   fi
-  sleep 15
+  sleep 10
 done
 
 if [ "$CONCLUSION" = "success" ]; then
