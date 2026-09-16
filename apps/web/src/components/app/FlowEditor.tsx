@@ -182,10 +182,11 @@ const nodeTypes: NodeTypes = { custom: CustomNode }
  * вызывает функцию useMemo дважды при монтировании, и reactflow 11 во втором
  * вызове видит «те же ключи ещё раз» — отсюда ровно два предупреждения, по
  * одному на nodeTypes и edgeTypes. В продакшен-сборке эта проверка вырезана.
- * Глушим только 002; остальные ошибки библиотеки идут в консоль как раньше.
+ * Глушим только 002; остальные ошибки библиотеки идут в консоль как раньше —
+ * и, как у встроенного обработчика reactflow, только в dev.
  */
 function onFlowError(code: string, message: string) {
-  if (code === "002") return
+  if (code === "002" || process.env.NODE_ENV !== "development") return
   console.warn(`[React Flow] ${message}`)
 }
 
