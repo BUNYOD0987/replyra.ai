@@ -159,7 +159,7 @@
     "panelQ": "Mahsulot toʻgʻri kelmasa, qaytarsa boʻladimi?",
     "panelA": "Ha, chek boʻlsa 10 kun ichida — buyum kiyilmagan va yorliqlari joyida boʻlsa.",
     "panelSource": "FAQ boʻyicha — Barakat.md",
-    "agreeTerms": "ommaviy oferta",
+    "agreeTerms": "foydalanish shartlari",
     "agreePrivacy": "maxfiylik siyosatiga",
     "fieldErrors": {
       "name": "Sizga qanday murojaat qilaylik? Kamida 2 ta harf.",
@@ -687,7 +687,7 @@
     "v2t": "Kodsiz soddalik",
     "v2d": "Agentni sozlash xodim yollashdan osonroq boʻlishi kerak. Dasturchi oʻrniga konstruktor.",
     "v3t": "Maʼlumotlar nazoratda",
-    "v3d": "Yozishmalar Yevropadagi himoyalangan bulutda saqlanadi, kirish faqat sizda. Oʻzbekistondagi server kerak boʻlsa (ZRU-547) — Enterpriseʼda joylaymiz.",
+    "v3d": "Yozishmalar Yevropadagi himoyalangan bulutda saqlanadi, kirish faqat sizda. Oʻzbekistondagi server kerak boʻlsa (OʻRQ-547) — Enterpriseʼda joylaymiz.",
     "ctaTitle": "Bu sizda qanday ishlashini koʻring",
     "ctaButton": "Bepul boshlash"
   },
@@ -1328,7 +1328,7 @@
       "shopDesc": "Mavjudlik, narxlar, yetkazib berish va qaytarish — katalogingiz boʻyicha.",
       "food": "Ovqat va kuryerlik xizmatlari",
       "foodDesc": "Menyu, yetkazib berish hududi va vaqti — oshxona yopiq boʻlsa ham.",
-      "clinic": "Klinikalar, saloralar, taʼlim",
+      "clinic": "Klinikalar, salonlar, taʼlim",
       "clinicDesc": "Ish vaqti, narxlar, manzil va yozilish shartlari — agent javob beradi, siz yozib qoʻyasiz.",
       "yours": "Sizning sohangiz",
       "yoursDesc": "Agent sizning bilimlar bazangizda oʻrganadi — narxlar, FAQ, katalog. Siz qanday javob bersangiz, shunday javob beradi.",
@@ -1386,7 +1386,7 @@
       "title": "Koʻp beriladigan savollar"
     },
     "final": {
-      "title": "Boring, uxlang. Agent navbatchilikda.",
+      "title": "Noutbukni yoping. Agent navbatchilikda.",
       "sub": "Doimiy bepul, karta kerak emas. Mijozga birinchi javob — 15 daqiqadan soʻng.",
       "ctaStart": "Bepul boshlash",
       "ctaTelegram": "Telegramda yozing",
@@ -1400,7 +1400,7 @@
       "about": "Biz haqimizda",
       "contacts": "Aloqa",
       "blog": "Blog",
-      "terms": "Ommaviy oferta",
+      "terms": "Foydalanish shartlari",
       "privacy": "Maxfiylik siyosati",
       "deletion": "Maʼlumotlarni oʻchirish"
     },
