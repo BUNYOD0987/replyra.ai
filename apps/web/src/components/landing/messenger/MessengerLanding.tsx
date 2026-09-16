@@ -89,7 +89,9 @@ export default async function MessengerLanding() {
   return (
     // Главная всегда тёмная: .dark включает тёмные токены только здесь,
     // кабинет и остальные страницы — по теме устройства (globals.css).
-    <div className="landing-night dark relative isolate min-h-screen bg-background pb-32 text-foreground md:pb-0">
+    // pb-32 — место под липкую «Начать бесплатно» (StickyCta): снимается при
+    // тех же условиях, при которых прячется панель.
+    <div className="landing-night dark relative isolate min-h-screen bg-background pb-32 text-foreground sm:pb-0 [@media(max-height:500px)_and_(orientation:landscape)]:pb-0">
       {/* Greenflare за шапкой и первым экраном — во всю ширину окна, а не
           в пределах max-w main. */}
       <div
@@ -101,8 +103,13 @@ export default async function MessengerLanding() {
       <main className="mx-auto max-w-[1440px]">
         {/* ── Первый экран ── */}
         {/* Области сетки: на телефоне «доверие» уходит под чат, иначе из
-            переписки над липкой кнопкой был виден один пузырь. */}
-        <section className="grid grid-cols-1 gap-y-7 overflow-x-clip px-5 pt-7 pb-12 [grid-template-areas:'copy'_'chat'_'trust'] lg:grid-cols-[0.92fr_1.08fr] lg:gap-x-16 lg:px-20 lg:pt-16 lg:pb-14 lg:[grid-template-areas:'copy_chat'_'trust_chat']">
+            переписки над липкой кнопкой был виден один пузырь.
+            data-askbar-hide: строка вопроса (AskBar) появляется только после
+            первого экрана — на ноутбуках она закрывала его нижний край. */}
+        <section
+          data-askbar-hide
+          className="grid grid-cols-1 gap-y-7 overflow-x-clip px-5 pt-7 pb-12 [grid-template-areas:'copy'_'chat'_'trust'] lg:grid-cols-[0.92fr_1.08fr] lg:gap-x-16 lg:px-20 lg:pt-16 lg:pb-14 lg:[grid-template-areas:'copy_chat'_'trust_chat']"
+        >
           <div className="flex flex-col gap-5 [grid-area:copy] lg:gap-7 lg:self-end">
             <div className="flex items-center gap-2.5 text-sm font-medium">
               <span className="size-2 rounded-full bg-online ring-4 ring-online-soft" />
@@ -117,8 +124,8 @@ export default async function MessengerLanding() {
             <p className="max-w-[520px] text-base leading-relaxed text-muted-foreground sm:text-[17px] lg:text-[19px]">
               {t("hero.sub")}
             </p>
-            {/* На телефоне основное действие живёт в липкой панели внизу — здесь
-                оно было бы дублем и отодвигало чат за край первого экрана. */}
+            {/* До md основное действие — в липкой панели внизу или в шапке:
+                здесь оно было бы дублем и отодвигало чат за край первого экрана. */}
             <div className="hidden flex-wrap items-center gap-3 md:flex">
               <Button asChild size="lg">
                 <Link href="/signup" className="group/cta">
@@ -320,7 +327,7 @@ export default async function MessengerLanding() {
               <span className="text-muted-foreground">{t("final.now")}</span>
             </div>
             {/* Каждая фраза со своей строки: на телефоне «Агент» прилипал к
-                «спать.» и рвал смысл. */}
+                концу первой фразы и рвал смысл. */}
             <h2 className="text-[52px] leading-[0.94] font-extrabold tracking-[-0.045em] text-balance sm:text-[72px] lg:text-[112px]">
               {finalLead && <span className="block text-muted-foreground">{finalLead}</span>}
               {finalPunch}
@@ -330,8 +337,9 @@ export default async function MessengerLanding() {
             </p>
             <div className="flex flex-wrap items-center gap-3">
               {/* На телефоне «Начать бесплатно» уже в липкой панели внизу —
-                  здесь была бы вторая такая же кнопка вплотную к ней. */}
-              <Button asChild size="lg" className="hidden md:inline-flex">
+                  здесь была бы вторая такая же кнопка вплотную к ней. С sm
+                  панели нет (см. StickyCta), и финалу нужна своя кнопка. */}
+              <Button asChild size="lg" className="hidden sm:inline-flex">
                 <Link href="/signup" className="group/cta">
                   {t("final.ctaStart")}
                   <SlideArrow />

@@ -56,7 +56,12 @@ export default function LandingHeader({ home = false }: { home?: boolean }) {
               <Button asChild variant="ghost">
                 <Link href="/login">{t("login")}</Link>
               </Button>
-              <Button asChild className="hidden sm:inline-flex">
+              {/* С sm и в низком горизонтальном окне — вместо липкой панели
+                  внизу (StickyCta), условия видимости у них общие. */}
+              <Button
+                asChild
+                className="hidden sm:inline-flex [@media(max-height:500px)_and_(orientation:landscape)]:inline-flex"
+              >
                 <Link href="/signup">{t("start")}</Link>
               </Button>
             </>
