@@ -1,5 +1,6 @@
 import { cookies } from "next/headers"
 import { cache } from "react"
+import { forwardHeaders } from "./api-forward"
 import type { PlatformRole } from "./platform-role"
 import { SERVER_API_ORIGIN } from "./server-origin"
 import { findSessionCookie } from "./session-cookie"
@@ -31,7 +32,7 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
 
   try {
     const res = await fetch(`${API_URL}/api/auth/get-session`, {
-      headers: { cookie: `${cookie.name}=${cookie.value}` },
+      headers: { cookie: `${cookie.name}=${cookie.value}`, ...(await forwardHeaders()) },
       cache: "no-store",
     })
     if (!res.ok) return null
@@ -55,7 +56,7 @@ export const getPlatformRole = cache(async (): Promise<PlatformRole> => {
   if (!cookie) return null
   try {
     const res = await fetch(`${API_URL}/admin/me`, {
-      headers: { cookie: `${cookie.name}=${cookie.value}` },
+      headers: { cookie: `${cookie.name}=${cookie.value}`, ...(await forwardHeaders()) },
       cache: "no-store",
     })
     if (!res.ok) return null

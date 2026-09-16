@@ -3,7 +3,6 @@ import {
   PEER_LIMIT_PER_MINUTE,
   REQUEST_LIMIT_PER_MINUTE,
   WEBHOOK_MISS_LIMIT_PER_MINUTE,
-  clientIpOf,
   isExemptFromRequestLimit,
   peerIpOf,
 } from "../src/lib/request-limit"
@@ -16,28 +15,6 @@ import { API_URL } from "./helpers"
  * Transparency. Потолок не спасает от объёмной атаки (пакеты всё равно
  * доедут), но отсекает прикладной флуд до обращения к базе и модели.
  */
-
-describe("выбор адреса клиента", () => {
-  const req = (h: Record<string, string>) => new Request("https://x/y", { headers: h })
-
-  test("сначала x-vercel-forwarded-for — его через прокси не подделать", () => {
-    expect(
-      clientIpOf(
-        req({ "x-vercel-forwarded-for": "203.0.113.7", "x-forwarded-for": "1.2.3.4, 9.9.9.9" }),
-      ),
-    ).toBe("203.0.113.7")
-  })
-
-  test("иначе ПРАВЫЙ конец x-forwarded-for — левый клиент дописывает сам", () => {
-    // Левый конец подделывается свободно: если ключеваться им, злоумышленник
-    // шлёт новый фальшивый адрес на каждый запрос и лимита для него нет.
-    expect(clientIpOf(req({ "x-forwarded-for": "6.6.6.6, 203.0.113.9" }))).toBe("203.0.113.9")
-  })
-
-  test("без заголовков — общее ведро, а не пропуск", () => {
-    expect(clientIpOf(req({}))).toBe("unknown")
-  })
-})
 
 describe("что не считается", () => {
   test("health вне лимита — иначе мониторинг сам себя забанит", () => {
@@ -74,11 +51,10 @@ describe("сам потолок", () => {
 /**
  * Второй потолок — на реального собеседника.
  *
- * clientIpOf доверяет x-vercel-forwarded-for, и это верно ДЛЯ ТРАФИКА ЧЕРЕЗ
- * VERCEL. Но API доступен и напрямую по sslip-адресу, а Caddy этот заголовок
- * не срезает: стуча в обход прокси, можно объявлять себя новым адресом на
- * каждый запрос. peerIpOf смотрит на правый конец x-forwarded-for, который
- * переписывает сам Caddy, — его заголовком не объявишь.
+ * clientIpOf верит адресу, который заявил сервер сайта под общим секретом
+ * (см. client-ip.test.ts). peerIpOf смотрит на правый конец x-forwarded-for,
+ * который переписывает сам Caddy, — его заголовком не объявишь, даже зная
+ * секрет.
  */
 describe("адрес реального собеседника", () => {
   const req = (h: Record<string, string>) => new Request("https://x/y", { headers: h })
@@ -87,20 +63,19 @@ describe("адрес реального собеседника", () => {
     expect(
       peerIpOf(
         req({
-          "x-vercel-forwarded-for": "203.0.113.7",
+          "x-replyra-client-ip": "203.0.113.7",
           "x-forwarded-for": "6.6.6.6, 198.51.100.4",
         }),
       ),
     ).toBe("198.51.100.4")
   })
 
-  test("подделка x-vercel-forwarded-for не меняет собеседника", () => {
-    const spoofed = req({
-      "x-vercel-forwarded-for": "1.1.1.1",
+  test("заявленный адрес не меняет собеседника", () => {
+    const claimed = req({
+      "x-replyra-client-ip": "1.1.1.1",
       "x-forwarded-for": "2.2.2.2, 198.51.100.4",
     })
-    expect(clientIpOf(spoofed)).toBe("1.1.1.1") // заявленный — какой захотел
-    expect(peerIpOf(spoofed)).toBe("198.51.100.4") // фактический — какой есть
+    expect(peerIpOf(claimed)).toBe("198.51.100.4")
   })
 
   test("потолок собеседника заведомо щедрее личного: за ним все, кто идёт через Vercel", () => {

@@ -1,15 +1,17 @@
 import { Elysia } from "elysia"
 import { auth } from "../../lib/auth"
+import { withResolvedClientIp } from "../../lib/client-ip"
 import { createLoginThrottle } from "../../lib/login-throttle"
 
 /**
  * Запирание перебора ПО АККАУНТУ поверх лимита better-auth.
  *
- * Тот считает по IP, а IP берётся из заголовка, который на прямом обращении к
- * боевому хосту клиент подставляет сам: меняя его на каждом запросе, пароль
- * конкретного владельца перебирался без ограничений (проверено на живом
- * сервере). Здесь корзина привязана к адресу из тела запроса — сменить его,
- * не сменив цель, нельзя.
+ * Тот считает по IP. Адрес теперь проверенный (см. withResolvedClientIp ниже),
+ * но и честный IP-лимит перебор не останавливает: у атакующего может быть много
+ * адресов. А раньше заголовок с адресом клиент подставлял сам, меняя его на
+ * каждом запросе, — и пароль конкретного владельца перебирался без ограничений
+ * (проверено на живом сервере). Здесь корзина привязана к адресу из тела
+ * запроса — сменить его, не сменив цель, нельзя.
  */
 const loginThrottle = createLoginThrottle()
 
@@ -60,7 +62,9 @@ export const authPlugin = new Elysia({ name: "auth" })
     if (ok) loginThrottle.succeed(email)
     else loginThrottle.fail(email)
   })
-  .mount(auth.handler)
+  // better-auth получает копию запроса с уже проверенным адресом клиента: сам
+  // он общий секрет сервера сайта проверить не умеет (lib/client-ip.ts).
+  .mount((request) => auth.handler(withResolvedClientIp(request)))
   .macro({
     auth: {
       async resolve({ status, request: { headers } }) {

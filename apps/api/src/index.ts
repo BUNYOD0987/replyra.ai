@@ -8,13 +8,8 @@ import { Elysia } from "elysia"
 import { isDeveloperEmail } from "./lib/admin"
 import { shouldExposeApiDocs } from "./lib/api-docs"
 import { auth } from "./lib/auth"
-import {
-  allowPeer,
-  allowRequest,
-  clientIpOf,
-  isExemptFromRequestLimit,
-  peerIpOf,
-} from "./lib/request-limit"
+import { clientIpOf } from "./lib/client-ip"
+import { allowPeer, allowRequest, isExemptFromRequestLimit, peerIpOf } from "./lib/request-limit"
 import { accountModule } from "./modules/account"
 import { adminBoard } from "./modules/admin"
 import { adminDataModule } from "./modules/admin-data"
