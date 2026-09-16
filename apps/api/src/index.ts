@@ -152,8 +152,7 @@ const app = new Elysia()
     recordPlatformError({
       source: "api",
       route: `${request.method} ${new URL(request.url).pathname}`,
-      message: error instanceof Error ? error.message : String(error),
-      stack: error instanceof Error ? (error.stack ?? null) : null,
+      error,
     })
     set.status = 500
     return { error: "internal" }

@@ -1,13 +1,18 @@
 import { db, schema } from "@replyra/db"
 import { QUEUE, getQueue } from "@replyra/queues"
 import { ASSIGNABLE_PLANS, type PlanId, getPlan } from "@replyra/shared"
-import { and, count, desc, eq, gte, sql } from "drizzle-orm"
+import { and, count, desc, eq, gte, inArray } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { canHelpUsers, isDeveloperEmail, platformRole } from "../../lib/admin"
 import { workspaceBotStatus } from "../../lib/bot-status"
 import { deleteUserAccount } from "../../services/account"
 import { banUser, checkBanAction, recordPlatformAction, unbanUser } from "../../services/ban"
-import { activateSubscription } from "../../services/billing"
+import {
+  activateSubscription,
+  effectiveSubscription,
+  getWorkspaceSubscription,
+} from "../../services/billing"
+import { getMonthUsage, getUsageByWorkspace } from "../../services/quota"
 import {
   activatePlanRequest,
   cancelPlanRequest,
@@ -35,6 +40,65 @@ async function findTarget(id: string) {
     .where(eq(schema.user.id, id))
     .limit(1)
   return row ?? null
+}
+
+export type WorkspaceChannels = {
+  telegram: boolean
+  instagram: boolean
+  whatsapp: boolean
+  widget: boolean
+  bitrix24: boolean
+  amocrm: boolean
+}
+
+/**
+ * Подключённые каналы воркспейсов — одно определение для таблицы клиентов и
+ * карточки пользователя. Раньше это были два разных набора запросов, и в
+ * таблице не было виджета: колонка «Каналы» показывала «—» клиенту, у которого
+ * карточка тут же писала «Сайт».
+ *
+ * `ids` не передан — по всей платформе (таблица), передан — только по ним.
+ */
+async function channelsByWorkspace(ids?: string[]): Promise<(id: string) => WorkspaceChannels> {
+  const [tg, ig, wa, wid, b24, amo] = await Promise.all([
+    db
+      .selectDistinct({ workspaceId: schema.telegramBots.workspaceId })
+      .from(schema.telegramBots)
+      .where(ids ? inArray(schema.telegramBots.workspaceId, ids) : undefined),
+    db
+      .selectDistinct({ workspaceId: schema.instagramAccounts.workspaceId })
+      .from(schema.instagramAccounts)
+      .where(ids ? inArray(schema.instagramAccounts.workspaceId, ids) : undefined),
+    db
+      .selectDistinct({ workspaceId: schema.whatsappAccounts.workspaceId })
+      .from(schema.whatsappAccounts)
+      .where(ids ? inArray(schema.whatsappAccounts.workspaceId, ids) : undefined),
+    db
+      .selectDistinct({ workspaceId: schema.widgets.workspaceId })
+      .from(schema.widgets)
+      .where(ids ? inArray(schema.widgets.workspaceId, ids) : undefined),
+    db
+      .selectDistinct({ workspaceId: schema.bitrix24Connections.workspaceId })
+      .from(schema.bitrix24Connections)
+      .where(ids ? inArray(schema.bitrix24Connections.workspaceId, ids) : undefined),
+    db
+      .selectDistinct({ workspaceId: schema.amocrmConnections.workspaceId })
+      .from(schema.amocrmConnections)
+      .where(ids ? inArray(schema.amocrmConnections.workspaceId, ids) : undefined),
+  ])
+  const has = (list: Array<{ workspaceId: string }>) => {
+    const set = new Set(list.map((r) => r.workspaceId))
+    return (id: string) => set.has(id)
+  }
+  const [inTg, inIg, inWa, inWid, inB24, inAmo] = [tg, ig, wa, wid, b24, amo].map(has)
+  return (id) => ({
+    telegram: inTg(id),
+    instagram: inIg(id),
+    whatsapp: inWa(id),
+    widget: inWid(id),
+    bitrix24: inB24(id),
+    amocrm: inAmo(id),
+  })
 }
 
 export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
@@ -90,24 +154,8 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
       }
 
       // Everything per workspace, batched as groupBy queries (no N+1):
-      // counts, connected channels, knowledge size, and message usage for the
-      // current calendar month (same period getMonthUsage meters quota by).
-      const monthStart = new Date()
-      monthStart.setDate(1)
-      monthStart.setHours(0, 0, 0, 0)
-
-      const [
-        rows,
-        agentCounts,
-        convCounts,
-        kbCounts,
-        tgCounts,
-        igCounts,
-        waCounts,
-        b24,
-        amo,
-        usage,
-      ] = await Promise.all([
+      // counts, connected channels, knowledge size, subscriptions.
+      const [rows, agentCounts, convCounts, kbCounts, subs, channelsOf] = await Promise.all([
         db
           .select({
             id: schema.workspaces.id,
@@ -132,32 +180,8 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
           .select({ workspaceId: schema.knowledgeSources.workspaceId, n: count() })
           .from(schema.knowledgeSources)
           .groupBy(schema.knowledgeSources.workspaceId),
-        db
-          .select({ workspaceId: schema.telegramBots.workspaceId, n: count() })
-          .from(schema.telegramBots)
-          .groupBy(schema.telegramBots.workspaceId),
-        db
-          .select({ workspaceId: schema.instagramAccounts.workspaceId, n: count() })
-          .from(schema.instagramAccounts)
-          .groupBy(schema.instagramAccounts.workspaceId),
-        db
-          .select({ workspaceId: schema.whatsappAccounts.workspaceId, n: count() })
-          .from(schema.whatsappAccounts)
-          .groupBy(schema.whatsappAccounts.workspaceId),
-        db
-          .select({ workspaceId: schema.bitrix24Connections.workspaceId })
-          .from(schema.bitrix24Connections),
-        db
-          .select({ workspaceId: schema.amocrmConnections.workspaceId })
-          .from(schema.amocrmConnections),
-        db
-          .select({
-            workspaceId: schema.usageEvents.workspaceId,
-            n: sql<number>`coalesce(sum(${schema.usageEvents.qty}), 0)::int`,
-          })
-          .from(schema.usageEvents)
-          .where(gte(schema.usageEvents.createdAt, monthStart))
-          .groupBy(schema.usageEvents.workspaceId),
+        db.select().from(schema.subscriptions),
+        channelsByWorkspace(),
       ])
 
       const by = <T extends { workspaceId: string }>(list: T[], pick: (r: T) => number) =>
@@ -165,29 +189,29 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
       const agentBy = by(agentCounts, (r) => r.n)
       const convBy = by(convCounts, (r) => r.n)
       const kbBy = by(kbCounts, (r) => r.n)
-      const tgBy = by(tgCounts, (r) => r.n)
-      const igBy = by(igCounts, (r) => r.n)
-      const waBy = by(waCounts, (r) => r.n)
-      const usageBy = by(usage, (r) => r.n)
-      const b24Set = new Set(b24.map((r) => r.workspaceId))
-      const amoSet = new Set(amo.map((r) => r.workspaceId))
+      const subBy = new Map(subs.map((s) => [s.workspaceId, s]))
 
-      return rows.map((w) => ({
-        ...w,
-        agents: agentBy.get(w.id) ?? 0,
-        conversations: convBy.get(w.id) ?? 0,
-        knowledgeSources: kbBy.get(w.id) ?? 0,
-        usedMessages: usageBy.get(w.id) ?? 0,
-        // 0 = безлимит (enterprise) — как в quota-сервисе.
-        messageQuota: getPlan(w.plan)?.messageQuota ?? 0,
-        channels: {
-          telegram: (tgBy.get(w.id) ?? 0) > 0,
-          instagram: (igBy.get(w.id) ?? 0) > 0,
-          whatsapp: (waBy.get(w.id) ?? 0) > 0,
-          bitrix24: b24Set.has(w.id),
-          amocrm: amoSet.has(w.id),
-        },
-      }))
+      // Тариф, квота и окно расхода — ровно те, что видит сам клиент:
+      // effectiveSubscription и окно, по которому применяется лимит, а не кэш
+      // workspaces.plan и календарный месяц. Иначе консоль писала «Free» и
+      // «2 / 2 000» там, где у клиента в сайдбаре «Start» и «0 из 2 000».
+      const effective = rows.map((w) => effectiveSubscription(w.id, subBy.get(w.id)))
+      const usageBy = await getUsageByWorkspace(effective)
+
+      return rows.map((w, i) => {
+        const sub = effective[i]
+        return {
+          ...w,
+          plan: sub.plan,
+          agents: agentBy.get(w.id) ?? 0,
+          conversations: convBy.get(w.id) ?? 0,
+          knowledgeSources: kbBy.get(w.id) ?? 0,
+          usedMessages: usageBy.get(w.id) ?? 0,
+          // 0 = безлимит (enterprise) — как в quota-сервисе.
+          messageQuota: sub.messageQuota ?? 0,
+          channels: channelsOf(w.id),
+        }
+      })
     },
     { auth: true },
   )
@@ -223,87 +247,45 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
         return { error: "not_found" }
       }
       const wsId = params.id
-
-      const monthStart = new Date()
-      monthStart.setDate(1)
-      monthStart.setHours(0, 0, 0, 0)
       const recentSince = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000)
 
-      const [agentsRows, tg, ig, wa, wid, b24, amo, usageRow, recentConvs, recentCnt] =
-        await Promise.all([
-          db
-            .select({
-              id: schema.agents.id,
-              name: schema.agents.name,
-              status: schema.agents.status,
-            })
-            .from(schema.agents)
-            .where(eq(schema.agents.workspaceId, wsId))
-            .orderBy(desc(schema.agents.createdAt)),
-          db
-            .select({ n: count() })
-            .from(schema.telegramBots)
-            .where(eq(schema.telegramBots.workspaceId, wsId)),
-          db
-            .select({ n: count() })
-            .from(schema.instagramAccounts)
-            .where(eq(schema.instagramAccounts.workspaceId, wsId)),
-          db
-            .select({ n: count() })
-            .from(schema.whatsappAccounts)
-            .where(eq(schema.whatsappAccounts.workspaceId, wsId)),
-          db
-            .select({ n: count() })
-            .from(schema.widgets)
-            .where(eq(schema.widgets.workspaceId, wsId)),
-          db
-            .select({ n: count() })
-            .from(schema.bitrix24Connections)
-            .where(eq(schema.bitrix24Connections.workspaceId, wsId)),
-          db
-            .select({ n: count() })
-            .from(schema.amocrmConnections)
-            .where(eq(schema.amocrmConnections.workspaceId, wsId)),
-          db
-            .select({ n: sql<number>`coalesce(sum(${schema.usageEvents.qty}), 0)::int` })
-            .from(schema.usageEvents)
-            .where(
-              and(
-                eq(schema.usageEvents.workspaceId, wsId),
-                gte(schema.usageEvents.createdAt, monthStart),
-              ),
+      const [agentsRows, channelsOf, sub, recentConvs, recentCnt] = await Promise.all([
+        db
+          .select({
+            id: schema.agents.id,
+            name: schema.agents.name,
+            status: schema.agents.status,
+          })
+          .from(schema.agents)
+          .where(eq(schema.agents.workspaceId, wsId))
+          .orderBy(desc(schema.agents.createdAt)),
+        channelsByWorkspace([wsId]),
+        // Та же подписка, что у самого клиента на странице «Оплата».
+        getWorkspaceSubscription(wsId),
+        db
+          .select({
+            id: schema.conversations.id,
+            channel: schema.conversations.channel,
+            contactName: schema.conversations.contactName,
+            status: schema.conversations.status,
+            lastMessageAt: schema.conversations.lastMessageAt,
+          })
+          .from(schema.conversations)
+          .where(eq(schema.conversations.workspaceId, wsId))
+          .orderBy(desc(schema.conversations.lastMessageAt))
+          .limit(15),
+        db
+          .select({ n: count() })
+          .from(schema.conversations)
+          .where(
+            and(
+              eq(schema.conversations.workspaceId, wsId),
+              gte(schema.conversations.lastMessageAt, recentSince),
             ),
-          db
-            .select({
-              id: schema.conversations.id,
-              channel: schema.conversations.channel,
-              contactName: schema.conversations.contactName,
-              status: schema.conversations.status,
-              lastMessageAt: schema.conversations.lastMessageAt,
-            })
-            .from(schema.conversations)
-            .where(eq(schema.conversations.workspaceId, wsId))
-            .orderBy(desc(schema.conversations.lastMessageAt))
-            .limit(15),
-          db
-            .select({ n: count() })
-            .from(schema.conversations)
-            .where(
-              and(
-                eq(schema.conversations.workspaceId, wsId),
-                gte(schema.conversations.lastMessageAt, recentSince),
-              ),
-            ),
-        ])
+          ),
+      ])
 
-      const channels = {
-        telegram: (tg[0]?.n ?? 0) > 0,
-        instagram: (ig[0]?.n ?? 0) > 0,
-        whatsapp: (wa[0]?.n ?? 0) > 0,
-        widget: (wid[0]?.n ?? 0) > 0,
-        bitrix24: (b24[0]?.n ?? 0) > 0,
-        amocrm: (amo[0]?.n ?? 0) > 0,
-      }
+      const channels = channelsOf(wsId)
       const activeAgents = agentsRows.filter((a) => a.status === "active").length
       const hasMessagingChannel =
         channels.telegram || channels.instagram || channels.whatsapp || channels.widget
@@ -314,12 +296,13 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
       })
 
       return {
-        workspace: ws,
+        // plan — действующий, а не кэш workspaces.plan (см. /workspaces выше).
+        workspace: { ...ws, plan: sub.plan },
         channels,
         agents: agentsRows,
         usage: {
-          usedMessages: usageRow[0]?.n ?? 0,
-          messageQuota: getPlan(ws.plan)?.messageQuota ?? 0,
+          usedMessages: await getMonthUsage(wsId, sub.periodEnd),
+          messageQuota: sub.messageQuota ?? 0,
         },
         recentConversations: recentConvs,
         botStatus,
@@ -563,21 +546,33 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
     },
   )
 
-  /** Последние ошибки платформы (API + воркеры). Admin only. */
+  /**
+   * Последние ошибки платформы (API + воркеры). Admin only.
+   *
+   * Постранично: сотня записей со стеками разом растягивала консоль на
+   * ~10 000 px, и всё, что ниже журнала, было не найти. Консоль берёт первую
+   * страницу и догружает следующие по «Показать ещё».
+   */
   .get(
     "/errors",
-    async ({ user, set }) => {
+    async ({ user, query, set }) => {
       if (!isDeveloperEmail(user.email)) {
         set.status = 403
         return { error: "forbidden" }
       }
+      const limit = Math.min(Math.max(Number(query.limit ?? 20) || 20, 1), 100)
+      const offset = Math.max(Number(query.offset ?? 0) || 0, 0)
       return db
         .select()
         .from(schema.platformErrors)
-        .orderBy(desc(schema.platformErrors.createdAt))
-        .limit(100)
+        .orderBy(desc(schema.platformErrors.createdAt), desc(schema.platformErrors.id))
+        .limit(limit)
+        .offset(offset)
     },
-    { auth: true },
+    {
+      auth: true,
+      query: t.Object({ limit: t.Optional(t.String()), offset: t.Optional(t.String()) }),
+    },
   )
 
   /**

@@ -4,6 +4,7 @@ import "./instrument"
 import { createServer } from "node:http"
 import { db, schema } from "@replyra/db"
 import { QUEUE, getQueue } from "@replyra/queues"
+import { describePlatformError } from "@replyra/shared"
 import * as Sentry from "@sentry/node"
 import { Worker } from "bullmq"
 import { connection } from "./redis"
@@ -104,14 +105,12 @@ for (const w of workers) {
     console.error(`[queue] ${w.name} job ${job?.id} failed:`, err.message)
     Sentry.captureException(err, { tags: { queue: w.name, jobId: job?.id } })
     // Провал — в Developer-консоль; запись best-effort, свой сбой глотает.
+    // Причину из err.cause и укороченные параметры запроса (вектор эмбеддинга
+    // при сбое вставки фрагмента) готовит общая с API describePlatformError.
+    const { message, stack } = describePlatformError(err)
     void db
       .insert(schema.platformErrors)
-      .values({
-        source: "queue",
-        route: `${w.name} #${job?.id ?? "?"}`,
-        message: err.message.slice(0, 500),
-        stack: err.stack?.slice(0, 4000) ?? null,
-      })
+      .values({ source: "queue", route: `${w.name} #${job?.id ?? "?"}`, message, stack })
       .catch(() => {})
   })
   if (verbose) {

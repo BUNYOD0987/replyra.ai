@@ -1,6 +1,6 @@
 import { db, schema } from "@replyra/db"
 import { type PlanId, getPlanModel } from "@replyra/shared"
-import { and, eq, gte, sql } from "drizzle-orm"
+import { and, eq, gte, inArray, sql } from "drizzle-orm"
 import { getWorkspaceSubscription } from "./billing"
 
 /**
@@ -30,7 +30,7 @@ export type QuotaCheck = {
  * укороченным, а потом сразу двойную порцию. Для бесплатного тарифа
  * оплаченного периода нет, там честное календарное начало месяца.
  */
-function usageWindowStart(periodEnd: Date | null): Date {
+export function usageWindowStart(periodEnd: Date | null): Date {
   if (!periodEnd) return startOfMonth()
   const start = new Date(periodEnd)
   start.setMonth(start.getMonth() - 1)
@@ -57,6 +57,50 @@ export async function getMonthUsage(
       ),
     )
   return rows[0]?.total ?? 0
+}
+
+/**
+ * Расход сразу по многим воркспейсам — для консоли разработчика.
+ *
+ * Окно у каждого своё и берётся из той же usageWindowStart, по которой лимит
+ * применяется: консоль считала календарный месяц и показывала «2 / 2 000»
+ * клиенту, у которого в сайдбаре честные «0 из 2 000» — купил тариф 10-го, и
+ * расход до покупки в оплаченный период не входит.
+ *
+ * Запросов столько, сколько РАЗНЫХ окон: все бесплатные делят одно (начало
+ * месяца), отдельный запрос нужен только платному со своим периодом. Это не
+ * N+1 по числу клиентов, а суммирование остаётся в базе.
+ */
+export async function getUsageByWorkspace(
+  subs: Array<{ workspaceId: string; periodEnd: Date | null }>,
+): Promise<Map<string, number>> {
+  const byWindow = new Map<number, string[]>()
+  for (const s of subs) {
+    const since = usageWindowStart(s.periodEnd).getTime()
+    const ids = byWindow.get(since)
+    if (ids) ids.push(s.workspaceId)
+    else byWindow.set(since, [s.workspaceId])
+  }
+  const usage = new Map<string, number>()
+  await Promise.all(
+    [...byWindow].map(async ([since, ids]) => {
+      const rows = await db
+        .select({
+          workspaceId: schema.usageEvents.workspaceId,
+          total: sql<number>`coalesce(sum(${schema.usageEvents.qty}), 0)::int`,
+        })
+        .from(schema.usageEvents)
+        .where(
+          and(
+            inArray(schema.usageEvents.workspaceId, ids),
+            gte(schema.usageEvents.createdAt, new Date(since)),
+          ),
+        )
+        .groupBy(schema.usageEvents.workspaceId)
+      for (const r of rows) usage.set(r.workspaceId, r.total)
+    }),
+  )
+  return usage
 }
 
 /**
