@@ -5,12 +5,11 @@ import NewAgentSheet from "@/components/app/NewAgentSheet"
 import PageHeader from "@/components/app/PageHeader"
 import WorkflowRuns from "@/components/app/WorkflowRuns"
 import { serverApi } from "@/lib/api-server"
-import { getUser } from "@/lib/auth-server"
+import { getUser, redirectToLogin } from "@/lib/auth-server"
 import { buildAppPageMetadata } from "@/lib/seo"
 import { resolveWorkflowGraph } from "@/lib/workflow-graph"
 import { Workflow as WorkflowIcon } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
-import { redirect } from "next/navigation"
 import type { Edge, Node } from "reactflow"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -32,11 +31,11 @@ export default async function WorkflowPage({
   const t = await getTranslations("workflowB")
 
   const user = await getUser()
-  if (!user) redirect(`/${locale}/login`)
+  if (!user) return redirectToLogin(locale)
 
   const api = await serverApi()
   const { data: agents, error } = await api.agents.get()
-  if (error) redirect(`/${locale}/login`)
+  if (error) return redirectToLogin(locale)
 
   if (!agents || agents.length === 0) {
     return (

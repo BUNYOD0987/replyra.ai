@@ -3,10 +3,10 @@ import EmptyState from "@/components/app/EmptyState"
 import PageHeader from "@/components/app/PageHeader"
 import RetryButton from "@/components/app/RetryButton"
 import { serverApi } from "@/lib/api-server"
+import { redirectToLogin } from "@/lib/auth-server"
 import { buildAppPageMetadata } from "@/lib/seo"
 import { AlertCircle } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
-import { redirect } from "next/navigation"
 
 // Auth-гард уже в (app)/layout.tsx; ветка ошибки ниже ловит 401/403 сама.
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -37,7 +37,7 @@ export default async function AnalyticsPage({
   if (error || !data || window30.error || !window30.data) {
     const status = Number(error?.status ?? window30.error?.status)
     if (status === 401 || status === 403) {
-      redirect(`/${locale}/login`)
+      return redirectToLogin(locale)
     }
     return (
       <div>

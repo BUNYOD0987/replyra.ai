@@ -2,11 +2,11 @@ import AgentForm from "@/components/app/AgentForm"
 import PageHeader from "@/components/app/PageHeader"
 import { Link } from "@/i18n/routing"
 import { serverApi } from "@/lib/api-server"
-import { getUser } from "@/lib/auth-server"
+import { getUser, redirectToLogin } from "@/lib/auth-server"
 import { buildAppPageMetadata } from "@/lib/seo"
 import { ArrowLeft } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
-import { notFound, redirect } from "next/navigation"
+import { notFound } from "next/navigation"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
@@ -24,7 +24,7 @@ export default async function EditAgentPage({
   const t = await getTranslations("agents")
 
   const user = await getUser()
-  if (!user) redirect(`/${locale}/login`)
+  if (!user) return redirectToLogin(locale)
 
   const api = await serverApi()
   const { data: agent } = await api.agents({ id }).get()
