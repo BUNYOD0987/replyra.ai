@@ -193,6 +193,20 @@ function Sidebar({
             } as React.CSSProperties
           }
           side={side}
+          // Radix при открытии ставит фокус на первый элемент, но ссылки
+          // пропускает намеренно (removeLinks в FocusScope). Все пункты меню —
+          // ссылки, поэтому первой «кнопкой» оказывался «Выйти»: одно лишнее
+          // Enter или пробел — и человек вышел из кабинета. Ведём фокус на
+          // первый пункт меню, а без пунктов — на само меню.
+          onOpenAutoFocus={(event) => {
+            const menu = event.currentTarget
+            if (!(menu instanceof HTMLElement)) return
+            event.preventDefault()
+            const first = menu.querySelector<HTMLElement>(
+              '[data-sidebar="content"] [data-sidebar="menu-button"]',
+            )
+            ;(first ?? menu).focus()
+          }}
         >
           <SheetHeader className="sr-only">
             <SheetTitle>{srTitle}</SheetTitle>
