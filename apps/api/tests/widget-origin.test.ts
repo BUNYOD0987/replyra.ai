@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 import type { Widget } from "@replyra/db/schema"
-import { originAllowed } from "../src/services/widget"
+import { originAllowed, parseAllowedOrigins } from "../src/services/widget-origins"
 
 const w = (allowedOrigins: string) => ({ allowedOrigins }) as Widget
 
@@ -21,6 +21,9 @@ test.each([
   ["https://example.uz/", "https://example.uz", true],
   ["http://example.uz/catalog", "https://example.uz", true],
   ["example.uz, shop.uz", "https://shop.uz", true],
+  ["пекарня.уз", "https://xn--80ajpngj0i.xn--g1ax", true],
+  ["localhost:3000", "http://localhost:3000", true],
+  ["127.0.0.1:8080", "http://127.0.0.1:8080", true],
   ["example.uz", "https://evil.uz", false],
   ["example.uz", "https://example.uz.attacker.com", false],
   ["example.uz", "https://sub.example.uz", false],
@@ -30,8 +33,58 @@ test.each([
 
 test("пустой список означает «любой сайт» — владелец ещё вставляет сниппет", () => {
   expect(originAllowed(w(""), "https://anything.uz")).toBe(true)
+  expect(originAllowed(w("  , ,"), "https://anything.uz")).toBe(true)
 })
 
 test("без Origin запрос отклоняется, если список задан", () => {
   expect(originAllowed(w("example.uz"), null)).toBe(false)
+})
+
+/**
+ * Дыра, найденная QA: владелец вписал в поле «мой магазин пекарня», сохранил —
+ * предупреждение «пока список пуст, виджет ответит с любого сайта» исчезло,
+ * ведь поле не пустое. А сервер выбросил запись как непонятную, счёл список
+ * пустым и открыл виджет всему интернету. Владелец думал, что закрылся, и был
+ * открыт. Непустой список без единого домена — это ошибка, а не «пусто»:
+ * запрещаем.
+ */
+test("в списке только мусор — виджет закрыт для всех, а не открыт", () => {
+  for (const junk of ["мой магазин пекарня", "пекарня", "123", "не сайт, тоже не сайт"]) {
+    expect(originAllowed(w(junk), "https://evil.example.com")).toBe(false)
+    expect(originAllowed(w(junk), null)).toBe(false)
+  }
+})
+
+test("мусор рядом с настоящим доменом не мешает этому домену", () => {
+  const list = w("мой магазин, example.uz")
+  expect(originAllowed(list, "https://example.uz")).toBe(true)
+  expect(originAllowed(list, "https://evil.example.com")).toBe(false)
+})
+
+test("разбор списка называет невалидные записи так, как их ввёл владелец", () => {
+  expect(parseAllowedOrigins("example.uz, мой магазин пекарня ,https://shop.uz/")).toEqual({
+    entries: ["example.uz", "мой магазин пекарня", "https://shop.uz/"],
+    hosts: ["example.uz", "shop.uz"],
+    invalid: ["мой магазин пекарня"],
+  })
+  expect(parseAllowedOrigins(" , ")).toEqual({ entries: [], hosts: [], invalid: [] })
+})
+
+/**
+ * Что НЕ считается доменом. Парсер URL слишком снисходителен: «пекарня»
+ * превращается в хост xn--80ajpngj0i, «123» — в IP 0.0.0.123. Без отдельной
+ * проверки такой мусор проходил бы как «домен» и сохранялся бы молча.
+ */
+test.each([
+  "пекарня",
+  "мой магазин пекарня",
+  "123",
+  "0x7f.0.0.1",
+  "exa mple.uz",
+  "-example.uz",
+  "example.u",
+  "user:pass@example.uz",
+  "ftp://example.uz",
+])("%p — не домен", (entry) => {
+  expect(parseAllowedOrigins(entry).invalid).toEqual([entry])
 })

@@ -21,6 +21,7 @@ import {
   getWidgetByKey,
   listWidgets,
   originAllowed,
+  parseAllowedOrigins,
   updateWidget,
 } from "../../services/widget"
 import { requireUserWorkspace } from "../../services/workspace"
@@ -100,6 +101,25 @@ const WIDGET_ERRORS = {
 const accentSchema = t.String({ pattern: "^#[0-9a-fA-F]{6}$" })
 /** Цвет новых виджетов — основной цвет «Мессенджера» (раньше золото прежнего дизайна). */
 const DEFAULT_ACCENT = "#121613"
+
+/**
+ * Проверка поля «Разрешённые домены» перед записью. Мусор больше нельзя
+ * сохранить: «мой магазин пекарня» проходил PATCH с ответом 200, предупреждение
+ * о пустом списке в кабинете пропадало, а виджет при этом оставался открыт
+ * любому сайту. Ответ перечисляет записи ровно как их ввёл владелец — чтобы
+ * кабинет показал, что именно исправить.
+ *
+ * Сохраняем записи без пустых кусков: «,,» — это пустой список, и кабинет
+ * должен честно показать про него предупреждение.
+ */
+function checkOrigins(
+  raw: string | undefined,
+): { ok: true; value: string | undefined } | { ok: false; invalid: string[] } {
+  if (raw === undefined) return { ok: true, value: undefined }
+  const { entries, invalid } = parseAllowedOrigins(raw)
+  if (invalid.length > 0) return { ok: false, invalid }
+  return { ok: true, value: entries.join(", ") }
+}
 
 export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
   /* ── Public: the script the customer pastes ─────────────────── */
@@ -387,7 +407,14 @@ export const widgetAdminModule = new Elysia({ prefix: "/widgets", tags: ["widget
     "/",
     async ({ user }) => {
       const ws = await requireUserWorkspace(user.id)
-      return { widgets: await listWidgets(ws.id), embedUrl: `${API_PUBLIC_URL}/widget/embed.js` }
+      const widgets = (await listWidgets(ws.id)).map((w) => ({
+        ...w,
+        // Список, сохранённый до проверки на записи, мог остаться с мусором, и
+        // такой виджет теперь закрыт (originAllowed). Кабинет подсвечивает
+        // эти записи сразу, а не ждёт, пока владелец заметит молчащий чат.
+        invalidOrigins: parseAllowedOrigins(w.allowedOrigins).invalid,
+      }))
+      return { widgets, embedUrl: `${API_PUBLIC_URL}/widget/embed.js` }
     },
     { auth: true },
   )
@@ -395,6 +422,11 @@ export const widgetAdminModule = new Elysia({ prefix: "/widgets", tags: ["widget
     "/",
     async ({ user, body, set }) => {
       const ws = await requireUserWorkspace(user.id)
+      const origins = checkOrigins(body.allowedOrigins)
+      if (!origins.ok) {
+        set.status = 400
+        return { error: "invalid_origins", invalid: origins.invalid }
+      }
       const agent = await getAgent(ws.id, body.agentId)
       if (!agent) {
         set.status = 404
@@ -424,7 +456,7 @@ export const widgetAdminModule = new Elysia({ prefix: "/widgets", tags: ["widget
       return createWidget(ws.id, body.agentId, {
         title: body.title ?? "",
         greeting: body.greeting ?? "",
-        allowedOrigins: body.allowedOrigins ?? "",
+        allowedOrigins: origins.value ?? "",
         accentColor: body.accentColor ?? DEFAULT_ACCENT,
       })
     },
@@ -443,7 +475,15 @@ export const widgetAdminModule = new Elysia({ prefix: "/widgets", tags: ["widget
     "/:id",
     async ({ user, params, body, set }) => {
       const ws = await requireUserWorkspace(user.id)
-      const row = await updateWidget(ws.id, params.id, body)
+      const origins = checkOrigins(body.allowedOrigins)
+      if (!origins.ok) {
+        set.status = 400
+        return { error: "invalid_origins", invalid: origins.invalid }
+      }
+      // Цвет виджета сохраняется своим PATCH без поля доменов — тогда список
+      // не трогаем вовсе, а не пишем в него undefined.
+      const patch = origins.value === undefined ? body : { ...body, allowedOrigins: origins.value }
+      const row = await updateWidget(ws.id, params.id, patch)
       if (!row) {
         set.status = 404
         return { error: "widget_not_found" }

@@ -18,6 +18,8 @@ type Widget = {
   accentColor: string
   title: string
   status: string
+  /** Записи списка доменов, в которых сервер не узнал адрес сайта. */
+  invalidOrigins?: string[]
 }
 type Agent = { id: string; name: string }
 
@@ -32,6 +34,10 @@ export default function WidgetConnect() {
   const [copied, setCopied] = useState("")
   const [origins, setOrigins] = useState<Record<string, string>>({})
   const [savedId, setSavedId] = useState("")
+  // Непонятные записи в «Разрешённых доменах» — по виджету, у самого поля.
+  // Раньше «мой магазин пекарня» сохранялся молча, предупреждение о пустом
+  // списке пропадало, а сервер считал список пустым и пускал любой сайт.
+  const [badOrigins, setBadOrigins] = useState<Record<string, string[]>>({})
 
   // Единственного агента подставляем сами: выбор из одного варианта — это не
   // выбор, а лишний клик, на котором подключение канала и останавливалось.
@@ -47,6 +53,11 @@ export default function WidgetConnect() {
       setEmbedUrl(w.data.embedUrl)
       setOrigins(
         Object.fromEntries((w.data.widgets as Widget[]).map((x) => [x.id, x.allowedOrigins])),
+      )
+      // Список, сохранённый до серверной проверки, мог остаться с мусором —
+      // такой виджет закрыт, и владелец должен увидеть почему сразу.
+      setBadOrigins(
+        Object.fromEntries((w.data.widgets as Widget[]).map((x) => [x.id, x.invalidOrigins ?? []])),
       )
     }
   }
@@ -79,6 +90,11 @@ export default function WidgetConnect() {
       .widgets({ id })
       .patch({ allowedOrigins: origins[id] ?? "" })
     if (reqError) {
+      const body = reqError.value as { error?: string; invalid?: string[] } | undefined
+      if (body?.error === "invalid_origins" && body.invalid?.length) {
+        setBadOrigins((prev) => ({ ...prev, [id]: body.invalid ?? [] }))
+        return
+      }
       setError(t("errSave"))
       return
     }
@@ -217,7 +233,15 @@ export default function WidgetConnect() {
                 <Input
                   id={`origins-${w.id}`}
                   value={origins[w.id] ?? ""}
-                  onChange={(e) => setOrigins({ ...origins, [w.id]: e.target.value })}
+                  onChange={(e) => {
+                    setOrigins({ ...origins, [w.id]: e.target.value })
+                    // Ошибка относилась к прежнему тексту — владелец уже правит.
+                    setBadOrigins((prev) => ({ ...prev, [w.id]: [] }))
+                  }}
+                  aria-invalid={(badOrigins[w.id]?.length ?? 0) > 0 || undefined}
+                  aria-describedby={
+                    (badOrigins[w.id]?.length ?? 0) > 0 ? `origins-error-${w.id}` : undefined
+                  }
                   placeholder="https://example.uz"
                   className="min-w-[10rem] flex-1 basis-48"
                 />
@@ -230,6 +254,16 @@ export default function WidgetConnect() {
                   {savedId === w.id ? t("saved") : t("save")}
                 </Button>
               </div>
+              {(badOrigins[w.id]?.length ?? 0) > 0 && (
+                <p
+                  id={`origins-error-${w.id}`}
+                  role="alert"
+                  className="mt-2 flex items-start gap-1.5 text-[13px] leading-snug text-destructive"
+                >
+                  <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
+                  {t("errOriginsInvalid", { list: badOrigins[w.id].join(", ") })}
+                </p>
+              )}
               {!(origins[w.id] ?? "").trim() && (
                 <p className="mt-2 flex items-start gap-1.5 text-[13px] leading-snug text-warning">
                   <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
