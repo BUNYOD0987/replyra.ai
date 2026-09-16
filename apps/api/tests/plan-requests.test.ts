@@ -1,6 +1,6 @@
 import { db, schema } from "@replyra/db"
 import { getPlan, periodPriceUZS } from "@replyra/shared"
-import { eq } from "drizzle-orm"
+import { count, eq } from "drizzle-orm"
 import { activatePlanRequest, cancelPlanRequest } from "../src/services/sales"
 import {
   API_URL,
@@ -23,6 +23,8 @@ import {
 
 let email: string
 let cookie: string
+/** Первая заявка набора (Lite, 3 месяца) — ждёт, пока её не отменят. */
+let firstId: string
 
 const post = (path: string, body: unknown, c = cookie) =>
   fetch(`${API_URL}${path}`, {
@@ -30,6 +32,19 @@ const post = (path: string, body: unknown, c = cookie) =>
     headers: { "Content-Type": "application/json", cookie: c },
     body: JSON.stringify(body),
   })
+
+/** Сколько заявок у воркспейса, которому принадлежит заявка `id`. */
+async function requestsInWorkspaceOf(id: string): Promise<number> {
+  const [req] = await db
+    .select({ workspaceId: schema.planRequests.workspaceId })
+    .from(schema.planRequests)
+    .where(eq(schema.planRequests.id, id))
+  const [{ n }] = await db
+    .select({ n: count() })
+    .from(schema.planRequests)
+    .where(eq(schema.planRequests.workspaceId, req.workspaceId))
+  return n
+}
 
 beforeAll(async () => {
   email = testEmail()
@@ -51,16 +66,54 @@ test("заявка на Lite за 3 месяца: сумма со скидкой
   if (!lite) throw new Error("тариф lite пропал из PLANS")
   expect(body.amountUzs).toBe(periodPriceUZS(lite, 3))
   expect(body.telegramUrl).toBe(`https://t.me/replyra_bot?start=req_${body.id}`)
+  firstId = body.id
   // Параметр /start в Telegram — только [A-Za-z0-9_-] и не длиннее 64.
   const payload = new URL(body.telegramUrl).searchParams.get("start") ?? ""
   expect(payload).toMatch(/^[A-Za-z0-9_-]{1,64}$/)
 })
 
 test("повторный клик возвращает ту же заявку, а не дубль", async () => {
-  const a = await (await post("/billing/requests", { planId: "pro", period: 1 })).json()
-  const res = await post("/billing/requests", { planId: "pro", period: 1 })
+  const res = await post("/billing/requests", { planId: "lite", period: 3 })
   expect(res.status).toBe(200)
-  expect((await res.json()).id).toBe(a.id)
+  expect((await res.json()).id).toBe(firstId)
+})
+
+/**
+ * QA: после перезагрузки страница тарифов заявку не показывала, кнопка снова
+ * была активна, и за 25 секунд в plan_requests легли две строки. Пока заявка
+ * ждёт, вторая на другой тариф или период не принимается, а страница может
+ * узнать об ожидающей заявке при загрузке.
+ */
+test("пока заявка ждёт, вторую на другой тариф не принять — 409 с той, что ждёт", async () => {
+  const res = await post("/billing/requests", { planId: "pro", period: 1 })
+  expect(res.status).toBe(409)
+  const body = await res.json()
+  expect(body.error).toBe("request_pending")
+  expect(body.request.id).toBe(firstId)
+  expect(body.request.planId).toBe("lite")
+
+  const pending = await (
+    await fetch(`${API_URL}/billing/requests/pending`, { headers: { cookie } })
+  ).json()
+  expect(pending.request.id).toBe(firstId)
+  expect(pending.request.periodMonths).toBe(3)
+
+  expect(await requestsInWorkspaceOf(firstId)).toBe(1)
+})
+
+test("одновременные заявки от одного воркспейса не плодят строк", async () => {
+  const other = testEmail()
+  const c = cookieValue((await register(other)).cookie)
+  try {
+    const results = await Promise.all(
+      [1, 3, 12, 1].map((period) => post("/billing/requests", { planId: "pro", period }, c)),
+    )
+    expect(results.filter((r) => r.status === 201).length).toBe(1)
+    const created = await (results.find((r) => r.status === 201) as Response).json()
+    expect(await requestsInWorkspaceOf(created.id)).toBe(1)
+  } finally {
+    await cleanupByEmail(other)
+  }
 })
 
 test("Enterprise и бесплатный тариф через заявку не оформляются", async () => {
@@ -97,6 +150,8 @@ test("обычному пользователю консоль продаж за
 })
 
 test("активация включает тариф в подписке — там, где его видит клиент", async () => {
+  // Сначала убираем ожидающую заявку набора: иначе новую не принять.
+  expect((await cancelPlanRequest(firstId, "dev@replyra.test")).ok).toBe(true)
   const req = await (await post("/billing/requests", { planId: "business", period: 12 })).json()
   const res = await activatePlanRequest(req.id, "dev@replyra.test")
   expect(res.ok).toBe(true)
@@ -110,6 +165,12 @@ test("активация включает тариф в подписке — т�
     .where(eq(schema.planRequests.id, req.id))
   expect(row.status).toBe("done")
   expect(row.handledBy).toBe("dev@replyra.test")
+
+  // Обработанная заявка больше не «ждёт» — кнопки на странице тарифов снова живые.
+  const pending = await (
+    await fetch(`${API_URL}/billing/requests/pending`, { headers: { cookie } })
+  ).json()
+  expect(pending.request).toBeNull()
 })
 
 test("обработанную заявку нельзя включить или отменить второй раз", async () => {

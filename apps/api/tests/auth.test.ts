@@ -109,4 +109,7 @@ test("auto-provision: workspace created on signup", async () => {
     .from(schema.workspaces)
     .where(eq(schema.workspaces.ownerId, users[0].id))
   expect(ws.length).toBe(1)
+  // Имя воркспейса — имя человека, без «'s workspace»: в русском и узбекском
+  // интерфейсе выходило «QA Владелец's workspace».
+  expect(ws[0].name).toBe(users[0].name)
 })

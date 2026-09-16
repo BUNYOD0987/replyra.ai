@@ -88,3 +88,31 @@ test("на светлом цвете виджет пишет тёмным, по�
   expect(js).toContain("z-index:2147483000;display:none")
   expect(js).not.toContain("#d8a13a")
 })
+
+/**
+ * «мой магазин пекарня» в поле доменов сохранялся с ответом 200: кабинет
+ * переставал предупреждать о пустом списке, а сервер считал список пустым и
+ * отвечал любому сайту. Теперь мусор не сохраняется и называется в ответе.
+ */
+test("мусор в разрешённых доменах не сохраняется, валидный домен — сохраняется", async () => {
+  const patch = (allowedOrigins: string) =>
+    fetch(`${API_URL}/widgets/${widgetId}`, {
+      method: "PATCH",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({ allowedOrigins }),
+    })
+  const bad = await patch("мой магазин пекарня")
+  expect(bad.status).toBe(400)
+  expect(await bad.json()).toEqual({ error: "invalid_origins", invalid: ["мой магазин пекарня"] })
+
+  // Прежний список остался на месте: чужой сайт не пускаем, свой — пускаем.
+  const config = (origin: string) =>
+    fetch(`${API_URL}/widget/${publicKey}/config`, { headers: { origin } })
+  expect((await config("https://evil.example.com")).status).toBe(403)
+  expect((await config(ORIGIN)).status).toBe(200)
+
+  // Пустые куски между запятыми выбрасываются, запись владельца — как есть.
+  const ok = await patch(" shop-baraka.uz ,, www.shop-baraka.uz")
+  expect(ok.status).toBe(200)
+  expect((await ok.json()).allowedOrigins).toBe("shop-baraka.uz, www.shop-baraka.uz")
+})
