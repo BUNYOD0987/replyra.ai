@@ -159,7 +159,7 @@
     "panelQ": "Can I return an item if it doesn’t fit?",
     "panelA": "Yes, within 10 days with a receipt, if it hasn’t been worn and the tags are still on.",
     "panelSource": "from FAQ — Barakat.md",
-    "agreeTerms": "public offer",
+    "agreeTerms": "terms of service",
     "agreePrivacy": "privacy policy",
     "fieldErrors": {
       "name": "What should we call you? At least 2 letters.",
@@ -1369,9 +1369,9 @@
       "label": "Pricing",
       "title": "Plans from zero to Enterprise",
       "forever": "forever",
-      "perMonth": "soʻm/mo",
-      "perPeriod": "soʻm for {months} months",
-      "monthly": "{price} soʻm/mo — {pct}% off",
+      "perMonth": "UZS/mo",
+      "perPeriod": "UZS for {months} months",
+      "monthly": "{price} UZS/mo — {pct}% off",
       "badge": "For a small shop",
       "ctaFree": "Start free",
       "ctaPaid": "Choose",
@@ -1386,7 +1386,7 @@
       "title": "Frequently asked questions"
     },
     "final": {
-      "title": "Go to sleep. The agent is on shift.",
+      "title": "Close your laptop. The agent is on shift.",
       "sub": "Free forever, no card needed. Your first answer to a customer — in 15 minutes.",
       "ctaStart": "Start free",
       "ctaTelegram": "Message us on Telegram",
@@ -1400,7 +1400,7 @@
       "about": "About us",
       "contacts": "Contact",
       "blog": "Blog",
-      "terms": "Public offer",
+      "terms": "Terms of service",
       "privacy": "Privacy policy",
       "deletion": "Data deletion"
     },

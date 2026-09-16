@@ -125,7 +125,9 @@ export const demoModule = new Elysia({ prefix: "/demo" })
       // Источники — в порядке релевантности чанков, а не в порядке строк БД.
       const names = new Map(sourceRows.map((s) => [s.id, s.name]))
       const sources = sourceIds.flatMap((id) => names.get(id) ?? [])
-      const snippets = buildSnippets(chunks, names, question.text)
+      // Фрагмент ищем запросом на языке документа, если он задан: у английских
+      // вопросов корни слов не совпадают с русско-узбекской базой (см. prompt.ts).
+      const snippets = buildSnippets(chunks, names, question.snippetQuery ?? question.text)
 
       const text = await generateGroundedAnswer({
         system: buildDemoSystemPrompt(question.lang, chunks.map((c) => c.content).join("\n---\n")),

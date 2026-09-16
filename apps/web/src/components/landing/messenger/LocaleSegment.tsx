@@ -1,23 +1,22 @@
 "use client"
 
-import { routing, usePathname, useRouter } from "@/i18n/routing"
+import { routing, usePathname } from "@/i18n/routing"
+import { switchLocale } from "@/i18n/switch-locale"
 import { cn } from "@/lib/utils"
 import { useLocale } from "next-intl"
-import { useTransition } from "react"
 
 /**
  * Язык сайта одним нажатием: три коротких кода рядом, текущий залит.
  * Выпадающий список прятал выбор за лишним кликом, а на лендинге язык — первое,
  * что ищет узбекоязычный посетитель, открывший русскую версию по ссылке.
  *
+ * Переключение — полной загрузкой страницы (почему — см. switchLocale).
  * Строку запроса переносим в новую локаль: на странице входа в ней лежит
  * ?next= (куда вернуть после входа), на лендинге — utm-метки рекламы.
  */
 export default function LocaleSegment({ className }: { className?: string }) {
   const locale = useLocale()
-  const router = useRouter()
   const pathname = usePathname()
-  const [pending, startTransition] = useTransition()
   return (
     <fieldset
       aria-label="Language"
@@ -32,12 +31,9 @@ export default function LocaleSegment({ className }: { className?: string }) {
           type="button"
           lang={l}
           aria-pressed={l === locale}
-          disabled={pending}
-          onClick={() =>
-            startTransition(() =>
-              router.replace(`${pathname}${window.location.search}`, { locale: l }),
-            )
-          }
+          onClick={() => {
+            if (l !== locale) switchLocale(pathname, l)
+          }}
           className={cn(
             "h-9 min-w-10 rounded-full px-3 text-[13px] font-bold uppercase transition-colors",
             l === locale

@@ -13,8 +13,9 @@ type Question = { id: string; text: string }
  * «отправить». Клик ведёт к демо и задаёт этот вопрос настоящему агенту.
  *
  * Рендерится внутри DemoPicker — вопросы и `ask` общие, без событий и
- * порталов. Скрывается, пока демо и так на экране (иначе дубль вопросов) и у
- * подвала. Только с md: на телефоне внизу липкая «Начать бесплатно».
+ * порталов. Скрывается, пока демо и так на экране (иначе дубль вопросов), на
+ * первом экране, у финала и подвала. Только с md: на телефоне внизу липкая
+ * «Начать бесплатно».
  * Вопросы сменяются раз в 5 с и только без «уменьшить движение».
  */
 export default function AskBar({
@@ -29,8 +30,8 @@ export default function AskBar({
   label: string
 }) {
   const [index, setIndex] = useState(0)
-  const [nearFooter, setNearFooter] = useState(false)
-  const off = hidden || nearFooter
+  const [inHideZone, setInHideZone] = useState(false)
+  const off = hidden || inHideZone
 
   useEffect(() => {
     if (off || questions.length < 2) return
@@ -39,7 +40,11 @@ export default function AskBar({
     return () => clearInterval(id)
   }, [off, questions.length])
 
-  // Финал и подвал: там строка перекрывала бы кнопки и огромное имя.
+  // Первый экран, финал и подвал: там строка перекрывала бы кнопки и огромное
+  // имя. Первый экран на ноутбуках не влезает в окно, и строка ложилась на его
+  // видимый низ: на 1440×813 — на подпись карточки чата, на 1280×720 — на
+  // «Narxlar — Barakat.pdf», на 1024×768 — на последнюю строку абзаца.
+  // Поэтому строка появляется только после того, как первый экран ушёл.
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return
     const zones = document.querySelectorAll("[data-askbar-hide], footer")
@@ -50,7 +55,7 @@ export default function AskBar({
         if (e.isIntersecting) seen.add(e.target)
         else seen.delete(e.target)
       }
-      setNearFooter(seen.size > 0)
+      setInHideZone(seen.size > 0)
     })
     for (const z of zones) io.observe(z)
     return () => io.disconnect()
