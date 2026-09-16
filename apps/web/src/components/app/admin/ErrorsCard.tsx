@@ -21,6 +21,10 @@ export default function ErrorsCard() {
   const format = useFormatter()
   const [items, setItems] = useState<PlatformErr[] | null>(null)
   const [hasMore, setHasMore] = useState(false)
+  // Смещение следующей страницы — по тому, сколько отдал сервер, а не по длине
+  // списка: после отброса дублей длина могла не вырасти, и «Показать ещё»
+  // запрашивало бы одну и ту же страницу бесконечно.
+  const [nextOffset, setNextOffset] = useState(0)
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -40,6 +44,7 @@ export default function ErrorsCard() {
         const seen = new Set(base.map((e) => e.id))
         return [...base, ...page.filter((e) => !seen.has(e.id))]
       })
+      setNextOffset(offset + page.length)
       setHasMore(page.length === PAGE)
     } catch {
       setFailed(true)
@@ -124,7 +129,7 @@ export default function ErrorsCard() {
               {failed && <p className="mb-2 text-xs text-destructive">{tc("loadError")}</p>}
               <button
                 type="button"
-                onClick={() => void loadPage(items.length)}
+                onClick={() => void loadPage(nextOffset)}
                 disabled={loading}
                 className="rounded-lg border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent disabled:opacity-50"
               >

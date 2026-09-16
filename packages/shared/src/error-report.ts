@@ -91,7 +91,9 @@ export function describePlatformError(error: unknown): PlatformErrorFields {
 
   let stack = typeof error.stack === "string" ? error.stack : null
   // Первая строка стека — это тот же message целиком, с тем же вектором.
-  if (stack && summary !== error.message) stack = stack.split(error.message).join(summary)
+  if (stack && error.message && summary !== error.message) {
+    stack = stack.split(error.message).join(summary)
+  }
   if (cause && isErrorLike(error.cause)) {
     const causeStack = typeof error.cause.stack === "string" ? error.cause.stack : cause
     stack = `${stack ?? summary}\nCaused by: ${causeStack}`
