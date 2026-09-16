@@ -7,7 +7,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { useTranslations } from "next-intl"
+import { getPlan } from "@replyra/shared/plans"
+import { useLocale, useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 import type { WorkspaceDetail } from "./admin-types"
 
@@ -21,13 +22,24 @@ function fmtDate(iso: string): string {
     : `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`
 }
 
-const CHANNELS: Array<{ key: keyof WorkspaceDetail["channels"]; label: string }> = [
-  { key: "telegram", label: "Telegram" },
-  { key: "instagram", label: "Instagram" },
-  { key: "whatsapp", label: "WhatsApp" },
-  { key: "widget", label: "Сайт" },
-  { key: "bitrix24", label: "Bitrix24" },
-  { key: "amocrm", label: "amoCRM" },
+// Названия брендов не переводятся; остальные каналы — из словаря Диалогов
+// (conversationsB.channel_*), чтобы поддержка называла канал так же, как его
+// видит клиент у себя, а не сырым кодом «web».
+const CHANNEL_BRAND: Record<string, string> = {
+  telegram: "Telegram",
+  instagram: "Instagram",
+  whatsapp: "WhatsApp",
+  bitrix24: "Bitrix24",
+  amocrm: "amoCRM",
+}
+
+const CHANNELS: Array<keyof WorkspaceDetail["channels"]> = [
+  "telegram",
+  "instagram",
+  "whatsapp",
+  "widget",
+  "bitrix24",
+  "amocrm",
 ]
 
 /**
@@ -48,6 +60,8 @@ export default function UserDetailDialog({
 }) {
   const t = useTranslations("adminB")
   const tc = useTranslations("common")
+  const tConv = useTranslations("conversationsB")
+  const locale = useLocale() as "ru" | "uz" | "en"
   const [data, setData] = useState<WorkspaceDetail | null>(null)
   const [loading, setLoading] = useState(false)
   const [reason, setReason] = useState("")
@@ -121,6 +135,13 @@ export default function UserDetailDialog({
     }
   }
 
+  const channelLabel = (channel: string) => {
+    if (CHANNEL_BRAND[channel]) return CHANNEL_BRAND[channel]
+    const key = `channel_${channel}` as Parameters<typeof tConv>[0]
+    // Канал, которого нет в словаре (новый код), — как есть, а не падение.
+    return tConv.has(key) ? tConv(key) : channel
+  }
+
   const agentStatusText = (s: string) =>
     s === "active" ? t("agentActive") : s === "paused" ? t("agentPaused") : t("agentDraft")
 
@@ -158,7 +179,9 @@ export default function UserDetailDialog({
             <div className="grid grid-cols-2 gap-2 text-muted-foreground">
               <div>
                 {t("plan")}:{" "}
-                <span className="capitalize text-foreground">{data.workspace.plan}</span>
+                <span className="text-foreground">
+                  {getPlan(data.workspace.plan)?.name[locale] ?? data.workspace.plan}
+                </span>
               </div>
               <div>
                 {t("created")}:{" "}
@@ -179,7 +202,7 @@ export default function UserDetailDialog({
                 {t("channels")}
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {CHANNELS.map(({ key, label }) => (
+                {CHANNELS.map((key) => (
                   <span
                     key={key}
                     className={`rounded-md px-2 py-0.5 text-xs font-medium ${
@@ -188,7 +211,7 @@ export default function UserDetailDialog({
                         : "bg-muted text-muted-foreground line-through"
                     }`}
                   >
-                    {label}
+                    {channelLabel(key)}
                   </span>
                 ))}
               </div>
@@ -234,7 +257,7 @@ export default function UserDetailDialog({
                     <li key={c.id} className="flex items-center justify-between text-xs">
                       <span className="text-foreground">
                         {c.contactName ?? "—"}{" "}
-                        <span className="text-muted-foreground">· {c.channel}</span>
+                        <span className="text-muted-foreground">· {channelLabel(c.channel)}</span>
                       </span>
                       <span className="text-muted-foreground">{fmtDate(c.lastMessageAt)}</span>
                     </li>
