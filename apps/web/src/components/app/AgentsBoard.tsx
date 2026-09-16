@@ -1,11 +1,10 @@
 "use client"
 
 import AgentCard from "@/components/app/AgentCard"
+import AgentLimitNotice from "@/components/app/AgentLimitNotice"
 import Playground from "@/components/app/Playground"
-import { Link } from "@/i18n/routing"
+import type { AgentLimit } from "@/lib/agent-limit"
 import type { Agent } from "@replyra/db/schema"
-import { ArrowRight } from "lucide-react"
-import { useTranslations } from "next-intl"
 import { useRef, useState } from "react"
 
 /**
@@ -14,13 +13,12 @@ import { useRef, useState } from "react"
  */
 export default function AgentsBoard({
   agents,
-  upsellPlan,
+  limit,
 }: {
   agents: Agent[]
-  /** Название тарифа, на котором можно больше агентов, — когда лимит исчерпан. */
-  upsellPlan: string | null
+  /** Лимит агентов тарифа: когда исчерпан — карточка с тарифом, где их больше. */
+  limit: AgentLimit
 }) {
-  const t = useTranslations("agents")
   const [selected, setSelected] = useState(agents[0]?.id)
   const testRef = useRef<HTMLDivElement>(null)
   const current = agents.find((a) => a.id === selected) ?? agents[0]
@@ -45,19 +43,7 @@ export default function AgentsBoard({
             onTest={() => test(a.id)}
           />
         ))}
-        {upsellPlan && (
-          <div className="flex flex-col gap-2 rounded-[20px] border-[1.5px] border-dashed border-input p-5 sm:p-6">
-            <h3 className="text-[17px] font-extrabold">{t("upsellTitle", { plan: upsellPlan })}</h3>
-            <p className="text-[15px] leading-normal text-foreground/75">{t("upsellDesc")}</p>
-            <Link
-              href="/app/billing"
-              className="mt-1 inline-flex min-h-11 items-center gap-1.5 self-start text-[15px] font-bold text-link hover:underline"
-            >
-              {t("upsellCta")}
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </div>
-        )}
+        {limit.reached && <AgentLimitNotice limit={limit.limit} upsellPlan={limit.upsellPlan} />}
       </div>
       {current && (
         <div ref={testRef} className="scroll-mt-20 lg:sticky lg:top-24">

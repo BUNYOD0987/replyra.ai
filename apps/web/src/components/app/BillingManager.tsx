@@ -33,6 +33,13 @@ type Sub = {
   /** Дата окончания оплаченного периода; null у бесплатного тарифа. */
   periodEnd?: string | null
 }
+/** Заявка на тариф, которую владелец платформы ещё не обработал. */
+type PendingRequest = {
+  planId: string
+  periodMonths: number
+  amountUzs: number
+  telegramUrl: string
+}
 
 export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" }) {
   // Формат чисел как на лендинге: ru/uz — пробелы (узбекская конвенция для сум),
@@ -51,12 +58,18 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
   // от наличия мерчант-ключей — код оплаты при этом остаётся на месте.
   const [providers, setProviders] = useState<Array<"payme" | "click">>([])
   // Отправленная заявка: карточка тарифа показывает подтверждение и ссылку на
-  // бота вместо кнопки — повторное нажатие ничего бы не добавило.
-  const [requested, setRequested] = useState<{ planId: string; telegramUrl: string } | null>(null)
+  // бота вместо кнопки — повторное нажатие ничего бы не добавило. Приходит и с
+  // сервера при загрузке: раньше после перезагрузки заявка «исчезала», кнопка
+  // снова была активна, и человек отправлял вторую.
+  const [requested, setRequested] = useState<PendingRequest | null>(null)
 
   const load = useCallback(async () => {
     try {
-      const [p, s] = await Promise.all([api.billing.plans.get(), api.billing.subscription.get()])
+      const [p, s, r] = await Promise.all([
+        api.billing.plans.get(),
+        api.billing.subscription.get(),
+        api.billing.requests.pending.get(),
+      ])
       const unauthorized = [p.error, s.error].some(
         (e) => e && (e.status === 401 || e.status === 403),
       )
@@ -85,6 +98,9 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
         )
       }
       if (s.data) setSub(s.data as Sub)
+      // Сбой этого запроса страницу не ломает: без него карточки просто не
+      // знают о заявке, а повторную всё равно отклонит сервер (409).
+      if (r.data) setRequested(r.data.request)
     } catch {
       // Network failure (Eden throws on fetch rejection)
       setLoadError(true)
@@ -129,17 +145,29 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
     setPayError("")
     try {
       const { data, error } = await api.billing.requests.post({ planId, period })
-      if (error || !data?.telegramUrl) {
+      const body = error?.value as { error?: string; request?: PendingRequest } | undefined
+      if (body?.error === "request_pending" && body.request) {
+        // Заявка уже ждёт — например, отправлена из другой вкладки. Вторую
+        // сервер не принимает; показываем ту, что ждёт, и говорим об этом.
+        setRequested(body.request)
+        setPayError(t("requestPending", { plan: planName(body.request.planId) }))
+        return
+      }
+      if (error || !data || !("telegramUrl" in data)) {
         setPayError(t("requestFailed"))
         return
       }
-      setRequested({ planId, telegramUrl: data.telegramUrl })
+      setRequested(data)
     } catch {
       setPayError(t("requestFailed"))
     } finally {
       setBusy(null)
     }
   }
+
+  const planName = (id: string) => plans.find((p) => p.id === id)?.name[locale] ?? id
+  const periodName = (months: number) =>
+    months === 1 ? t("periodMonth") : months === 3 ? t("periodQuarter") : t("periodYear")
 
   const usagePct =
     sub && sub.messageQuota > 0
@@ -315,6 +343,12 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                     <p className="flex items-center gap-1.5 text-[15px] font-bold text-link">
                       <Check className="size-4" /> {t("requestSent")}
                     </p>
+                    {/* Период и сумма — из самой заявки: переключатель периода
+                        над карточками мог с тех пор смениться. */}
+                    <p className="text-[13px] font-semibold text-foreground/80 tabular-nums">
+                      {periodName(requested.periodMonths)} · {fmt(requested.amountUzs)}{" "}
+                      {t("currencyUnit")} · {t("requestAwaiting")}
+                    </p>
                     <p className="text-[13px] leading-normal text-foreground/80">
                       {t("requestSentHint")}
                     </p>
@@ -328,6 +362,12 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                       <ArrowRight className="size-4" />
                     </a>
                   </div>
+                ) : requested ? (
+                  // Уже ждёт заявка на другой тариф: вторую сервер не примет,
+                  // а кнопка, ведущая в отказ, хуже честной надписи.
+                  <p className="text-[13px] leading-normal text-muted-foreground">
+                    {t("requestPending", { plan: planName(requested.planId) })}
+                  </p>
                 ) : (
                   <Button
                     variant="outline"

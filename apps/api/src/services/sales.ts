@@ -10,7 +10,7 @@ import {
   isBillingPeriod,
   periodPriceUZS,
 } from "@replyra/shared"
-import { and, desc, eq, gt, isNotNull, isNull, lt, sql } from "drizzle-orm"
+import { and, desc, eq, isNotNull, isNull, lt, sql } from "drizzle-orm"
 import { activateSubscription } from "./billing"
 
 /**
@@ -120,10 +120,41 @@ export function signupNotice(name: string, email: string): string {
 export type CreatePlanRequestResult =
   | { ok: true; request: PlanRequest; telegramUrl: string; reused: boolean }
   | { ok: false; error: "invalid_plan" | "invalid_period" }
+  | { ok: false; error: "request_pending"; request: PlanRequest; telegramUrl: string }
 
-/** Повторный клик в течение этого окна не плодит заявки и уведомления. */
-const DEDUPE_MS = 30 * 60 * 1000
+/** Ключ advisory-блокировки заявок: первое число — «пространство» этого модуля. */
+const PLAN_REQUEST_LOCK = 4217
 
+/**
+ * Ожидающая заявка воркспейса — та, которую владелец ещё не включил и не
+ * отменил. `q` — транзакция, когда чтение должно идти под её блокировкой.
+ */
+export async function getPendingPlanRequest(
+  workspaceId: string,
+  q: Pick<typeof db, "select"> = db,
+): Promise<PlanRequest | null> {
+  const [row] = await q
+    .select()
+    .from(schema.planRequests)
+    .where(
+      and(eq(schema.planRequests.workspaceId, workspaceId), eq(schema.planRequests.status, "new")),
+    )
+    .orderBy(desc(schema.planRequests.createdAt))
+    .limit(1)
+  return row ?? null
+}
+
+/**
+ * Одна ожидающая заявка на воркспейс.
+ *
+ * Раньше дубли отсекались только по «тот же тариф и период за 30 минут»: после
+ * перезагрузки страница заявку не показывала, кнопка снова была активна, и за
+ * 25 секунд в plan_requests легли две строки — владельцу два уведомления, в
+ * консоли клоны. Теперь, пока заявка не обработана:
+ * - тот же тариф и период — возвращаем её же (двойной клик — не ошибка);
+ * - другой тариф или период — request_pending: кабинет показывает, какая
+ *   заявка уже ждёт, а не плодит вторую.
+ */
 export async function createPlanRequest(input: {
   workspaceId: string
   userId: string
@@ -137,43 +168,39 @@ export async function createPlanRequest(input: {
   if (!plan || !PAID_PLANS.includes(plan.id as PlanId)) return { ok: false, error: "invalid_plan" }
   if (!isBillingPeriod(input.periodMonths)) return { ok: false, error: "invalid_period" }
   const months = input.periodMonths as BillingPeriodMonths
-
-  // Человек, дважды нажавший кнопку (или вернувшийся через минуту), получает
-  // ту же заявку: иначе владельцу летели бы дубли, а в консоли копились клоны.
-  const [recent] = await db
-    .select()
-    .from(schema.planRequests)
-    .where(
-      and(
-        eq(schema.planRequests.workspaceId, input.workspaceId),
-        eq(schema.planRequests.planId, plan.id),
-        eq(schema.planRequests.periodMonths, months),
-        eq(schema.planRequests.status, "new"),
-        gt(schema.planRequests.createdAt, new Date(Date.now() - DEDUPE_MS)),
-      ),
-    )
-    .orderBy(desc(schema.planRequests.createdAt))
-    .limit(1)
-  if (recent) {
-    return {
-      ok: true,
-      request: recent,
-      telegramUrl: salesBotLink(`req_${recent.id}`),
-      reused: true,
-    }
-  }
-
   const amountUzs = periodPriceUZS(plan, months)
-  const [request] = await db
-    .insert(schema.planRequests)
-    .values({
-      workspaceId: input.workspaceId,
-      userId: input.userId,
-      planId: plan.id,
-      periodMonths: months,
-      amountUzs,
-    })
-    .returning()
+
+  const outcome = await db.transaction(async (tx) => {
+    // Проверка «нет ли уже заявки» и вставка — под блокировкой на воркспейс:
+    // два почти одновременных запроса (двойной клик, две вкладки) иначе оба
+    // видят пустоту и оба вставляют. Блокировка транзакционная — снимается
+    // сама на commit/rollback, миграция и уникальный индекс не нужны.
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(${PLAN_REQUEST_LOCK}::int, hashtext(${input.workspaceId}))`,
+    )
+    const pending = await getPendingPlanRequest(input.workspaceId, tx)
+    if (pending) return { pending }
+    const [created] = await tx
+      .insert(schema.planRequests)
+      .values({
+        workspaceId: input.workspaceId,
+        userId: input.userId,
+        planId: plan.id,
+        periodMonths: months,
+        amountUzs,
+      })
+      .returning()
+    return { created }
+  })
+
+  if (outcome.pending) {
+    const telegramUrl = salesBotLink(`req_${outcome.pending.id}`)
+    if (outcome.pending.planId === plan.id && outcome.pending.periodMonths === months) {
+      return { ok: true, request: outcome.pending, telegramUrl, reused: true }
+    }
+    return { ok: false, error: "request_pending", request: outcome.pending, telegramUrl }
+  }
+  const request = outcome.created
 
   // Не ждём: заявка уже в базе, а медленный Telegram не должен тормозить кнопку.
   void notifyStaff(
