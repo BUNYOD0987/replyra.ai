@@ -1,5 +1,11 @@
 import { expect, test } from "bun:test"
-import { DEFAULT_AFTER_LOGIN, isAppPath, safeNextPath, stripLocalePrefix } from "./auth-redirect"
+import {
+  DEFAULT_AFTER_LOGIN,
+  isAppPath,
+  loginPath,
+  safeNextPath,
+  stripLocalePrefix,
+} from "./auth-redirect"
 
 const LOCALES = ["uz", "ru", "en"] as const
 
@@ -40,4 +46,21 @@ test("safeNextPath falls back on unsafe or missing values", () => {
   expect(safeNextPath("//evil.com")).toBe(DEFAULT_AFTER_LOGIN)
   // backslash variant browsers normalize to //
   expect(safeNextPath("/\\evil.com")).toBe(DEFAULT_AFTER_LOGIN)
+})
+
+test("loginPath keeps the page to return to, encoded like URL.searchParams", () => {
+  expect(loginPath("ru", "/ru/app/dashboard", LOCALES)).toBe("/ru/login?next=%2Fapp%2Fdashboard")
+  expect(loginPath("uz", "/uz/app/agents/42/playground", LOCALES)).toBe(
+    "/uz/login?next=%2Fapp%2Fagents%2F42%2Fplayground",
+  )
+  // Тот же адрес, что proxy строил через URL.searchParams.set.
+  const viaUrl = new URL("/ru/login", "https://example.test")
+  viaUrl.searchParams.set("next", "/app/dashboard")
+  expect(loginPath("ru", "/ru/app/dashboard", LOCALES)).toBe(viaUrl.pathname + viaUrl.search)
+})
+
+test("loginPath falls back to the bare form for unknown or non-cabinet paths", () => {
+  expect(loginPath("ru", null, LOCALES)).toBe("/ru/login")
+  expect(loginPath("ru", undefined, LOCALES)).toBe("/ru/login")
+  expect(loginPath("en", "/en/pricing", LOCALES)).toBe("/en/login")
 })

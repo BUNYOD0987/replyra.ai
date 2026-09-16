@@ -1,6 +1,9 @@
-import { cookies } from "next/headers"
+import { routing } from "@/i18n/routing"
+import { cookies, headers } from "next/headers"
+import { redirect } from "next/navigation"
 import { cache } from "react"
 import { forwardHeaders } from "./api-forward"
+import { loginPath } from "./auth-redirect"
 import type { PlatformRole } from "./platform-role"
 import { SERVER_API_ORIGIN } from "./server-origin"
 import { findSessionCookie } from "./session-cookie"
@@ -42,6 +45,20 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
     return null
   }
 })
+
+/**
+ * На вход — с возвратом на текущую страницу кабинета.
+ *
+ * Сюда приходят, когда кука есть, но сессии за ней нет (протухла, битая,
+ * отозвана): гард в proxy такую куку пропускает, и выставляют уже layout и
+ * страницы. Раньше они писали голый `/login`, и `?next=` терялся. Звать
+ * отовсюду именно эту функцию: layout и страница рендерятся параллельно, и
+ * чей redirect сработает первым, заранее не известно — адрес обязан совпадать.
+ */
+export async function redirectToLogin(locale: string): Promise<never> {
+  const pathname = (await headers()).get("x-replyra-path")
+  redirect(loginPath(locale, pathname, routing.locales))
+}
 
 /**
  * Роль текущего пользователя на платформе. Спрашивает API (`/admin/me`), где

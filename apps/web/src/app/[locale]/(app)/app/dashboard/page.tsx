@@ -9,12 +9,11 @@ import RetryButton from "@/components/app/RetryButton"
 import { Button } from "@/components/ui/button"
 import { Link } from "@/i18n/routing"
 import { serverApi } from "@/lib/api-server"
-import { getUser } from "@/lib/auth-server"
+import { getUser, redirectToLogin } from "@/lib/auth-server"
 import { getSubscription, getWaitingConversations } from "@/lib/cabinet-data"
 import { buildAppPageMetadata } from "@/lib/seo"
 import { AlertCircle, BarChart3, Plus, Upload } from "lucide-react"
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server"
-import { redirect } from "next/navigation"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
@@ -38,7 +37,7 @@ export default async function DashboardPage({
   const { locale } = await params
   setRequestLocale(locale)
   const user = await getUser()
-  if (!user) redirect(`/${locale}/login`)
+  if (!user) return redirectToLogin(locale)
   const t = await getTranslations("dashboard")
   const tc = await getTranslations("common")
   const format = await getFormatter()
@@ -65,7 +64,7 @@ export default async function DashboardPage({
     // NO_WORKSPACE case produced by the API's generic onError handler.
     const status = Number(error.status)
     if (status === 401 || status === 403) {
-      redirect(`/${locale}/login`)
+      return redirectToLogin(locale)
     }
     return (
       <div>

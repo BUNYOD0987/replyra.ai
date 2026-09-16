@@ -1,11 +1,10 @@
 import AppShell from "@/components/app/AppShell"
 import { APP_CLIENT_NAMESPACES, pickMessages } from "@/i18n/client-messages"
-import { getPlatformRole, getUser } from "@/lib/auth-server"
+import { getPlatformRole, getUser, redirectToLogin } from "@/lib/auth-server"
 import { getSubscription, getWaitingConversations } from "@/lib/cabinet-data"
 import { NextIntlClientProvider } from "next-intl"
 import { getMessages, setRequestLocale } from "next-intl/server"
 import { JetBrains_Mono } from "next/font/google"
-import { redirect } from "next/navigation"
 
 // App-шрифты живут здесь, а не в корневом layout: лендинг их не использует,
 // а их preload-файлы отъедали полосу у LCP-текста героя (замер Lighthouse).
@@ -40,7 +39,7 @@ export default async function AppLayout({ children, params }: Props) {
     getWaitingConversations(),
   ])
   if (!user) {
-    redirect(`/${locale}/login`)
+    return redirectToLogin(locale)
   }
 
   return (

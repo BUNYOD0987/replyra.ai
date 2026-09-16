@@ -16,7 +16,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
 /**
  * Тест агента: владелец пишет так, как написал бы клиент, и видит ответ.
  * Клиенты этот диалог не видят. `embedded` — панель рядом со списком агентов,
- * без него — отдельная страница Playground.
+ * без него — отдельная страница песочницы.
  */
 export default function Playground({
   agentId,
@@ -95,11 +95,24 @@ export default function Playground({
     <div
       className={cn(
         "flex flex-col gap-4 rounded-[20px] border bg-card p-5",
-        embedded ? "h-[560px] lg:h-[calc(100dvh-15rem)] lg:max-h-[760px]" : "h-[640px]",
+        // Отдельная страница: на телефоне высоту задаёт страница (flex-1 в её
+        // колонке высотой в экран), с планшета — фиксированные 640px. На
+        // низком экране (телефон боком) ужимаются отступы, иначе поле ввода
+        // не помещается над нижней панелью.
+        embedded
+          ? "h-[560px] lg:h-[calc(100dvh-15rem)] lg:max-h-[760px]"
+          : "min-h-[20rem] flex-1 md:h-[640px] md:flex-none [@media(max-height:500px)]:min-h-[10rem] [@media(max-height:500px)]:gap-2 [@media(max-height:500px)]:p-3",
         className,
       )}
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      <div
+        className={cn(
+          "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1",
+          // На низком экране строка уступает место полю ввода: что это
+          // проверка, говорит и заголовок страницы.
+          !embedded && "[@media(max-height:500px)]:hidden",
+        )}
+      >
         <div className="min-w-0">
           <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("test")}</h2>
           <p className="truncate text-[13px] text-muted-foreground">
@@ -203,13 +216,21 @@ export default function Playground({
           aria-label={t("inputPlaceholder")}
           className="flex-1 rounded-full border-[1.5px]"
         />
+        {/* aria-label обязателен: ниже sm подпись скрыта (display:none не
+            даёт имени), и скринридер читал просто «кнопка». */}
         {busy ? (
-          <Button type="button" variant="outline" className="h-12" onClick={() => stop()}>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-12"
+            onClick={() => stop()}
+            aria-label={t("stop")}
+          >
             <Square className="size-3.5" />
             <span className="hidden sm:inline">{t("stop")}</span>
           </Button>
         ) : (
-          <Button type="submit" className="h-12" disabled={!input.trim()}>
+          <Button type="submit" className="h-12" disabled={!input.trim()} aria-label={t("send")}>
             <Send className="size-4" />
             <span className="hidden sm:inline">{t("send")}</span>
           </Button>

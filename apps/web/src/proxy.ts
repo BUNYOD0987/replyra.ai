@@ -1,7 +1,7 @@
 import createMiddleware from "next-intl/middleware"
 import { type NextRequest, NextResponse } from "next/server"
 import { routing } from "./i18n/routing"
-import { isAppPath, stripLocalePrefix } from "./lib/auth-redirect"
+import { isAppPath, loginPath } from "./lib/auth-redirect"
 import { buildCsp, makeNonce } from "./lib/csp"
 import { legacyRedirectTarget } from "./lib/legacy-host"
 import { findSessionCookie } from "./lib/session-cookie"
@@ -46,6 +46,11 @@ export function proxy(req: NextRequest) {
   const requestHeaders = new Headers(req.headers)
   requestHeaders.set("x-nonce", nonce)
   requestHeaders.set("content-security-policy", csp)
+  // Исходный путь — рендереру: у серверного layout кабинета своего pathname
+  // нет, а при протухшей сессии он обязан вернуть на вход с тем же `?next=`,
+  // что и гард ниже (lib/auth-server.ts → redirectToLogin). Ставим сами,
+  // поверх любого пришедшего снаружи значения.
+  requestHeaders.set("x-replyra-path", pathname)
 
   // Let next-intl handle locale routing first
   const res = intlMiddleware(req)
@@ -55,11 +60,7 @@ export function proxy(req: NextRequest) {
   if (isAppPath(pathname, routing.locales) && !findSessionCookie((n) => req.cookies.get(n))) {
     const locale =
       routing.locales.find((l) => pathname.startsWith(`/${l}`)) ?? routing.defaultLocale
-    const loginUrl = new URL(`/${locale}/login`, req.url)
-    // Locale-less path: LoginForm pushes via the next-intl router,
-    // which re-adds the locale prefix.
-    loginUrl.searchParams.set("next", stripLocalePrefix(pathname, routing.locales))
-    return NextResponse.redirect(loginUrl)
+    return NextResponse.redirect(new URL(loginPath(locale, pathname, routing.locales), req.url))
   }
 
   // Путь для страницы 404: она рендерится ВНЕ сегмента [locale], провайдера
