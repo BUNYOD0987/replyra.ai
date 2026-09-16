@@ -2,19 +2,26 @@
 // Вынесены из AdminPanel, чтобы SupportTab/WorkspacesTab/AdminSupportPanel
 // делили один источник истины по форме данных.
 
-// Порядок совпадает с PlanId в @replyra/shared. Держим плоским списком, чтобы
-// select никогда не предложил значение, которое API отвергнет.
-// Без легаси-алиаса "start": его нет на странице «Оплата», и назначенный
-// вручную он сажал клиента на невидимый ему тариф с квотой 500 сообщений.
-// Список должен совпадать с ASSIGNABLE_PLANS в @replyra/shared.
-export const PLAN_IDS = ["free", "lite", "pro", "business", "enterprise"] as const
-export type PlanId = (typeof PLAN_IDS)[number]
+// Тарифы для select — прямо ASSIGNABLE_PLANS, а не своя копия списка: копия
+// обязана была «совпадать», и select мог предложить то, что API отвергнет.
+// Импорт из @replyra/shared/plans, не из корня пакета — там node:dns.
+export { ASSIGNABLE_PLANS, type PlanId } from "@replyra/shared/plans"
+
+/** Каналы воркспейса — та же форма, что отдаёт API и таблице, и карточке. */
+export type WorkspaceChannels = {
+  telegram: boolean
+  instagram: boolean
+  whatsapp: boolean
+  widget: boolean
+  bitrix24: boolean
+  amocrm: boolean
+}
 
 export type WorkspaceDetail = {
   workspace: {
     id: string
     name: string
-    plan: PlanId
+    plan: string
     createdAt: string
     ownerEmail: string | null
     ownerName: string | null
@@ -24,14 +31,7 @@ export type WorkspaceDetail = {
     ownerBannedAt: string | null
     ownerBanReason: string | null
   }
-  channels: {
-    telegram: boolean
-    instagram: boolean
-    whatsapp: boolean
-    widget: boolean
-    bitrix24: boolean
-    amocrm: boolean
-  }
+  channels: WorkspaceChannels
   agents: Array<{ id: string; name: string; status: string }>
   usage: { usedMessages: number; messageQuota: number }
   recentConversations: Array<{
@@ -62,13 +62,7 @@ export type Workspace = {
   knowledgeSources: number
   usedMessages: number
   messageQuota: number
-  channels: {
-    telegram: boolean
-    instagram: boolean
-    whatsapp: boolean
-    bitrix24: boolean
-    amocrm: boolean
-  }
+  channels: WorkspaceChannels
 }
 
 export type Payment = {

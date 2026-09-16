@@ -1,10 +1,12 @@
 "use client"
 
 import { cn } from "@/lib/utils"
+import { getPlan } from "@replyra/shared/plans"
 import { Activity, Building2, MessagesSquare, Users, Wallet } from "lucide-react"
-import { useTranslations } from "next-intl"
-import { useEffect, useState } from "react"
+import { useFormatter, useLocale, useTranslations } from "next-intl"
+import { useCallback, useEffect, useState } from "react"
 import AdminsCard from "./admin/AdminsCard"
+import ErrorsCard from "./admin/ErrorsCard"
 import QueuesExplorer from "./admin/QueuesExplorer"
 import QueuesHealthCard from "./admin/QueuesHealthCard"
 import SalesCard from "./admin/SalesCard"
@@ -16,34 +18,12 @@ import type {
   Overview,
   Payment,
   PlanId,
-  PlatformErr,
   SupportMsg,
   Workspace,
 } from "./admin/admin-types"
+import { auditView } from "./admin/audit-view"
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
-
-// Коды действий журнала → ключи человеческих подписей (adminB.auditActions.*).
-const AUDIT_LABEL: Record<string, string> = {
-  "admin.plan.change": "planChange",
-  "crm.bitrix24.connect": "b24Connect",
-  "crm.bitrix24.disconnect": "b24Disconnect",
-  "crm.amocrm.connect": "amoConnect",
-  "crm.amocrm.disconnect": "amoDisconnect",
-  "workflow.enabled": "wfOn",
-  "workflow.disabled": "wfOff",
-}
-
-/** Читаемая деталь события из payload — тариф, портал, аккаунт. */
-function auditDetail(payloadJson: string | null): string {
-  if (!payloadJson) return ""
-  try {
-    const p = JSON.parse(payloadJson) as Record<string, string>
-    return p.plan ?? p.portal ?? p.account ?? ""
-  } catch {
-    return ""
-  }
-}
 
 async function getJSON<T>(path: string): Promise<T> {
   const res = await fetch(`${API}${path}`, { credentials: "include" })
@@ -62,19 +42,18 @@ function fmtDate(iso: string): string {
 
 export default function AdminPanel() {
   const t = useTranslations("adminB")
+  const locale = useLocale() as "ru" | "uz" | "en"
+  const format = useFormatter()
   const [overview, setOverview] = useState<Overview | null>(null)
   const [rows, setRows] = useState<Workspace[]>([])
   const [payments, setPayments] = useState<Payment[]>([])
   const [audit, setAudit] = useState<AuditEntry[]>([])
   const [crm, setCrm] = useState<CrmConnection[]>([])
   const [support, setSupport] = useState<SupportMsg[]>([])
-  const [errors, setErrors] = useState<PlatformErr[]>([])
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({})
   const [replyOpenId, setReplyOpenId] = useState<string | null>(null)
   const [replyingId, setReplyingId] = useState<string | null>(null)
   const [loadError, setLoadError] = useState(false)
-  const [savingId, setSavingId] = useState<string | null>(null)
-  const [rowError, setRowError] = useState<string | null>(null)
 
   useEffect(() => {
     Promise.all([
@@ -84,26 +63,36 @@ export default function AdminPanel() {
       getJSON<AuditEntry[]>("/admin/audit"),
       getJSON<{ connections: CrmConnection[] }>("/admin/crm"),
       getJSON<SupportMsg[]>("/admin/support"),
-      getJSON<PlatformErr[]>("/admin/errors"),
     ])
-      .then(([o, w, p, a, c, s, e]) => {
+      .then(([o, w, p, a, c, s]) => {
         setOverview(o)
         setRows(w)
         setPayments(p)
         setAudit(a)
         setCrm(c.connections)
         setSupport(s)
-        setErrors(e)
       })
       .catch(() => setLoadError(true))
   }, [])
 
-  async function changePlan(id: string, plan: PlanId) {
-    setSavingId(id)
-    setRowError(null)
-    const prev = rows
-    // Optimistic: reflect the change immediately, revert if the API rejects.
-    setRows((r) => r.map((w) => (w.id === id ? { ...w, plan } : w)))
+  /**
+   * Перечитать клиентов и журнал после смены тарифа — из консоли или по
+   * заявке. Смена трогает не только тариф: квоту, оплаченный период и с ним
+   * окно расхода, — поэтому строку не угадываем на клиенте, а берём у API.
+   * Сбой перечитывания не страшен: данные на сервере уже верные.
+   */
+  const refreshAfterPlanChange = useCallback(async () => {
+    const [w, a] = await Promise.allSettled([
+      getJSON<Workspace[]>("/admin/workspaces"),
+      getJSON<AuditEntry[]>("/admin/audit"),
+    ])
+    if (w.status === "fulfilled") setRows(w.value)
+    if (a.status === "fulfilled") setAudit(a.value)
+  }, [])
+
+  // Без оптимистичной подмены: раньше строка менялась до ответа API, а при
+  // успехе так и оставалась со старой квотой и старым расходом.
+  async function changePlan(id: string, plan: PlanId): Promise<boolean> {
     try {
       const res = await fetch(`${API}/admin/workspaces/${id}/plan`, {
         method: "PATCH",
@@ -111,13 +100,12 @@ export default function AdminPanel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ plan }),
       })
-      if (!res.ok) throw new Error(String(res.status))
+      if (!res.ok) return false
     } catch {
-      setRows(prev)
-      setRowError(id)
-    } finally {
-      setSavingId(null)
+      return false
     }
+    await refreshAfterPlanChange()
+    return true
   }
 
   async function markRead(id: string) {
@@ -154,6 +142,24 @@ export default function AdminPanel() {
     return <p className="text-sm text-muted-foreground">{t("noAccess")}</p>
   }
 
+  // Имя тарифа, как его видит клиент: у id "free" имя «Start».
+  const planName = (id: string) => getPlan(id)?.name[locale] ?? id
+
+  // Журнал — с временем и в поясе кабинета (Asia/Tashkent из провайдера): две
+  // смены тарифа за день по одной дате не различить.
+  const fmtDateTime = (iso: string) => {
+    const d = new Date(iso)
+    return Number.isNaN(d.getTime())
+      ? "—"
+      : format.dateTime(d, {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+  }
+
   const cards = [
     { key: "workspaces", icon: Building2, value: overview?.totals.workspaces },
     { key: "users", icon: Users, value: overview?.totals.users },
@@ -182,7 +188,7 @@ export default function AdminPanel() {
       {/* Продажи — сразу под цифрами: заявка на тариф — это деньги и человек,
           который ждёт ответа. Внизу, под таблицей из сотни клиентов и журналом
           ошибок, её было не найти. */}
-      <SalesCard />
+      <SalesCard onActivated={() => void refreshAfterPlanChange()} />
 
       {/* Обращения владельцев — «написать разработчику» из настроек */}
       <SupportTab
@@ -197,14 +203,7 @@ export default function AdminPanel() {
       />
 
       {/* Clients */}
-      <WorkspacesTab
-        rows={rows}
-        canEditPlan
-        canModerate
-        onChangePlan={changePlan}
-        savingId={savingId}
-        rowError={rowError}
-      />
+      <WorkspacesTab rows={rows} canEditPlan canModerate onChangePlan={changePlan} />
 
       {/* Payments feed — every provider webhook lands here */}
       <div className="rounded-[20px] border bg-card">
@@ -335,24 +334,21 @@ export default function AdminPanel() {
         ) : (
           <ul className="divide-y">
             {audit.map((a) => {
-              const labelKey = AUDIT_LABEL[a.action]
-              const detail = auditDetail(a.payloadJson)
+              const v = auditView(a, planName)
               return (
                 <li key={a.id} className="flex items-center gap-3 px-6 py-3 text-sm">
-                  <span className="w-32 shrink-0 tabular-nums text-xs text-muted-foreground">
-                    {fmtDate(a.createdAt)}
+                  <span className="w-36 shrink-0 tabular-nums text-xs text-muted-foreground">
+                    {fmtDateTime(a.createdAt)}
                   </span>
                   <span className="text-foreground">
-                    {a.actorEmail ?? "—"}{" "}
+                    {v.actor ?? "—"}{" "}
                     <span className="text-muted-foreground">
-                      {labelKey
-                        ? t(`auditActions.${labelKey}` as Parameters<typeof t>[0])
+                      {v.labelKey
+                        ? t(`auditActions.${v.labelKey}` as Parameters<typeof t>[0], v.values)
                         : a.action}
-                      {detail ? ` — ${detail}` : ""}
+                      {v.detail ? ` — ${v.detail}` : ""}
                     </span>{" "}
-                    <span className="text-xs text-muted-foreground">
-                      ({a.workspaceName ?? "—"})
-                    </span>
+                    <span className="text-xs text-muted-foreground">({v.target ?? "—"})</span>
                   </span>
                 </li>
               )
@@ -361,51 +357,8 @@ export default function AdminPanel() {
         )}
       </div>
 
-      {/* Ошибки платформы — API и воркеры, вместе со стеками */}
-      <div className="rounded-[20px] border bg-card">
-        <div className="border-b px-6 py-4">
-          <h2 className="text-lg font-extrabold tracking-[-0.02em] text-foreground">
-            {t("errorsTitle")}
-          </h2>
-        </div>
-        {errors.length === 0 ? (
-          <p className="px-6 py-8 text-center text-sm text-success">{t("errorsEmpty")}</p>
-        ) : (
-          <ul className="divide-y">
-            {errors.map((e) => (
-              <li key={e.id} className="px-6 py-3 text-sm">
-                <div className="flex items-center gap-2">
-                  <span className="w-32 shrink-0 tabular-nums text-xs text-muted-foreground">
-                    {fmtDate(e.createdAt)}
-                  </span>
-                  <span
-                    className={cn(
-                      "rounded px-1.5 py-0.5 text-[11px] font-semibold",
-                      e.source === "api"
-                        ? "bg-destructive/10 text-destructive"
-                        : "bg-primary/10 text-primary",
-                    )}
-                  >
-                    {e.source}
-                  </span>
-                  <span className="truncate text-xs text-muted-foreground">{e.route ?? ""}</span>
-                </div>
-                <p className="mt-1 break-words font-medium text-foreground">{e.message}</p>
-                {e.stack && (
-                  <details className="mt-1">
-                    <summary className="cursor-pointer text-xs text-muted-foreground">
-                      {t("errorsStack")}
-                    </summary>
-                    <pre className="mt-1 overflow-x-auto rounded-lg bg-accent/60 p-3 text-xs leading-relaxed text-muted-foreground">
-                      {e.stack}
-                    </pre>
-                  </details>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      {/* Ошибки платформы — API и воркеры, постранично */}
+      <ErrorsCard />
 
       {/* Управление support-админами — только developer */}
       <AdminsCard />
