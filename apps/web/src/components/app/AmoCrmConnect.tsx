@@ -123,16 +123,22 @@ export default function AmoCrmConnect() {
             onSubmit={connect}
             className="flex flex-wrap gap-2.5 [&>input]:min-w-[11rem] [&>input]:flex-1"
           >
+            {/* Пример адреса вместо фразы «Ваш адрес (например mycompany)»:
+                она не влезала в поле на телефоне и обрывалась на «mycon…».
+                parseAccount принимает и поддомен, и полный адрес, так что
+                пример заодно показывает формат. Подпись — в aria-label. */}
             <input
               value={account}
               onChange={(e) => setAccount(e.target.value)}
               placeholder={t("accountPh")}
+              aria-label={t("accountLabel")}
               className={inputCls}
             />
             <input
               value={token}
               onChange={(e) => setToken(e.target.value)}
               placeholder={t("tokenPh")}
+              aria-label={t("tokenPh")}
               type="password"
               autoComplete="off"
               className={inputCls}

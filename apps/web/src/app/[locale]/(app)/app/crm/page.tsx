@@ -2,11 +2,10 @@ import LeadsExportButton from "@/components/app/LeadsExportButton"
 import PageHeader from "@/components/app/PageHeader"
 import { Link } from "@/i18n/routing"
 import { serverApi } from "@/lib/api-server"
-import { getUser } from "@/lib/auth-server"
+import { getUser, redirectToLogin } from "@/lib/auth-server"
 import { buildAppPageMetadata } from "@/lib/seo"
 import { Link2, Plug } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
-import { redirect } from "next/navigation"
 
 const STAGES = ["new", "contacted", "qualified", "won", "lost"] as const
 
@@ -35,7 +34,7 @@ export default async function CrmPage({
   const { locale } = await params
   setRequestLocale(locale)
   const user = await getUser()
-  if (!user) redirect(`/${locale}/login`)
+  if (!user) return redirectToLogin(locale)
   const t = await getTranslations("crmB")
 
   // Which CRM, if any, this workspace connected.

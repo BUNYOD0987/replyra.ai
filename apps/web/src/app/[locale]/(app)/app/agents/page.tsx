@@ -5,11 +5,10 @@ import PageHeader from "@/components/app/PageHeader"
 import RetryButton from "@/components/app/RetryButton"
 import { agentLimit } from "@/lib/agent-limit"
 import { serverApi } from "@/lib/api-server"
-import { getUser } from "@/lib/auth-server"
+import { getUser, redirectToLogin } from "@/lib/auth-server"
 import { buildAppPageMetadata } from "@/lib/seo"
 import { Bot } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
-import { redirect } from "next/navigation"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
@@ -28,7 +27,7 @@ export default async function AgentsPage({
   const tc = await getTranslations("common")
 
   const user = await getUser()
-  if (!user) redirect(`/${locale}/login`)
+  if (!user) return redirectToLogin(locale)
 
   const api = await serverApi()
   const [{ data: agents, error }, subRes] = await Promise.all([
@@ -38,7 +37,7 @@ export default async function AgentsPage({
   if (error) {
     // Only auth failures go to login; anything else is an API problem.
     if (error.status === 401 || error.status === 403) {
-      redirect(`/${locale}/login`)
+      return redirectToLogin(locale)
     }
     return (
       <div>
