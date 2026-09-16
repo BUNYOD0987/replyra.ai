@@ -112,6 +112,10 @@ export default function ConversationsInbox({
       if (filter === "waiting" && !waitsForYou(c)) return false
       if (filter === "bot" && statusOf(c) === "handoff") return false
       if (!q) return true
+      // Только имя и ПОСЛЕДНЕЕ сообщение: переписка целиком в список не
+      // приходит. Подсказка в поле (searchPh) обещает ровно это — раньше она
+      // говорила «Имя или текст», и поиск по старой реплике молча ничего
+      // не находил.
       return (
         (c.contactName ?? "").toLowerCase().includes(q) || c.lastMessage.toLowerCase().includes(q)
       )
@@ -210,11 +214,13 @@ export default function ConversationsInbox({
   const activeStatus = openId ? (statuses[openId] ?? active?.status ?? "active") : "active"
   const humanInCharge = activeStatus === "handoff"
   // Каналы, куда из панели дописать нельзя: посетитель сайта и проверки в
-  // Playground живут только пока открыта страница, обратного адреса у них нет.
+  // песочнице живут только пока открыта страница, обратного адреса у них нет.
   // Раньше владелец узнавал об этом ПОСЛЕ того, как перехватил диалог и
   // напечатал ответ: бот к тому моменту уже замолчал, а сообщение так никуда
   // и не уходило — клиент оставался вообще без ответа.
-  const noOutbound = active?.channel === "widget" || active?.channel === "web"
+  // "web" — канал песочницы: так его пишет API (modules/chat, POST /chat).
+  const isSandbox = active?.channel === "web"
+  const noOutbound = active?.channel === "widget" || isSandbox
 
   const channelLabel = (channel: string) => CHANNEL_LABEL[channel] ?? t(`channel_${channel}`)
 
@@ -371,36 +377,56 @@ export default function ConversationsInbox({
         ) : (
           <>
             <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-5 py-3.5">
-              <div className="min-w-0 flex-1">
+              {/* min-w-40, а не просто min-w-0 flex-1: у flex-1 основа 0, и в
+                  строке с переносом имя не заставляло бейдж с кнопкой уйти
+                  вниз, а сжималось само — на телефоне до 3px, «В панели»
+                  становилась столбиком по букве. Теперь, когда имени не
+                  хватает 10rem, бейдж и кнопка переносятся одной группой. */}
+              <div className="min-w-40 flex-1">
                 <h3 className="truncate text-[17px] font-extrabold tracking-[-0.01em] text-foreground">
                   {active.contactName ?? t("unknownContact")}
                 </h3>
                 <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
-                  <ActiveIcon className="size-3.5" aria-hidden />
-                  {channelLabel(active.channel)}
+                  <ActiveIcon className="size-3.5 shrink-0" aria-hidden />
+                  <span className="truncate">{channelLabel(active.channel)}</span>
                 </p>
               </div>
-              <span
-                className={cn(
-                  "inline-flex h-[26px] items-center gap-1.5 rounded-full px-2.5 text-xs font-bold",
-                  humanInCharge ? "bg-warning/12 text-warning" : "bg-online-soft text-link",
-                )}
-              >
+              <div className="flex flex-wrap items-center gap-2">
                 <span
                   className={cn(
-                    "size-1.5 rounded-full",
-                    humanInCharge ? "bg-warning" : "bg-online",
+                    "inline-flex h-[26px] items-center gap-1.5 rounded-full px-2.5 text-xs font-bold whitespace-nowrap",
+                    humanInCharge ? "bg-warning/12 text-warning" : "bg-online-soft text-link",
                   )}
-                  aria-hidden
-                />
-                {humanInCharge ? t("aiOff") : t("aiOn")}
-              </span>
-              <Button variant="outline" size="sm" onClick={() => toggleAgent(humanInCharge)}>
-                {humanInCharge ? <Bot className="size-4" /> : <Hand className="size-4" />}
-                {humanInCharge ? t("resumeAi") : t("takeOver")}
-              </Button>
+                >
+                  <span
+                    className={cn(
+                      "size-1.5 rounded-full",
+                      humanInCharge ? "bg-warning" : "bg-online",
+                    )}
+                    aria-hidden
+                  />
+                  {humanInCharge ? t("aiOff") : t("aiOn")}
+                </span>
+                {/* Песочнице ответить некуда: проверку пишет сам владелец, и
+                    исходящей доставки у канала нет. «Ответить самому» только
+                    глушило бота, а поле ввода так и оставалось закрытым.
+                    «Вернуть боту» оставляем — диалог мог застрять в передаче. */}
+                {(!isSandbox || humanInCharge) && (
+                  <Button variant="outline" size="sm" onClick={() => toggleAgent(humanInCharge)}>
+                    {humanInCharge ? <Bot className="size-4" /> : <Hand className="size-4" />}
+                    {humanInCharge ? t("resumeAi") : t("takeOver")}
+                  </Button>
+                )}
+              </div>
               {noOutbound && (
-                <p className="w-full text-xs leading-normal text-warning">{t("noOutboundWarn")}</p>
+                <p
+                  className={cn(
+                    "w-full text-xs leading-normal",
+                    isSandbox ? "text-muted-foreground" : "text-warning",
+                  )}
+                >
+                  {isSandbox ? t("sandboxNote") : t("noOutboundWarn")}
+                </p>
               )}
             </div>
 
@@ -454,10 +480,12 @@ export default function ConversationsInbox({
                   aria-label={t("replyPh")}
                   className="flex-1 rounded-full border-[1.5px]"
                 />
+                {/* Подпись ниже sm скрыта — имя кнопке даёт aria-label. */}
                 <Button
                   type="submit"
                   className="h-12"
                   disabled={sending || noOutbound || !draft.trim()}
+                  aria-label={t("sendReply")}
                 >
                   {sending ? (
                     <Loader2 className="size-4 animate-spin" />
