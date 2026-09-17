@@ -87,6 +87,19 @@ export const instagramInboundPayload = z.object({
   senderId: z.string(),
   text: z.string(),
   senderName: z.string().optional(),
+  // Вложение без текста: голосовое, фото, видео, стикер, пересланный пост или
+  // рилс, упоминание в истории. `url` — ссылка CDN Meta на файл, `title` —
+  // подпись поста/рилса. Воркер превращает вложение в текст до всех веток.
+  // Необязательно: задачи, поставленные до этого поля, идут текстовым путём.
+  attachment: z
+    .object({
+      kind: z.enum(["voice", "photo", "video", "sticker", "post", "reel", "story_mention", "file"]),
+      url: z.string().optional(),
+      title: z.string().optional(),
+    })
+    .optional(),
+  // Человек ответил на историю бизнеса — текст ответа в `text`.
+  storyReply: z.boolean().optional(),
 })
 export type InstagramInboundPayload = z.infer<typeof instagramInboundPayload>
 

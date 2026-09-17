@@ -66,3 +66,30 @@ test("photo retries on another Gemini and asks for the customer's language", asy
   expect(calls[1]?.text).toContain("never state that a payment is confirmed")
   expect(calls[1]?.mediaType).toBe("image/jpeg")
 })
+
+test("video: described in the customer's language, speech never invented, no fallback", async () => {
+  answers = ["Qizil koʻylak, narxi 180 000 soʻm deb yozilgan."]
+  const res = await understandMedia({
+    kind: "video",
+    data: new Uint8Array([1]),
+    mediaType: "video/mp4",
+    lang: "uz",
+  })
+  expect(res.text).toBe("Qizil koʻylak, narxi 180 000 soʻm deb yozilgan.")
+  expect(calls[0]?.text).toContain("Uzbek (Latin script)")
+  expect(calls[0]?.text).toContain("do not invent")
+  expect(calls[0]?.mediaType).toBe("video/mp4")
+
+  // Как у голосового: запасная модель выдумывала речь — честная ошибка лучше.
+  calls.length = 0
+  answers = [new Error("gateway 503")]
+  await expect(
+    understandMedia({
+      kind: "video",
+      data: new Uint8Array([1]),
+      mediaType: "video/mp4",
+      lang: "ru",
+    }),
+  ).rejects.toThrow("gateway 503")
+  expect(calls.map((c) => c.model)).toEqual(["google/gemini-3.1-flash-lite"])
+})

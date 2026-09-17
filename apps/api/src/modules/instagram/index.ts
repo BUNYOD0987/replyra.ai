@@ -14,6 +14,7 @@ import {
   revokeAccountsByIgUserId,
 } from "../../services/instagram"
 import { igLoginEnabled } from "../../services/instagram-login"
+import { type MetaMessagingEvent, parseInstagramMessage } from "../../services/instagram-webhook"
 import { verifyMetaSignature } from "../../services/meta"
 import { deletionConfirmationCode, parseSignedRequest } from "../../services/meta-signed-request"
 import { consumeOAuthState, createOAuthState } from "../../services/oauth-state"
@@ -80,13 +81,20 @@ export const instagramModule = new Elysia({
       for (const entry of entries) {
         const messages = entry.messaging ?? []
         for (const ev of messages) {
-          const text = ev.message?.text
           const recipientId = ev.recipient?.id
           const senderId = ev.sender?.id
-          if (!text || !recipientId || !senderId) continue
-          // Echoes are our own outbound messages coming back; replying to them
-          // would loop the agent against itself.
-          if (ev.message?.is_echo) continue
+          if (!recipientId || !senderId) continue
+          // Текст, вложение или ответ на историю; эхо, удалённые и пустые — null.
+          const parsed = parseInstagramMessage(ev)
+          if (!parsed) continue
+          if (ev.message?.attachments?.length) {
+            // Только типы, без ссылок и текста: формат стикеров и рилсов Meta
+            // документирует скупо — по этим строкам правим разбор.
+            const types = ev.message.attachments.map((a) => a.type ?? "?").join(",")
+            console.info(
+              `[instagram] вложение: ${types} → ${parsed.attachment?.kind}${parsed.attachment?.url ? "" : " (без ссылки)"}`,
+            )
+          }
 
           const account = await getAccountByIgUserId(recipientId)
           if (!account || !account.agentId) continue
@@ -96,8 +104,8 @@ export const instagramModule = new Elysia({
             workspaceId: account.workspaceId,
             agentId: account.agentId,
             senderId,
-            text,
             senderName: undefined,
+            ...parsed,
           }
           // `mid` is Meta's per-message id. Meta retries a delivery on any
           // non-200 or timeout; keying the job on mid makes BullMQ drop the
@@ -274,11 +282,3 @@ export const instagramModule = new Elysia({
     },
     { auth: true, params: t.Object({ id: t.String() }) },
   )
-
-/* ── Types ──────────────────────────────────────────────────────── */
-
-type MetaMessagingEvent = {
-  sender?: { id: string }
-  recipient?: { id: string }
-  message?: { text?: string; mid?: string; is_echo?: boolean }
-}
