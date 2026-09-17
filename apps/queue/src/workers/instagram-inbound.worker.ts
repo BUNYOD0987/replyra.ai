@@ -15,11 +15,21 @@ import {
 import type { Job } from "bullmq"
 import { and, eq } from "drizzle-orm"
 import { syncLeadIfNew } from "../services/crm-sync"
+import { resolveLang } from "../services/greeting"
 import {
   loadHistory,
   loadInstagramConversation,
   saveInstagramMessage,
 } from "../services/instagram-conversation"
+import { instagramMediaToText } from "../services/instagram-media"
+import { fillInstagramContact } from "../services/instagram-profile"
+import {
+  IG_MARK,
+  MEDIA_REPLY_RULE,
+  type MediaFailure,
+  lastCustomerLanguage,
+  mediaFailureReply,
+} from "../services/media-replies"
 import { getWorkspaceModel, isWithinQuota } from "../services/quota"
 import { getEnabledWorkflow } from "../services/workflows"
 import { isOwnerBanned } from "../services/workspace-ban"
@@ -50,19 +60,52 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
     return { ok: true }
   }
 
-  const conv = await loadInstagramConversation(d.workspaceId, d.agentId, d.senderId, d.senderName)
+  // Вложение или ответ на историю → текст, до всех веток ниже: перехват
+  // оператором, CRM, база знаний и язык ответа работают с текстом (как в
+  // Telegram). Сначала бан и квота — забаненному или исчерпавшему лимит
+  // воркспейсу модель не зовём: вложение уходит дальше меткой «[voice]».
+  let text = d.text
+  let ragQuery: string | null = null
+  let languageHint: string | null = null
+  let mediaUsage = { inputTokens: 0, outputTokens: 0 }
+  let mediaFailure: MediaFailure | null = null
+  if (d.attachment || d.storyReply) {
+    const label = d.attachment ? `[${d.attachment.kind}]` : IG_MARK.storyReply
+    if ((await isOwnerBanned(d.workspaceId)) || !(await isWithinQuota(d.workspaceId))) {
+      text = d.text ? `${label} ${d.text}` : label
+    } else {
+      const res = await instagramMediaToText(d, agent.language)
+      if (res.ok) {
+        text = res.stored
+        ragQuery = res.query
+        languageHint = res.languageHint
+        mediaUsage = res.usage
+      } else if (!d.text.trim()) {
+        // Вложение не прочиталось и слов нет — ответим причиной, а не тишиной.
+        // Если слова есть, отвечаем на них, как до появления вложений.
+        text = label
+        mediaFailure = res.reason
+      }
+    }
+  }
+
+  const conv = await fillInstagramContact(
+    await loadInstagramConversation(d.workspaceId, d.agentId, d.senderId, d.senderName),
+    d.accountId,
+    d.senderId,
+  )
 
   // A workflow handoff node parked this conversation with a human. Keep the
   // transcript and CRM flowing, but send no auto-reply.
   if (conv.status === "handoff") {
-    await saveInstagramMessage(conv.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
-    await syncLeadIfNew(conv, d.text)
+    await saveInstagramMessage(conv.id, "user", text, { dedupeKey: `${jobKey}:user` })
+    await syncLeadIfNew(conv, text)
     return { ok: true }
   }
 
-  await saveInstagramMessage(conv.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
+  await saveInstagramMessage(conv.id, "user", text, { dedupeKey: `${jobKey}:user` })
   // Best-effort CRM sync (idempotent — fires only on first message).
-  await syncLeadIfNew(conv, d.text)
+  await syncLeadIfNew(conv, text)
 
   // Бан владельца — раньше квоты. У квоты есть свой ответ покупателю («лимит
   // исчерпан, ответит менеджер»), а забаненный воркспейс обязан молчать:
@@ -80,6 +123,23 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   // auto-reply is skipped.
   if (!(await isWithinQuota(d.workspaceId))) return { ok: true }
 
+  // Вложение не прочиталось: причина на языке агента (профиль Instagram языка
+  // не сообщает). Без модели — квота не списывается.
+  if (mediaFailure) {
+    const fallbackText = mediaFailureReply(mediaFailure, resolveLang(undefined, agent.language))
+    const saved = await saveInstagramMessage(conv.id, "assistant", fallbackText, {
+      dedupeKey: `${jobKey}:assistant`,
+    })
+    const out: InstagramOutboundPayload = {
+      accountId: d.accountId,
+      recipientId: d.senderId,
+      conversationId: conv.id,
+      text: saved.text,
+    }
+    await getQueue(QUEUE.instagramOutbound).add("outbound", out, { jobId: `in-${job.id}` })
+    return { ok: true }
+  }
+
   // Workflow path: an enabled workflow intercepts the message and owns reply
   // generation from here. Deterministic jobId — a retried inbound job can't
   // start a second run.
@@ -91,7 +151,7 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
       agentId: d.agentId,
       conversationId: conv.id,
       target: { channel: "instagram", accountId: d.accountId, recipientId: d.senderId },
-      text: d.text,
+      text,
       vars: {},
       stepBase: 0,
     }
@@ -120,10 +180,12 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   // валил задачу целиком, и сообщение оставалось без ответа вообще.
   // Правильная деградация — ответить без базы знаний, а не промолчать.
   const knowledgeContext = kb
-    ? await buildKnowledgeContext({ workspaceId: d.workspaceId, query: d.text }).catch((e) => {
-        console.warn(`[queue] база знаний недоступна, отвечаем без неё: ${(e as Error).message}`)
-        return NO_KNOWLEDGE_DIRECTIVE
-      })
+    ? await buildKnowledgeContext({ workspaceId: d.workspaceId, query: ragQuery ?? text }).catch(
+        (e) => {
+          console.warn(`[queue] база знаний недоступна, отвечаем без неё: ${(e as Error).message}`)
+          return NO_KNOWLEDGE_DIRECTIVE
+        },
+      )
     : NO_KNOWLEDGE_DIRECTIVE
   const reply = await generateAgentReply(
     {
@@ -132,7 +194,15 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
         ownPrompt: agent.systemPrompt,
         name: agent.name,
         language: agent.language,
-        customerMessage: d.text,
+        // Метка вроде «[sticker]» — не слова человека: язык по ней не определяем.
+        customerMessage: languageHint ?? text,
+        extraRules: languageHint !== null ? MEDIA_REPLY_RULE : undefined,
+        // Слов нет вовсе (стикер, рилс) — язык из прошлых сообщений клиента,
+        // а если их нет — язык агента.
+        replyLanguage:
+          languageHint === ""
+            ? (lastCustomerLanguage(history) ?? resolveLang(undefined, agent.language))
+            : undefined,
       }),
       temperature: agent.temperature / 100,
       workspaceId: d.workspaceId,
@@ -147,8 +217,9 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   // regenerated (temperature>0), but `saved.text` is the FIRST one — mirror of
   // the telegram worker's canonical-text discipline.
   const saved = await saveInstagramMessage(conv.id, "assistant", reply.text, {
-    tokensIn: reply.usage.inputTokens,
-    tokensOut: reply.usage.outputTokens,
+    // Расшифровка голосового или описание фото — часть стоимости этого ответа.
+    tokensIn: reply.usage.inputTokens + mediaUsage.inputTokens,
+    tokensOut: reply.usage.outputTokens + mediaUsage.outputTokens,
     dedupeKey: `${jobKey}:assistant`,
   })
   await db

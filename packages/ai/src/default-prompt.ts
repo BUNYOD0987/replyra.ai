@@ -81,9 +81,11 @@ const REPLY_DIRECTIVE: Record<"uz" | "ru" | "en", string> = {
 export function languageRules(args: {
   language?: string | null
   customerMessage?: string | null
+  replyLanguage?: "uz" | "ru" | "en" | null
 }): string {
   const fallback = LANGUAGE_NAME[args.language ?? ""] ?? LANGUAGE_NAME.uz
-  const detected = args.customerMessage ? detectReplyLanguage(args.customerMessage) : null
+  const detected =
+    args.replyLanguage ?? (args.customerMessage ? detectReplyLanguage(args.customerMessage) : null)
   return [
     "MUHIM: har doim mijoz yozgan tilda javob bering (o‘zbekcha — lotin yozuvida). Mijoz tilni almashtirsa — siz ham almashing.",
     `Til aniq bo‘lmasa, ${fallback} javob bering.`,
@@ -107,6 +109,13 @@ export function composeSystemPrompt(args: {
   language?: string | null
   extraRules?: string
   customerMessage?: string | null
+  /**
+   * Язык ответа, когда своих слов у клиента нет (стикер, пересланный рилс):
+   * вызывающий берёт его из прошлых сообщений клиента или языка агента. Без
+   * директивы слабая модель отвечала по-узбекски — языковой блок написан
+   * по-узбекски, — а подпись рилса уводила ответ в английский.
+   */
+  replyLanguage?: "uz" | "ru" | "en" | null
 }): string {
   const own = args.ownPrompt?.trim()
   if (!own) return defaultAgentSystemPrompt(args)
@@ -120,6 +129,7 @@ export function defaultAgentSystemPrompt(args: {
   extraRules?: string
   /** Последнее сообщение клиента — для детерминированной директивы языка. */
   customerMessage?: string | null
+  replyLanguage?: "uz" | "ru" | "en" | null
 }): string {
   return [
     `Siz "${args.name}" — O‘zbekistondagi biznes uchun mijozlarga xizmat ko‘rsatuvchi AI-yordamchisiz.`,

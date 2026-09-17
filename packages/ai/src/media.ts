@@ -2,7 +2,7 @@ import { generateText } from "ai"
 import { DEFAULT_MODEL } from "./models"
 
 /**
- * Голосовое или фото от покупателя → текст, с которым дальше работает обычный
+ * Голосовое, фото или видео от покупателя → текст, с которым дальше работает обычный
  * путь канала: база знаний, язык ответа, сценарии, CRM и «Диалоги».
  *
  * Отдельным шагом, а не вложением в сам ответ агента: всё после приёма
@@ -18,6 +18,8 @@ const MEDIA_MODELS: Record<MediaKind, string[]> = {
   // Сбой основной модели честнее: покупатель получит «напишите текстом».
   voice: [DEFAULT_MODEL],
   photo: [DEFAULT_MODEL, "google/gemini-3-flash"],
+  // Видео со звуком — та же ловушка, что у голосового: без запасной модели.
+  video: [DEFAULT_MODEL],
 }
 
 /** Ответ модели «речи нет» — см. инструкцию для голосового. */
@@ -27,9 +29,9 @@ export const NO_SPEECH = /^\W*no[\s_-]?speech\W*$/i
 const MEDIA_TIMEOUT_MS = 40_000
 
 /** Потолок текста: расшифровка пятиминутного голосового ~4 000 символов. */
-const MAX_CHARS = { voice: 6_000, photo: 1_200 } as const
+const MAX_CHARS = { voice: 6_000, photo: 1_200, video: 1_500 } as const
 
-export type MediaKind = "voice" | "photo"
+export type MediaKind = "voice" | "photo" | "video"
 export type MediaLang = "uz" | "ru" | "en"
 
 const LANG_NAME: Record<MediaLang, string> = {
@@ -52,6 +54,16 @@ function instruction(kind: MediaKind, lang: MediaLang): string {
       "Write Uzbek words in Latin script.",
     ].join(" ")
   }
+  if (kind === "video") {
+    // Речь в видео — только дословно и только если она есть: на немом ролике
+    // модель иначе «слышит» вопрос, которого никто не задавал (как с голосовым).
+    return [
+      `A customer sent this short video to a business's support chat. Describe it in ${LANG_NAME[lang]}, in 1–3 short sentences, for the assistant who will reply.`,
+      "Say what is shown (product, colour, model, condition) and copy every visible text, price, amount and date exactly.",
+      "If a person is actually speaking, add their words verbatim in the original language; if nobody speaks, do not invent speech.",
+      "Only describe: do not guess what the customer wants and never state that a payment is confirmed.",
+    ].join(" ")
+  }
   // Язык описания задаём явно: без этого Gemini описал русский чек
   // по-английски, и бот ответил бы узбекскому покупателю на английском —
   // язык ответа определяется по тексту сообщения.
@@ -66,7 +78,7 @@ export async function understandMedia(args: {
   kind: MediaKind
   data: Uint8Array
   mediaType: string
-  /** Язык описания фото. Для голосового не нужен: расшифровка — на языке речи. */
+  /** Язык описания фото и видео. Для голосового не нужен: расшифровка — на языке речи. */
   lang: MediaLang
 }): Promise<{ text: string; usage: { inputTokens: number; outputTokens: number } }> {
   let lastError: unknown
