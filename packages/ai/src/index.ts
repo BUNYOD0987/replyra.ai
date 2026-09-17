@@ -6,6 +6,7 @@ export { embedTexts, embedQuery } from "./embed"
 export { retrieveChunks } from "./rag"
 export { buildKnowledgeContext, NO_KNOWLEDGE_DIRECTIVE } from "./knowledge-context"
 export { generateAgentReply, generateGroundedAnswer } from "./generate"
+export { understandMedia, type MediaKind, type MediaLang } from "./media"
 export {
   defaultAgentSystemPrompt,
   composeSystemPrompt,

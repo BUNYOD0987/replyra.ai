@@ -78,12 +78,25 @@ mock.module("../src/services/workflows", () => ({
 // файл падал на «Export named 'defaultAgentSystemPrompt' not found» — ошибка
 // про экспорт пакета, хотя пакет его экспортирует. Подменяем только то, что
 // действительно нужно подменить: сетевой вызов модели.
+const replyCalls: Array<{ cfg: { systemPrompt: string }; history: unknown }> = []
 mock.module("@replyra/ai", () => ({
   ...aiActual,
-  generateAgentReply: async () => ({
-    text: "javob",
-    usage: { inputTokens: 100, outputTokens: 50 },
-  }),
+  generateAgentReply: async (cfg: { systemPrompt: string }, history: unknown) => {
+    replyCalls.push({ cfg, history })
+    return { text: "javob", usage: { inputTokens: 100, outputTokens: 50 } }
+  },
+}))
+
+// Голосовое/фото → текст. Скачивание и модель проверяются в
+// telegram-media.test.ts; здесь — что воркер делает с результатом.
+type MediaResult = Awaited<ReturnType<typeof import("../src/services/telegram-media").mediaToText>>
+let mediaResult: MediaResult = { ok: false, reason: "failed" }
+const mediaCalls: unknown[] = []
+mock.module("../src/services/telegram-media", () => ({
+  mediaToText: async (d: unknown) => {
+    mediaCalls.push(d)
+    return mediaResult
+  },
 }))
 
 const addCalls: Array<{ name: string; data: unknown; opts: unknown }> = []
@@ -110,6 +123,9 @@ beforeEach(() => {
   addCalls.length = 0
   usageInserts.length = 0
   usageConflicts.length = 0
+  replyCalls.length = 0
+  mediaCalls.length = 0
+  mediaResult = { ok: false, reason: "failed" }
 })
 
 test("inbound writes and outbound enqueue are idempotent per job.id", async () => {
@@ -282,4 +298,88 @@ test("personal-account message keeps its carrier all the way to the outbound job
   })
   // And the payload must survive the schema that guards the send step.
   expect(telegramOutboundPayload.safeParse(addCalls[0]?.data).success).toBe(true)
+})
+
+const mediaJob = (id: string, over: Record<string, unknown> = {}) =>
+  ({
+    id,
+    data: {
+      botId: "b1",
+      workspaceId: "w1",
+      agentId: "a1",
+      chatId: "555",
+      text: "",
+      kind: "media",
+      mediaKind: "voice",
+      media: { fileId: "v1", durationSec: 5 },
+      languageCode: "ru",
+      ...over,
+    },
+  }) as unknown as Job
+
+test("voice: transcript is the customer's message — saved, answered, billed once", async () => {
+  mediaResult = {
+    ok: true,
+    stored: "🎤 Сколько стоит доставка?",
+    query: "Сколько стоит доставка?",
+    languageHint: "Сколько стоит доставка?",
+    usage: { inputTokens: 170, outputTokens: 12 },
+  }
+  await processTelegramInbound(mediaJob("job-v1"))
+
+  expect(mediaCalls).toHaveLength(1)
+  expect(saveCalls[0]).toEqual([
+    "conv1",
+    "user",
+    "🎤 Сколько стоит доставка?",
+    { dedupeKey: "tg-in:job-v1:user" },
+  ])
+  // Модель знает, что это расшифровка, и отвечает на языке сказанного.
+  expect(replyCalls).toHaveLength(1)
+  expect(replyCalls[0]?.cfg.systemPrompt).toContain("🎤")
+  expect(replyCalls[0]?.cfg.systemPrompt).toContain("ОТВЕЧАЙ ТОЛЬКО ПО-РУССКИ")
+  // Расшифровка входит в стоимость ответа, но сообщение по тарифу — одно.
+  const assistant = saveCalls.find((c) => c[1] === "assistant")
+  expect(assistant?.[3]).toMatchObject({ tokensIn: 270, tokensOut: 62 })
+  expect(usageInserts).toHaveLength(1)
+  expect((addCalls.at(-1)?.data as { text: string }).text).toBe("javob")
+})
+
+test("voice that can't be read: localized reason, no AI reply, no quota", async () => {
+  mediaResult = { ok: false, reason: "too_long" }
+  await processTelegramInbound(mediaJob("job-v2"))
+
+  expect(saveCalls[0]?.[2]).toBe("[voice]")
+  expect(replyCalls).toHaveLength(0)
+  expect(usageInserts).toHaveLength(0)
+  expect((addCalls[0]?.data as { text: string }).text).toContain("слишком длинное")
+  expect(addCalls[0]?.opts).toEqual({ jobId: "in-job-v2" })
+})
+
+test("photo that can't be read but has a caption: the caption is answered", async () => {
+  mediaResult = { ok: false, reason: "failed" }
+  await processTelegramInbound(
+    mediaJob("job-p1", { mediaKind: "photo", text: "Есть 44 размер?", media: { fileId: "p1" } }),
+  )
+
+  expect(saveCalls[0]?.[2]).toBe("Есть 44 размер?")
+  expect(replyCalls).toHaveLength(1)
+  expect(replyCalls[0]?.cfg.systemPrompt).not.toContain("📷")
+  expect(usageInserts).toHaveLength(1)
+})
+
+test("handoff: the operator gets the transcript, the bot stays silent", async () => {
+  convStatus = "handoff"
+  mediaResult = {
+    ok: true,
+    stored: "🎤 Allo, qachon yetkazasiz?",
+    query: "Allo, qachon yetkazasiz?",
+    languageHint: "Allo, qachon yetkazasiz?",
+    usage: { inputTokens: 150, outputTokens: 10 },
+  }
+  await processTelegramInbound(mediaJob("job-v3"))
+
+  expect(saveCalls[0]?.[2]).toBe("🎤 Allo, qachon yetkazasiz?")
+  expect(replyCalls).toHaveLength(0)
+  expect(usageInserts).toHaveLength(0)
 })

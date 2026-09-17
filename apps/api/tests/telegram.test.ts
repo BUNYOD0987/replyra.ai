@@ -150,34 +150,67 @@ test("re-delivered update_id does not enqueue a second job", async () => {
   expect(await jobTotal()).toBe(afterFirst)
 })
 
-test("non-text message enqueues an unsupported-kind job rather than vanishing", async () => {
-  // allowed_updates is ["message"], so Telegram delivers photos. They used to
-  // match no handler: 200 returned, nothing queued, customer got silence.
-  const photo = {
-    update_id: 987_655,
-    message: {
-      message_id: 4243,
-      date: 0,
-      chat: { id: 42, type: "private" },
-      from: { id: 42, is_bot: false, first_name: "T" },
-      photo: [{ file_id: "f1", file_unique_id: "u1", width: 90, height: 90 }],
-    },
-  }
-  const before = await jobTotal()
+/** Отправить апдейт в вебхук бота и вернуть поставленную задачу. */
+async function postUpdate(updateId: number, message: Record<string, unknown>) {
   const res = await fetch(`${API_URL}/telegram/webhook/${botId}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "X-Telegram-Bot-Api-Secret-Token": SECRET,
     },
-    body: JSON.stringify(photo),
+    body: JSON.stringify({
+      update_id: updateId,
+      message: {
+        message_id: updateId,
+        date: 0,
+        chat: { id: 42, type: "private" },
+        from: { id: 42, is_bot: false, first_name: "T", language_code: "ru" },
+        ...message,
+      },
+    }),
   })
   expect(res.status).toBe(200)
-  expect(await jobTotal()).toBe(before + 1)
+  return getQueue(QUEUE.telegramInbound).getJob(`tg:${botId}:${updateId}`)
+}
 
-  const job = await getQueue(QUEUE.telegramInbound).getJob(`tg:${botId}:987655`)
-  expect(job?.data.kind).toBe("unsupported")
+test("voice message enqueues a media job with the file to transcribe", async () => {
+  const job = await postUpdate(987_655, {
+    voice: { file_id: "v1", file_unique_id: "uv1", duration: 7, mime_type: "audio/ogg" },
+  })
+  expect(job?.data.kind).toBe("media")
+  expect(job?.data.mediaKind).toBe("voice")
+  expect(job?.data.media).toEqual({ fileId: "v1", mimeType: "audio/ogg", durationSec: 7 })
+})
+
+test("photo with caption: the largest size and the caption travel together", async () => {
+  // Telegram присылает несколько размеров — описывать надо самый крупный, а
+  // подпись («сколько стоит?») не должна отрываться от фото.
+  const job = await postUpdate(987_656, {
+    photo: [
+      { file_id: "small", file_unique_id: "u1", width: 90, height: 90 },
+      { file_id: "big", file_unique_id: "u2", width: 1280, height: 1280, file_size: 90_000 },
+    ],
+    caption: " Сколько стоит? ",
+  })
+  expect(job?.data.kind).toBe("media")
   expect(job?.data.mediaKind).toBe("photo")
+  expect(job?.data.media?.fileId).toBe("big")
+  expect(job?.data.text).toBe("Сколько стоит?")
+})
+
+test("image sent as a file is a photo; a sticker stays unsupported", async () => {
+  const doc = await postUpdate(987_657, {
+    document: { file_id: "d1", file_unique_id: "ud1", mime_type: "image/png", file_size: 5_000 },
+  })
+  expect(doc?.data.kind).toBe("media")
+  expect(doc?.data.media?.mimeType).toBe("image/png")
+
+  // Стикер не вопрос — модель не зовём, отвечаем прежней заглушкой.
+  const sticker = await postUpdate(987_658, {
+    sticker: { file_id: "s1", file_unique_id: "us1", width: 512, height: 512, type: "regular" },
+  })
+  expect(sticker?.data.kind).toBe("unsupported")
+  expect(sticker?.data.mediaKind).toBe("sticker")
 })
 
 test("deleteBot logs deleteWebhook failure and still deletes the row", async () => {
