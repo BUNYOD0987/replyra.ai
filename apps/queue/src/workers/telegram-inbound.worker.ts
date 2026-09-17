@@ -17,8 +17,9 @@ import {
 import type { Job } from "bullmq"
 import { and, eq } from "drizzle-orm"
 import { syncLeadIfNew } from "../services/crm-sync"
-import { isStartCommand, startGreeting } from "../services/greeting"
+import { isStartCommand, resolveLang, startGreeting } from "../services/greeting"
 import { leadCard, shouldNotifyOwner } from "../services/lead-notify"
+import { MEDIA_REPLY_RULE, type MediaFailure, mediaFailureReply } from "../services/media-replies"
 import { alertOwner, cabinetLink, notifyLinkReply } from "../services/owner-alerts"
 import { getWorkspaceModel, isWithinQuota } from "../services/quota"
 import { handleSalesLink, isSalesBot, parseSalesLink, startPayload } from "../services/sales-link"
@@ -27,14 +28,9 @@ import {
   loadTelegramConversation,
   saveTelegramMessage,
 } from "../services/telegram-conversation"
+import { mediaToText } from "../services/telegram-media"
 import { getEnabledWorkflow } from "../services/workflows"
 import { isOwnerBanned } from "../services/workspace-ban"
-
-/** Sent when a customer messages with something the agent can't read yet
- *  (photo, voice, document, ...). Uzbek — matches the default agent language. */
-const UNSUPPORTED_REPLY =
-  "Kechirasiz, men hozircha faqat matnli xabarlarni oʻqiy olaman. " +
-  "Iltimos, savolingizni matn koʻrinishida yozing."
 
 /** Отправляется покупателю, когда у владельца кончились сообщения по тарифу.
  *  Молчание для покупателя выглядит как «магазин меня игнорирует» — он не
@@ -45,7 +41,7 @@ const QUOTA_REPLY =
 
 /** Inbound Telegram message → agent reply → persist → enqueue outbound. */
 export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
-  const d = telegramInboundPayload.parse(job.data)
+  let d = telegramInboundPayload.parse(job.data)
   // Job-scoped dedupe keys make every write idempotent under BullMQ retries.
   const jobKey = `tg-in:${job.id}`
   // Which carrier answers — a @BotFather bot or the owner's personal account.
@@ -111,12 +107,49 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
       d.contactName,
       d.botId ? "bot" : "account",
     )
-      .then((c) => saveTelegramMessage(c.id, "user", d.text))
+      .then((c) =>
+        saveTelegramMessage(
+          c.id,
+          "user",
+          d.kind === "text" ? d.text : `[${d.mediaKind ?? "unknown"}] ${d.text}`.trim(),
+        ),
+      )
       .catch(() => {})
     console.warn(
       `[queue] агент на паузе — автоответ не отправлен. workspace=${d.workspaceId} agent=${d.agentId} channel=telegram`,
     )
     return { ok: true }
+  }
+
+  // Голосовое или фото → текст, до всех веток ниже: перехват оператором,
+  // карточка лида, CRM, база знаний и язык ответа работают с текстом. Сначала
+  // бан и квота — забаненному или исчерпавшему лимит воркспейсу модель не
+  // зовём; сообщение уходит дальше меткой «[voice]», и ветки ниже решают сами:
+  // молчать или ответить про лимит.
+  let ragQuery: string | null = null
+  let languageHint: string | null = null
+  let mediaUsage = { inputTokens: 0, outputTokens: 0 }
+  let mediaFailure: MediaFailure = "unsupported"
+  if (d.kind === "media") {
+    const label = `[${d.mediaKind ?? "unknown"}]`
+    if ((await isOwnerBanned(d.workspaceId)) || !(await isWithinQuota(d.workspaceId))) {
+      d = { ...d, kind: "text", text: d.text ? `${label} ${d.text}` : label }
+    } else {
+      const res = await mediaToText(d, agent.language)
+      if (res.ok) {
+        d = { ...d, kind: "text", text: res.stored }
+        ragQuery = res.query
+        languageHint = res.languageHint
+        mediaUsage = res.usage
+      } else if (d.text.trim()) {
+        // Вложение не прочиталось, но человек написал подпись — отвечаем на
+        // слова, как до появления голосовых и фото.
+        d = { ...d, kind: "text" }
+      } else {
+        d = { ...d, kind: "unsupported" }
+        mediaFailure = res.reason
+      }
+    }
   }
 
   // Носитель — из payload: ровно одно из botId/accountId задано (см. схему
@@ -209,18 +242,22 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   // AI call, so no quota is consumed.
   if (d.kind === "unsupported") {
     const label = d.mediaKind ?? "unknown"
+    const fallbackText = mediaFailureReply(
+      mediaFailure,
+      resolveLang(d.languageCode, agent.language),
+    )
     await saveTelegramMessage(conv.id, "user", `[${label}]`, {
       dedupeKey: `${jobKey}:user`,
     })
     await syncLeadIfNew(conv, `[${label}]`)
-    await saveTelegramMessage(conv.id, "assistant", UNSUPPORTED_REPLY, {
+    await saveTelegramMessage(conv.id, "assistant", fallbackText, {
       dedupeKey: `${jobKey}:assistant`,
     })
     const fallback: TelegramOutboundPayload = {
       ...carrier,
       chatId: d.chatId,
       conversationId: conv.id,
-      text: UNSUPPORTED_REPLY,
+      text: fallbackText,
     }
     await getQueue(QUEUE.telegramOutbound).add("outbound", fallback, {
       jobId: `in-${job.id}`,
@@ -362,10 +399,12 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   // валил задачу целиком, и сообщение оставалось без ответа вообще.
   // Правильная деградация — ответить без базы знаний, а не промолчать.
   const knowledgeContext = kb
-    ? await buildKnowledgeContext({ workspaceId: d.workspaceId, query: d.text }).catch((e) => {
-        console.warn(`[queue] база знаний недоступна, отвечаем без неё: ${(e as Error).message}`)
-        return NO_KNOWLEDGE_DIRECTIVE
-      })
+    ? await buildKnowledgeContext({ workspaceId: d.workspaceId, query: ragQuery ?? d.text }).catch(
+        (e) => {
+          console.warn(`[queue] база знаний недоступна, отвечаем без неё: ${(e as Error).message}`)
+          return NO_KNOWLEDGE_DIRECTIVE
+        },
+      )
     : NO_KNOWLEDGE_DIRECTIVE
   const reply = await generateAgentReply(
     {
@@ -374,7 +413,8 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
         ownPrompt: agent.systemPrompt,
         name: agent.name,
         language: agent.language,
-        customerMessage: d.text,
+        customerMessage: languageHint ?? d.text,
+        extraRules: languageHint ? MEDIA_REPLY_RULE : undefined,
       }),
       temperature: agent.temperature / 100,
       workspaceId: d.workspaceId,
@@ -416,8 +456,9 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   // `saved.text` is the FIRST reply — enqueue that, not the fresh one, or the
   // customer receives a different message than the transcript records.
   const saved = await saveTelegramMessage(conv.id, "assistant", reply.text, {
-    tokensIn: reply.usage.inputTokens,
-    tokensOut: reply.usage.outputTokens,
+    // Расшифровка голосового или описание фото — часть стоимости этого ответа.
+    tokensIn: reply.usage.inputTokens + mediaUsage.inputTokens,
+    tokensOut: reply.usage.outputTokens + mediaUsage.outputTokens,
     dedupeKey: `${jobKey}:assistant`,
   })
   await db

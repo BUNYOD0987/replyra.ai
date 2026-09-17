@@ -53,8 +53,19 @@ export const telegramInboundPayload = z
     // naming the attachment) so the worker can answer with a fallback rather than
     // dropping the update silently. Defaulted for jobs enqueued before this field
     // existed.
-    kind: z.enum(["text", "unsupported"]).default("text"),
+    kind: z.enum(["text", "unsupported", "media"]).default("text"),
     mediaKind: z.string().optional(),
+    // kind "media" — вложение, которое агент читает сам: голосовое (mediaKind
+    // "voice") или фото ("photo"). Воркер скачивает файл у Bot API по fileId и
+    // превращает его в текст. Подпись к фото приходит в `text`.
+    media: z
+      .object({
+        fileId: z.string(),
+        mimeType: z.string().optional(),
+        durationSec: z.number().optional(),
+        fileSize: z.number().optional(),
+      })
+      .optional(),
     /**
      * Сообщение пришло, пока владелец сам вёл этот чат с личного аккаунта.
      * Сохранить в транскрипт и в CRM — да, автоответ — нет. Раньше такие

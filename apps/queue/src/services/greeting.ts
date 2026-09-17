@@ -11,7 +11,7 @@
  * Отвечаем сами: мгновенно, бесплатно и на языке человека.
  */
 
-type Lang = "uz" | "ru" | "en"
+export type Lang = "uz" | "ru" | "en"
 
 /** Голая команда /start (возможно с @username бота) и ничего больше. */
 export function isStartCommand(text: string): boolean {
@@ -23,7 +23,7 @@ export function isStartCommand(text: string): boolean {
  * слов это единственный честный сигнал. Незнакомый язык (турецкий, казахский)
  * → запасной язык агента: он ближе аудитории, чем английский по умолчанию.
  */
-function resolveLang(profile?: string | null, agent?: string | null): Lang {
+export function resolveLang(profile?: string | null, agent?: string | null): Lang {
   for (const raw of [profile, agent]) {
     const code = raw?.toLowerCase().split(/[-_]/)[0]
     if (code === "ru" || code === "uz" || code === "en") return code

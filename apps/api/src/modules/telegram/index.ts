@@ -2,7 +2,7 @@ import { QUEUE, type TelegramInboundPayload, getQueue } from "@replyra/queues"
 import { decryptSecret } from "@replyra/shared"
 import { Elysia, t } from "elysia"
 import { Bot, webhookCallback } from "grammy"
-import type { UserFromGetMe } from "grammy/types"
+import type { Message, UserFromGetMe } from "grammy/types"
 import { clientIpOf } from "../../lib/client-ip"
 import { isWebhookMissBlocked, recordWebhookMiss } from "../../lib/request-limit"
 import { activateAgentOnChannelConnect } from "../../services/agents"
@@ -54,6 +54,44 @@ function mediaKindOf(msg: object): string {
     if (m[k]) return k
   }
   return "unknown"
+}
+
+/** Картинки, которые понимает модель. GIF, SVG и прочее — как раньше, заглушкой. */
+const READABLE_IMAGE = /^image\/(jpeg|png|webp|heic|heif)$/
+
+/**
+ * Вложение, которое агент читает сам: голосовое или фото. Файл здесь не
+ * скачиваем — вебхук должен ответить Telegram быстро, — а передаём fileId
+ * воркеру. Картинка, отправленная «файлом» (без сжатия), — тоже фото.
+ */
+function readableMedia(msg: Message): Pick<TelegramInboundPayload, "mediaKind" | "media"> | null {
+  if (msg.voice) {
+    return {
+      mediaKind: "voice",
+      media: {
+        fileId: msg.voice.file_id,
+        mimeType: msg.voice.mime_type,
+        durationSec: msg.voice.duration,
+        fileSize: msg.voice.file_size,
+      },
+    }
+  }
+  // Telegram присылает несколько размеров одного фото; последний — самый крупный.
+  const photo = msg.photo?.at(-1)
+  if (photo) {
+    return {
+      mediaKind: "photo",
+      media: { fileId: photo.file_id, mimeType: "image/jpeg", fileSize: photo.file_size },
+    }
+  }
+  const doc = msg.document
+  if (doc?.mime_type && READABLE_IMAGE.test(doc.mime_type)) {
+    return {
+      mediaKind: "photo",
+      media: { fileId: doc.file_id, mimeType: doc.mime_type, fileSize: doc.file_size },
+    }
+  }
+  return null
 }
 
 export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram"] })
@@ -323,13 +361,35 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
       // Without it those updates match no handler, the webhook 200s, and the
       // customer is left with silence.
       bot.on("message", async (ctx) => {
+        // Голосовое и фото воркер превратит в текст — вместе с подписью, чтобы
+        // «сколько стоит вот это?» пришло к агенту вместе с тем, что на фото.
+        const readable = readableMedia(ctx.message)
+        if (readable) {
+          await enqueue(
+            {
+              botId: rec.id,
+              workspaceId: rec.workspaceId,
+              agentId,
+              chatId: String(ctx.chat.id),
+              text: ctx.message.caption?.trim() ?? "",
+              contactName: ctx.from?.first_name,
+              languageCode: ctx.from?.language_code,
+              username: ctx.from?.username,
+              kind: "media",
+              ...readable,
+            },
+            ctx.update.update_id,
+          )
+          return
+        }
+
         // Подпись к фото или документу — это обычный вопрос клиента: «сколько
         // стоит вот это платье?» с фотографией. Раньше текст подписи молча
         // выбрасывался (text: ""), в транскрипт попадал литерал «[photo]», в
         // CRM уходил тот же мусор, а клиент получал «умею читать только
         // текстовые сообщения» — на заданный по-русски вопрос.
         //
-        // Само вложение мы по-прежнему не понимаем и честно об этом скажем,
+        // Остальные вложения (видео, документ, стикер) мы не понимаем и честно об этом скажем,
         // если кроме него ничего нет. Но если человек написал словами — надо
         // отвечать на слова.
         const caption = ctx.message.caption?.trim()
