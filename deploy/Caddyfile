@@ -26,3 +26,20 @@
 	}
 	reverse_proxy api:3002
 }
+
+# Vendlingo API — append to the shared Caddyfile of the Replyra stack (container deploy-caddy-1).
+# One Caddy owns :80/:443 on this box, so every project's site block lives in its Caddyfile;
+# vendlingo-api joins that Caddy's docker network (CADDY_NETWORK in /opt/vendlingo/.env), which is
+# what makes the container name below resolvable from Caddy.
+# vendlingo.62-238-56-253.sslip.io is what Vercel proxies to: Vercel resolves flexart.app subdomains
+# through its own zone and refuses them as "private" (DNS_HOSTNAME_RESOLVED_PRIVATE).
+api.vendlingo.flexart.app, vendlingo.62-238-56-253.sslip.io {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		-Server
+	}
+	reverse_proxy vendlingo-api:3001
+}
