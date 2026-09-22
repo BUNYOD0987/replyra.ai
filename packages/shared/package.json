@@ -14,7 +14,7 @@
     "undici": "^6.28.0"
   },
   "devDependencies": {
-    "@types/node": "^24.0.14",
+    "@types/node": "^24.13.6",
     "typescript": "catalog:"
   }
 }
