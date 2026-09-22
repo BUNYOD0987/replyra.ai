@@ -12,26 +12,35 @@ import { getTranslations } from "next-intl/server"
  * экран и бейдж «+0%» — ни одного указания, что делать дальше. Самая дорогая
  * точка воронки была пустой.
  *
- * Шаги идут в том порядке, в котором их нельзя переставить: без агента нечего
- * подключать, без знаний агент отвечает общими словами. Следующий незакрытый
- * шаг — чёрная кнопка, остальные контурные: запрещать порядок мы не хотим,
- * хотим подсказать.
+ * Шаги идут к ответу по своему прайсу, и только потом к Telegram: без агента
+ * нечего проверять, без знаний проверка отвечает «уточню у коллеги». Аккаунт
+ * уже создан — он отмечен сразу, чтобы шкала не начиналась с нуля. Следующий
+ * незакрытый шаг — чёрная кнопка, остальные контурные.
  */
 export default async function OnboardingChecklist({
   setup,
+  tried = false,
+  agentId = null,
   compact = false,
 }: {
   setup: { agents: number; knowledge: number; channels: number }
+  /** В песочнице или в канале уже был хотя бы один диалог. */
+  tried?: boolean
+  /** Куда вести «спросите свою цену». Нет агента — на его создание. */
+  agentId?: string | null
   /** Диалоги уже идут — тогда это строка-напоминание, а не половина экрана. */
   compact?: boolean
 }) {
   const t = await getTranslations("onboarding")
 
+  const askHref = agentId
+    ? `/app/agents/${agentId}/playground?ask=1`
+    : "/app/agents/new?from=onboarding"
   const steps = [
-    // ?from=onboarding — форма агента после создания вернёт на эту панель:
-    // здесь виден сделанный шаг и следующий, а список агентов про них молчит.
+    { done: true, key: "s0", href: "/app/dashboard" },
     { done: setup.agents > 0, key: "s1", href: "/app/agents/new?from=onboarding" },
-    { done: setup.knowledge > 0, key: "s2", href: "/app/knowledge" },
+    { done: setup.knowledge > 0, key: "s2", href: "/app/knowledge?from=onboarding" },
+    { done: tried, key: "s4", href: askHref },
     { done: setup.channels > 0, key: "s3", href: "/app/integrations" },
   ] as const
   const doneCount = steps.filter((s) => s.done).length

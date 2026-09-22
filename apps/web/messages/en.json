@@ -305,6 +305,13 @@
     "subtitle": "Your AI staff: each with its own character, knowledge and channels",
     "new": "New agent",
     "newTitle": "Create a new agent",
+    "firstRunTitle": "What is your business called?",
+    "firstRunSubtitle": "Pick what you do — the agent's instructions are filled in for you.",
+    "firstRunBack": "Dashboard",
+    "firstRunName": "Business name",
+    "firstRunNamePh": "For example, Barakat",
+    "firstRunShelf": "What you do",
+    "firstRunNext": "Next — the price list",
     "fields": {
       "name": "Agent name",
       "namePlaceholder": "Sales assistant",
@@ -382,7 +389,10 @@
     "copy": "Copy answer",
     "copied": "Copied",
     "regenerate": "Answer again",
-    "testFor": "Testing: {name}"
+    "testFor": "Testing: {name}",
+    "starterQuestion": "How much is your cheapest item?",
+    "afterAsk": "That answer came from your price list. Customers can ask the same thing in Telegram.",
+    "afterAskCta": "Connect Telegram"
   },
   "knowledge": {
     "title": "Knowledge Base",
@@ -409,6 +419,10 @@
     "textSourceName": "Text source",
     "viewChunks": "Chunks",
     "emptyHint": "Upload an Excel, PDF or Word price list, paste text or a link — your agent starts answering from them in seconds.",
+    "onboardingTitle": "Add your price list",
+    "onboardingSubtitle": "A file, some text, or a link. As soon as it's read, we'll open a question about it.",
+    "reading": "Reading the file. The playground opens when it's ready.",
+    "openPlayground": "Open the playground now",
     "chunksCount": "{count, plural, one {# chunk} other {# chunks}}",
     "gapsTitle": "Asked, but no answer",
     "gapsDesc": "Customer questions your documents couldn't answer. Add what's missing and the bot starts answering them.",
@@ -547,6 +561,8 @@
   "integrationsB": {
     "title": "Integrations",
     "subtitle": "Connect channels — one agent answers everywhere",
+    "needKnowledge": "Upload a price list first. With an empty base the agent will not quote a price — it will say it needs to check with a colleague.",
+    "needKnowledgeCta": "Add knowledge",
     "channels": {
       "instagram": {
         "name": "Instagram Direct"
@@ -1257,24 +1273,34 @@
     "notFoundHome": "Go to dashboard"
   },
   "onboarding": {
-    "title": "Launch your agent in three steps",
-    "subtitle": "Three steps before the agent starts answering customers on its own.",
+    "title": "Launch your agent",
+    "subtitle": "See an answer from your own price list first. Telegram comes next.",
     "progress": "{done} of {total} done",
     "remaining": "Still to do: {step}",
     "done": "Done",
+    "s0": {
+      "title": "Account created",
+      "desc": "The workspace is already yours.",
+      "cta": "Done"
+    },
     "s1": {
-      "title": "Create an agent",
-      "desc": "A name, a language and a couple of sentences about your business. Takes a minute.",
+      "title": "Name the business",
+      "desc": "The name and what you do. The instructions are filled in for you.",
       "cta": "Create an agent"
     },
     "s2": {
-      "title": "Upload your knowledge",
-      "desc": "Price list, FAQ, delivery terms — as a file, a link or plain text. The agent answers from these instead of making things up.",
-      "cta": "Add knowledge"
+      "title": "Upload the price list",
+      "desc": "A file, a link or plain text. The agent answers from these instead of making things up.",
+      "cta": "Add the price list"
+    },
+    "s4": {
+      "title": "Ask your own price",
+      "desc": "One question in the playground. The answer comes from your price list.",
+      "cta": "Ask a question"
     },
     "s3": {
-      "title": "Connect a channel",
-      "desc": "A Telegram bot or the chat on your website. After this the agent starts answering customers.",
+      "title": "Connect Telegram",
+      "desc": "Once you've seen the price-list answer, connect the bot so customers can ask the same thing.",
       "cta": "Connect a channel"
     },
     "preview": {

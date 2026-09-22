@@ -27,10 +27,14 @@ async function agentCount(): Promise<number | null> {
 
 export default async function NewAgentPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>
+  searchParams: Promise<{ from?: string }>
 }) {
   const { locale } = await params
+  const { from } = await searchParams
+  const firstRun = from === "onboarding"
   setRequestLocale(locale)
   const t = await getTranslations("agents")
 
@@ -44,18 +48,21 @@ export default async function NewAgentPage({
   return (
     <div className="max-w-2xl">
       <Link
-        href="/app/agents"
+        href={firstRun ? "/app/dashboard" : "/app/agents"}
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        {t("title")}
+        {firstRun ? t("firstRunBack") : t("title")}
       </Link>
 
-      <PageHeader title={t("newTitle")} />
+      <PageHeader
+        title={firstRun ? t("firstRunTitle") : t("newTitle")}
+        subtitle={firstRun ? t("firstRunSubtitle") : undefined}
+      />
       {limit?.reached ? (
         <AgentLimitNotice limit={limit.limit} upsellPlan={limit.upsellPlan} explain />
       ) : (
-        <AgentForm />
+        <AgentForm firstRun={firstRun} />
       )}
     </div>
   )

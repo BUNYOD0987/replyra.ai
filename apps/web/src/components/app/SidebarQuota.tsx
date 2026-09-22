@@ -45,6 +45,9 @@ export default function SidebarQuota({ initial = null }: { initial?: Sub | null 
   }, [])
 
   if (!sub) return null
+  // Пустой счётчик «0 из 500» на первом заходе выглядит как счёт до того,
+  // как человек вообще что-то спросил. Покажем, когда расход появится.
+  if (sub.messageQuota > 0 && sub.usage === 0) return null
 
   const unlimited = sub.messageQuota === 0
   const ratio = unlimited ? 0 : Math.min(1, sub.usage / Math.max(1, sub.messageQuota))

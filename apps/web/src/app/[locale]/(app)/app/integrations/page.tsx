@@ -6,6 +6,8 @@ import TelegramAccountConnect from "@/components/app/TelegramAccountConnect"
 import TelegramConnect from "@/components/app/TelegramConnect"
 import WhatsAppConnect from "@/components/app/WhatsAppConnect"
 import WidgetConnect from "@/components/app/WidgetConnect"
+import { Link } from "@/i18n/routing"
+import { serverApi } from "@/lib/api-server"
 import { getPlatformRole } from "@/lib/auth-server"
 import { TELEGRAM_URL } from "@/lib/contacts"
 import { buildAppPageMetadata } from "@/lib/seo"
@@ -76,9 +78,28 @@ export default async function IntegrationsPage({
     process.env.NEXT_PUBLIC_META_CHANNELS_READY === "true" ||
     (await getPlatformRole()) === "developer"
 
+  // Пустая база: канал подключить можно, но первый покупатель получит
+  // «уточню у коллеги». Говорим об этом над кнопкой, не запрещая её.
+  let knowledgeEmpty = false
+  try {
+    const { data } = await (await serverApi()).knowledge.sources.get()
+    knowledgeEmpty = Array.isArray(data) && data.length === 0
+  } catch {
+    knowledgeEmpty = false
+  }
+
   return (
     <div className="flex flex-col gap-5">
       <PageHeader className="mb-1 lg:mb-3" title={t("title")} subtitle={t("subtitle")} />
+
+      {knowledgeEmpty && (
+        <p className="rounded-[20px] border bg-card px-5 py-4 text-[15px] leading-normal text-foreground/80">
+          {t("needKnowledge")}{" "}
+          <Link href="/app/knowledge" className="font-bold text-link hover:underline">
+            {t("needKnowledgeCta")}
+          </Link>
+        </p>
+      )}
 
       {/* Telegram-бот — главный канал, поэтому во всю ширину и с инструкцией.
           Остальное — сеткой: раньше каждая интеграция занимала полосу во всю

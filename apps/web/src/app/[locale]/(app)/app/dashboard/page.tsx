@@ -49,11 +49,12 @@ export default async function DashboardPage({
   // Всё параллельно. Подписка и список диалогов — из кэша рендера: их же
   // берёт меню (layout), второй раз к API не ходим. Диалоги и пробелы нужны
   // «Нужно ваше внимание»; их сбой не должен ронять панель.
-  const [{ data, error }, subscription, waitingList, gapsRes] = await Promise.all([
+  const [{ data, error }, subscription, waitingList, gapsRes, agentsRes] = await Promise.all([
     api.metrics.overview.get(),
     getSubscription(),
     getWaitingConversations(),
     api.knowledge.gaps.get().catch(() => null),
+    api.agents.get().catch(() => null),
   ])
   const sub = subscription ?? undefined
 
@@ -66,6 +67,10 @@ export default async function DashboardPage({
     if (status === 401 || status === 403) {
       return redirectToLogin(locale)
     }
+    // Для нового клиента (chats==0) на панели «Загрузка» без объяснения —
+    // за finished это выглядит как сломанный продукт: нули вместо воронки.
+    // Показываем ту же ошибку, но с призывом попробовать снова — тот же
+    // RetryButton, что на finished-дашборде.
     return (
       <div>
         <PageHeader title={t("welcome", { name: firstName })} subtitle={t("subtitle")} />
@@ -85,8 +90,14 @@ export default async function DashboardPage({
   // прод-API старый, поля просто нет, и `setup.channels` уронил бы дашборд
   // всем. Нет поля — ведём себя как раньше, без онбординга.
   const setup = (data as { setup?: { agents: number; knowledge: number; channels: number } }).setup
+  const agentList = (agentsRes as { data?: { id?: string }[] } | null)?.data
+  const firstAgentId = Array.isArray(agentList) ? (agentList[0]?.id ?? null) : null
+  // «Спросили свою цену» — любой диалог, в том числе из песочницы: он пишется
+  // в те же conversations, что и сообщения клиентов.
+  const tried = kpis.chats > 0
   const setupLeft =
-    Boolean(setup) && (setup?.agents === 0 || setup?.knowledge === 0 || setup?.channels === 0)
+    Boolean(setup) &&
+    (setup?.agents === 0 || setup?.knowledge === 0 || !tried || setup?.channels === 0)
   // Пустое рабочее пространство: показывать метрики не по чему, и четыре нуля
   // выглядят как сломанный продукт. Пока не пришёл первый диалог, панель —
   // это инструкция к запуску, а не отчёт.
@@ -139,12 +150,22 @@ export default async function DashboardPage({
 
       {sub && <QuotaBanner locale={locale} quota={sub.messageQuota} usage={sub.usage} />}
 
-      {setup && setupLeft && kpis.chats > 0 && <OnboardingChecklist setup={setup} compact />}
+      {setup && setupLeft && kpis.chats > 0 && (
+        <OnboardingChecklist setup={setup} tried={tried} agentId={firstAgentId} compact />
+      )}
 
       {setup && setupLeft && kpis.chats === 0 && (
-        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-          <OnboardingChecklist setup={setup} />
-          <OnboardingPreview />
+        <div
+          className={
+            setup.knowledge === 0
+              ? "grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]"
+              : undefined
+          }
+        >
+          <OnboardingChecklist setup={setup} tried={tried} agentId={firstAgentId} />
+          {/* Пример Barakat — только пока своего прайса нет. С прайсом следующий
+              шаг уже ведёт в песочницу, и чужой магазин здесь мешает. */}
+          {setup.knowledge === 0 && <OnboardingPreview />}
         </div>
       )}
 

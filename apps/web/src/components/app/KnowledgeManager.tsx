@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { useRouter } from "@/i18n/routing"
+import { Link, useRouter } from "@/i18n/routing"
 import { api } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import {
@@ -71,10 +71,17 @@ const FILE_ACCEPT = [
 ].join(",")
 const MAX_FILE_BYTES = 10 * 1024 * 1024
 
-export default function KnowledgeManager() {
+export default function KnowledgeManager({
+  onboardingAgentId = null,
+}: {
+  /** Из чек-листа: когда источник станет «готов», открыть песочницу этого агента. */
+  onboardingAgentId?: string | null
+}) {
   const tc = useTranslations("common")
   const t = useTranslations("knowledge")
   const router = useRouter()
+  const [watchId, setWatchId] = useState<string | null>(null)
+  const redirected = useRef(false)
   const [sources, setSources] = useState<Source[]>([])
   const [loaded, setLoaded] = useState(false)
   const [loadError, setLoadError] = useState(false)
@@ -92,23 +99,26 @@ export default function KnowledgeManager() {
   const cardRef = useRef<HTMLElement>(null)
   const textRef = useRef<HTMLTextAreaElement>(null)
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<Source[] | null> => {
     try {
       const { data, error } = await api.knowledge.sources.get()
       if (error) {
         // Session expired mid-use: send to login. Other errors: show state.
         if (error.status === 401 || error.status === 403) {
           router.push("/login")
-          return
+          return null
         }
         setLoadError(true)
-        return
+        return null
       }
       setLoadError(false)
-      setSources(data as Source[])
+      const list = data as Source[]
+      setSources(list)
+      return list
     } catch {
       // Network failure (Eden throws on fetch rejection)
       setLoadError(true)
+      return null
     } finally {
       setLoaded(true)
     }
@@ -174,6 +184,7 @@ export default function KnowledgeManager() {
   async function run(op: () => Promise<{ error: unknown }>, onOk: () => void) {
     setBusy(true)
     setAddError("")
+    const known = new Set(sources.map((s) => s.id))
     try {
       const { error } = await op()
       if (error) {
@@ -181,13 +192,32 @@ export default function KnowledgeManager() {
         return
       }
       onOk()
-      await refresh()
+      const list = await refresh()
+      // Чек-лист: не отпускать человека на панель. Ждём, пока воркер разберёт
+      // файл, и открываем песочницу — там он впервые видит ответ по своему прайсу.
+      if (onboardingAgentId && list) {
+        const added = list.find((s) => !known.has(s.id))
+        if (added && added.status !== "error") setWatchId(added.id)
+      }
     } catch {
       setAddError(t("errAddFailed"))
     } finally {
       setBusy(false)
     }
   }
+
+  useEffect(() => {
+    if (!watchId || !onboardingAgentId || redirected.current) return
+    const src = sources.find((s) => s.id === watchId)
+    if (!src) return
+    if (src.status === "error") {
+      setWatchId(null)
+      return
+    }
+    if (src.status !== "ready") return
+    redirected.current = true
+    router.push(`/app/agents/${onboardingAgentId}/playground?ask=1`)
+  }, [sources, watchId, onboardingAgentId, router])
 
   function addText() {
     if (!text.trim()) return
@@ -312,6 +342,17 @@ export default function KnowledgeManager() {
 
   return (
     <div className="flex flex-col gap-5">
+      {watchId && onboardingAgentId && (
+        <p className="rounded-[20px] border bg-card px-5 py-4 text-[15px] leading-normal text-foreground/80">
+          {t("reading")}{" "}
+          <Link
+            href={`/app/agents/${onboardingAgentId}/playground?ask=1`}
+            className="font-bold text-link hover:underline"
+          >
+            {t("openPlayground")}
+          </Link>
+        </p>
+      )}
       {/* ── Добавить знания ── */}
       <section
         ref={cardRef}
