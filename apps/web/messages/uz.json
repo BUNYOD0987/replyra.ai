@@ -305,6 +305,13 @@
     "subtitle": "Sizning AI-xodimlaringiz: har birining oʻz xarakteri, bilimi va kanallari bor",
     "new": "Yangi agent",
     "newTitle": "Yangi agent yaratish",
+    "firstRunTitle": "Biznesingiz qanday ataladi?",
+    "firstRunSubtitle": "Nima bilan shugʻullanishingizni tanlang — agent uchun yoʻriqnoma oʻzi yoziladi.",
+    "firstRunBack": "Panel",
+    "firstRunName": "Biznes nomi",
+    "firstRunNamePh": "Masalan, Barakat",
+    "firstRunShelf": "Nima bilan shugʻullanasiz",
+    "firstRunNext": "Keyingisi — narxlar",
     "fields": {
       "name": "Agent nomi",
       "namePlaceholder": "Sotuv yordamchisi",
@@ -382,7 +389,10 @@
     "copy": "Javobni nusxalash",
     "copied": "Nusxalandi",
     "regenerate": "Qayta javob berish",
-    "testFor": "Sinovda: {name}"
+    "testFor": "Sinovda: {name}",
+    "starterQuestion": "Eng arzon mahsulot qancha turadi?",
+    "afterAsk": "Bu javob sizning narxingizdan. Endi mijozlar Telegramda xuddi shunday yoza oladi.",
+    "afterAskCta": "Telegramni ulash"
   },
   "knowledge": {
     "title": "Bilimlar bazasi",
@@ -409,6 +419,10 @@
     "textSourceName": "Matn manba",
     "viewChunks": "Boʻlaklar",
     "emptyHint": "Excel, PDF yoki Wordʼdagi narxlarni yuklang, matn yoki havola qoʻshing — agent ular asosida soniyalarda javob bera boshlaydi.",
+    "onboardingTitle": "Narxni qoʻshing",
+    "onboardingSubtitle": "Fayl, matn yoki havola. Oʻqib boʻlgach, shu boʻyicha savol ochamiz.",
+    "reading": "Faylni oʻqiyapmiz. Tayyor boʻlishi bilan sinov chatini ochamiz.",
+    "openPlayground": "Sinov chatini hozir ochish",
     "chunksCount": "{count} boʻlak",
     "gapsTitle": "Nima soʻrashadi, javob esa yoʻq",
     "gapsDesc": "Bot hujjatlaringizdan javob topa olmagan mijoz savollari. Yetishmayotganini qoʻshing — va u javob bera boshlaydi.",
@@ -547,6 +561,8 @@
   "integrationsB": {
     "title": "Integratsiyalar",
     "subtitle": "Kanallarni ulang — bitta agent hamma joyda javob beradi",
+    "needKnowledge": "Avval narxni yuklang. Boʻsh baza bilan agent narxni aytmaydi — hamkasbidan soʻrashini aytadi.",
+    "needKnowledgeCta": "Bilim qoʻshish",
     "channels": {
       "instagram": {
         "name": "Instagram Direct"
@@ -1257,24 +1273,34 @@
     "notFoundHome": "Panelga"
   },
   "onboarding": {
-    "title": "Agentni uch qadamda ishga tushiring",
-    "subtitle": "Agent mijozlarga oʻzi javob bera boshlashi uchun uchta qadam.",
+    "title": "Agentni ishga tushiring",
+    "subtitle": "Avval javobni oʻz narxingizda koʻring. Telegram — keyingi qadam.",
     "progress": "{total} tadan {done} tasi tayyor",
     "remaining": "Qoldi: {step}",
     "done": "Tayyor",
+    "s0": {
+      "title": "Hisob ochildi",
+      "desc": "Ish joyi sizniki.",
+      "cta": "Tayyor"
+    },
     "s1": {
-      "title": "Agent yarating",
-      "desc": "Nomi, tili va biznesingiz haqida bir-ikki jumla. Bir daqiqa vaqt oladi.",
+      "title": "Biznesni nomlang",
+      "desc": "Nomi va nima bilan shugʻullanishingiz. Yoʻriqnoma oʻzi yoziladi.",
       "cta": "Agent yaratish"
     },
     "s2": {
-      "title": "Bilimlarni yuklang",
-      "desc": "Narxlar, FAQ, yetkazib berish shartlari — fayl, havola yoki matn koʻrinishida. Agent oʻylab topmay, shular boʻyicha javob beradi.",
-      "cta": "Bilim qoʻshish"
+      "title": "Narxni yuklang",
+      "desc": "Fayl, havola yoki matn. Agent oʻylab topmay, shular boʻyicha javob beradi.",
+      "cta": "Narx qoʻshish"
+    },
+    "s4": {
+      "title": "Oʻz narxingizni soʻrang",
+      "desc": "Sinov chatida bitta savol. Javob sizning narxingizdan olinadi.",
+      "cta": "Savol berish"
     },
     "s3": {
-      "title": "Kanalni ulang",
-      "desc": "Telegram-bot yoki saytingizdagi chat. Shundan soʻng agent mijozlarga javob bera boshlaydi.",
+      "title": "Telegramni ulang",
+      "desc": "Narx boʻyicha javobni koʻrgach, botni ulang — mijozlar ham shunday yozadi.",
       "cta": "Kanalni ulash"
     },
     "preview": {

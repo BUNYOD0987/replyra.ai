@@ -3,6 +3,7 @@
 import ChatBubble from "@/components/chat/ChatBubble"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Link } from "@/i18n/routing"
 import { cn } from "@/lib/utils"
 import { useChat } from "@ai-sdk/react"
 import type { AgentUIMessage } from "@replyra/ai"
@@ -22,11 +23,14 @@ export default function Playground({
   agentId,
   agentName,
   embedded = false,
+  askOnOpen = false,
   className,
 }: {
   agentId: string
   agentName: string
   embedded?: boolean
+  /** Чек-лист: сразу задать вопрос по прайсу, не заставляя его придумывать. */
+  askOnOpen?: boolean
   className?: string
 }) {
   const t = useTranslations("promptStudio")
@@ -43,6 +47,18 @@ export default function Playground({
   })
 
   const busy = status === "submitted" || status === "streaming"
+
+  // Строгий режим React v18+ монтирует эффект дважды (dev), а на медленных
+  // устройствах второй mount может прийти позже 4-секундного sessionStorage-
+  // окна, и вопрос улетит дважды — клиент видит «402» или дубль-сообщение.
+  // useRef «fired» гарантирует один вызов независимо от повторных mount-ов.
+  const fired = useRef(false)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: один вопрос на открытие ?ask=1
+  useEffect(() => {
+    if (!askOnOpen || fired.current) return
+    fired.current = true
+    sendMessage({ text: t("starterQuestion") })
+  }, [askOnOpen, agentId])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: scrollRef is a stable ref, not a dependency
   useEffect(() => {
@@ -206,6 +222,20 @@ export default function Playground({
           </p>
         )}
       </div>
+
+      {askOnOpen && !busy && messages.some((m) => m.role !== "user" && textOf(m)) && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-online-soft px-4 py-3">
+          <p className="min-w-0 flex-1 text-[15px] leading-normal text-foreground">
+            {t("afterAsk")}
+          </p>
+          <Button asChild>
+            <Link href="/app/integrations">
+              {t("afterAskCta")}
+              <Send className="size-4" />
+            </Link>
+          </Button>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="flex items-center gap-2.5">
         <Input

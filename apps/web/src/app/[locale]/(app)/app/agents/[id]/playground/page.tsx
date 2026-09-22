@@ -16,10 +16,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function PlaygroundPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; id: string }>
+  searchParams: Promise<{ ask?: string }>
 }) {
   const { locale, id } = await params
+  const { ask } = await searchParams
   setRequestLocale(locale)
   const t = await getTranslations("promptStudio")
   const ta = await getTranslations("agents")
@@ -57,7 +60,7 @@ export default async function PlaygroundPage({
         subtitle={`${agent.name} — ${t("test")}`}
         className="[@media(max-height:500px)]:mb-3 [@media(max-height:500px)]:[&_h1]:text-xl [@media(max-height:500px)]:[&_p]:hidden"
       />
-      <Playground agentId={agent.id} agentName={agent.name} />
+      <Playground agentId={agent.id} agentName={agent.name} askOnOpen={ask === "1"} />
     </div>
   )
 }
