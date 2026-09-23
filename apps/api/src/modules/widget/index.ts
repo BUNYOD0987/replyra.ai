@@ -10,9 +10,11 @@ import { and, desc, eq } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { createDailyLimiter } from "../../lib/daily-limiter"
 import { allowDaily, dailyCapForQuota } from "../../lib/redis-limiter"
+import { readReplyStream } from "../../lib/reply-stream"
 import { activateAgentOnChannelConnect, getAgent } from "../../services/agents"
 import { persistMessage } from "../../services/chat"
 import { syncLeadIfNew } from "../../services/crm-sync"
+import { reportHandledError } from "../../services/ops"
 import { checkChannelLimit } from "../../services/plan-limits"
 import { checkQuota, getWorkspaceModel } from "../../services/quota"
 import {
@@ -302,7 +304,12 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
       // Правильная деградация — ответить без базы знаний, а не промолчать.
       const knowledgeContext = kb
         ? await buildKnowledgeContext({ workspaceId: w.workspaceId, query: text }).catch(
-            () => NO_KNOWLEDGE_DIRECTIVE,
+            (error) => {
+              // Отвечаем без базы, но не молча: иначе бот вдруг «уточняет»
+              // то, что лежит в прайсе, и причину не найти.
+              reportHandledError({ route: "widget knowledge", error })
+              return NO_KNOWLEDGE_DIRECTIVE
+            },
           )
         : NO_KNOWLEDGE_DIRECTIVE
       const result = await buildAgent({
@@ -330,13 +337,15 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
       const encoder = new TextEncoder()
       const stream = new ReadableStream({
         async start(controller) {
-          let full = ""
-          try {
-            for await (const delta of result.textStream) {
-              full += delta
-              controller.enqueue(encoder.encode(`data: ${JSON.stringify({ delta })}\n\n`))
-            }
-          } catch {
+          const { full, failure } = await readReplyStream(result.fullStream, (delta) =>
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ delta })}\n\n`)),
+          )
+          if (failure !== null) {
+            reportHandledError({
+              route: "POST /widget/:key/message",
+              error: failure,
+              signal: request.signal,
+            })
             // Посетителю сайта магазина — фраза на его языке, а не код.
             // Скрипт виджета печатает ev.error как есть, поэтому в чате
             // появлялась строка «generation_failed»: человек видел ошибку
