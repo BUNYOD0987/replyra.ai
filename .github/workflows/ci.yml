@@ -93,7 +93,7 @@ jobs:
         run: bun audit
 
       - name: Setup Turbo cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .turbo
           key: turbo-${{ runner.os }}-${{ github.sha }}
