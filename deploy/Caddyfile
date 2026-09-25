@@ -43,3 +43,9 @@ api.vendlingo.flexart.app, vendlingo.62-238-56-253.sslip.io {
 	}
 	reverse_proxy vendlingo-api:3001
 }
+
+# Dino Survival game server (container dino-game-server, joins network deploy_default).
+# Own subdomain: bare 62-238-56-253.sslip.io is already Replyra's API fallback address.
+dino.62-238-56-253.sslip.io {
+	reverse_proxy dino-game-server:2567
+}
