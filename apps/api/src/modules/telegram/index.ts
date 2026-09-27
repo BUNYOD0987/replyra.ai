@@ -5,6 +5,7 @@ import { Bot, webhookCallback } from "grammy"
 import type { Message, UserFromGetMe } from "grammy/types"
 import { clientIpOf } from "../../lib/client-ip"
 import { isWebhookMissBlocked, recordWebhookMiss } from "../../lib/request-limit"
+import { isTelegramIp } from "../../lib/telegram-ip"
 import { activateAgentOnChannelConnect } from "../../services/agents"
 import { checkChannelLimit } from "../../services/plan-limits"
 import {
@@ -288,9 +289,13 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
         return { error: "too_many_requests" }
       }
 
+      // Промахи с адресов самого Telegram не считаем: это апдейты бота,
+      // удалённого без снятия вебхука (или со сменённым секретом). Адреса у
+      // Telegram общие для всех ботов — счётчик заблокировал бы и наших.
+      const fromTelegram = isTelegramIp(ip)
       const rec = await getBotRecord(params.botId)
       if (!rec) {
-        await recordWebhookMiss(ip)
+        if (!fromTelegram) await recordWebhookMiss(ip)
         return new Response(null, { status: 404 })
       }
 
@@ -313,7 +318,7 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
       // any AES work or token exposure.
       const provided = request.headers.get("x-telegram-bot-api-secret-token")
       if (provided !== rec.webhookSecret) {
-        await recordWebhookMiss(ip)
+        if (!fromTelegram) await recordWebhookMiss(ip)
         set.status = 401
         return { error: "bad_secret" }
       }
