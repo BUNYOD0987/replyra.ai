@@ -146,7 +146,8 @@
       "generic": "Xatolik yuz berdi. Qaytadan urinib koʻring.",
       "rate_limit": "Juda koʻp muvaffaqiyatsiz urinish. Bu hisobga kirish vaqtincha yopildi — 15 daqiqadan soʻng urinib koʻring.",
       "network": "Aloqa yoʻq. Internetni tekshirib, qayta urinib koʻring.",
-      "banned": "Hisob bloklangan."
+      "banned": "Hisob bloklangan.",
+      "signup_closed": "Roʻyxatdan oʻtish yopiq. Hisobingiz boʻlsa — kiring."
     },
     "passwordHint": "Kamida 8 ta belgi",
     "agree": "Davom etib, siz {terms} va {privacy} rozilik bildirasiz",
