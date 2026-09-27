@@ -31,6 +31,10 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
     maxPasswordLength: 100,
+    // SIGNUPS_CLOSED=1 — новые аккаунты не создаются (27.09: владелец закрыл
+    // регистрацию). Вход существующих не меняется. Проверка на сервере, а не в
+    // форме: /sign-up/email зовут и мимо сайта. Открыть — убрать переменную.
+    disableSignUp: process.env.SIGNUPS_CLOSED === "1",
   },
   advanced: {
     // Лимит считается по IP, и IP здесь — только уже проверенный: заголовок

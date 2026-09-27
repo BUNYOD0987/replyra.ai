@@ -21,6 +21,7 @@ type ErrorKey =
   | "rate_limit"
   | "network"
   | "banned"
+  | "signup_closed"
   | "generic"
 type Field = "name" | "email" | "password"
 
@@ -376,6 +377,9 @@ function explain(err: { code?: string; status?: number; message?: string }): {
   // API), поэтому причину видит только тот, кто ввёл верный пароль, — сам
   // владелец аккаунта.
   if (code === "USER_BANNED") return { key: "banned", detail: err.message ?? "" }
+  // Раньше проверки на PASSWORD ниже: код EMAIL_PASSWORD_SIGN_UP_DISABLED
+  // иначе превратился бы в «неверный email или пароль».
+  if (code === "EMAIL_PASSWORD_SIGN_UP_DISABLED") return { key: "signup_closed" }
   // 429 приходит без внятного code — ловим по статусу (лимит 5 входов в минуту).
   if (err.status === 429) return { key: "rate_limit" }
   if (code.includes("ALREADY") || code.includes("EXIST")) return { key: "email_taken" }
