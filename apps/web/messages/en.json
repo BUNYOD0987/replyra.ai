@@ -1269,6 +1269,10 @@
     "desc": "The page didn't load. Refreshing usually helps — if it doesn't, tell us and we'll look into it.",
     "retry": "Retry",
     "code": "Error code",
+    "siteNotFoundTitle": "Page not found",
+    "siteNotFoundDesc": "The link is out of date or the address has a typo. Start from the home page — the agent is on shift.",
+    "siteNotFoundHome": "Back to home",
+    "siteNotFoundPricing": "Pricing",
     "notFoundTitle": "This page doesn't exist",
     "notFoundDesc": "The agent or page may have been deleted, or the address has a typo. Every section is in the menu.",
     "notFoundHome": "Go to dashboard"
