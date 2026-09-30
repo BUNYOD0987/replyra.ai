@@ -7,6 +7,7 @@ import {
 import { getPlanModel } from "@replyra/shared"
 import { createAgentUIStreamResponse, validateUIMessages } from "ai"
 import { Elysia, t } from "elysia"
+import { fitHistory, recentMessages } from "../../lib/chat-history"
 import { getAgent } from "../../services/agents"
 import { loadOrCreateConversation, persistMessage, recordUsage } from "../../services/chat"
 import { syncLeadIfNew } from "../../services/crm-sync"
@@ -58,13 +59,24 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(au
     // "internal": клиент не понимал, что именно не так, а в лог (и в Sentry)
     // летел стектрейс библиотеки на КАЖДЫЙ кривой запрос. Кривое тело — это
     // ошибка клиента, а не сбой сервера.
+    //
+    // История — в рамках, как у виджета (lib/chat-history.ts): последние
+    // сообщения, свежая реплика до 2000 символов, всё вместе — в бюджете.
+    // Иначе за одно списанное сообщение квоты в модель уходил контекст любого
+    // размера.
     let uiMessages: Awaited<ReturnType<typeof validateUIMessages>>
     try {
-      uiMessages = await validateUIMessages({ messages: body.messages })
+      uiMessages = await validateUIMessages({ messages: recentMessages(body.messages) })
     } catch {
       set.status = 400
       return { error: "invalid_messages" }
     }
+    const fitted = fitHistory(uiMessages)
+    if (!fitted) {
+      set.status = 413
+      return { error: "message_too_large" }
+    }
+    uiMessages = fitted
 
     const conversation = await loadOrCreateConversation(ws.id, agent.id, "web")
 
