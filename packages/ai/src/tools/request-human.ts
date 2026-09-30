@@ -21,12 +21,16 @@ import { z } from "zod"
  * тарифы free/start): просьба позвать менеджера, согласие на предложение
  * передать вопрос и то же по-узбекски — инструмент вызван в каждом прогоне;
  * «спасибо» и вопрос о цене без базы — не вызван ни разу.
+ *
+ * Только по просьбе клиента, не «сам по окончании заказа»: после передачи бот
+ * в диалоге молчит, и автоматическая передача на каждой брони глушила бы его
+ * до ручного «Вернуть боту».
  */
 
 /** Правило для модели. Добавляется к инструкциям только вместе с инструментом. */
 export const HANDOFF_RULE =
   "HANDING OVER TO A HUMAN: the requestHuman tool passes this conversation to a manager, a real person at the business; after that you stop answering in this chat. " +
-  "Call it when (1) the customer asks to talk to a person (a manager, operator, administrator, a human), (2) the customer accepts your offer to pass the question on, or (3) the customer has given everything needed for an order, booking or appointment that staff must confirm. " +
+  "Call it when (1) the customer asks to talk to a person (a manager, operator, administrator, a human), or (2) the customer accepts your offer to pass the question on. " +
   "When you simply lack information, do NOT call it on your own: say you need to check with a colleague and offer to pass the question to a manager, and call it only after the customer agrees. " +
   "Call the tool before replying, then tell the customer what it returned. Never say that you are passing anything to a person unless you called requestHuman in this turn."
 
