@@ -6,6 +6,7 @@ import {
   motionVars,
   splitLead,
   streamWords,
+  thinkVars,
 } from "./landing-motion"
 
 describe("splitLead", () => {
@@ -55,5 +56,21 @@ test("motionVars", () => {
   expect(motionVars({ at: 250, until: 900 }) as Record<string, string>).toEqual({
     "--at": "250ms",
     "--until": "900ms",
+  })
+})
+
+describe("thinkVars", () => {
+  test("задержки фазы и число циклов, покрывающее её целиком", () => {
+    expect(thinkVars(250, 1150) as Record<string, string>).toEqual({
+      "--at": "250ms",
+      "--until": "1150ms",
+      "--loops": "1",
+    })
+    // Фаза длиннее цикла точек (900 мс) — циклов столько, чтобы хватило до конца.
+    expect(thinkVars(0, 1000)).toMatchObject({ "--loops": "2" })
+  })
+
+  test("вырожденная фаза — всё равно один цикл, не ноль", () => {
+    expect(thinkVars(500, 500)).toMatchObject({ "--loops": "1" })
   })
 })

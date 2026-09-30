@@ -12,7 +12,7 @@ const MODES = [
   { value: "dark", icon: Moon, key: "themeDark" },
 ] as const
 
-/** Тема сайта в подвале: системная, светлая, тёмная. Кнопки по 40 px — под палец. */
+/** Тема сайта в подвале: системная, светлая, тёмная. Кнопки до lg по 44 px — под палец. */
 export default function ThemeSwitch() {
   const t = useTranslations("footer")
   const { theme, setTheme } = useTheme()
@@ -34,7 +34,7 @@ export default function ThemeSwitch() {
             aria-label={t(key)}
             onClick={() => setTheme(value)}
             className={cn(
-              "flex size-9 items-center justify-center rounded-full transition-colors",
+              "flex size-11 items-center justify-center rounded-full transition-colors lg:size-9",
               active
                 ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground hover:text-foreground",

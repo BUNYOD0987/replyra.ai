@@ -38,7 +38,7 @@ export default function SourceFragment({
       <figcaption className="flex flex-wrap items-center gap-x-4 gap-y-0.5 border-b border-border px-3.5 py-2 text-[12.5px]">
         <span className="flex min-w-0 items-center gap-2">
           {ext && (
-            <span className="grid h-4 min-w-6 shrink-0 place-items-center rounded-[4px] bg-foreground px-1 text-[8px] font-extrabold tracking-wide text-background">
+            <span className="grid h-4 min-w-6 shrink-0 place-items-center rounded-[4px] bg-foreground px-1 text-[10px] font-extrabold tracking-wide text-background">
               {ext}
             </span>
           )}

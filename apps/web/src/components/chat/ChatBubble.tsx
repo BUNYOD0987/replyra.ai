@@ -52,7 +52,7 @@ export default function ChatBubble({
         {children}
       </p>
       {typeof meta === "string" ? (
-        <span className="font-mono text-[11px] text-muted-foreground tabular-nums">{meta}</span>
+        <span className="font-mono text-xs text-muted-foreground tabular-nums">{meta}</span>
       ) : (
         meta
       )}
