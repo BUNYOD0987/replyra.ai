@@ -203,6 +203,8 @@ export type ActivityItem = {
   label: string
   at: string
   channel?: string
+  /** Только у docUploaded: источник не разобрался, агент его не видит. */
+  failed?: boolean
 }
 
 export async function getRecentActivity(workspaceId: string, limit = 8): Promise<ActivityItem[]> {
@@ -226,6 +228,7 @@ export async function getRecentActivity(workspaceId: string, limit = 8): Promise
     db
       .select({
         name: schema.knowledgeSources.name,
+        status: schema.knowledgeSources.status,
         at: schema.knowledgeSources.createdAt,
       })
       .from(schema.knowledgeSources)
@@ -246,10 +249,13 @@ export async function getRecentActivity(workspaceId: string, limit = 8): Promise
       channel: c.channel,
       at: c.at.toISOString(),
     })),
+    // Упавший источник — не «Загружен документ»: владелец читал это как
+    // «прайс на месте», хотя агент его не видит.
     ...sources.map((s) => ({
       type: "docUploaded" as const,
       label: s.name,
       at: s.at.toISOString(),
+      ...(s.status === "error" && { failed: true }),
     })),
   ]
 

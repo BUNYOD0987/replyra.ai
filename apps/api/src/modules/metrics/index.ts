@@ -54,6 +54,7 @@ type OverviewData = {
     label: string
     at: string
     channel?: string
+    failed?: boolean
   }[]
   recentConversations: RecentConversation[]
 }
@@ -61,11 +62,15 @@ const cache = new Map<string, { at: number; data: OverviewData | TrendWindowData
 
 /**
  * Пока воркспейс не настроен, обзор не кэшируем: по нему рисуется чек-лист
- * «три шага». С кэшем владелец создавал агента, возвращался на панель — и
+ * запуска. С кэшем владелец создавал агента, возвращался на панель — и
  * 30 секунд видел «Создайте агента», как будто ничего не сохранилось.
+ *
+ * Первый диалог — тоже шаг чек-листа («Спросите свою цену», kpis.chats > 0).
+ * Без него в условии обзор с агентом, прайсом и каналом, но без диалогов
+ * кэшировался, и после вопроса в песочнице шаг полминуты оставался открытым.
  */
 const isSetUp = (d: OverviewData) =>
-  d.setup.agents > 0 && d.setup.knowledge > 0 && d.setup.channels > 0
+  d.setup.agents > 0 && d.setup.knowledge > 0 && d.setup.channels > 0 && d.kpis.chats > 0
 
 const trendSchema = t.Array(t.Object({ day: t.String(), count: t.Number() }))
 
@@ -135,6 +140,10 @@ export const metricsModule = new Elysia({ prefix: "/metrics", tags: ["metrics"] 
             label: t.String(),
             at: t.String(),
             channel: t.Optional(t.String()),
+            // Документ не разобрался (status = error). Отдельным флагом, а не
+            // новым type: API выкатывается раньше веба, и старый веб прочёл бы
+            // незнакомый type как «Новый диалог: broken.pdf».
+            failed: t.Optional(t.Boolean()),
           }),
         ),
         recentConversations: t.Array(
