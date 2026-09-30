@@ -1,5 +1,6 @@
 "use client"
 
+import { reportSessionExpired } from "@/lib/session-expiry"
 import { Loader2 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
@@ -44,7 +45,11 @@ export default function SupportCard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: body }),
       })
-      if (!res.ok) throw new Error(String(res.status))
+      if (!res.ok) {
+        // Запрос идёт мимо lib/api.ts — о протухшей сессии сообщаем сами.
+        if (res.status === 401) reportSessionExpired()
+        throw new Error(String(res.status))
+      }
       const { id } = (await res.json()) as { id?: string }
       setHistory((h) => [
         {

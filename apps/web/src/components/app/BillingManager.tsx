@@ -1,9 +1,9 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { useRouter } from "@/i18n/routing"
 import { api } from "@/lib/api"
 import { TELEGRAM_URL } from "@/lib/contacts"
+import { currentLoginPath } from "@/lib/session-expiry"
 // Import from the /plans subpath, NOT the barrel: the @replyra/shared index
 // re-exports net.ts (node:dns) which cannot be bundled into a client component.
 import { BILLING_PERIODS, type BillingPeriodMonths, periodDiscountPct } from "@replyra/shared/plans"
@@ -47,7 +47,6 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
   const fmt = (n: number) => new Intl.NumberFormat(locale === "en" ? "en-US" : "ru-RU").format(n)
   const tc = useTranslations("common")
   const t = useTranslations("billingB")
-  const router = useRouter()
   const [plans, setPlans] = useState<Plan[]>([])
   const [sub, setSub] = useState<Sub | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -74,7 +73,8 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
         (e) => e && (e.status === 401 || e.status === 403),
       )
       if (unauthorized) {
-        router.push("/login")
+        // На вход — с возвратом сюда же, вместе с ?plan= из ссылки на тариф.
+        window.location.assign(currentLoginPath())
         return
       }
       if (p.error || s.error) {
@@ -105,7 +105,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
       // Network failure (Eden throws on fetch rejection)
       setLoadError(true)
     }
-  }, [router])
+  }, [])
 
   useEffect(() => {
     void load()

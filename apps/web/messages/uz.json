@@ -120,6 +120,10 @@
     "mockNote": "Bu sahifa demo rejimida — maʼlumotlar namunaviy",
     "loadError": "Maʼlumotlarni yuklab boʻlmadi. Qayta urinib koʻring.",
     "retry": "Qayta urinish",
+    "sessionExpiredTitle": "Sessiya tugadi — qaytadan kiring",
+    "sessionExpiredDesc": "Saqlanmagan oʻzgarishlar yoʻqolmasligi uchun yangi varaqda kiring, bu yerga qayting va amalni takrorlang.",
+    "sessionExpiredLogin": "Kirish",
+    "sessionExpiredNewTab": "Yangi varaqda",
     "showPassword": "Parolni koʻrsatish",
     "hidePassword": "Parolni yashirish"
   },

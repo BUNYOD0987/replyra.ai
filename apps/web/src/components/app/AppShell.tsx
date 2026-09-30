@@ -4,6 +4,7 @@ import type { PlatformRole } from "@/lib/platform-role"
 import AppSidebar from "./AppSidebar"
 import AppTopbar from "./AppTopbar"
 import MobileNav from "./MobileNav"
+import SessionExpiredNotice from "./SessionExpiredNotice"
 import { WaitingCountProvider } from "./WaitingCount"
 
 export default function AppShell({
@@ -32,6 +33,7 @@ export default function AppShell({
         />
         <SidebarInset className="bg-background">
           <AppTopbar />
+          <SessionExpiredNotice />
           {/* --app-bottom-nav — высота нижней панели телефона (MobileNav:
               h-16 + рамка 1px + вырез экрана снизу). Отступ main на неё
               опирается, чтобы панель не закрывала конец страницы: прежние
