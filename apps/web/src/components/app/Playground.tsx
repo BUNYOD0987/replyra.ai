@@ -4,6 +4,7 @@ import ChatBubble from "@/components/chat/ChatBubble"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Link } from "@/i18n/routing"
+import { api } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { useChat } from "@ai-sdk/react"
 import type { AgentUIMessage } from "@replyra/ai"
@@ -37,8 +38,23 @@ export default function Playground({
   const [input, setInput] = useState("")
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  // Открыли из чек-листа — запоминаем на всё время жизни панели: ?ask=1 ниже
+  // убирается из адреса, а плашка «что дальше» должна остаться под ответом.
+  const [askedOnOpen] = useState(askOnOpen)
+  const [historyLoaded, setHistoryLoaded] = useState(false)
+  // С какого сообщения начинается вопрос из чек-листа: плашка — про ответ на
+  // него, а не про восстановленную историю над ним.
+  const [starterFrom, setStarterFrom] = useState<number | null>(null)
 
-  const { messages, sendMessage, status, stop, error, setMessages } = useChat<AgentUIMessage>({
+  const {
+    messages,
+    sendMessage,
+    regenerate: regenerateLast,
+    status,
+    stop,
+    error,
+    setMessages,
+  } = useChat<AgentUIMessage>({
     transport: new DefaultChatTransport({
       api: `${API_URL}/chat`,
       credentials: "include", // send better-auth session cookie to :3002
@@ -48,17 +64,51 @@ export default function Playground({
 
   const busy = status === "submitted" || status === "streaming"
 
+  // Переписка переживает перезагрузку. Раньше после F5 песочница открывалась
+  // пустой, хотя сервер продолжал тот же диалог: проверка оставалась только в
+  // «Диалогах», а модель теряла контекст, который владелец видел минуту назад.
+  // Не удалось загрузить — просто пустая песочница, как раньше.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: история — один раз на агента (панель ключуется по agentId)
+  useEffect(() => {
+    let cancelled = false
+    api.chat.history
+      .get({ query: { agentId } })
+      .then(({ data }) => {
+        if (cancelled || !data || !("messages" in data)) return
+        // Владелец мог успеть написать, пока история грузилась, — не затираем.
+        setMessages((cur) => (cur.length === 0 ? (data.messages as AgentUIMessage[]) : cur))
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setHistoryLoaded(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [agentId])
+
   // Строгий режим React v18+ монтирует эффект дважды (dev), а на медленных
   // устройствах второй mount может прийти позже 4-секундного sessionStorage-
   // окна, и вопрос улетит дважды — клиент видит «402» или дубль-сообщение.
   // useRef «fired» гарантирует один вызов независимо от повторных mount-ов.
+  // Вопрос уходит после загрузки истории: иначе она легла бы поверх него.
   const fired = useRef(false)
   // biome-ignore lint/correctness/useExhaustiveDependencies: один вопрос на открытие ?ask=1
   useEffect(() => {
-    if (!askOnOpen || fired.current) return
+    if (!askedOnOpen || !historyLoaded || fired.current) return
     fired.current = true
+    setStarterFrom(messages.length)
     sendMessage({ text: t("starterQuestion") })
-  }, [askOnOpen, agentId])
+    // ?ask=1 — одноразовая команда. Оставшись в адресе, она молча задавала
+    // вопрос заново при каждой перезагрузке и при возврате «назад»: новый
+    // платный ответ и новое сообщение в «Диалогах». replaceState, а не
+    // router.replace: тот перерисовал бы страницу на сервере без ask.
+    const url = new URL(window.location.href)
+    if (url.searchParams.has("ask")) {
+      url.searchParams.delete("ask")
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash)
+    }
+  }, [askedOnOpen, historyLoaded])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: scrollRef is a stable ref, not a dependency
   useEffect(() => {
@@ -95,17 +145,20 @@ export default function Playground({
 
   /** Переспросить то же самое: настройка промпта — это цикл «поправил → тот же
    *  вопрос → сравнил ответ», а перепечатывать вопрос вручную каждый раз мешает
-   *  сравнивать. Срезаем последний ответ агента и отправляем вопрос заново. */
+   *  сравнивать. regenerate() из useChat срезает последний ответ и шлёт тот
+   *  же вопрос с trigger "regenerate-message" — по нему API не записывает
+   *  вопрос второй раз. Раньше вопрос отправлялся как новое сообщение, и в
+   *  «Диалогах» он стоял дважды подряд. */
   function regenerate() {
-    if (busy) return
-    const lastUser = [...messages].reverse().find((m) => m.role === "user")
-    if (!lastUser) return
-    const lastUserIdx = messages.lastIndexOf(lastUser)
-    setMessages(messages.slice(0, lastUserIdx))
-    sendMessage({ text: textOf(lastUser) })
+    if (busy || !messages.some((m) => m.role === "user")) return
+    void regenerateLast().catch(() => {})
   }
 
   const lastAgentIdx = messages.findLastIndex((m) => m.role !== "user")
+  const lastAgent = lastAgentIdx >= 0 ? messages[lastAgentIdx] : undefined
+  const lastAgentText = lastAgent ? textOf(lastAgent) : ""
+  const lastAgentGrounded =
+    (lastAgent?.metadata as { grounded?: boolean } | undefined)?.grounded === true
 
   return (
     <div
@@ -223,17 +276,32 @@ export default function Playground({
         )}
       </div>
 
-      {askOnOpen && !busy && messages.some((m) => m.role !== "user" && textOf(m)) && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-online-soft px-4 py-3">
+      {/* «Это ответ по вашему прайсу» — только если под вопрос нашлись
+          фрагменты базы знаний (флаг grounded от API). Раньше подпись стояла
+          под любым ответом: пока файл ещё читался, агент говорил «уточню у
+          коллеги», а под этим было написано «ответ по вашему прайсу». */}
+      {starterFrom !== null && lastAgentIdx > starterFrom && !busy && lastAgentText && (
+        <div
+          className={cn(
+            "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl px-4 py-3",
+            lastAgentGrounded ? "bg-online-soft" : "bg-accent/60",
+          )}
+        >
           <p className="min-w-0 flex-1 text-[15px] leading-normal text-foreground">
-            {t("afterAsk")}
+            {lastAgentGrounded ? t("afterAsk") : t("afterAskNoKnowledge")}
           </p>
-          <Button asChild>
-            <Link href="/app/integrations">
-              {t("afterAskCta")}
-              <Send className="size-4" />
-            </Link>
-          </Button>
+          {lastAgentGrounded ? (
+            <Button asChild>
+              <Link href="/app/integrations">
+                {t("afterAskCta")}
+                <Send className="size-4" />
+              </Link>
+            </Button>
+          ) : (
+            <Button asChild variant="outline">
+              <Link href="/app/knowledge">{t("afterAskKnowledgeCta")}</Link>
+            </Button>
+          )}
         </div>
       )}
 
