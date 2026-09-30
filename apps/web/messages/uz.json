@@ -928,7 +928,7 @@
       "submit": "Ulash",
       "empty": "Ulangan botlar yoʻq.",
       "remove": "Oʻchirish",
-      "confirmRemoveTitle": "Botni uzish?",
+      "confirmRemoveTitle": "Botni oʻchirish?",
       "confirmRemoveDesc": "@{bot} mijozlarga javob bermay qoʻyadi, undagi bildirishnomalar ham toʻxtaydi. Tokenini qayta kiritsangiz, bot qaytadi.",
       "errInvalidToken": "Token notoʻgʻri. @BotFatherʼdan tekshirib, qayta nusxalang.",
       "errWebhook": "Token toʻgʻri, lekin Telegram webhookʼni qabul qilmadi. Server manzili HTTPS orqali ochiq ekanini tekshiring.",
