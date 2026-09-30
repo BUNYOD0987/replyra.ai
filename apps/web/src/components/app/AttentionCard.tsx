@@ -1,11 +1,13 @@
 import { Button } from "@/components/ui/button"
 import { Link } from "@/i18n/routing"
+import { canReplyFromCabinet } from "@/lib/waiting"
 import { BookOpen, Check, Hand } from "lucide-react"
 import { getFormatter, getTranslations } from "next-intl/server"
 
 type Waiting = {
   id: string
   contactName: string | null
+  channel: string
   lastMessage: string
   lastMessageAt: string
 }
@@ -25,7 +27,7 @@ function clip(text: string, max = 70): string {
  * Раньше панель была отчётом: четыре числа, график, таблица. Чтобы узнать,
  * что клиент ждёт живого человека, надо было открыть «Диалоги» и искать
  * оранжевую точку. Здесь только то, что требует действия, и кнопка к нему:
- * - диалог передан человеку, а последнее слово за клиентом — он ждёт ответа;
+ * - диалог у человека, а человек ещё не ответил — клиент ждёт;
  * - вопросы, на которые в базе знаний не нашлось ответа.
  * Когда дел нет, так и сказано — пустая карточка выглядела бы поломкой.
  */
@@ -44,6 +46,23 @@ export default async function AttentionCard({
   const items = (waiting.length > 0 ? 1 : 0) + (gaps.length > 0 ? 1 : 0)
   const first = waiting[0]
   const topGap = gaps[0]
+  // Звать «Ответить» туда, где ответить нельзя, — тупик: в диалоге с сайта
+  // поле ввода закрыто. Там кнопка просто открывает переписку, а подпись
+  // говорит, что делать: связаться по контакту, который бот попросил оставить.
+  const replyable = first ? canReplyFromCabinet(first.channel) : true
+  const firstDesc = !first
+    ? ""
+    : t(
+        replyable
+          ? "waitingDesc"
+          : first.channel === "web"
+            ? "waitingDescSandbox"
+            : "waitingDescSite",
+        {
+          text: clip(first.lastMessage),
+          time: format.relativeTime(new Date(first.lastMessageAt), now),
+        },
+      )
 
   return (
     <section className="flex flex-col rounded-[20px] border bg-card px-5 pt-5 pb-1.5 sm:px-6">
@@ -75,13 +94,12 @@ export default async function AttentionCard({
               ? t("waitingOne", { name: first.contactName ?? tc("unknownContact") })
               : t("waitingMany", { count: waiting.length })
           }
-          desc={t("waitingDesc", {
-            text: clip(first.lastMessage),
-            time: format.relativeTime(new Date(first.lastMessageAt), now),
-          })}
+          desc={firstDesc}
           action={
             <Button asChild size="sm">
-              <Link href={`/app/conversations?open=${first.id}`}>{t("reply")}</Link>
+              <Link href={`/app/conversations?open=${first.id}`}>
+                {replyable ? t("reply") : t("open")}
+              </Link>
             </Button>
           }
         />
