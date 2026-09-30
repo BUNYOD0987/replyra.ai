@@ -74,7 +74,11 @@ export default async function BlogPost({
   return (
     <article className="max-w-[68ch]">
       <JsonLd data={jsonLd} />
-      <Link href="/blog" className="text-[15px] font-bold text-link hover:underline">
+      {/* py-3 при -my-3: цель касания 44 px без сдвига вёрстки. */}
+      <Link
+        href="/blog"
+        className="-my-3 inline-block py-3 text-[15px] font-bold text-link hover:underline"
+      >
         {t("back")}
       </Link>
       <time

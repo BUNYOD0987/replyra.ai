@@ -570,13 +570,24 @@ body {
     .live-chat[data-play] .lc-after {
       animation: lc-show 260ms ease-out var(--until, 0ms) both;
     }
-    .lc-dot {
-      animation: lc-dot 900ms ease-in-out infinite;
+    /* Точки «печатает» и блик «ищу в …» идут только в фазе «думает»: с её
+       начала (--at) и конечное число циклов (--loops, см. thinkVars).
+       Бесконечные, они крутились и на уже невидимых элементах и весь простой
+       перерисовывали страницу 60 раз в секунду. */
+    .live-chat[data-play] .lc-dot {
+      animation: lc-dot 900ms ease-in-out calc(var(--at, 0ms) + var(--d, 0ms)) var(--loops, 1);
     }
-    .lc-caret {
-      animation: lc-caret 1s step-end infinite;
+    .live-chat[data-play] .lc-think .shimmer-text {
+      animation: shimmer-text 1.4s linear var(--at, 0ms) var(--loops, 1);
     }
-    .shimmer-text {
+    /* Каретка мигает, пока строка печатается, и ещё несколько раз — потом
+       просто стоит. Вне кадра (без data-play) не мигает вовсе. */
+    .live-chat[data-play] .lc-caret {
+      animation: lc-caret 1s step-end 6;
+    }
+    /* Блик ожидания ответа демо (DemoPicker) — элемент живёт, только пока
+       ждём ответа, поэтому здесь цикл бесконечный. */
+    .shimmer-text:not(.lc-think *) {
       animation: shimmer-text 1.4s linear infinite;
     }
   }

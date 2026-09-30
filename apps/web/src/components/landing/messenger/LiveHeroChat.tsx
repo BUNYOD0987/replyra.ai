@@ -1,5 +1,5 @@
 import ChatBubble from "@/components/chat/ChatBubble"
-import { heroTimeline, motionVars } from "@/lib/landing-motion"
+import { heroTimeline, motionVars, thinkVars } from "@/lib/landing-motion"
 import LiveChat from "./LiveChat"
 import SourceFragment from "./SourceFragment"
 
@@ -51,7 +51,7 @@ export default function LiveHeroChat({
             </ChatBubble>
           )
         }
-        const think = motionVars({ at: tm.at, until: tm.thinkUntil })
+        const think = thinkVars(tm.at, tm.thinkUntil)
         return (
           <ChatBubble
             key={tm.at}
@@ -61,7 +61,7 @@ export default function LiveHeroChat({
             style={motionVars({ at: tm.at })}
             bubbleClassName="relative"
             meta={
-              <span className="grid text-[11px] *:[grid-area:1/1]">
+              <span className="grid text-xs *:[grid-area:1/1]">
                 <span aria-hidden className="lc-think" style={think}>
                   <span className="shimmer-text font-medium">{turn.searching}</span>
                 </span>
@@ -84,11 +84,12 @@ export default function LiveHeroChat({
               className="lc-think absolute top-1/2 left-4 flex -translate-y-1/2 gap-1"
               style={think}
             >
+              {/* Сдвиг точки — в --d: CSS прибавляет его к началу фазы (--at). */}
               {[0, 150, 300].map((d) => (
                 <span
                   key={d}
                   className="lc-dot size-1.5 rounded-full bg-muted-foreground"
-                  style={{ animationDelay: `${d}ms` }}
+                  style={motionVars({ d })}
                 />
               ))}
             </span>

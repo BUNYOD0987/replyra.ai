@@ -172,7 +172,11 @@ export default function AuthScreen({
     <div className="grid grid-cols-1 min-h-dvh bg-background text-foreground lg:grid-cols-[minmax(0,1fr)_minmax(0,620px)]">
       <div className="flex flex-col px-5 pt-4 pb-10 sm:px-8 lg:px-14 lg:pt-8">
         <div className="flex h-11 items-center justify-between gap-4">
-          <Link href="/" aria-label="Replyra" className="text-[19px] lg:text-xl">
+          <Link
+            href="/"
+            aria-label="Replyra"
+            className="inline-flex h-11 items-center text-[19px] lg:text-xl"
+          >
             <Wordmark />
           </Link>
           <LocaleSegment />
@@ -281,7 +285,7 @@ export default function AuthScreen({
                   href={TELEGRAM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="-mt-1 text-sm font-semibold text-link hover:underline"
+                  className="-mt-4 -mb-3 w-fit py-3 text-sm font-semibold text-link hover:underline"
                 >
                   {t("forgot")}
                 </a>
