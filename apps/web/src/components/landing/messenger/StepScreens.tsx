@@ -1,6 +1,6 @@
 import ChatBubble from "@/components/chat/ChatBubble"
 import { Button } from "@/components/ui/button"
-import { heroTimeline, motionVars, streamWords } from "@/lib/landing-motion"
+import { heroTimeline, motionVars, streamWords, thinkVars } from "@/lib/landing-motion"
 import { cn } from "@/lib/utils"
 import { Check, Send } from "lucide-react"
 import { getTranslations } from "next-intl/server"
@@ -108,12 +108,12 @@ export async function KnowledgeScreen() {
             className="lc-rise flex h-12 items-center gap-3 rounded-[14px] border border-border bg-background px-3.5 text-[14px]"
             style={motionVars({ at })}
           >
-            <span className="grid h-4 min-w-6 place-items-center rounded-[4px] bg-foreground px-1 text-[8px] font-extrabold tracking-wide text-background">
+            <span className="grid h-4 min-w-6 place-items-center rounded-[4px] bg-foreground px-1 text-[10px] font-extrabold tracking-wide text-background">
               {ext}
             </span>
             <span className="min-w-0 flex-1 truncate font-medium">{tf(key)}</span>
             <span className="grid text-[13px] *:[grid-area:1/1] *:justify-self-end">
-              <span className="lc-think" style={motionVars({ at: at + 200, until: at + 1300 })}>
+              <span className="lc-think" style={thinkVars(at + 200, at + 1300)}>
                 <span className="shimmer-text">{t("reading")}</span>
               </span>
               <span
