@@ -5,6 +5,13 @@
     "ogTagline": "Biznes uchun AI agentlar. Oʻzbek, rus va ingliz tillarida.",
     "langLabel": "Til"
   },
+  "manifest": {
+    "description": "Mijozlarga Telegramda va saytda hujjatlaringiz asosida javob beradi. Suhbatlar, bilimlar bazasi va CRM bir joyda.",
+    "conversations": "Suhbatlar",
+    "conversationsDesc": "Mijozlarning agent bilan yozishmalari",
+    "knowledge": "Bilimlar bazasi",
+    "knowledgeDesc": "Agent javob beradigan hujjatlar"
+  },
   "pricing": {
     "eyebrow": "Narxlar",
     "title": "Noldan Enterpriseʼgacha tariflar",
@@ -1322,6 +1329,10 @@
     "desc": "Sahifa ochilmadi. Odatda yangilash yordam beradi — agar yoʻq boʻlsa, bizga yozing, hal qilamiz.",
     "retry": "Yangilash",
     "code": "Xato kodi",
+    "siteNotFoundTitle": "Sahifa topilmadi",
+    "siteNotFoundDesc": "Havola eskirgan yoki manzilda xatolik bor. Bosh sahifadan boshlang — agent joyida.",
+    "siteNotFoundHome": "Bosh sahifaga",
+    "siteNotFoundPricing": "Narxlar",
     "notFoundTitle": "Bunday sahifa yoʻq",
     "notFoundDesc": "Agent yoki sahifa oʻchirilgan boʻlishi mumkin yoki manzilda xato bor. Barcha boʻlimlar — menyuda.",
     "notFoundHome": "Panelga"

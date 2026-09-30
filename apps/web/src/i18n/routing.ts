@@ -1,8 +1,9 @@
 import { createNavigation } from "next-intl/navigation"
 import { defineRouting } from "next-intl/routing"
+import { LOCALES } from "./locales"
 
 export const routing = defineRouting({
-  locales: ["uz", "ru", "en"],
+  locales: LOCALES,
   // Узбекский остаётся языком по умолчанию: сайт для Узбекистана, и гость,
   // о котором мы ничего не знаем, попадает на узбекскую версию.
   defaultLocale: "uz",
@@ -15,6 +16,13 @@ export const routing = defineRouting({
   // узбекскую страницу. Теперь порядок такой: кука (осознанный выбор
   // человека) → Accept-Language → defaultLocale.
   localeDetection: true,
+  // Заголовок Link с hreflang от middleware выключен. Он был третьим
+  // источником языковых версий и спорил с двумя другими: x-default в нём —
+  // адрес без локали (/about), который отвечает 307, а в <head> и карте
+  // сайта — /uz/about. К тому же middleware ставил его вслепую, на любой
+  // ответ: 404, кабинет, вход. Языковые версии страницы объявляют только
+  // <head> (buildPageMetadata) и sitemap.xml — из одного hreflangAlternates.
+  alternateLinks: false,
 })
 
 export const { Link, redirect, usePathname, useRouter, getPathname } = createNavigation(routing)

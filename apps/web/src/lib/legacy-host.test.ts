@@ -1,35 +1,38 @@
 import { describe, expect, test } from "bun:test"
-import { legacyRedirectTarget } from "./legacy-host"
+import { legacyHostRedirects } from "./legacy-host"
 
-const at = (host: string, path: string) =>
-  legacyRedirectTarget(host, new URL(`https://${host}${path}`))
+const rules = legacyHostRedirects()
 
-describe("legacyRedirectTarget", () => {
-  test("старый прод-адрес уводит на домен, сохраняя путь", () => {
-    expect(at("replyra-app.vercel.app", "/ru/blog/skolko-stoit-chat-bot")).toBe(
-      "https://replyra.flexart.app/ru/blog/skolko-stoit-chat-bot",
-    )
+/** Совпадёт ли хост с условием `has` так же, как это делает Next (^…$). */
+const matches = (host: string) =>
+  rules.some((r) => r.has.some((h) => new RegExp(`^${h.value}$`).test(host.toLowerCase())))
+
+describe("legacyHostRedirects", () => {
+  test("старый прод-адрес уводит на домен постоянным редиректом, со всем путём", () => {
+    expect(rules).toEqual([
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "replyra-app\\.vercel\\.app" }],
+        destination: "https://replyra.flexart.app/:path*",
+        permanent: true,
+      },
+    ])
   })
 
-  test("параметры запроса сохраняются — по ним считают переходы из рассылок", () => {
-    expect(at("replyra-app.vercel.app", "/ru?utm_source=telegram")).toBe(
-      "https://replyra.flexart.app/ru?utm_source=telegram",
-    )
+  test("правило ловит старый хост в любом регистре — Next приводит его к нижнему", () => {
+    expect(matches("replyra-app.vercel.app")).toBe(true)
+    expect(matches("Replyra-App.Vercel.App")).toBe(true)
   })
 
   test("рабочий домен не трогаем", () => {
-    expect(at("replyra.flexart.app", "/ru")).toBeNull()
+    expect(matches("replyra.flexart.app")).toBe(false)
   })
 
   test("превью-деплой не трогаем — там свой адрес по замыслу", () => {
-    expect(at("replyra-4uu0gccxl-flex27853-3462s-projects.vercel.app", "/ru")).toBeNull()
+    expect(matches("replyra-4uu0gccxl-flex27853-3462s-projects.vercel.app")).toBe(false)
   })
 
-  test("регистр хоста не имеет значения", () => {
-    expect(at("Replyra-App.Vercel.App", "/uz")).toBe("https://replyra.flexart.app/uz")
-  })
-
-  test("без заголовка Host ничего не делаем", () => {
-    expect(legacyRedirectTarget(null, new URL("https://replyra-app.vercel.app/ru"))).toBeNull()
+  test("точки в хосте — буквальные, а не «любой символ»", () => {
+    expect(matches("replyra-appxvercel.app")).toBe(false)
   })
 })

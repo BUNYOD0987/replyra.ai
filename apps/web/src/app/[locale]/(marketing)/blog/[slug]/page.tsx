@@ -12,7 +12,7 @@ import {
 } from "@/lib/seo"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { MDXRemote } from "next-mdx-remote/rsc"
-import { notFound } from "next/navigation"
+import { notFound, permanentRedirect } from "next/navigation"
 import remarkGfm from "remark-gfm"
 
 export function generateStaticParams() {
@@ -43,7 +43,15 @@ export default async function BlogPost({
   const { locale, slug } = await params
   setRequestLocale(locale)
   const post = getPost(slug, locale)
-  if (!post) notFound()
+  if (!post) {
+    // /en/blog/Skolko-Stoit-Chat-Bot — адрес статьи с заглавными (так его
+    // набирают руками и пишут в постах). Статья есть — ведём на её адрес, а не
+    // в 404. Выдуманные slug сюда не доходят: их раньше отсекает
+    // lib/not-found-rewrites.ts.
+    const lower = slug.toLowerCase()
+    if (lower !== slug && getPost(lower, locale)) permanentRedirect(`/${locale}/blog/${lower}`)
+    notFound()
+  }
   const t = await getTranslations("blogUi")
   const fmt = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" })
   const jsonLd = [

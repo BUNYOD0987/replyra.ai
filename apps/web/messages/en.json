@@ -5,6 +5,13 @@
     "ogTagline": "AI agents for business. In Uzbek, Russian and English.",
     "langLabel": "Language"
   },
+  "manifest": {
+    "description": "Answers your customers in Telegram and on your website from your own documents. Conversations, knowledge base and CRM in one place.",
+    "conversations": "Conversations",
+    "conversationsDesc": "Customer chats with your agent",
+    "knowledge": "Knowledge Base",
+    "knowledgeDesc": "Documents your agent answers from"
+  },
   "pricing": {
     "eyebrow": "Pricing",
     "title": "Plans from zero to Enterprise",
@@ -1322,6 +1329,10 @@
     "desc": "The page didn't load. Refreshing usually helps — if it doesn't, tell us and we'll look into it.",
     "retry": "Retry",
     "code": "Error code",
+    "siteNotFoundTitle": "Page not found",
+    "siteNotFoundDesc": "The link is out of date or the address has a typo. Start from the home page — the agent is on shift.",
+    "siteNotFoundHome": "Back to home",
+    "siteNotFoundPricing": "Pricing",
     "notFoundTitle": "This page doesn't exist",
     "notFoundDesc": "The agent or page may have been deleted, or the address has a typo. Every section is in the menu.",
     "notFoundHome": "Go to dashboard"
