@@ -9,7 +9,8 @@
  * значения помечаются апострофом (рекомендация OWASP «CSV Injection»): таблица
  * показывает текст как есть, а апостроф прячет.
  */
-const FORMULA_START = /^[=+\-@\t\r]/
+// Ведущие пробелы и переводы строк Excel тоже пропускает перед формулой.
+const FORMULA_START = /^[\s]*[=+\-@]|^[\t\r]/
 
 export function csvField(v: string): string {
   const safe = FORMULA_START.test(v) ? `'${v}` : v
