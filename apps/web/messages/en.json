@@ -240,6 +240,7 @@
     "activity": {
       "agentCreated": "Agent \"{name}\" created",
       "docUploaded": "Document \"{name}\" uploaded",
+      "docFailed": "Couldn't process document \"{name}\" — the agent can't see it",
       "channelConnected": "{channel} connected",
       "callEnded": "Conversation ended — {duration}",
       "conversationStarted": "New conversation: {name}",
@@ -285,7 +286,7 @@
     "quotaSoonTitle": "Messages are running out",
     "quotaSoonDesc": "{left} left. When they run out, the agent stops answering.",
     "quotaCta": "See plans",
-    "subtitleFresh": "Three steps and your agent starts answering customers on its own.",
+    "subtitleFresh": "Complete the steps below and your agent starts answering customers on its own.",
     "attention": {
       "title": "Needs your attention",
       "count": "{count, plural, one {# item} other {# items}}",
@@ -585,7 +586,7 @@
   },
   "analyticsB": {
     "title": "Analytics",
-    "subtitle": "How many conversations, messages and leads your agent brings — by day and channel",
+    "subtitle": "How many conversations and contacts your agent brings and how fast it answers — by day and channel",
     "chats": "Chats",
     "byChannel": "By channel",
     "trend": "Chats over time",

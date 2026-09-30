@@ -240,6 +240,7 @@
     "activity": {
       "agentCreated": "«{name}» agenti yaratildi",
       "docUploaded": "«{name}» hujjati yuklandi",
+      "docFailed": "«{name}» hujjatini oʻqib boʻlmadi — agent uni koʻrmaydi",
       "channelConnected": "{channel} ulandi",
       "callEnded": "Suhbat yakunlandi — {duration}",
       "conversationStarted": "Yangi suhbat: {name}",
@@ -285,7 +286,7 @@
     "quotaSoonTitle": "Xabarlar tugab qolmoqda",
     "quotaSoonDesc": "{left} ta qoldi. Tugagach, agent javob bermay qoʻyadi.",
     "quotaCta": "Tariflarga",
-    "subtitleFresh": "Uch qadam — va agent mijozlarga oʻzi javob bera boshlaydi.",
+    "subtitleFresh": "Quyidagi qadamlarni bajaring — va agent mijozlarga oʻzi javob bera boshlaydi.",
     "attention": {
       "title": "Eʼtiboringiz kerak",
       "count": "{count} ta ish",
@@ -585,7 +586,7 @@
   },
   "analyticsB": {
     "title": "Tahlil",
-    "subtitle": "Agent qancha suhbat, xabar va lid olib kelmoqda — kunlar va kanallar kesimida",
+    "subtitle": "Agent qancha suhbat va kontakt olib kelmoqda, qanchalik tez javob bermoqda — kunlar va kanallar kesimida",
     "chats": "Chatlar",
     "byChannel": "Kanallar boʻyicha",
     "trend": "Chatlar dinamikasi",
