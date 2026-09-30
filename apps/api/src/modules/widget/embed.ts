@@ -16,19 +16,57 @@ export function widgetScript(apiUrl: string): string {
   var key = s && s.getAttribute("data-key")
   if (!key) return console.error("[replyra] data-key is missing on the script tag")
   var API = ${JSON.stringify(apiUrl)}
+  var BASE = API + "/widget/" + encodeURIComponent(key)
 
+  // Ключ сессии открывает и переписку (GET /history), поэтому новые ключи —
+  // из криптографического генератора, а не из Math.random. Выданные раньше
+  // продолжают работать.
+  function newSid() {
+    try {
+      var b = new Uint8Array(12)
+      crypto.getRandomValues(b)
+      var h = "w"
+      for (var i = 0; i < b.length; i++) h += (b[i] < 16 ? "0" : "") + b[i].toString(16)
+      return h
+    } catch (e) {
+      return "w" + Math.random().toString(36).slice(2) + Date.now().toString(36)
+    }
+  }
+
+  // Отметка «посетитель уже писал этому виджету»: только тогда есть что
+  // восстанавливать. Без неё каждая загрузка каждой страницы сайта стоила бы
+  // лишнего запроса, хотя пишет в чат малая доля посетителей.
+  var CHAT_MARK = "replyra_chat:" + key
+  var chatted = false
   var sid = null
   try {
     sid = localStorage.getItem("replyra_sid")
     if (!sid) {
-      sid = "w" + Math.random().toString(36).slice(2) + Date.now().toString(36)
+      sid = newSid()
       localStorage.setItem("replyra_sid", sid)
     }
+    chatted = localStorage.getItem(CHAT_MARK) === "1"
   } catch (e) {
     // Private mode / blocked storage: fall back to a per-page session rather
     // than refusing to run.
-    sid = "w" + Math.random().toString(36).slice(2) + Date.now().toString(36)
+    sid = newSid()
   }
+  function markChatted() {
+    if (chatted) return
+    chatted = true
+    try {
+      localStorage.setItem(CHAT_MARK, "1")
+    } catch (e) {}
+  }
+
+  // Переписка переживает F5 и переход по страницам сайта: раньше окно после
+  // каждой загрузки показывало одно приветствие, хотя бот помнил разговор.
+  // Запрос уходит сразу, параллельно с /config, — кнопка не ждёт его.
+  var historyReq = chatted
+    ? fetch(BASE + "/history?sessionId=" + encodeURIComponent(sid))
+        .then(function (r) { return r.ok ? r.json() : null })
+        .catch(function () { return null })
+    : null
 
   var host = document.createElement("div")
   // Скрыт до ответа /config: иначе кнопка мигала цветом по умолчанию и
@@ -46,6 +84,8 @@ export function widgetScript(apiUrl: string): string {
     paused: "A manager is handling this chat — they will reply shortly.",
     generic: "Could not send the message. Please try again in a minute.",
   }
+  // Имена кнопок и поля для диктора — тоже из /config, на языке агента.
+  var labels = { open: "Open chat", close: "Close chat", input: "Message", send: "Send" }
 
   var style = document.createElement("style")
   root.appendChild(style)
@@ -85,48 +125,98 @@ export function widgetScript(apiUrl: string): string {
       ".a{align-self:flex-start;background:#fff;border:1px solid #e9e9e9;border-bottom-left-radius:4px}",
       ".src{align-self:flex-start;font-size:11px;color:#888;padding:0 4px}",
       ".ft{display:flex;gap:8px;padding:10px;border-top:1px solid #eee;background:#fff}",
-      ".ft input{flex:1;border:1px solid #ddd;border-radius:10px;padding:9px 12px;font:inherit;outline:0}",
+      // 16px, а не шрифт панели (14px): iOS Safari увеличивает всю страницу
+      // при фокусе на поле со шрифтом мельче 16px. Размер стоит ПОСЛЕ
+      // font:inherit — это сокращённое свойство сбрасывает и размер.
+      ".ft input{flex:1;min-width:0;border:1px solid #ddd;border-radius:10px;padding:9px 12px;font:inherit;font-size:16px;outline:0}",
       ".ft input:focus{border-color:" + cfg.accent + "}",
       ".ft button{border:0;border-radius:10px;padding:0 14px;background:" + cfg.accent + ";color:" + fg + ";cursor:pointer;font:inherit}",
       ".ft button:disabled{opacity:.5;cursor:default}",
+      ".sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}",
       "@media (prefers-color-scheme:dark){.panel{background:#161616;color:#eee}.log{background:#101010}",
       ".a{background:#1e1e1e;border-color:#2a2a2a}.ft{background:#161616;border-color:#262626}",
       ".ft input{background:#1e1e1e;border-color:#2f2f2f;color:#eee}}",
     ].join("")
   }
 
+  // Имена всем управляющим элементам: окну — заголовок, кнопкам и полю —
+  // подписи из /config. Раньше у окна имени не было, кнопки назывались
+  // «Chat» и «Close» на любом сайте, поле — только placeholder'ом, а кнопка
+  // отправки — глифом «➤». Скрытый .sr зачитывает готовый ответ бота: без
+  // него незрячий посетитель не узнавал, что ему ответили.
   wrap.innerHTML =
-    '<button class="btn" aria-label="Chat">&#128172;</button>' +
+    '<button type="button" class="btn" aria-expanded="false">&#128172;</button>' +
     '<div class="panel" role="dialog"><div class="hd"><span class="ttl"></span>' +
-    '<button class="x" aria-label="Close">&times;</button></div>' +
-    '<div class="log"></div><form class="ft"><input placeholder="..." /><button type="submit">&#10148;</button></form></div>'
+    '<button type="button" class="x">&times;</button></div>' +
+    '<div class="log"></div><form class="ft"><input placeholder="..." autocomplete="off" />' +
+    '<button type="submit">&#10148;</button></form><div class="sr" role="status"></div></div>'
 
   var btn = wrap.querySelector(".btn")
   var panel = wrap.querySelector(".panel")
+  var closeBtn = wrap.querySelector(".x")
   var log = wrap.querySelector(".log")
   var form = wrap.querySelector(".ft")
   var input = wrap.querySelector("input")
   var send = form.querySelector("button")
+  var sr = wrap.querySelector(".sr")
 
-  function add(cls, text) {
+  function applyLabels() {
+    panel.setAttribute("aria-label", cfg.title)
+    btn.setAttribute("aria-label", labels.open)
+    closeBtn.setAttribute("aria-label", labels.close)
+    input.setAttribute("aria-label", labels.input)
+    send.setAttribute("aria-label", labels.send)
+  }
+
+  function makeBubble(cls, text) {
     var el = document.createElement("div")
     el.className = "m " + cls
     el.textContent = text
+    return el
+  }
+
+  function add(cls, text) {
+    var el = makeBubble(cls, text)
     log.appendChild(el)
     log.scrollTop = log.scrollHeight
     return el
   }
 
+  // Та же фраза подряд (второй одинаковый отказ) не изменила бы текст, и
+  // диктор промолчал бы — поэтому сначала очищаем.
+  function announce(text) {
+    sr.textContent = ""
+    setTimeout(function () { sr.textContent = text }, 60)
+  }
+
+  function setOpen(open) {
+    panel.classList.toggle("open", open)
+    btn.setAttribute("aria-expanded", open ? "true" : "false")
+  }
+
   btn.addEventListener("click", function () {
-    panel.classList.toggle("open")
-    if (panel.classList.contains("open")) input.focus()
+    var open = !panel.classList.contains("open")
+    setOpen(open)
+    if (!open) return
+    // Пока окно было закрыто, прокрутка не считалась: восстановленная
+    // переписка открывалась бы на своём начале, а не на последней реплике.
+    log.scrollTop = log.scrollHeight
+    input.focus()
   })
-  wrap.querySelector(".x").addEventListener("click", function () {
-    panel.classList.remove("open")
+  // Закрыли окно — фокус возвращается на кнопку, с которой его открыли, а не
+  // теряется в начале чужой страницы. Esc закрывает, как любой диалог.
+  function closePanel() {
+    setOpen(false)
+    btn.focus()
+  }
+  closeBtn.addEventListener("click", closePanel)
+  panel.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closePanel()
   })
 
   css()
-  fetch(API + "/widget/" + encodeURIComponent(key) + "/config")
+  applyLabels()
+  fetch(BASE + "/config")
     .then(function (r) { return r.ok ? r.json() : null })
     .then(function (c) {
       // Виджет удалён, поставлен на паузу или домен не в списке разрешённых —
@@ -141,32 +231,56 @@ export function widgetScript(apiUrl: string): string {
       cfg.accent = c.accentColor || cfg.accent
       cfg.title = c.title || cfg.title
       if (c.errors) errs = c.errors
+      if (c.labels) labels = c.labels
+      if (c.lang) wrap.setAttribute("lang", c.lang)
       css()
+      applyLabels()
       wrap.querySelector(".ttl").textContent = cfg.title
       host.style.display = ""
       input.placeholder = c.inputPlaceholder || "..."
-      if (c.greeting) add("a", c.greeting)
+      var greet = c.greeting ? add("a", c.greeting) : null
+      if (!historyReq) return
+      historyReq.then(function (h) {
+        var list = h && h.messages
+        // Посетитель успел написать до ответа сервера: история могла уже
+        // включить это сообщение, и вставка задвоила бы его. Редкий случай —
+        // тогда прошлая переписка просто не показывается на этой странице.
+        if (!list || !list.length || sentHere) return
+        var frag = document.createDocumentFragment()
+        for (var i = 0; i < list.length; i++) {
+          var m = list[i]
+          if (m && typeof m.text === "string") frag.appendChild(makeBubble(m.role === "user" ? "u" : "a", m.text))
+        }
+        // Сразу под приветствием: порядок тот же, что видел посетитель.
+        log.insertBefore(frag, greet ? greet.nextSibling : log.firstChild)
+        log.scrollTop = log.scrollHeight
+      })
     })
     .catch(function () {})
 
   var busy = false
+  var sentHere = false
   form.addEventListener("submit", function (e) {
     e.preventDefault()
     var text = input.value.trim()
     if (!text || busy) return
     input.value = ""
     add("u", text)
+    sentHere = true
     busy = true
     send.disabled = true
     var bubble = add("a", "…")
     var acc = ""
 
-    fetch(API + "/widget/" + encodeURIComponent(key) + "/message", {
+    fetch(BASE + "/message", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sessionId: sid, text: text }),
     })
       .then(function (res) {
+        // Сервер сохранил сообщение (2xx, в том числе 202 при операторе) —
+        // со следующей страницы переписку стоит восстанавливать.
+        if (res.ok) markChatted()
         // Отказ сервера — это НЕ «что-то сломалось»: у владельца кончились
         // сообщения, агента поставили на паузу, посетитель пишет слишком
         // часто. Раньше всё это превращалось в один значок «⚠», и человек на
@@ -216,6 +330,9 @@ export function widgetScript(apiUrl: string): string {
       .finally(function () {
         busy = false
         send.disabled = false
+        // Готовый ответ (или отказ) — диктору целиком, один раз, а не по
+        // кусочку на каждый пришедший фрагмент потока.
+        announce(bubble.textContent)
         input.focus()
       })
   })

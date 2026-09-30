@@ -25,7 +25,7 @@ export type ConversationListItem = {
 }
 
 /** Messages are stored as AI-SDK parts; the inbox needs plain text. */
-function textFromParts(partsJson: string): string {
+export function textFromParts(partsJson: string): string {
   try {
     const parts = JSON.parse(partsJson) as Array<{ type: string; text?: string }>
     return parts

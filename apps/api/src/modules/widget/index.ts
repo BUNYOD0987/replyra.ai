@@ -21,6 +21,7 @@ import {
   createWidget,
   deleteWidget,
   getWidgetByKey,
+  listWidgetHistory,
   listWidgets,
   originAllowed,
   parseAllowedOrigins,
@@ -96,6 +97,18 @@ const WIDGET_ERRORS = {
 } as const
 
 /**
+ * Имена кнопок и поля для экранного диктора — на языке агента, как и тексты
+ * отказов. Раньше они были зашиты в скрипт по-английски: на русском и
+ * узбекском сайте диктор читал «Chat» и «Close», у поля ввода имени не было
+ * вовсе (только placeholder), а кнопка отправки называлась глифом «➤».
+ */
+const WIDGET_LABELS = {
+  ru: { open: "Открыть чат", close: "Закрыть чат", input: "Сообщение", send: "Отправить" },
+  uz: { open: "Chatni ochish", close: "Chatni yopish", input: "Xabar", send: "Yuborish" },
+  en: { open: "Open chat", close: "Close chat", input: "Message", send: "Send" },
+} as const
+
+/**
  * Цвет виджета: только #rrggbb. Значение подставляется в стили виджета на
  * сайте клиента, и раньше туда уходила любая строка — «red;}…» ломала бы
  * вёрстку чужой страницы.
@@ -151,6 +164,7 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
     }
     const agent = await getAgent(w.workspaceId, w.agentId)
     const lang = (agent?.language ?? "uz") as keyof typeof GREETING_FALLBACK
+    const ui = Object.hasOwn(WIDGET_LABELS, lang) ? lang : "en"
     return {
       title: w.title || agent?.name || "Replyra",
       accentColor: w.accentColor,
@@ -161,8 +175,41 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
       // чужом сайте и не имеет доступа к нашим локалям, а посетителю магазина
       // нужна фраза на его языке, а не код ошибки.
       errors: WIDGET_ERRORS[lang] ?? WIDGET_ERRORS.en,
+      labels: WIDGET_LABELS[ui],
+      // Язык окна — для атрибута lang: у страницы магазина он может быть
+      // другим, и диктор читал бы узбекские подписи русским голосом.
+      lang: ui,
     }
   })
+
+  /* ── Public: the visitor's own transcript ───────────────────── */
+  // Скрипт спрашивает её после загрузки страницы, если посетитель уже писал
+  // этому виджету, — чтобы переписка пережила F5 и переход по сайту.
+  // sessionId знает только браузер посетителя (localStorage): тот же ключ уже
+  // продолжает разговор с ботом, новых прав он не даёт. Ворота те же, что у
+  // /config: удалённый или выключенный виджет и чужой сайт не получают ничего.
+  .get(
+    "/:key/history",
+    async ({ params, query, request, set }) => {
+      const w = await getWidgetByKey(params.key)
+      if (!w || w.status !== "active") {
+        set.status = 404
+        return { error: "widget_not_found" }
+      }
+      if (!originAllowed(w, request.headers.get("origin"))) {
+        set.status = 403
+        return { error: "origin_not_allowed" }
+      }
+      // Забаненный воркспейс заморожен: переписку не отдаём, молча — так же,
+      // как POST /message не отвечает ничего.
+      if (await isOwnerBanned(w.workspaceId)) return { messages: [] }
+      return { messages: await listWidgetHistory(w, query.sessionId) }
+    },
+    {
+      params: t.Object({ key: t.String() }),
+      query: t.Object({ sessionId: t.String({ minLength: 4, maxLength: 64 }) }),
+    },
+  )
 
   /* ── Public: one visitor message → streamed answer ──────────── */
   .post(
