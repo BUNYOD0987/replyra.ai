@@ -705,7 +705,7 @@
   },
   "about": {
     "metaDescription": "Why we build AI agents that treat Uzbek as a first-class language: Replyra's mission, values and numbers.",
-    "title": "Service in the customer's language — the norm, not a luxury",
+    "title": "Your customer's language: the norm, not a luxury",
     "p1": "Replyra was born from a simple observation: businesses in Uzbekistan talk to customers in three languages, while support tools handle, at best, one. We build AI agents for which Uzbek, Russian and English are first-class — not a \"supported locale.\"",
     "p2": "Our goal is for every shop, clinic and delivery service to answer customers instantly, politely, and in their own language — without hiring a night shift, and without a single line of code.",
     "f1v": "3 languages",
@@ -738,6 +738,10 @@
     "metaDescription": "Articles on AI agents, support automation and sales in Uzbekistan.",
     "title": "Blog",
     "sub": "On AI agents, customer support and business in Uzbekistan.",
+    "ctaTitle": "Test the agent on your own questions",
+    "ctaSub": "Ask a question in Uzbek or Russian in the demo chat and compare plans priced in UZS — no calls, no sales decks.",
+    "ctaDemo": "Open the demo chat",
+    "ctaPricing": "See pricing",
     "back": "← All articles"
   },
   "legal": {
