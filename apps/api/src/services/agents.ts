@@ -1,6 +1,7 @@
 import { db, schema } from "@replyra/db"
 import type { Agent } from "@replyra/db/schema"
 import { and, desc, eq, sql } from "drizzle-orm"
+import { agentLimitOf, checkAgentLimit } from "./plan-limits"
 
 export type AgentInput = {
   name: string
@@ -29,8 +30,12 @@ export async function getAgent(workspaceId: string, agentId: string): Promise<Ag
   return rows[0] ?? null
 }
 
-export async function createAgent(workspaceId: string, input: AgentInput): Promise<Agent> {
-  const [agent] = await db
+export async function createAgent(
+  workspaceId: string,
+  input: AgentInput,
+  q: Pick<typeof db, "insert"> = db,
+): Promise<Agent> {
+  const [agent] = await q
     .insert(schema.agents)
     .values({
       workspaceId,
@@ -45,6 +50,39 @@ export async function createAgent(workspaceId: string, input: AgentInput): Promi
     })
     .returning()
   return agent
+}
+
+/** Ключ advisory-блокировки создания агента: первое число — «пространство»
+ *  этого модуля (4217 — заявки на тариф в sales.ts). */
+const AGENT_CREATE_LOCK = 4218
+
+export type CreateAgentResult = { ok: true; agent: Agent } | { ok: false; limit: number }
+
+/**
+ * Создать агента в пределах тарифа.
+ *
+ * Проверка «сколько агентов уже есть» и вставка — под блокировкой на
+ * воркспейс. Без неё параллельные запросы видели одно и то же старое число:
+ * пять одновременных POST /agents на Start (лимит 1) давали двух агентов.
+ * Блокировка транзакционная, снимается сама на commit/rollback.
+ *
+ * Лимит тарифа читается ДО транзакции, а внутри всё идёт через tx: запрос
+ * через общий пул, пока держится соединение с блокировкой, при десятке
+ * параллельных вызовов забирал бы последние соединения и вешал API.
+ */
+export async function createAgentWithinLimit(
+  workspaceId: string,
+  input: AgentInput,
+): Promise<CreateAgentResult> {
+  const limit = await agentLimitOf(workspaceId)
+  return db.transaction(async (tx) => {
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(${AGENT_CREATE_LOCK}::int, hashtext(${workspaceId}))`,
+    )
+    const check = await checkAgentLimit(workspaceId, limit, tx)
+    if (!check.allowed) return { ok: false, limit: check.limit }
+    return { ok: true, agent: await createAgent(workspaceId, input, tx) }
+  })
 }
 
 export async function updateAgent(

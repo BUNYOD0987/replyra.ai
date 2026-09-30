@@ -18,7 +18,7 @@ import { reportHandledError } from "../../services/ops"
 import { checkChannelLimit } from "../../services/plan-limits"
 import { checkQuota, getWorkspaceModel } from "../../services/quota"
 import {
-  createWidget,
+  createAgentWidget,
   deleteWidget,
   getWidgetByKey,
   listWidgets,
@@ -450,24 +450,21 @@ export const widgetAdminModule = new Elysia({ prefix: "/widgets", tags: ["widget
         set.status = 402
         return { error: "channel_limit_reached", used: limit.used, limit: limit.limit }
       }
-      const [existing] = await db
-        .select({ id: schema.widgets.id })
-        .from(schema.widgets)
-        .where(and(eq(schema.widgets.workspaceId, ws.id), eq(schema.widgets.agentId, body.agentId)))
-        .limit(1)
-      if (existing) {
+      // «Уже есть» и вставка — атомарно (см. createAgentWidget).
+      const widget = await createAgentWidget(ws.id, body.agentId, {
+        title: body.title ?? "",
+        greeting: body.greeting ?? "",
+        allowedOrigins: origins.value ?? "",
+        accentColor: body.accentColor ?? DEFAULT_ACCENT,
+      })
+      if (!widget) {
         set.status = 409
         return { error: "widget_already_exists" }
       }
       // Канал подключён — агент перестаёт быть черновиком.
       await activateAgentOnChannelConnect(ws.id, body.agentId)
       set.status = 201
-      return createWidget(ws.id, body.agentId, {
-        title: body.title ?? "",
-        greeting: body.greeting ?? "",
-        allowedOrigins: origins.value ?? "",
-        accentColor: body.accentColor ?? DEFAULT_ACCENT,
-      })
+      return widget
     },
     {
       auth: true,
