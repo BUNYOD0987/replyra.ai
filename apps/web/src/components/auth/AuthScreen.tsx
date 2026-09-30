@@ -250,11 +250,12 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
             {!signup && (
               // Сброса пароля по почте в продукте нет (ни SMTP, ни домена для
               // отправителя). Живой канал поддержки лучше тупика без подсказки.
+              // py-3 при отрицательных полях: цель касания 44 px, вёрстка та же.
               <a
                 href={TELEGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="-mt-1 text-sm font-semibold text-link hover:underline"
+                className="-mt-4 -mb-3 w-fit py-3 text-sm font-semibold text-link hover:underline"
               >
                 {t("forgot")}
               </a>
