@@ -82,7 +82,10 @@ export async function createFileSource(
     })
     .returning()
   await enqueue(src.id, workspaceId)
-  return src
+  // Файл целиком (base64) нужен только воркеру — в ответ кабинету он уходил
+  // обратно, удваивая трафик загрузки.
+  const { blobBase64: _file, ...created } = src
+  return created
 }
 
 export class KnowledgeError extends Error {

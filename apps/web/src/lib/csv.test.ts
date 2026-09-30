@@ -24,3 +24,9 @@ test("csvField leaves ordinary text alone", () => {
   // Знак формулы не в начале — не формула.
   expect(csvField("a=b")).toBe('"a=b"')
 })
+
+test("формула после пробелов или перевода строки тоже экранируется", () => {
+  expect(csvField(" =1+1")).toBe(`"' =1+1"`)
+  expect(csvField("\n=1+1")).toBe(`"'\n=1+1"`)
+  expect(csvField("Aziz 998")).toBe(`"Aziz 998"`)
+})
