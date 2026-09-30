@@ -9,7 +9,12 @@ import { createAgentUIStreamResponse, validateUIMessages } from "ai"
 import { Elysia, t } from "elysia"
 import { fitHistory, recentMessages } from "../../lib/chat-history"
 import { getAgent } from "../../services/agents"
-import { loadOrCreateConversation, persistMessage, recordUsage } from "../../services/chat"
+import {
+  loadOrCreateConversation,
+  loadSandboxHistory,
+  persistMessage,
+  recordUsage,
+} from "../../services/chat"
 import { syncLeadIfNew } from "../../services/crm-sync"
 import { hasKnowledge } from "../../services/knowledge"
 import { checkQuota } from "../../services/quota"
@@ -21,7 +26,23 @@ import { authPlugin } from "../auth/plugin"
 // одна на все каналы (composeSystemPrompt), и собственный промпт агента больше
 // не отменяет языковые правила.
 
-export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(authPlugin).post(
+export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] })
+  .use(authPlugin)
+  /* Переписка песочницы после перезагрузки страницы — см. loadSandboxHistory. */
+  .get(
+    "/history",
+    async ({ user, query, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      const agent = await getAgent(ws.id, query.agentId)
+      if (!agent) {
+        set.status = 404
+        return { error: "agent_not_found" }
+      }
+      return { messages: await loadSandboxHistory(ws.id, agent.id) }
+    },
+    { auth: true, query: t.Object({ agentId: t.String() }) },
+  )
+  .post(
   "/",
   async ({ user, body, request, set }) => {
     const ws = await requireUserWorkspace(user.id)
@@ -82,8 +103,11 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(au
 
     // Persist the newest user message before streaming — durable if the
     // stream is aborted or the model errors.
+    // «Ответить заново» (useChat.regenerate) присылает тот же последний
+    // вопрос с trigger "regenerate-message": он уже сохранён, когда его задали
+    // впервые. Раньше каждое нажатие дописывало в «Диалоги» его копию.
     const lastUser = [...uiMessages].reverse().find((m) => m.role === "user")
-    if (lastUser) {
+    if (lastUser && body.trigger !== "regenerate-message") {
       await persistMessage(conversation.id, "user", lastUser.parts)
     }
 
@@ -115,6 +139,10 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(au
           () => NO_KNOWLEDGE_DIRECTIVE,
         )
       : NO_KNOWLEDGE_DIRECTIVE
+    // Нашлись ли под вопрос фрагменты базы знаний. Песочница по этому флагу
+    // решает, можно ли сказать «это ответ по вашему прайсу»: с пустой ещё
+    // базой агент отвечает «уточню у коллеги», и такая подпись врала.
+    const grounded = knowledgeContext !== NO_KNOWLEDGE_DIRECTIVE
 
     return createAgentUIStreamResponse({
       agent: buildAgent({
@@ -140,6 +168,7 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(au
       }),
       uiMessages,
       abortSignal: request.signal,
+      messageMetadata: ({ part }) => (part.type === "start" ? { grounded } : undefined),
       onStepEnd: ({ usage }) => {
         tokensIn += usage.inputTokens ?? 0
         tokensOut += usage.outputTokens ?? 0
@@ -158,6 +187,8 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(au
     body: t.Object({
       agentId: t.String(),
       messages: t.Array(t.Any()),
+      // Поле DefaultChatTransport: "submit-message" или "regenerate-message".
+      trigger: t.Optional(t.String()),
     }),
   },
 )

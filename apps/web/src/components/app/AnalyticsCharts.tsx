@@ -192,7 +192,9 @@ export default function AnalyticsCharts({
     // не клиенты. Отдельно от него — «widget», настоящий чат на сайте: раньше
     // он в разбивке не появлялся вовсе, а его место занимал Playground под
     // подписью «Виджет на сайте». Владелец видел собственные тесты вместо
-    // клиентов и делал по ним выводы.
+    // клиентов и делал по ним выводы. Теперь API не считает песочницу ни в
+    // «Чатах», ни в разбивке (services/metrics.ts); подпись осталась на случай
+    // старого API во время раздельной выкатки.
     web: { label: td("channels.web"), color: "var(--chart-5)" },
     widget: { label: td("channels.widget"), color: "var(--chart-4)" },
     telegram: { label: td("channels.telegram"), color: "var(--chart-2)" },

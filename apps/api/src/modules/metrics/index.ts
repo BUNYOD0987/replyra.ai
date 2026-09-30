@@ -45,8 +45,10 @@ type OverviewData = {
     avgLatencySec: number | null
     deltas: { chats: number | null }
   }
-  /** Что уже настроено — дашборд рисует по этому онбординг вместо нулей. */
-  setup: { agents: number; knowledge: number; channels: number }
+  /** Что уже настроено — дашборд рисует по этому онбординг вместо нулей.
+   *  tested — диалоги песочницы: в «Чаты» они не входят, а шаг чек-листа
+   *  «спросите свою цену» закрывают именно они. */
+  setup: { agents: number; knowledge: number; channels: number; tested: number }
   trend: { day: string; count: number }[]
   channels: { channel: string; count: number }[]
   activity: {
@@ -102,6 +104,7 @@ export const metricsModule = new Elysia({ prefix: "/metrics", tags: ["metrics"] 
           agents: kpis.setupAgents,
           knowledge: kpis.setupKnowledge,
           channels: kpis.setupChannels,
+          tested: kpis.setupTested,
         },
         trend,
         channels,
@@ -126,6 +129,7 @@ export const metricsModule = new Elysia({ prefix: "/metrics", tags: ["metrics"] 
           agents: t.Number(),
           knowledge: t.Number(),
           channels: t.Number(),
+          tested: t.Number(),
         }),
         trend: trendSchema,
         channels: t.Array(t.Object({ channel: t.String(), count: t.Number() })),

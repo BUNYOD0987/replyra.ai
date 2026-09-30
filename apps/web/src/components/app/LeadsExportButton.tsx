@@ -71,7 +71,10 @@ export default function LeadsExportButton() {
         // тысячи дублей вместо честного «это всё».
         const fresh = chunk.filter((c) => !seen.has(c.id))
         for (const c of fresh) seen.add(c.id)
-        data.push(...fresh)
+        // Песочница («web») — проверки самого владельца, а не лиды: в файле
+        // она выглядела строкой «Песочница;…» среди клиентов. В «Диалогах» её
+        // по-прежнему видно, из выгрузки — нет.
+        data.push(...fresh.filter((c) => c.channel !== "web"))
         if (chunk.length < PAGE_SIZE || fresh.length === 0) break
       }
 
