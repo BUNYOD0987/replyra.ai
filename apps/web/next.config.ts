@@ -35,11 +35,6 @@ const nextConfig: NextConfig = {
           serverFunctions: false,
           browserToTerminal: "error",
         },
-  // Старый адрес прода (replyra-app.vercel.app) — постоянным редиректом на
-  // домен, все пути, включая robots.txt и sitemap.xml (см. lib/legacy-host.ts).
-  async redirects() {
-    return legacyHostRedirects()
-  },
   // ВРЕМЕННЫЙ прокси к API для бездоменной топологии: браузер ходит только на
   // свой origin (куки first-party — иначе Safari их режет, а lib/auth.ts в
   // кросс-сайт режиме отказывает намеренно), а Vercel проксирует /backend/* на
@@ -68,6 +63,9 @@ const nextConfig: NextConfig = {
       },
     ]
   },
+  // Старый адрес прода (replyra-app.vercel.app) — постоянным редиректом на
+  // домен, все пути, включая robots.txt и sitemap.xml (см. lib/legacy-host.ts).
+  //
   // Корень кабинета: своей страницы у /{locale}/app нет, и там отдавалась
   // общая 404 сайта — без меню. Ведём на панель. Именно здесь, а не
   // redirect() в page.tsx: кабинет обёрнут в loading.tsx, и редирект со
@@ -75,6 +73,7 @@ const nextConfig: NextConfig = {
   // Локали — те же, что в src/i18n/routing.ts.
   async redirects() {
     return [
+      ...legacyHostRedirects(),
       {
         source: "/:locale(uz|ru|en)/app",
         destination: "/:locale/app/dashboard",
