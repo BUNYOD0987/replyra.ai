@@ -90,7 +90,7 @@
       },
       "3": {
         "q": "Maʼlumotlarim qayerda saqlanadi?",
-        "a": "Yevropadagi himoyalangan bulutda, kirish faqat sizda. «Shaxsga doir maʼlumotlar toʻgʻrisida»gi qonun (OʻRQ-547) talab qilganidek Oʻzbekistondagi serverlarda joylashtirish — Enterprise tarifida shartnoma asosida."
+        "a": "Finlyandiyadagi (YI) serverlarimizda. Jamoada maʼlumotlarga faqat qoʻllab-quvvatlash yoki ishlab chiqish uchun zarur boʻlganlar kira oladi, agent javob berishi uchun esa suhbat matni AI-modellar provayderiga uzatiladi. Maʼlumotlarni Oʻzbekistonda saqlash kerak boʻlsa — Enterpriseʼda shartnoma asosida serverni oʻsha yerda joylaymiz."
       },
       "4": {
         "q": "Tarifni qanday toʻlayman?",
@@ -720,7 +720,7 @@
     "v2t": "Kodsiz soddalik",
     "v2d": "Agentni sozlash xodim yollashdan osonroq boʻlishi kerak. Dasturchi oʻrniga konstruktor.",
     "v3t": "Maʼlumotlar nazoratda",
-    "v3d": "Yozishmalar Yevropadagi himoyalangan bulutda saqlanadi, kirish faqat sizda. Oʻzbekistondagi server kerak boʻlsa (OʻRQ-547) — Enterpriseʼda joylaymiz.",
+    "v3d": "Yozishmalar Finlyandiyadagi serverlarimizda saqlanadi, jamoada ularga faqat qoʻllab-quvvatlash yoki ishlab chiqish uchun zarur boʻlganlar kira oladi. Oʻzbekistondagi server kerak boʻlsa — Enterpriseʼda joylaymiz.",
     "ctaTitle": "Bu sizda qanday ishlashini koʻring",
     "ctaButton": "Bepul boshlash"
   },
@@ -1437,7 +1437,7 @@
       "periodQuarter": "3 oy",
       "periodYear": "Yillik",
       "entTitle": "Enterprise — narx kelishuv asosida",
-      "entDesc": "Cheklanmagan agentlar va xabarlar, OʻRQ-547 qonuni boʻyicha oʻz serveringiz, white-label, shaxsiy integratsiya, 24/7 qoʻllab-quvvatlash.",
+      "entDesc": "Cheklanmagan agentlar va xabarlar, Oʻzbekistonda oʻz serveringiz, white-label, shaxsiy integratsiya, 24/7 qoʻllab-quvvatlash.",
       "entCta": "Loyihani muhokama qilish"
     },
     "faq": {
