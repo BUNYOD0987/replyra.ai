@@ -1,5 +1,6 @@
 import { type InstagramInboundPayload, QUEUE, getQueue } from "@replyra/queues"
 import { Elysia, t } from "elysia"
+import { getAgent } from "../../services/agents"
 import {
   InstagramError,
   buildOAuthUrl,
@@ -190,6 +191,14 @@ export const instagramModule = new Elysia({
     "/accounts",
     async ({ user, body, set }) => {
       const ws = await requireUserWorkspace(user.id)
+      // Агент должен быть из ЭТОГО воркспейса (как у Bitrix24 и amoCRM). Без
+      // проверки чужой или несуществующий id уезжал в state и в строку
+      // подключения: канал «работал», а воркер молча выбрасывал сообщения —
+      // агента с таким id в воркспейсе нет.
+      if (body.agentId && !(await getAgent(ws.id, body.agentId))) {
+        set.status = 404
+        return { error: "agent_not_found" }
+      }
       const limitCheck = await checkChannelLimit(ws.id, "instagram")
       if (!limitCheck.allowed) {
         set.status = 403

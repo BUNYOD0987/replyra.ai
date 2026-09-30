@@ -1,5 +1,6 @@
 import { QUEUE, type WhatsappInboundPayload, getQueue } from "@replyra/queues"
 import { Elysia, t } from "elysia"
+import { getAgent } from "../../services/agents"
 import { verifyMetaSignature } from "../../services/meta"
 import { consumeOAuthState, createOAuthState } from "../../services/oauth-state"
 import { checkChannelLimit } from "../../services/plan-limits"
@@ -156,6 +157,11 @@ export const whatsappModule = new Elysia({
     "/accounts",
     async ({ user, body, set }) => {
       const ws = await requireUserWorkspace(user.id)
+      // Агент — только из этого воркспейса (см. такую же проверку в Instagram).
+      if (body.agentId && !(await getAgent(ws.id, body.agentId))) {
+        set.status = 404
+        return { error: "agent_not_found" }
+      }
       const limitCheck = await checkChannelLimit(ws.id, "whatsapp")
       if (!limitCheck.allowed) {
         set.status = 403
