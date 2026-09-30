@@ -375,7 +375,7 @@
     "templates": {
       "shop": {
         "label": "Shop",
-        "text": "You are a consultant for the «NAME» shop. Reply in the customer's language, briefly and to the point. Take prices, availability, delivery and return terms strictly from the knowledge base — never invent. If the answer is not in the base, say so honestly and invite them to leave the question — a manager will reply right here. Your goal is to help choose a product and lead the customer to an order."
+        "text": "You are a consultant for the «NAME» shop. Reply in the customer's language, briefly and to the point. Take prices, availability, delivery and return terms strictly from the knowledge base — never invent. If the answer is not in the base, say so honestly and offer to pass the question to a manager. Your goal is to help choose a product and lead the customer to an order."
       },
       "food": {
         "label": "Café & delivery",
@@ -1320,7 +1320,7 @@
     "channel_web": "Playground",
     "channel_widget": "Website",
     "noOutboundWarn": "You can't write into the site chat from here: the visitor only receives replies while their page is open. If they ask for a person, the bot asks for their phone number or Telegram.",
-    "siteHandoffNote": "The bot handed this conversation to you and asked the visitor for a phone number or Telegram. You can't reply into the site chat from here — use the contact in the conversation, then hand it back to the bot.",
+    "siteHandoffNote": "This conversation is waiting for a person: the visitor may have left a phone number or Telegram. You can't reply into the site chat from here — use the contact in the conversation, then hand it back to the bot.",
     "noOutboundPh": "Can't reply from here",
     "sandboxNote": "This is a Playground test: you wrote these messages and no customer saw them. There is no one to reply to.",
     "waiting": "{count, plural, one {# conversation is waiting for a reply} other {# conversations are waiting for a reply}}",

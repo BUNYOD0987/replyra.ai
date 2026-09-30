@@ -375,7 +375,7 @@
     "templates": {
       "shop": {
         "label": "Doʻkon",
-        "text": "Sen — «NOMI» doʻkonining maslahatchisisan. Mijoz tilida qisqa va aniq javob ber. Narx, mavjudlik, yetkazib berish va qaytarish shartlarini faqat bilimlar bazasidan ol — hech narsa oʻylab topma. Bazada javob boʻlmasa, buni ochiq ayt va savolni qoldirishni taklif qil — menejer shu yerda javob beradi. Maqsad — mijozga tovar tanlashda yordam berish va buyurtmagacha olib borish."
+        "text": "Sen — «NOMI» doʻkonining maslahatchisisan. Mijoz tilida qisqa va aniq javob ber. Narx, mavjudlik, yetkazib berish va qaytarish shartlarini faqat bilimlar bazasidan ol — hech narsa oʻylab topma. Bazada javob boʻlmasa, buni ochiq ayt va savolni menejerga yetkazishni taklif qil. Maqsad — mijozga tovar tanlashda yordam berish va buyurtmagacha olib borish."
       },
       "food": {
         "label": "Kafe va yetkazib berish",
@@ -1320,7 +1320,7 @@
     "channel_web": "Sinov chati",
     "channel_widget": "Sayt",
     "noOutboundWarn": "Saytdagi chatga paneldan yozib boʻlmaydi: tashrifchi javoblarni faqat sahifa ochiq turganda oladi. Odamni chaqirishsa, bot tashrifchidan telefon raqami yoki Telegramini soʻraydi.",
-    "siteHandoffNote": "Bot bu suhbatni sizga topshirdi va tashrifchidan telefon raqami yoki Telegramini soʻradi. Saytdagi chatga bu yerdan javob berib boʻlmaydi — yozishmadagi kontakt orqali bogʻlaning, soʻng suhbatni botga qaytaring.",
+    "siteHandoffNote": "Suhbat inson javobini kutmoqda: tashrifchi telefon raqami yoki Telegramini qoldirgan boʻlishi mumkin. Saytdagi chatga bu yerdan javob berib boʻlmaydi — yozishmadagi kontakt orqali bogʻlaning, soʻng suhbatni botga qaytaring.",
     "noOutboundPh": "Bu yerdan javob ketmaydi",
     "sandboxNote": "Bu sinov chatidagi tekshiruv: xabarlarni oʻzingiz yozgansiz, mijoz ularni koʻrmagan. Bu yerda javob beriladigan hech kim yoʻq.",
     "waiting": "{count, plural, one {# suhbat javob kutmoqda} other {# suhbat javob kutmoqda}}",
