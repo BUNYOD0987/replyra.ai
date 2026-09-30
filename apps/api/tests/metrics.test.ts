@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test"
+import { db, schema } from "@replyra/db"
 import { pctDelta } from "../src/services/metrics"
 import { API_URL, cleanupByEmail, cookieValue, register, testEmail } from "./helpers"
 
@@ -102,4 +103,48 @@ test("GET /metrics/trend отдаёт всё окно, а не только се
   expect(typeof data.contacts).toBe("number")
   expect(Array.isArray(data.channels)).toBe(true)
   expect("avgLatencySec" in data).toBe(true)
+})
+
+/**
+ * Песочница — проверки владельца, а не клиенты. Один посетитель виджета плюс
+ * вопрос в песочнице давали «Чаты: 2» и строку «Песочница» в разбивке по
+ * каналам. Шаг чек-листа «спросите свою цену» при этом должен закрываться —
+ * для него песочница отдаётся отдельно, в setup.tested.
+ */
+test("песочница не считается в чатах, тренде и каналах, но закрывает шаг «спросили»", async () => {
+  const own = testEmail()
+  const ownCookie = cookieValue((await register(own)).cookie)
+  try {
+    const agentRes = await fetch(`${API_URL}/agents`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: ownCookie },
+      body: JSON.stringify({ name: "Metrics Agent", language: "ru" }),
+    })
+    const agent = (await agentRes.json()) as { id: string; workspaceId: string }
+    await db.insert(schema.conversations).values([
+      { workspaceId: agent.workspaceId, agentId: agent.id, channel: "web" },
+      {
+        workspaceId: agent.workspaceId,
+        agentId: agent.id,
+        channel: "widget",
+        externalChatId: "visitor-1",
+      },
+    ])
+
+    const overview = await (
+      await fetch(`${API_URL}/metrics/overview`, { headers: { cookie: ownCookie } })
+    ).json()
+    expect(overview.kpis.chats).toBe(1)
+    expect(overview.setup.tested).toBe(1)
+    expect(overview.channels).toEqual([{ channel: "widget", count: 1 }])
+    expect(overview.trend.reduce((s: number, p: { count: number }) => s + p.count, 0)).toBe(1)
+
+    const trend = await (
+      await fetch(`${API_URL}/metrics/trend?days=7`, { headers: { cookie: ownCookie } })
+    ).json()
+    expect(trend.channels).toEqual([{ channel: "widget", count: 1 }])
+    expect(trend.trend.reduce((s: number, p: { count: number }) => s + p.count, 0)).toBe(1)
+  } finally {
+    await cleanupByEmail(own)
+  }
 })

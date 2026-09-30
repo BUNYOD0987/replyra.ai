@@ -393,7 +393,9 @@
     "testFor": "Testing: {name}",
     "starterQuestion": "How much is your cheapest item?",
     "afterAsk": "That answer came from your price list. Customers can ask the same thing in Telegram.",
-    "afterAskCta": "Connect Telegram"
+    "afterAskCta": "Connect Telegram",
+    "afterAskNoKnowledge": "The knowledge base has no answer to this yet — the agent replied without your price list. If the file is still processing, wait a minute and press “Answer again”.",
+    "afterAskKnowledgeCta": "Open knowledge base"
   },
   "knowledge": {
     "title": "Knowledge Base",
@@ -549,7 +551,7 @@
     "export": {
       "button": "Download CSV",
       "error": "Export failed — please try again",
-      "empty": "Nothing to export yet — no conversations",
+      "empty": "Nothing to export yet — no customers have written. Playground tests are not included in the file.",
       "capped": "The file holds the latest {n} conversations",
       "colDate": "Date",
       "colChannel": "Channel",

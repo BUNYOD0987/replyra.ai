@@ -393,7 +393,9 @@
     "testFor": "Sinovda: {name}",
     "starterQuestion": "Eng arzon mahsulot qancha turadi?",
     "afterAsk": "Bu javob sizning narxingizdan. Endi mijozlar Telegramda xuddi shunday yoza oladi.",
-    "afterAskCta": "Telegramni ulash"
+    "afterAskCta": "Telegramni ulash",
+    "afterAskNoKnowledge": "Bilimlar bazasida bu savolga hozircha javob yoʻq — agent narxlaringizsiz javob berdi. Fayl hali ishlanayotgan boʻlsa, bir daqiqa kuting va «Qayta javob berish»ni bosing.",
+    "afterAskKnowledgeCta": "Bilimlar bazasini ochish"
   },
   "knowledge": {
     "title": "Bilimlar bazasi",
@@ -549,7 +551,7 @@
     "export": {
       "button": "CSV yuklab olish",
       "error": "Yuklab boʻlmadi — yana urinib koʻring",
-      "empty": "Hozircha yuklab olishga hech narsa yoʻq — suhbatlar yoʻq",
+      "empty": "Hozircha yuklab olishga hech narsa yoʻq — mijozlar hali yozmagan. Sinov chatidagi tekshiruvlar faylga kirmaydi.",
       "capped": "Faylga oxirgi {n} ta suhbat kirdi",
       "colDate": "Sana",
       "colChannel": "Kanal",

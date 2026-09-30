@@ -1,3 +1,5 @@
+import { db, schema } from "@replyra/db"
+import { and, asc, eq } from "drizzle-orm"
 import {
   API_URL,
   afterAll,
@@ -112,3 +114,106 @@ test("POST /chat с мусором вместо сообщения → 400", asy
   })
   expect(res.status).toBe(400)
 })
+
+test("GET /chat/history: без входа 401, чужой агент 404", async () => {
+  const anon = await fetch(`${API_URL}/chat/history?agentId=${agentAId}`)
+  expect(anon.status).toBe(401)
+  const foreign = await fetch(`${API_URL}/chat/history?agentId=${agentAId}`, {
+    headers: { cookie: cookieB },
+  })
+  expect(foreign.status).toBe(404)
+})
+
+/** Сообщения песочного диалога агента в порядке записи. */
+async function sandboxRows(agentId: string) {
+  const [conv] = await db
+    .select({ id: schema.conversations.id })
+    .from(schema.conversations)
+    .where(and(eq(schema.conversations.agentId, agentId), eq(schema.conversations.channel, "web")))
+  if (!conv) return []
+  return db
+    .select({ role: schema.messages.role })
+    .from(schema.messages)
+    .where(eq(schema.messages.conversationId, conv.id))
+    .orderBy(asc(schema.messages.createdAt))
+}
+
+/** Ответ пишется в onFinish уже после конца потока — ждём, а не угадываем. */
+async function waitRows(agentId: string, n: number) {
+  for (let i = 0; i < 50; i++) {
+    const rows = await sandboxRows(agentId)
+    if (rows.length >= n) return rows
+    await new Promise((r) => setTimeout(r, 200))
+  }
+  return sandboxRows(agentId)
+}
+
+/**
+ * «Ответить заново» не дублирует вопрос в «Диалогах», а история песочницы
+ * переживает перезагрузку страницы. Два настоящих вызова модели.
+ */
+test.skipIf(!process.env.AI_GATEWAY_API_KEY)(
+  "песочница: переспрос не пишет вопрос второй раз, история отдаётся после F5",
+  async () => {
+    // Свой агент у B: песочный диалог агента A уже тронут тестом выше.
+    const created = await fetch(`${API_URL}/agents`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: cookieB },
+      body: JSON.stringify({ name: "Sandbox Agent", language: "uz" }),
+    })
+    expect(created.status).toBe(201)
+    const agentId = ((await created.json()) as { id: string }).id
+    const question = userMessage("Salom, bir soʻz bilan javob ber")
+    const ask = await fetch(`${API_URL}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: cookieB },
+      body: JSON.stringify({ agentId, messages: [question], trigger: "submit-message" }),
+    })
+    expect(ask.ok).toBe(true)
+    // Флаг опоры на базу знаний приезжает в начале ответа; базы нет — false.
+    expect(await ask.text()).toContain('"messageMetadata":{"grounded":false}')
+    expect((await waitRows(agentId, 2)).map((r) => r.role)).toEqual(["user", "assistant"])
+
+    const again = await fetch(`${API_URL}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: cookieB },
+      body: JSON.stringify({
+        agentId,
+        messages: [question],
+        trigger: "regenerate-message",
+      }),
+    })
+    expect(again.ok).toBe(true)
+    await again.text()
+    expect((await waitRows(agentId, 3)).map((r) => r.role)).toEqual([
+      "user",
+      "assistant",
+      "assistant",
+    ])
+
+    const history = await fetch(`${API_URL}/chat/history?agentId=${agentId}`, {
+      headers: { cookie: cookieB },
+    })
+    expect(history.status).toBe(200)
+    const { messages } = (await history.json()) as {
+      messages: { role: string; parts: { type: string; text: string }[] }[]
+    }
+    expect(messages.map((m) => m.role)).toEqual(["user", "assistant", "assistant"])
+    expect(messages[0].parts).toEqual([{ type: "text", text: "Salom, bir soʻz bilan javob ber" }])
+    // Только текст — восстановленная история должна проходить validateUIMessages:
+    // следующий вопрос после F5 уходит вместе с ней.
+    for (const m of messages) expect(m.parts.every((p) => p.type === "text")).toBe(true)
+    const next = await fetch(`${API_URL}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: cookieB },
+      body: JSON.stringify({
+        agentId,
+        messages: [...messages, userMessage("Rahmat")],
+        trigger: "submit-message",
+      }),
+    })
+    expect(next.status).toBe(200)
+    await next.text()
+  },
+  60_000,
+)

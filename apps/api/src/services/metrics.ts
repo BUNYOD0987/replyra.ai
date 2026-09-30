@@ -33,10 +33,17 @@ export async function getKpiCounts(
   setupAgents: number
   setupKnowledge: number
   setupChannels: number
+  /** Диалоги песочницы — проверки самого владельца (шаг «спросите свою цену»). */
+  setupTested: number
 }> {
+  // channel <> 'web' — песочница (POST /chat пишет её диалоги в тот же
+  // conversations). Это проверки владельца, а не клиенты: с ними «Чаты» на
+  // панели и в аналитике показывали двух человек там, где писал один. Сама
+  // песочница видна в «Диалогах» и считается отдельно — в setup_tested.
   const rows = await db.execute(sql`
     select
-      (select count(*) from conversations where workspace_id = ${workspaceId})::int as chats,
+      (select count(*) from conversations
+         where workspace_id = ${workspaceId} and channel <> 'web')::int as chats,
       (select count(*) from agents where workspace_id = ${workspaceId} and status = 'active')::int as active_agents,
       -- Три счётчика ниже отвечают на вопрос «настроен ли воркспейс вообще».
       -- Новый пользователь видел четыре нуля и пустой график — ни одного
@@ -53,14 +60,16 @@ export async function getKpiCounts(
        + (select count(*) from instagram_accounts where workspace_id = ${workspaceId})
        + (select count(*) from whatsapp_accounts where workspace_id = ${workspaceId})
        + (select count(*) from widgets where workspace_id = ${workspaceId}))::int as setup_channels,
+      (select count(*) from conversations
+         where workspace_id = ${workspaceId} and channel = 'web')::int as setup_tested,
       (select count(distinct external_chat_id) from conversations
          where workspace_id = ${workspaceId}
            and started_at >= now() - (${contactsDays} || ' days')::interval)::int as contacts,
       (select count(*) from conversations
-         where workspace_id = ${workspaceId}
+         where workspace_id = ${workspaceId} and channel <> 'web'
            and started_at >= now() - (${deltaCurSinceDays} || ' days')::interval)::int as chats_cur,
       (select count(*) from conversations
-         where workspace_id = ${workspaceId}
+         where workspace_id = ${workspaceId} and channel <> 'web'
            and started_at >= now() - (${deltaPrevSinceDays} || ' days')::interval
            and started_at <  now() - (${deltaCurSinceDays} || ' days')::interval)::int as chats_prev
   `)
@@ -74,6 +83,7 @@ export async function getKpiCounts(
       setup_agents: number
       setup_knowledge: number
       setup_channels: number
+      setup_tested: number
     }>
   )[0]
   return {
@@ -85,6 +95,7 @@ export async function getKpiCounts(
     setupAgents: r?.setup_agents ?? 0,
     setupKnowledge: r?.setup_knowledge ?? 0,
     setupChannels: r?.setup_channels ?? 0,
+    setupTested: r?.setup_tested ?? 0,
   }
 }
 
@@ -141,6 +152,8 @@ export async function getAvgResponseLatencySec(
       from messages m
       join conversations c on c.id = m.conversation_id
       where c.workspace_id = ${workspaceId}
+        -- Без песочницы: скорость ответа — про клиентов, как и «Чаты».
+        and c.channel <> 'web'
         and m.created_at > now() - (${days} || ' days')::interval
     ) t
     -- Только автоответы агента. Ответы живого оператора попадали в ту же
@@ -191,6 +204,7 @@ export async function getConversationTrend(
     ) as d(day)
     left join conversations c
       on c.workspace_id = ${workspaceId}
+     and c.channel <> 'web' -- песочница — проверки владельца, не клиенты
      and (c.started_at at time zone 'Asia/Tashkent')::date = d.day
     group by d.day
     order by d.day
@@ -256,7 +270,8 @@ export async function getRecentActivity(workspaceId: string, limit = 8): Promise
   return items.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, limit)
 }
 
-/** Conversation counts per channel over the last `days`, highest first. */
+/** Conversation counts per channel over the last `days`, highest first.
+ *  Песочница ('web') не канал к клиентам — в разбивку не входит. */
 export async function getChannelBreakdown(
   workspaceId: string,
   days = 30,
@@ -265,6 +280,7 @@ export async function getChannelBreakdown(
     select channel, count(*)::int as count
     from conversations
     where workspace_id = ${workspaceId}
+      and channel <> 'web'
       and started_at >= now() - (${days} || ' days')::interval
     group by channel
     order by count desc
