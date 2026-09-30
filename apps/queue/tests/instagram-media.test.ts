@@ -23,9 +23,12 @@ let body: Uint8Array = new Uint8Array([1, 2, 3])
 let cdnStatus = 200
 // Адрес → куда он перенаправляет (302). Настоящий lookaside.fbsbx.com отдаёт файл через fbcdn.
 let redirects: Record<string, string> = {}
+// Как просили редирект: сам fetch должен их не проходить — каждый адрес проверяет наш код.
+const redirectModes: unknown[] = []
 const realFetch = globalThis.fetch
-globalThis.fetch = (async (input: string | URL | Request) => {
+globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
   fetched.push(String(input))
+  redirectModes.push(init?.redirect)
   const to = redirects[String(input)]
   if (to) return new Response(null, { status: 302, headers: { location: to } })
   return new Response(body, { status: cdnStatus, headers: { "content-type": contentType } })
@@ -239,6 +242,7 @@ test("a video up to 14 MB is read; a voice or photo over 10 MB is not", async ()
 
 test("redirects: followed only within the Meta CDN, never to an internal address", async () => {
   const FILE = "https://scontent-hel3-1.xx.fbcdn.net/v/t1/voice.mp4?oh=1"
+  redirectModes.length = 0
   redirects = { [CDN]: FILE }
   expect((await instagramMediaToText(msg())).ok).toBe(true)
   expect(fetched).toEqual([CDN, FILE])
@@ -270,4 +274,7 @@ test("redirects: followed only within the Meta CDN, never to an internal address
   expect(fetched).toHaveLength(4)
   warn.mockRestore()
   expect(understandCalls).toHaveLength(2)
+  // Ни один запрос не отдан на откуп автоматическим редиректам fetch.
+  expect(redirectModes.length).toBeGreaterThan(0)
+  expect(redirectModes.every((m) => m === "manual")).toBe(true)
 })
