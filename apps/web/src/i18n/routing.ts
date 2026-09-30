@@ -1,8 +1,9 @@
 import { createNavigation } from "next-intl/navigation"
 import { defineRouting } from "next-intl/routing"
+import { LOCALES } from "./locales"
 
 export const routing = defineRouting({
-  locales: ["uz", "ru", "en"],
+  locales: LOCALES,
   // Узбекский остаётся языком по умолчанию: сайт для Узбекистана, и гость,
   // о котором мы ничего не знаем, попадает на узбекскую версию.
   defaultLocale: "uz",

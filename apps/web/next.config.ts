@@ -1,7 +1,9 @@
 import path from "node:path"
 import type { NextConfig } from "next"
 import createNextIntlPlugin from "next-intl/plugin"
+import { LOCALES } from "./src/i18n/locales"
 import { legacyHostRedirects } from "./src/lib/legacy-host"
+import { notFoundRewrites } from "./src/lib/not-found-rewrites"
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts")
 
@@ -48,10 +50,15 @@ const nextConfig: NextConfig = {
   // одного flexart.app (COOKIE_DOMAIN=.replyra.flexart.app), — и rewrite сам
   // отключается, мёртвого /backend не остаётся. Один и тот же признак
   // (`.endsWith("/backend")`) использует и серверный server-origin.ts.
+  //
+  // Адреса, которых нет, — на 404 уровня маршрута, с текстом прямо в HTML
+  // (см. lib/not-found-rewrites.ts).
   async rewrites() {
+    const notFound = notFoundRewrites(LOCALES)
     const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? ""
-    if (!apiUrl.endsWith("/backend")) return []
+    if (!apiUrl.endsWith("/backend")) return notFound
     return [
+      ...notFound,
       {
         source: "/backend/:path*",
         destination: `${process.env.BACKEND_ORIGIN ?? "https://62-238-56-253.sslip.io"}/:path*`,
