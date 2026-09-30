@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Link, useRouter } from "@/i18n/routing"
 import { api } from "@/lib/api"
+import { currentLoginPath } from "@/lib/session-expiry"
 import { cn } from "@/lib/utils"
 import {
   AlignLeft,
@@ -103,9 +104,12 @@ export default function KnowledgeManager({
     try {
       const { data, error } = await api.knowledge.sources.get()
       if (error) {
-        // Session expired mid-use: send to login. Other errors: show state.
-        if (error.status === 401 || error.status === 403) {
-          router.push("/login")
+        // Сессия кончилась посреди работы: на вход не уводим — список
+        // опрашивается фоном, и переход стёр бы набранный в поле текст.
+        // Плашку «войдите снова» уже показал клиент API (SessionExpiredNotice).
+        if (error.status === 401) return null
+        if (error.status === 403) {
+          window.location.assign(currentLoginPath())
           return null
         }
         setLoadError(true)
@@ -122,7 +126,7 @@ export default function KnowledgeManager({
     } finally {
       setLoaded(true)
     }
-  }, [router])
+  }, [])
 
   useEffect(() => {
     void refresh()

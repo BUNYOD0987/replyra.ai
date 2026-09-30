@@ -2,6 +2,7 @@
 
 import FormField from "@/components/app/FormField"
 import { authClient } from "@/lib/auth-client"
+import { reportSessionExpired } from "@/lib/session-expiry"
 import { Check, Loader2 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useRouter } from "next/navigation"
@@ -29,6 +30,10 @@ export default function ProfileForm({ name, email }: { name: string; email: stri
     setState("saving")
     const { error } = await authClient.updateUser({ name: value.trim() })
     if (error) {
+      // Сессия кончилась — «попробуйте ещё раз» не поможет: скажет плашка
+      // «войдите снова» (SessionExpiredNotice). Клиент better-auth мимо
+      // lib/api.ts, поэтому сообщаем сами.
+      if (error.status === 401) reportSessionExpired()
       setState("error")
       return
     }
