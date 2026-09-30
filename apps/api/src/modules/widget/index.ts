@@ -6,6 +6,7 @@ import {
 } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import { stripMarkdown } from "@replyra/shared"
+import { type WIDGET_GREETING_FALLBACK, widgetGreeting } from "@replyra/shared/widget-greeting"
 import { and, desc, eq } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { createDailyLimiter } from "../../lib/daily-limiter"
@@ -58,12 +59,6 @@ function visitorKey(request: Request, sessionId: string): string {
 // значение склеивалось в «https://shop.uz, https://shop.uz». Такой заголовок
 // браузер отвергает целиком, то есть попытка починить CORS вручную ломала
 // ровно то, что чинила. Решение о доступе принимает originAllowed ниже.
-
-const GREETING_FALLBACK = {
-  ru: "Здравствуйте! Чем могу помочь?",
-  uz: "Assalomu alaykum! Qanday yordam bera olaman?",
-  en: "Hello! How can I help?",
-} as const
 
 /**
  * Что видит ПОСЕТИТЕЛЬ сайта, когда ответить нельзя.
@@ -150,11 +145,12 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
       return { error: "origin_not_allowed" }
     }
     const agent = await getAgent(w.workspaceId, w.agentId)
-    const lang = (agent?.language ?? "uz") as keyof typeof GREETING_FALLBACK
+    const lang = (agent?.language ?? "uz") as keyof typeof WIDGET_GREETING_FALLBACK
     return {
       title: w.title || agent?.name || "Replyra",
       accentColor: w.accentColor,
-      greeting: w.greeting || GREETING_FALLBACK[lang] || GREETING_FALLBACK.en,
+      // Тот же расчёт показывает превью в кабинете (WidgetConnect).
+      greeting: widgetGreeting(w.greeting, lang),
       inputPlaceholder:
         lang === "ru" ? "Напишите сообщение…" : lang === "en" ? "Type a message…" : "Xabar yozing…",
       // Тексты отказов приезжают вместе с конфигом: скрипт виджета живёт на

@@ -5,7 +5,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./plans": "./src/plans.ts",
-    "./knowledge-errors": "./src/knowledge-errors.ts"
+    "./knowledge-errors": "./src/knowledge-errors.ts",
+    "./widget-greeting": "./src/widget-greeting.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit",

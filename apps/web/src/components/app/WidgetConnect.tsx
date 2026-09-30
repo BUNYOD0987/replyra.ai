@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input"
 import { Link } from "@/i18n/routing"
 import { api } from "@/lib/api"
 import { cn } from "@/lib/utils"
+import { widgetGreeting } from "@replyra/shared/widget-greeting"
 import { Check, Copy, Globe, Loader2, Plus, Trash2, TriangleAlert } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
@@ -21,7 +22,7 @@ type Widget = {
   /** Записи списка доменов, в которых сервер не узнал адрес сайта. */
   invalidOrigins?: string[]
 }
-type Agent = { id: string; name: string }
+type Agent = { id: string; name: string; language: string }
 
 export default function WidgetConnect() {
   const t = useTranslations("connect.widget")
@@ -47,7 +48,7 @@ export default function WidgetConnect() {
 
   async function refresh() {
     const [a, w] = await Promise.all([api.agents.get(), api.widgets.get()])
-    if (a.data) setAgents(a.data.map((x) => ({ id: x.id, name: x.name })))
+    if (a.data) setAgents(a.data.map((x) => ({ id: x.id, name: x.name, language: x.language })))
     if (w.data) {
       setWidgets(w.data.widgets as Widget[])
       setEmbedUrl(w.data.embedUrl)
@@ -220,6 +221,10 @@ export default function WidgetConnect() {
             <WidgetAccent
               widget={w}
               title={w.title || agents.find((a) => a.id === w.agentId)?.name || "Chat"}
+              greeting={widgetGreeting(
+                w.greeting,
+                agents.find((a) => a.id === w.agentId)?.language ?? "uz",
+              )}
             />
 
             <div className="mt-5">
@@ -305,7 +310,16 @@ function inkOn(hex: string): string {
  * на любом сайте висела золотая кнопка прежнего дизайна Replyra. Готовые
  * цвета + свой; рядом — как это выглядит на сайте.
  */
-function WidgetAccent({ widget, title }: { widget: Widget; title: string }) {
+function WidgetAccent({
+  widget,
+  title,
+  greeting,
+}: {
+  widget: Widget
+  title: string
+  /** Приветствие, которое реально увидит посетитель: на языке агента. */
+  greeting: string
+}) {
   const t = useTranslations("connect.widget")
   const [color, setColor] = useState(widget.accentColor)
   const [state, setState] = useState<"idle" | "saved" | "error">("idle")
@@ -399,7 +413,7 @@ function WidgetAccent({ widget, title }: { widget: Widget; title: string }) {
           </div>
           <div className="flex flex-col gap-2 bg-[#fafafa] p-3">
             <span className="max-w-[85%] self-start rounded-[14px] rounded-bl-[4px] border border-[#e9e9e9] bg-white px-3 py-1.5">
-              {t("previewAgent")}
+              {greeting}
             </span>
             <span
               className="max-w-[85%] self-end rounded-[14px] rounded-br-[4px] px-3 py-1.5"
