@@ -216,6 +216,23 @@ test("handoff: the operator sees the transcript, the bot stays silent", async ()
   expect(saveCalls[0]?.[2]).toBe("📷 Qizil sumka")
   expect(replyCalls).toHaveLength(0)
   expect(addCalls).toHaveLength(0)
+  // Описание делала платная модель — одно сообщение с квоты, раз ответа не будет.
+  expect(usageInserts).toEqual([
+    { workspaceId: "w1", kind: "message", qty: 1, dedupeKey: "ig-in:j5:media" },
+  ])
+
+  // Стикер модель не зовёт — и в перехваченном диалоге он бесплатен.
+  usageInserts.length = 0
+  selectCall = 0
+  mediaResult = {
+    ok: true,
+    stored: "[sticker]",
+    query: "",
+    languageHint: "",
+    usage: { inputTokens: 0, outputTokens: 0 },
+  }
+  await processInstagramInbound(job("j5s", { attachment: { kind: "sticker" } }))
+  expect(usageInserts).toHaveLength(0)
 })
 
 test("banned owner or exhausted quota: the model is never called for the attachment", async () => {

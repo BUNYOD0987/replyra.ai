@@ -61,14 +61,8 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
     )
     // Вложение на паузе модели не отдаём — в переписку уходит его метка.
     const label = d.attachment ? `[${d.attachment.kind}]` : d.storyReply ? IG_MARK.storyReply : ""
-    await saveInstagramMessage(
-      paused.id,
-      "user",
-      [label, d.text.trim()].filter(Boolean).join(" "),
-      {
-        dedupeKey: `${jobKey}:user`,
-      },
-    )
+    const stored = [label, d.text.trim()].filter(Boolean).join(" ")
+    await saveInstagramMessage(paused.id, "user", stored, { dedupeKey: `${jobKey}:user` })
     console.warn(
       `[queue] агент на паузе — автоответ не отправлен. workspace=${d.workspaceId} agent=${d.agentId} channel=instagram`,
     )
@@ -115,6 +109,20 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   if (conv.status === "handoff") {
     await saveInstagramMessage(conv.id, "user", text, { dedupeKey: `${jobKey}:user` })
     await syncLeadIfNew(conv, text)
+    // Расшифровку для оператора делала платная модель, а ответа, который
+    // списал бы сообщение, не будет — списываем её саму (как в Telegram).
+    // Метки стикера, рилса и истории модель не зовут — они бесплатны.
+    if (mediaUsage.inputTokens + mediaUsage.outputTokens > 0) {
+      await db
+        .insert(schema.usageEvents)
+        .values({
+          workspaceId: d.workspaceId,
+          kind: "message",
+          qty: 1,
+          dedupeKey: `${jobKey}:media`,
+        })
+        .onConflictDoNothing({ target: schema.usageEvents.dedupeKey })
+    }
     return { ok: true }
   }
 

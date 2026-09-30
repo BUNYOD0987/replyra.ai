@@ -381,7 +381,11 @@ test("handoff: the operator gets the transcript, the bot stays silent", async ()
 
   expect(saveCalls[0]?.[2]).toBe("🎤 Allo, qachon yetkazasiz?")
   expect(replyCalls).toHaveLength(0)
-  expect(usageInserts).toHaveLength(0)
+  // Ответа нет, но расшифровка — платный вызов модели: одно сообщение с квоты,
+  // иначе поток голосовых в перехваченный диалог лимит бы не останавливал.
+  expect(usageInserts).toEqual([
+    { workspaceId: "w1", kind: "message", qty: 1, dedupeKey: "tg-in:job-v3:media" },
+  ])
 })
 
 test("paused agent: saved once per job for the owner, no model and no reply", async () => {
