@@ -21,6 +21,16 @@ export type ConversationListItem = {
   lastMessageAt: string
   lastMessage: string
   lastRole: string | null
+  /**
+   * Последнее слово — за человеком из кабинета (ответ оператора).
+   *
+   * «Ждёт человека» раньше считалось как handoff + последнее слово за
+   * клиентом. Но передача человеку сама кончается репликой бота («передаю
+   * менеджеру», «оставьте телефон»), и такой диалог в «Ждут вас» не попадал —
+   * панель писала «Всё спокойно» ровно тогда, когда клиент ждал. Ждёт тот
+   * диалог у человека, где человек ещё не ответил.
+   */
+  lastOperator: boolean
   messageCount: number
 }
 
@@ -94,6 +104,7 @@ export async function listConversations(
       lastMessageAt: r.lastMessageAt.toISOString(),
       lastMessage: last ? textFromParts(last.parts_json) : "",
       lastRole: last?.role ?? null,
+      lastOperator: last ? isOperatorMessage(last.parts_json) : false,
       messageCount: countBy.get(r.id) ?? 0,
     }
   })
@@ -180,6 +191,7 @@ export async function getConversation(
       lastMessageAt: conv.lastMessageAt.toISOString(),
       lastMessage: messages.at(-1)?.text ?? "",
       lastRole: messages.at(-1)?.role ?? null,
+      lastOperator: messages.at(-1)?.operator ?? false,
       messageCount: messages.length,
     },
     messages,

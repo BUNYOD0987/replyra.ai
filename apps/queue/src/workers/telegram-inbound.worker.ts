@@ -468,6 +468,10 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
       agentId: d.agentId,
       ragEnabled: Boolean(kb),
       knowledgeContext,
+      // Передача человеку (requestHuman) и пробелы базы знаний.
+      conversationId: conv.id,
+      channel: "telegram",
+      question: ragQuery ?? d.text,
     },
     history,
   )
@@ -531,5 +535,19 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   await getQueue(QUEUE.telegramOutbound).add("outbound", out, {
     jobId: `in-${job.id}`,
   })
+  // Агент передал диалог человеку по просьбе клиента — владелец узнаёт сразу,
+  // как и от узла «Оператору» в сценарии.
+  if (reply.handedOff) {
+    await alertOwner({
+      kind: "handoff",
+      workspaceId: d.workspaceId,
+      conversationId: conv.id,
+      botId: d.botId ?? null,
+      senderChatId: d.chatId,
+      contactName: d.contactName,
+      username: d.username,
+      text: d.text,
+    })
+  }
   return { ok: true }
 }

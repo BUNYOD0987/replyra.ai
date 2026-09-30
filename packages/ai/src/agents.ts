@@ -1,6 +1,8 @@
 import { type InferAgentUIMessage, ToolLoopAgent, isStepCount } from "ai"
+import { recordGapIfUnanswered } from "./knowledge-gaps"
 import { DEFAULT_MODEL } from "./models"
 import { buildTools } from "./tools"
+import { HANDOFF_RULE } from "./tools/request-human"
 
 export type AgentConfig = {
   /** Gateway model id, e.g. "google/gemini-3.1-flash-lite". */
@@ -14,6 +16,14 @@ export type AgentConfig = {
   /** Выжимка из базы знаний, найденная ДО обращения к модели. Слабые модели
    *  не зовут searchKnowledge сами — см. knowledge-context.ts. */
   knowledgeContext?: string | null
+  /** Диалог, в котором отвечает агент. Есть — агент умеет передать его
+   *  человеку (requestHuman), нет — и обещать передачу ему нечем. */
+  conversationId?: string | null
+  /** Канал диалога (widget, telegram, …): что сказать клиенту после передачи. */
+  channel?: string
+  /** Вопрос клиента в этом ходе. Если агент ответил «уточню у коллеги», вопрос
+   *  попадает в «О чём спрашивают, а ответа нет» — см. admitsNoAnswer. */
+  question?: string
 }
 
 /**
@@ -37,15 +47,55 @@ const PLAIN_TEXT_RULE =
  * a runaway tool cycle can't stream forever.
  */
 export function buildAgent(cfg: AgentConfig) {
+  const tools = buildTools({
+    workspaceId: cfg.workspaceId,
+    ragEnabled: cfg.ragEnabled,
+    conversationId: cfg.conversationId,
+    channel: cfg.channel,
+  })
+  // Правило передачи — только вместе с инструментом: без него модель обещала
+  // бы клиенту человека, которого позвать нечем.
+  const instructions = [
+    cfg.systemPrompt,
+    PLAIN_TEXT_RULE,
+    tools.requestHuman ? HANDOFF_RULE : null,
+    cfg.knowledgeContext || null,
+  ]
+    .filter(Boolean)
+    .join("\n\n")
+  const question = cfg.question
   return new ToolLoopAgent({
     model: cfg.model ?? DEFAULT_MODEL,
-    instructions: cfg.knowledgeContext
-      ? `${cfg.systemPrompt}\n\n${PLAIN_TEXT_RULE}\n\n${cfg.knowledgeContext}`
-      : `${cfg.systemPrompt}\n\n${PLAIN_TEXT_RULE}`,
+    instructions,
     temperature: cfg.temperature,
-    tools: buildTools({ workspaceId: cfg.workspaceId, ragEnabled: cfg.ragEnabled }),
+    tools,
     stopWhen: isStepCount(8),
+    // Один хук на все каналы: и потоковые (сайт, песочница), и фоновые
+    // (мессенджеры, сценарии). Иначе запись пробела пришлось бы повторять в
+    // каждом из шести мест, где зовут модель.
+    onEnd: question
+      ? async ({ steps }) => {
+          await recordGapIfUnanswered(
+            cfg.workspaceId,
+            question,
+            steps.map((s) => s.text).join("\n"),
+          )
+        }
+      : undefined,
   })
+}
+
+/** Передал ли агент диалог человеку в этом ходе (вызвал requestHuman). */
+export function handedOffIn(
+  steps: ReadonlyArray<{ toolResults: ReadonlyArray<{ toolName: string; output?: unknown }> }>,
+): boolean {
+  return steps.some((s) =>
+    s.toolResults.some(
+      (r) =>
+        r.toolName === "requestHuman" &&
+        (r.output as { handedOver?: boolean } | undefined)?.handedOver === true,
+    ),
+  )
 }
 
 export type AgentUIMessage = InferAgentUIMessage<ReturnType<typeof buildAgent>>

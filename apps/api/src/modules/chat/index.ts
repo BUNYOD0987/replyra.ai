@@ -132,6 +132,11 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] }).use(au
         agentId: agent.id,
         ragEnabled: ragOn, // KB tool only if sources are ready
         knowledgeContext,
+        // Песочница показывает то же, что увидит клиент: передачу человеку
+        // (диалог песочницы появится в «Ждут вас») и пробелы базы знаний.
+        conversationId: conversation.id,
+        channel: "web",
+        question: firstText,
       }),
       uiMessages,
       abortSignal: request.signal,

@@ -2,6 +2,7 @@
 
 import { usePathname } from "@/i18n/routing"
 import { api } from "@/lib/api"
+import { waitsForHuman } from "@/lib/waiting"
 import { createContext, useContext, useEffect, useRef, useState } from "react"
 
 /** Не чаще раза в 30 с: список диалогов — три запроса к базе. */
@@ -13,8 +14,8 @@ const WaitingContext = createContext(0)
  * Сколько диалогов ждут человека — одно число на весь кабинет: бейдж в меню,
  * нижняя панель на телефоне и счётчик во вкладке браузера.
  *
- * «Ждёт» — диалог передан владельцу, последнее слово за клиентом (одного
- * handoff мало — он остаётся и после ответа оператора). Первое значение
+ * «Ждёт» — диалог у человека, а человек ещё не ответил (см. lib/waiting).
+ * Первое значение
  * приходит с сервера вместе со страницей; дальше перепроверяем при переходах
  * между страницами — ответив в «Диалогах», владелец видит, как бейдж гаснет.
  */
@@ -38,7 +39,7 @@ export function WaitingCountProvider({
       .get({ query: { limit: "50" } })
       .then(({ data }) => {
         if (!alive || !Array.isArray(data)) return
-        setCount(data.filter((c) => c.status === "handoff" && c.lastRole === "user").length)
+        setCount(data.filter(waitsForHuman).length)
       })
       .catch(() => {})
     return () => {
