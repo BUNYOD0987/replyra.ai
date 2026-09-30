@@ -97,7 +97,7 @@
       },
       "3": {
         "q": "Where is my data stored?",
-        "a": "In a secured cloud in Europe, accessible only to you. Hosting on servers in Uzbekistan, as the personal data law (ZRU-547) requires, is available on Enterprise by agreement."
+        "a": "On our servers in Finland (EU). Inside our team, only people who need it for support or development can access it, and for the agent to answer, the conversation text goes to an AI model provider. If your data has to stay in Uzbekistan, we deploy a server there on Enterprise by agreement."
       },
       "4": {
         "q": "How do I pay for a plan?",
@@ -151,14 +151,26 @@
     "haveAccount": "Already have an account?",
     "signupLink": "Sign up",
     "loginLink": "Sign in",
+    "closed": {
+      "title": "Sign-up by request",
+      "lead": "Right now we onboard new companies by hand. Message us on Telegram — we’ll reply, open your access and help you launch your first agent.",
+      "cta": "Message us on Telegram",
+      "requestLink": "Request access on Telegram",
+      "panelTitle": "While you message us, Replyra is already answering customers"
+    },
+    "wait": {
+      "seconds": "{count, plural, one {# second} other {# seconds}}",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}"
+    },
     "errors": {
       "email_taken": "This email is already registered.",
       "invalid_credentials": "Wrong email or password. Check your keyboard layout and try again.",
       "generic": "Something went wrong. Try again.",
-      "rate_limit": "Too many failed attempts. Sign-in for this account is locked for 15 minutes.",
+      "rate_limit": "Too many sign-in attempts. Try again in {wait}.",
+      "rate_limit_signup": "Too many sign-up attempts. Try again in {wait}.",
       "network": "No connection. Check your internet and try again.",
       "banned": "This account is banned.",
-      "signup_closed": "Sign-up is closed. If you already have an account, log in."
+      "signup_closed": "Sign-up is by request right now — message us on Telegram and we’ll open access. If you already have an account, log in."
     },
     "passwordHint": "At least 8 characters",
     "agree": "By continuing, you agree to the {terms} and {privacy}",
@@ -179,6 +191,7 @@
       "emailInvalid": "Looks like a typo. Example: dilnoza@gmail.com",
       "passwordNew": "Choose a password — at least 8 characters.",
       "passwordShort": "{count, plural, one {# more character} other {# more characters}} — at least 8 needed.",
+      "passwordLong": "That password is too long — 100 characters max.",
       "passwordEmpty": "Enter your password.",
       "loginInstead": "Sign in with this email"
     }
@@ -732,7 +745,7 @@
   },
   "about": {
     "metaDescription": "Why we build AI agents that treat Uzbek as a first-class language: Replyra's mission, values and numbers.",
-    "title": "Service in the customer's language — the norm, not a luxury",
+    "title": "Your customer's language: the norm, not a luxury",
     "p1": "Replyra was born from a simple observation: businesses in Uzbekistan talk to customers in three languages, while support tools handle, at best, one. We build AI agents for which Uzbek, Russian and English are first-class — not a \"supported locale.\"",
     "p2": "Our goal is for every shop, clinic and delivery service to answer customers instantly, politely, and in their own language — without hiring a night shift, and without a single line of code.",
     "f1v": "3 languages",
@@ -740,14 +753,14 @@
     "f2v": "24/7",
     "f2k": "the agent answers on weekends and holidays too",
     "f3v": "15 minutes",
-    "f3k": "from sign-up to a working agent",
+    "f3k": "from first sign-in to a working agent",
     "valuesTitle": "What we believe",
     "v1t": "Language first",
     "v1d": "Natural Uzbek, not a translation from English. The agent speaks the way your customers do.",
     "v2t": "Simplicity without code",
     "v2d": "Setting up an agent should be easier than hiring a person. A builder instead of a programmer.",
     "v3t": "Data under your control",
-    "v3d": "Conversations are stored in a secured cloud in Europe, and only you have access. Need a server in Uzbekistan under ZRU-547? We deploy one on Enterprise.",
+    "v3d": "Conversations are stored on our servers in Finland, and inside our team only people who need it for support or development can access them. Need a server in Uzbekistan? We deploy one on Enterprise.",
     "ctaTitle": "See how it works for your business",
     "ctaButton": "Start for free"
   },
@@ -765,6 +778,10 @@
     "metaDescription": "Articles on AI agents, support automation and sales in Uzbekistan.",
     "title": "Blog",
     "sub": "On AI agents, customer support and business in Uzbekistan.",
+    "ctaTitle": "Test the agent on your own questions",
+    "ctaSub": "Ask a question in Uzbek or Russian in the demo chat and compare plans priced in UZS — no calls, no sales decks.",
+    "ctaDemo": "Open the demo chat",
+    "ctaPricing": "See pricing",
     "back": "← All articles"
   },
   "legal": {
@@ -1488,7 +1505,7 @@
       "periodQuarter": "3 months",
       "periodYear": "Yearly",
       "entTitle": "Enterprise — priced by agreement",
-      "entDesc": "Unlimited agents and messages, your own server under law ZRU-547, white-label, personal integration, 24/7 support.",
+      "entDesc": "Unlimited agents and messages, your own server in Uzbekistan, white-label, personal integration, 24/7 support.",
       "entCta": "Discuss your project"
     },
     "faq": {
@@ -1515,6 +1532,12 @@
     },
     "sticky": {
       "note": "Free forever · no card needed"
+    },
+    "closed": {
+      "cta": "Request access",
+      "ctaPlan": "Get this plan",
+      "note": "Access by request — we reply on Telegram",
+      "finalSub": "Right now we onboard by request: message us on Telegram — we’ll open access and help you launch your first agent."
     },
     "cursor": {
       "ask": "Ask the agent",
