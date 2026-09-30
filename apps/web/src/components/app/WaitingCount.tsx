@@ -2,12 +2,14 @@
 
 import { usePathname } from "@/i18n/routing"
 import { api } from "@/lib/api"
-import { createContext, useContext, useEffect, useRef, useState } from "react"
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react"
 
 /** Не чаще раза в 30 с: список диалогов — три запроса к базе. */
 const WAITING_TTL_MS = 30_000
 
 const WaitingContext = createContext(0)
+/** Кто знает число точнее — «Диалоги» с автообновлением — сообщает его сюда. */
+const SetWaitingContext = createContext<((count: number) => void) | null>(null)
 
 /**
  * Сколько диалогов ждут человека — одно число на весь кабинет: бейдж в меню,
@@ -64,9 +66,26 @@ export function WaitingCountProvider({
     return () => obs.disconnect()
   }, [count])
 
-  return <WaitingContext.Provider value={count}>{children}</WaitingContext.Provider>
+  // Свежее число от «Диалогов»: они опрашивают сервер сами, и бейдж в меню
+  // не должен ждать перехода на другую страницу. Отметка времени — чтобы
+  // переход сразу после этого не перепроверял зря.
+  const report = useCallback((next: number) => {
+    last.current = Date.now()
+    setCount(next)
+  }, [])
+
+  return (
+    <SetWaitingContext.Provider value={report}>
+      <WaitingContext.Provider value={count}>{children}</WaitingContext.Provider>
+    </SetWaitingContext.Provider>
+  )
 }
 
 export function useWaitingCount(): number {
   return useContext(WaitingContext)
+}
+
+/** Сообщить свежее число; вне кабинета (без провайдера) — null. */
+export function useReportWaitingCount(): ((count: number) => void) | null {
+  return useContext(SetWaitingContext)
 }
