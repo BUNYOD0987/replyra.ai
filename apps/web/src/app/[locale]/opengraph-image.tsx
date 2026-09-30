@@ -1,3 +1,4 @@
+import { routing } from "@/i18n/routing"
 import { OG, OG_HOST, ogFonts } from "@/lib/og/theme"
 import { getTranslations } from "next-intl/server"
 import { ImageResponse } from "next/og"
@@ -5,6 +6,12 @@ import { ImageResponse } from "next/og"
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 export const alt = "Replyra.AI"
+
+// Три картинки — по одной на язык — рисуются при сборке. Без этого каждый
+// запрос превью шёл в функцию с Satori (до 2,9 с) мимо кэша CDN.
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }))
+}
 
 // Та же переписка, что в герое лендинга: превью обещает ровно то, что человек
 // увидит, открыв ссылку.
