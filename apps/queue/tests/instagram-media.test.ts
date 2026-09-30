@@ -21,9 +21,13 @@ const fetched: string[] = []
 let contentType = "audio/mp4"
 let body: Uint8Array = new Uint8Array([1, 2, 3])
 let cdnStatus = 200
+// Адрес → куда он перенаправляет (302). Настоящий lookaside.fbsbx.com отдаёт файл через fbcdn.
+let redirects: Record<string, string> = {}
 const realFetch = globalThis.fetch
 globalThis.fetch = (async (input: string | URL | Request) => {
   fetched.push(String(input))
+  const to = redirects[String(input)]
+  if (to) return new Response(null, { status: 302, headers: { location: to } })
   return new Response(body, { status: cdnStatus, headers: { "content-type": contentType } })
 }) as typeof fetch
 afterAll(() => {
@@ -49,6 +53,7 @@ beforeEach(() => {
   contentType = "audio/mp4"
   body = new Uint8Array([1, 2, 3])
   cdnStatus = 200
+  redirects = {}
   understand = async () => ({
     text: "Сколько стоит синее платье?",
     usage: { inputTokens: 170, outputTokens: 20 },
@@ -230,4 +235,39 @@ test("a video up to 14 MB is read; a voice or photo over 10 MB is not", async ()
   body = new Uint8Array(12 * 1024 * 1024)
   const res = await instagramMediaToText(msg({ attachment: { kind: "video", url: CDN } }))
   expect(res.ok).toBe(true)
+})
+
+test("redirects: followed only within the Meta CDN, never to an internal address", async () => {
+  const FILE = "https://scontent-hel3-1.xx.fbcdn.net/v/t1/voice.mp4?oh=1"
+  redirects = { [CDN]: FILE }
+  expect((await instagramMediaToText(msg())).ok).toBe(true)
+  expect(fetched).toEqual([CDN, FILE])
+
+  const warn = spyOn(console, "warn").mockImplementation(() => {})
+  // Облачные метаданные сервера, http, чужой хост — дальше первого адреса не идём.
+  for (const to of [
+    "http://169.254.169.254/latest/meta-data/",
+    "http://scontent.fbcdn.net/a.mp4",
+    "https://evil.example/a.mp4",
+    "/relative-but-fine-host",
+  ]) {
+    fetched.length = 0
+    redirects = { [CDN]: to }
+    const res = await instagramMediaToText(msg())
+    if (to.startsWith("/")) {
+      // Относительный адрес остаётся на том же CDN — это законный редирект.
+      expect(res.ok).toBe(true)
+      continue
+    }
+    expect(res).toEqual({ ok: false, reason: "failed" })
+    expect(fetched).toEqual([CDN])
+  }
+
+  // Петля редиректов внутри CDN обрывается.
+  fetched.length = 0
+  redirects = { [CDN]: CDN }
+  expect(await instagramMediaToText(msg())).toEqual({ ok: false, reason: "failed" })
+  expect(fetched).toHaveLength(4)
+  warn.mockRestore()
+  expect(understandCalls).toHaveLength(2)
 })

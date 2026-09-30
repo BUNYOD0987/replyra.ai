@@ -27,17 +27,44 @@ export class MediaError extends Error {
 }
 
 const FETCH_TIMEOUT_MS = 20_000
+/** CDN Meta отдаёт файл с одного-двух перенаправлений; больше — не файл, а петля. */
+const MAX_REDIRECTS = 3
+
+function isAllowedUrl(raw: string, allowedHost: RegExp): boolean {
+  try {
+    const u = new URL(raw)
+    return u.protocol === "https:" && allowedHost.test(u.hostname)
+  } catch {
+    return false
+  }
+}
 
 /**
  * Скачать файл, не держа в памяти больше `maxBytes`: заголовку content-length
  * CDN может не прислать, поэтому считаем байты по ходу чтения. Адрес в ошибку
  * не попадает (у Telegram в нём токен бота) — наружу только код причины.
+ *
+ * Перенаправления — вручную, и каждый адрес сверяется с `allowedHost`: сам
+ * fetch прошёл бы до 20 редиректов куда угодно, в том числе на внутренние
+ * адреса сервера, а проверка ссылки в вебхуке видит только первый из них.
  */
 export async function downloadCapped(
   url: string,
   maxBytes: number,
+  allowedHost: RegExp,
 ): Promise<{ bytes: Uint8Array; contentType: string | null }> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }).catch(() => null)
+  const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS)
+  let target = url
+  let res: Response | null = null
+  for (let hop = 0; ; hop++) {
+    if (!isAllowedUrl(target, allowedHost)) throw new MediaError("failed")
+    res = await fetch(target, { redirect: "manual", signal }).catch(() => null)
+    if (!res || res.status < 300 || res.status >= 400) break
+    await res.body?.cancel().catch(() => {})
+    const location = res.headers.get("location")
+    if (!location || hop >= MAX_REDIRECTS) throw new MediaError("failed")
+    target = URL.canParse(location, target) ? new URL(location, target).toString() : ""
+  }
   if (!res?.ok) throw new MediaError("failed")
   if (Number(res.headers.get("content-length") ?? 0) > maxBytes) throw new MediaError("too_large")
   const contentType = res.headers.get("content-type")
