@@ -30,12 +30,17 @@ const ERROR_KEY: Record<string, string> = {
 
 export default function TelegramConnect() {
   const t = useTranslations("connect.telegram")
+  const tc = useTranslations("common")
   const [token, setToken] = useState("")
   const [agentId, setAgentId] = useState("")
   const [agents, setAgents] = useState<Agent[]>([])
   const [bots, setBots] = useState<Bot[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  // Пустые списки до загрузки и после сбоя — не то же, что «агента нет» или
+  // «ботов нет». Раньше ошибка API проглатывалась, и владелец с работающим
+  // ботом читал «Сначала нужен агент» и «Подключённых ботов пока нет».
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "failed">("loading")
   // Ссылка «получать уведомления», выданная для бота, — ждём, пока владелец
   // нажмёт Start (страница сама перепроверяет список ботов).
   const [notifyLink, setNotifyLink] = useState<{ botId: string; url: string } | null>(null)
@@ -52,11 +57,16 @@ export default function TelegramConnect() {
     const [a, b] = await Promise.all([api.agents.get(), api.telegram.bots.get()])
     if (a.data) setAgents(a.data.map((x) => ({ id: x.id, name: x.name })))
     if (b.data) setBots(b.data as Bot[])
+    setLoadState(a.data && b.data ? "ready" : "failed")
+  }
+
+  function load() {
+    refresh().catch(() => setLoadState("failed"))
   }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: load once on mount
   useEffect(() => {
-    refresh().catch(() => {})
+    load()
   }, [])
 
   async function connect(e: React.FormEvent) {
@@ -149,7 +159,18 @@ export default function TelegramConnect() {
           <p className="text-sm leading-snug text-muted-foreground">{t("desc")}</p>
         </div>
       </div>
-      {agents.length === 0 && (
+      {loadState === "failed" && (
+        <p
+          role="alert"
+          className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive"
+        >
+          {tc("loadError")}
+          <button type="button" onClick={load} className="font-medium text-link hover:underline">
+            {tc("retry")}
+          </button>
+        </p>
+      )}
+      {loadState === "ready" && agents.length === 0 && (
         // Без агента канал бесполезен: вебхук получает сообщение и отбрасывает
         // его, потому что отвечать некому. Раньше это выражалось намертво
         // заблокированной кнопкой без единого слова почему.
@@ -220,7 +241,9 @@ export default function TelegramConnect() {
       {error && <p className="text-xs text-destructive mb-3">{error}</p>}
 
       <div className="flex flex-col gap-2.5">
-        {bots.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
+        {loadState === "ready" && bots.length === 0 && (
+          <p className="text-sm text-muted-foreground">{t("empty")}</p>
+        )}
         {bots.map((b) => {
           const name = b.botUsername ?? "bot"
           const pending = notifyLink?.botId === b.id

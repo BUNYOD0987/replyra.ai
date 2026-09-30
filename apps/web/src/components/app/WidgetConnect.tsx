@@ -25,12 +25,16 @@ type Agent = { id: string; name: string }
 
 export default function WidgetConnect() {
   const t = useTranslations("connect.widget")
+  const tc = useTranslations("common")
   const [widgets, setWidgets] = useState<Widget[]>([])
   const [agents, setAgents] = useState<Agent[]>([])
   const [embedUrl, setEmbedUrl] = useState("")
   const [agentId, setAgentId] = useState("")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  // Пустой список после сбоя — не «виджета нет»: раньше при ошибке API
+  // владелец видел «Сначала нужен агент» и форму создания второго виджета.
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "failed">("loading")
   const [copied, setCopied] = useState("")
   const [origins, setOrigins] = useState<Record<string, string>>({})
   const [savedId, setSavedId] = useState("")
@@ -60,11 +64,16 @@ export default function WidgetConnect() {
         Object.fromEntries((w.data.widgets as Widget[]).map((x) => [x.id, x.invalidOrigins ?? []])),
       )
     }
+    setLoadState(a.data && w.data ? "ready" : "failed")
+  }
+
+  function load() {
+    refresh().catch(() => setLoadState("failed"))
   }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: load once on mount
   useEffect(() => {
-    refresh().catch(() => {})
+    load()
   }, [])
 
   async function create(e: React.FormEvent) {
@@ -141,7 +150,18 @@ export default function WidgetConnect() {
         </div>
       </div>
 
-      {agents.length === 0 && (
+      {loadState === "failed" && (
+        <p
+          role="alert"
+          className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive"
+        >
+          {tc("loadError")}
+          <button type="button" onClick={load} className="font-medium text-link hover:underline">
+            {tc("retry")}
+          </button>
+        </p>
+      )}
+      {loadState === "ready" && agents.length === 0 && (
         // Без агента канал бесполезен: вебхук получает сообщение и отбрасывает
         // его, потому что отвечать некому. Раньше это выражалось намертво
         // заблокированной кнопкой без единого слова почему.
@@ -153,7 +173,7 @@ export default function WidgetConnect() {
         </p>
       )}
 
-      {widgets.length === 0 && (
+      {loadState === "ready" && widgets.length === 0 && (
         <form onSubmit={create} className="mb-4 flex flex-wrap gap-2.5">
           <select
             value={agentId}
