@@ -90,7 +90,7 @@
       },
       "3": {
         "q": "Where is my data stored?",
-        "a": "In a secured cloud in Europe, accessible only to you. Hosting on servers in Uzbekistan, as the personal data law (ZRU-547) requires, is available on Enterprise by agreement."
+        "a": "On our servers in Finland (EU). Inside our team, only people who need it for support or development can access it, and for the agent to answer, the conversation text goes to an AI model provider. If your data has to stay in Uzbekistan, we deploy a server there on Enterprise by agreement."
       },
       "4": {
         "q": "How do I pay for a plan?",
@@ -720,7 +720,7 @@
     "v2t": "Simplicity without code",
     "v2d": "Setting up an agent should be easier than hiring a person. A builder instead of a programmer.",
     "v3t": "Data under your control",
-    "v3d": "Conversations are stored in a secured cloud in Europe, and only you have access. Need a server in Uzbekistan under ZRU-547? We deploy one on Enterprise.",
+    "v3d": "Conversations are stored on our servers in Finland, and inside our team only people who need it for support or development can access them. Need a server in Uzbekistan? We deploy one on Enterprise.",
     "ctaTitle": "See how it works for your business",
     "ctaButton": "Start for free"
   },
@@ -1437,7 +1437,7 @@
       "periodQuarter": "3 months",
       "periodYear": "Yearly",
       "entTitle": "Enterprise — priced by agreement",
-      "entDesc": "Unlimited agents and messages, your own server under law ZRU-547, white-label, personal integration, 24/7 support.",
+      "entDesc": "Unlimited agents and messages, your own server in Uzbekistan, white-label, personal integration, 24/7 support.",
       "entCta": "Discuss your project"
     },
     "faq": {
