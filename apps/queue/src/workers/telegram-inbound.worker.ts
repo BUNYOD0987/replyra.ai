@@ -7,6 +7,7 @@ import {
 import { db, schema } from "@replyra/db"
 import {
   QUEUE,
+  type TelegramInboundPayload,
   type TelegramOutboundPayload,
   type WorkflowExecutePayload,
   checkNotifyStartPayload,
@@ -23,6 +24,15 @@ import { MEDIA_REPLY_RULE, type MediaFailure, mediaFailureReply } from "../servi
 import { alertOwner, cabinetLink, notifyLinkReply } from "../services/owner-alerts"
 import { getWorkspaceModel, isWithinQuota } from "../services/quota"
 import { handleSalesLink, isSalesBot, parseSalesLink, startPayload } from "../services/sales-link"
+import {
+  ALBUM_JOB,
+  ALBUM_WAIT_MS,
+  albumJobId,
+  albumToText,
+  mergeAlbum,
+  stashAlbumPart,
+  takeAlbum,
+} from "../services/telegram-album"
 import {
   loadHistory,
   loadTelegramConversation,
@@ -48,6 +58,25 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   // Validated as exactly-one upstream, so it is copied verbatim into every
   // reply this job produces.
   const carrier = { botId: d.botId, accountId: d.accountId }
+
+  // Часть альбома откладываем и ставим одну задачу на весь альбом (см.
+  // services/telegram-album). Задача альбома забирает все части и дальше идёт
+  // обычным путём как одно сообщение. Часть, опоздавшая к уже забранному
+  // альбому, обрабатывается отдельно — не пропадает.
+  let album: TelegramInboundPayload[] | null = null
+  if (d.mediaGroupId) {
+    if (job.name === ALBUM_JOB) {
+      const parts = await takeAlbum(d)
+      album = parts.length > 0 ? parts : [d]
+      d = mergeAlbum(album)
+    } else if (await stashAlbumPart(d)) {
+      await getQueue(QUEUE.telegramInbound).add(ALBUM_JOB, d, {
+        jobId: albumJobId(d),
+        delay: ALBUM_WAIT_MS,
+      })
+      return { ok: true }
+    }
+  }
 
   // Владелец нажал Start по ссылке «Получать уведомления» из кабинета. Это
   // служебная команда, а не вопрос покупателя: без ИИ и без транскрипта, и
@@ -112,6 +141,7 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
           c.id,
           "user",
           d.kind === "text" ? d.text : `[${d.mediaKind ?? "unknown"}] ${d.text}`.trim(),
+          { dedupeKey: `${jobKey}:user` },
         ),
       )
       .catch(() => {})
@@ -135,7 +165,9 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     if ((await isOwnerBanned(d.workspaceId)) || !(await isWithinQuota(d.workspaceId))) {
       d = { ...d, kind: "text", text: d.text ? `${label} ${d.text}` : label }
     } else {
-      const res = await mediaToText(d, agent.language)
+      const res = album
+        ? await albumToText(album, agent.language)
+        : await mediaToText(d, agent.language)
       if (res.ok) {
         d = { ...d, kind: "text", text: res.stored }
         ragQuery = res.query
@@ -171,6 +203,21 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     const text = d.kind === "unsupported" ? `[${d.mediaKind ?? "unknown"}]` : d.text
     await saveTelegramMessage(conv.id, "user", text, { dedupeKey: `${jobKey}:user` })
     await syncLeadIfNew(conv, text)
+    // Расшифровку для оператора делала платная модель, а ответа, который
+    // списал бы сообщение, здесь не будет. Без списания поток голосовых в
+    // перехваченный диалог звал бы модель бесконечно: квота не расходуется,
+    // и проверка isWithinQuota перед расшифровкой его никогда не остановит.
+    if (mediaUsage.inputTokens + mediaUsage.outputTokens > 0) {
+      await db
+        .insert(schema.usageEvents)
+        .values({
+          workspaceId: d.workspaceId,
+          kind: "message",
+          qty: 1,
+          dedupeKey: `${jobKey}:media`,
+        })
+        .onConflictDoNothing({ target: schema.usageEvents.dedupeKey })
+    }
     // Бот здесь молчит — значит, клиенту ответит только человек. Раньше
     // владелец узнавал об этом, лишь случайно зайдя в кабинет. holdActive —
     // владелец прямо сейчас печатает сам: будить его незачем.

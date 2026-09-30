@@ -7,6 +7,7 @@ export {
 } from "./error-report"
 export { encryptSecret, decryptSecret, generateWebhookSecret } from "./crypto"
 export { assertPublicUrl, safeFetch, isPrivateIp, type SafeFetchInit } from "./net"
+export { META_CDN_HOST } from "./meta-cdn"
 export {
   type PlanId,
   type LocalizedText,

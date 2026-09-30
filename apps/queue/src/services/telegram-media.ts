@@ -19,6 +19,8 @@ export type { MediaText } from "./media-text"
 /** Фото и голосовые у Telegram заметно меньше; больше — это уже не вопрос в чат. */
 const MAX_BYTES = 10 * 1024 * 1024
 const FETCH_TIMEOUT_MS = 20_000
+/** Файлы бота отдаёт только сам Bot API — перенаправлений в чужие места не ждём. */
+const TELEGRAM_API_HOST = /^api\.telegram\.org$/
 
 /**
  * Скачать файл бота. Адрес содержит токен бота — в ошибки и логи он не
@@ -48,6 +50,7 @@ export async function downloadBotFile(botId: string, fileId: string): Promise<Ui
   const { bytes } = await downloadCapped(
     `https://api.telegram.org/file/bot${token}/${path}`,
     MAX_BYTES,
+    TELEGRAM_API_HOST,
   )
   return bytes
 }

@@ -10,6 +10,7 @@
 import type { MediaKind } from "@replyra/ai"
 import { detectReplyLanguage } from "@replyra/ai"
 import type { InstagramInboundPayload } from "@replyra/queues"
+import { META_CDN_HOST } from "@replyra/shared"
 import { resolveLang } from "./greeting"
 import { IG_MARK } from "./media-replies"
 import { MediaError, type MediaText, downloadCapped, fileToMediaText } from "./media-text"
@@ -43,15 +44,21 @@ async function readFile(
   const { bytes, contentType } = await downloadCapped(
     url,
     kind === "video" ? MAX_VIDEO_BYTES : MAX_BYTES,
+    META_CDN_HOST,
   )
   const type = contentType?.split(";")[0]?.trim().toLowerCase()
-  return fileToMediaText({
+  const res = await fileToMediaText({
     kind,
     data: bytes,
     mediaType: type?.startsWith(TYPE_PREFIX[kind]) ? type : DEFAULT_TYPE[kind],
     caption,
     lang,
   })
+  // Язык ответа — по словам человека. Расшифровка голосового — его слова, а
+  // описание фото или видео написано на языке агента: по нему клиенту, который
+  // писал по-русски, ушёл бы ответ по-узбекски. Нет слов — пустая подсказка,
+  // и воркер берёт язык из прошлых сообщений клиента, как для стикера.
+  return res.ok && kind !== "voice" ? { ...res, languageHint: caption } : res
 }
 
 /** Картинка пересланного поста; не картинка или не открылась — только подпись. */
@@ -60,7 +67,7 @@ async function describePostPicture(
   lang: ReturnType<typeof resolveLang>,
 ): Promise<Extract<MediaText, { ok: true }> | null> {
   if (!url) return null
-  const { bytes, contentType } = await downloadCapped(url, MAX_BYTES).catch(() => ({
+  const { bytes, contentType } = await downloadCapped(url, MAX_BYTES, META_CDN_HOST).catch(() => ({
     bytes: null,
     contentType: null,
   }))

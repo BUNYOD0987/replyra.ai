@@ -83,6 +83,11 @@ test("only https links on the Meta CDN are passed on to the worker", () => {
   expect(internal?.attachment).toEqual({ kind: "voice" })
   const lookalike = parseInstagramMessage(ev(att("image", { url: "https://evilfbsbx.com/x" })))
   expect(lookalike?.attachment).toEqual({ kind: "photo" })
+  // l.instagram.com — открытый редиректор, а не файловый CDN.
+  const redirector = parseInstagramMessage(
+    ev(att("image", { url: "https://l.instagram.com/?u=http%3A%2F%2F169.254.169.254%2F" })),
+  )
+  expect(redirector?.attachment).toEqual({ kind: "photo" })
   const cdn = parseInstagramMessage(
     ev(att("image", { url: "https://scontent.cdninstagram.com/a.jpg" })),
   )
