@@ -21,6 +21,23 @@ const OG_LOCALES: Record<string, string> = {
   en: "en_US",
 }
 
+/**
+ * Языковые версии страницы для hreflang: по адресу на каждую локаль плюс
+ * x-default — узбекская версия, язык сайта по умолчанию.
+ *
+ * Один источник и для <head>, и для sitemap.xml. Раньше их было три, и они
+ * расходились: в <head> x-default вёл на /uz/…, в карте сайта его не было
+ * вовсе, а заголовок Link от middleware next-intl указывал на адрес без
+ * локали, который отвечает 307 (теперь выключен в i18n/routing.ts).
+ */
+export function hreflangAlternates(path: string): Record<string, string> {
+  const languages: Record<string, string> = Object.fromEntries(
+    routing.locales.map((l) => [l, `${SITE_URL}/${l}${path}`]),
+  )
+  languages["x-default"] = `${SITE_URL}/${routing.defaultLocale}${path}`
+  return languages
+}
+
 export function buildPageMetadata({
   locale,
   path,
@@ -37,10 +54,7 @@ export function buildPageMetadata({
   /** Абсолютный URL OG-картинки; по умолчанию — локальный /{locale}/opengraph-image */
   ogImage?: string
 }): Metadata {
-  const languages: Record<string, string> = Object.fromEntries(
-    routing.locales.map((l) => [l, `${SITE_URL}/${l}${path}`]),
-  )
-  languages["x-default"] = `${SITE_URL}/${routing.defaultLocale}${path}`
+  const languages = hreflangAlternates(path)
   const ogTitle = typeof title === "string" ? title : title.absolute
 
   return {
