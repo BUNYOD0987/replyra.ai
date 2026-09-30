@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Link } from "@/i18n/routing"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "next-intl"
+import StartLink from "./StartLink"
 import { useAuthed } from "./useAuthed"
 
 /**
@@ -14,20 +15,32 @@ import { useAuthed } from "./useAuthed"
  * до sm и не в низком горизонтальном окне. Телефон, повёрнутый набок (740×360),
  * получал шапку 69 px и панель 109 px — половину экрана под две одинаковые
  * кнопки. Условия видимости в обоих местах должны совпадать.
+ *
+ * Пока регистрация закрыта, панель ведёт в Telegram и не обещает «бесплатно,
+ * без карты» — подключение по заявке (см. StartLink).
  */
-export default function StickyCta() {
+export default function StickyCta({ signupsOpen }: { signupsOpen: boolean }) {
   const t = useTranslations("home")
   const authed = useAuthed()
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 flex flex-col gap-2 border-t border-border bg-background/95 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:hidden [@media(max-height:500px)_and_(orientation:landscape)]:hidden">
       <Button asChild size="lg" className="w-full">
-        <Link href={authed ? "/app/dashboard" : "/signup"}>
-          {authed ? t("nav.dashboard") : t("hero.ctaStart")}
-          <ArrowRight className="size-[18px]" />
-        </Link>
+        {authed ? (
+          <Link href="/app/dashboard">
+            {t("nav.dashboard")}
+            <ArrowRight className="size-[18px]" />
+          </Link>
+        ) : (
+          <StartLink open={signupsOpen}>
+            {signupsOpen ? t("hero.ctaStart") : t("closed.cta")}
+            <ArrowRight className="size-[18px]" />
+          </StartLink>
+        )}
       </Button>
       {!authed && (
-        <span className="text-center text-xs text-muted-foreground">{t("sticky.note")}</span>
+        <span className="text-center text-xs text-muted-foreground">
+          {signupsOpen ? t("sticky.note") : t("closed.note")}
+        </span>
       )}
     </div>
   )
