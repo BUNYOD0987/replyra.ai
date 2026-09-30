@@ -32,6 +32,9 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // Navigation preload: the browser sends the page request itself, as a
+      // real navigation, while the worker boots. See the fetch handler.
+      .then(() => self.registration.navigationPreload?.enable())
       .then(() => self.clients.claim()),
   )
 })
@@ -42,9 +45,15 @@ self.addEventListener("fetch", (event) => {
   // straight to the network untouched.
   if (req.mode !== "navigate") return
 
+  // The preloaded response first. A navigation re-issued with fetch(req) from
+  // the worker goes out with `Sec-Fetch-Dest: empty`, and next-intl only
+  // updates the NEXT_LOCALE cookie on document requests — so under this
+  // worker the language a person picked was never remembered, and `/` kept
+  // redirecting to the language of their first visit. fetch(req) stays as
+  // the fallback for browsers without navigation preload.
   event.respondWith(
-    fetch(req).catch(() =>
-      caches.match(OFFLINE_URL).then((r) => r ?? new Response("", { status: 504 })),
-    ),
+    Promise.resolve(event.preloadResponse)
+      .then((preloaded) => preloaded ?? fetch(req))
+      .catch(() => caches.match(OFFLINE_URL).then((r) => r ?? new Response("", { status: 504 }))),
   )
 })
