@@ -11,21 +11,31 @@
  * Поэтому уводим постоянным редиректом, сохраняя путь и параметры: закладки и
  * ссылки из старых писем продолжают работать, а поисковик переносит вес на
  * новый адрес (одного canonical для этого мало).
- */
-const LEGACY_HOSTS = new Set(["replyra-app.vercel.app"])
-
-/**
- * Куда увести запрос, или null — если хост нормальный.
  *
  * Превью-деплои (`replyra-<хеш>-flex27853…vercel.app`) НЕ трогаем: там свой
  * адрес по замыслу, и редирект сделал бы их бессмысленными. Поэтому список
  * точный, а не «всё, что кончается на vercel.app».
  */
-export function legacyRedirectTarget(host: string | null, url: URL): string | null {
-  if (!host || !LEGACY_HOSTS.has(host.toLowerCase())) return null
-  const target = new URL(url.toString())
-  target.protocol = "https:"
-  target.host = "replyra.flexart.app"
-  target.port = ""
-  return target.toString()
+export const LEGACY_HOSTS = ["replyra-app.vercel.app"] as const
+
+const TARGET_ORIGIN = "https://replyra.flexart.app"
+
+/**
+ * Правила для `redirects()` в next.config.ts — по одному на старый хост.
+ *
+ * Раньше редирект жил в proxy.ts, но matcher proxy намеренно пропускает пути
+ * с точкой (статика, картинки), и robots.txt, sitemap.xml, llms.txt со
+ * старого адреса отдавались с 200 — для роботов он оставался живым сайтом.
+ * redirects() Next применяет до всего остального, включая файлы и
+ * метаданные. Запрос (?utm_…) Next переносит сам.
+ */
+export function legacyHostRedirects() {
+  return LEGACY_HOSTS.map((host) => ({
+    source: "/:path*",
+    // Значение — регулярное выражение (Next оборачивает его в ^…$): точки
+    // экранируем, иначе «replyra-appXvercel.app» тоже подошёл бы.
+    has: [{ type: "host" as const, value: host.replaceAll(".", "\\.") }],
+    destination: `${TARGET_ORIGIN}/:path*`,
+    permanent: true,
+  }))
 }
