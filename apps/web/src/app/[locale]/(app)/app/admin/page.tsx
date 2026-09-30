@@ -11,7 +11,7 @@ import { notFound } from "next/navigation"
 // подробный комментарий в developer/page.tsx.
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const role = await getPlatformRole()
-  if (role !== "admin" && role !== "developer") return {}
+  if (role !== "admin" && role !== "developer") return buildAppPageMetadata("404")
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: "sidebar" })
   return buildAppPageMetadata(t("supportConsole"))
