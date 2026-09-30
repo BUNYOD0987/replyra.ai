@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Link, useRouter } from "@/i18n/routing"
 import { signIn, signUp } from "@/lib/auth-client"
+import { type AuthError, explainAuthError, waitParts } from "@/lib/auth-errors"
 import { safeNextPath } from "@/lib/auth-redirect"
 import { TELEGRAM_URL } from "@/lib/contacts"
 import { cn } from "@/lib/utils"
@@ -15,17 +16,12 @@ import { useTranslations } from "next-intl"
 import { type FormEvent, useEffect, useRef, useState } from "react"
 
 type Mode = "login" | "signup"
-type ErrorKey =
-  | "invalid_credentials"
-  | "email_taken"
-  | "rate_limit"
-  | "network"
-  | "banned"
-  | "signup_closed"
-  | "generic"
 type Field = "name" | "email" | "password"
+type Alert = Extract<AuthError, { kind: "alert" }>
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+/** Потолок длины пароля — как maxPasswordLength в apps/api/src/lib/auth.ts. */
+const PASSWORD_MAX = 100
 /** Разделитель для ссылок внутри перевода: в сообщениях нет разметки (см. check-i18n-parity). */
 const MARK = "⁣"
 
@@ -38,17 +34,25 @@ const MARK = "⁣"
  *   email, неверный пароль, сеть), а не одним «что-то пошло не так»;
  * - после входа один router.push по ?next= — deep-link, ради которого человека
  *   сюда отправил proxy.ts, не теряется.
+ *
+ * signupsOpen — ответ API (lib/signups.ts). Пока регистрация закрыта, вместо
+ * формы регистрации — объяснение и Telegram, а «Нет аккаунта?» на входе ведёт
+ * туда же: раньше человек заполнял форму и узнавал о закрытии после отправки.
  */
-export default function AuthScreen({ mode }: { mode: Mode }) {
+export default function AuthScreen({
+  mode,
+  signupsOpen = true,
+}: { mode: Mode; signupsOpen?: boolean }) {
   const t = useTranslations("auth")
   const tc = useTranslations("common")
   const router = useRouter()
   const signup = mode === "signup"
+  const closed = signup && !signupsOpen
 
   const [showPw, setShowPw] = useState(false)
   const [caps, setCaps] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<{ key: ErrorKey; detail?: string } | null>(null)
+  const [error, setError] = useState<Alert | null>(null)
   // Ошибка — под своим полем и своими словами. Раньше любое неверное поле
   // давало одно общее «Неверные данные» над кнопкой, и человек угадывал, что
   // не так: пустое имя, опечатка в почте или короткий пароль.
@@ -83,7 +87,9 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const f = new FormData(e.currentTarget)
+    // После await у события currentTarget уже null — форму держим сами.
+    const form = e.currentTarget
+    const f = new FormData(form)
     const name = String(f.get("name") ?? "").trim()
     const email = String(f.get("email") ?? "").trim()
     const password = String(f.get("password") ?? "")
@@ -97,12 +103,15 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
         ? t("fieldErrors.passwordShort", { count: 8 - password.length })
         : t("fieldErrors.passwordNew")
     }
+    // API не примет пароль длиннее maxPasswordLength — говорим до отправки,
+    // а не «неверный email или пароль» после неё.
+    if (signup && password.length > PASSWORD_MAX) wrong.password = t("fieldErrors.passwordLong")
     if (!signup && !password) wrong.password = t("fieldErrors.passwordEmpty")
     setError(null)
     setBad(wrong)
     const firstBad = (["name", "email", "password"] as const).find((k) => wrong[k])
     if (firstBad) {
-      e.currentTarget.querySelector<HTMLInputElement>(`[name="${firstBad}"]`)?.focus()
+      form.querySelector<HTMLInputElement>(`[name="${firstBad}"]`)?.focus()
       return
     }
     setEmail(email)
@@ -114,7 +123,13 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
         ? await signUp.email({ name, email, password })
         : await signIn.email({ email, password })
       if (err) {
-        setError(explain(err))
+        const why = explainAuthError(err, mode)
+        if (why.kind === "field") {
+          setBad({ [why.field]: t(`fieldErrors.${why.message}`) })
+          form.querySelector<HTMLInputElement>(`[name="${why.field}"]`)?.focus()
+        } else {
+          setError(why)
+        }
         setBusy(false)
         return
       }
@@ -123,9 +138,15 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
       // отсекает open-redirect и падает на /app/dashboard.
       router.push(safeNextPath(new URLSearchParams(window.location.search).get("next")))
     } catch {
-      setError({ key: "network" })
+      setError({ kind: "alert", key: "network" })
       setBusy(false)
     }
+  }
+
+  /** «через 30 секунд» / «через 2 минуты» — срок из ответа API (lib/auth-errors.ts). */
+  function waitText(seconds: number) {
+    const { unit, count } = waitParts(seconds)
+    return t(`wait.${unit}`, { count })
   }
 
   const agree = t("agree", { terms: `${MARK}terms${MARK}`, privacy: `${MARK}privacy${MARK}` })
@@ -155,157 +176,186 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
         </div>
 
         <div className="flex flex-1 justify-center pt-14 lg:items-center lg:pt-0">
-          <form
-            method="post"
-            noValidate
-            onSubmit={onSubmit}
-            onInput={clear}
-            className="flex w-full max-w-[440px] flex-col gap-5"
-          >
-            <div className="flex flex-col gap-2">
-              <h1 className="text-[32px] leading-tight font-extrabold tracking-[-0.03em] text-balance lg:text-4xl">
-                {signup ? t("signupTitle") : t("loginTitle")}
-              </h1>
-              <p className="text-[15px] text-muted-foreground lg:text-base">
-                {signup ? t("signupSubtitle") : t("loginLead")}
-              </p>
-            </div>
+          {closed ? (
+            <ClosedSignup search={search} />
+          ) : (
+            <form
+              method="post"
+              noValidate
+              onSubmit={onSubmit}
+              onInput={clear}
+              className="flex w-full max-w-[440px] flex-col gap-5"
+            >
+              <div className="flex flex-col gap-2">
+                <h1 className="text-[32px] leading-tight font-extrabold tracking-[-0.03em] text-balance lg:text-4xl">
+                  {signup ? t("signupTitle") : t("loginTitle")}
+                </h1>
+                <p className="text-[15px] text-muted-foreground lg:text-base">
+                  {signup ? t("signupSubtitle") : t("loginLead")}
+                </p>
+              </div>
 
-            {signup && (
-              <FieldBox id="auth-name" label={t("name")} error={bad.name}>
+              {signup && (
+                <FieldBox id="auth-name" label={t("name")} error={bad.name}>
+                  <Input
+                    ref={first}
+                    id="auth-name"
+                    name="name"
+                    autoComplete="name"
+                    spellCheck={false}
+                    placeholder={t("namePlaceholder")}
+                    aria-invalid={bad.name ? true : undefined}
+                    aria-describedby={bad.name ? "auth-name-err" : undefined}
+                  />
+                </FieldBox>
+              )}
+
+              <FieldBox id="auth-email" label={t("email")} error={bad.email}>
                 <Input
-                  ref={first}
-                  id="auth-name"
-                  name="name"
-                  autoComplete="name"
+                  ref={(el) => {
+                    emailRef.current = el
+                    if (!signup) first.current = el
+                  }}
+                  id="auth-email"
+                  name="email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  autoCapitalize="off"
                   spellCheck={false}
-                  placeholder={t("namePlaceholder")}
-                  aria-invalid={bad.name ? true : undefined}
-                  aria-describedby={bad.name ? "auth-name-err" : undefined}
+                  placeholder={t("emailPlaceholder")}
+                  aria-invalid={bad.email ? true : undefined}
+                  aria-describedby={bad.email ? "auth-email-err" : undefined}
                 />
               </FieldBox>
-            )}
 
-            <FieldBox id="auth-email" label={t("email")} error={bad.email}>
-              <Input
-                ref={(el) => {
-                  emailRef.current = el
-                  if (!signup) first.current = el
-                }}
-                id="auth-email"
-                name="email"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                autoCapitalize="off"
-                spellCheck={false}
-                placeholder={t("emailPlaceholder")}
-                aria-invalid={bad.email ? true : undefined}
-                aria-describedby={bad.email ? "auth-email-err" : undefined}
-              />
-            </FieldBox>
-
-            <FieldBox
-              id="auth-password"
-              label={t("password")}
-              hint={signup ? t("passwordHint") : undefined}
-              error={bad.password}
-            >
-              <div className="relative">
-                <Input
-                  id="auth-password"
-                  name="password"
-                  type={showPw ? "text" : "password"}
-                  autoComplete={signup ? "new-password" : "current-password"}
-                  enterKeyHint="go"
-                  placeholder={t("passwordPlaceholder")}
-                  aria-invalid={bad.password ? true : undefined}
-                  aria-describedby={
-                    [bad.password && "auth-password-err", caps && "auth-caps"]
-                      .filter(Boolean)
-                      .join(" ") || undefined
-                  }
-                  className="pr-14"
-                  onKeyDown={(e) => setCaps(e.getModifierState?.("CapsLock") ?? false)}
-                  onKeyUp={(e) => setCaps(e.getModifierState?.("CapsLock") ?? false)}
-                  onBlur={() => setCaps(false)}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPw((v) => !v)}
-                  aria-pressed={showPw}
-                  aria-label={showPw ? tc("hidePassword") : tc("showPassword")}
-                  className="absolute top-1 right-1 flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
-                >
-                  {showPw ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
-                </button>
-              </div>
-              {caps && (
-                <span id="auth-caps" className="text-[13px] font-semibold text-foreground/80">
-                  {t("capsLock")}
-                </span>
-              )}
-            </FieldBox>
-
-            {!signup && (
-              // Сброса пароля по почте в продукте нет (ни SMTP, ни домена для
-              // отправителя). Живой канал поддержки лучше тупика без подсказки.
-              <a
-                href={TELEGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="-mt-1 text-sm font-semibold text-link hover:underline"
+              <FieldBox
+                id="auth-password"
+                label={t("password")}
+                hint={signup ? t("passwordHint") : undefined}
+                error={bad.password}
               >
-                {t("forgot")}
-              </a>
-            )}
-
-            {error && (
-              <p
-                role="alert"
-                className="rounded-[14px] bg-destructive/[0.08] px-3.5 py-3 text-sm leading-normal font-medium text-destructive"
-              >
-                {t(`errors.${error.key}`)}
-                {/* Причина бана — свободный текст владельца платформы, без перевода. */}
-                {error.detail ? ` ${error.detail}` : null}
-                {error.key === "email_taken" && (
-                  <Link
-                    href={`/login?email=${encodeURIComponent(email)}`}
-                    className="mt-1.5 block font-bold text-foreground underline underline-offset-2"
+                <div className="relative">
+                  <Input
+                    id="auth-password"
+                    name="password"
+                    type={showPw ? "text" : "password"}
+                    autoComplete={signup ? "new-password" : "current-password"}
+                    enterKeyHint="go"
+                    placeholder={t("passwordPlaceholder")}
+                    aria-invalid={bad.password ? true : undefined}
+                    aria-describedby={
+                      [bad.password && "auth-password-err", caps && "auth-caps"]
+                        .filter(Boolean)
+                        .join(" ") || undefined
+                    }
+                    className="pr-14"
+                    onKeyDown={(e) => setCaps(e.getModifierState?.("CapsLock") ?? false)}
+                    onKeyUp={(e) => setCaps(e.getModifierState?.("CapsLock") ?? false)}
+                    onBlur={() => setCaps(false)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPw((v) => !v)}
+                    aria-pressed={showPw}
+                    aria-label={showPw ? tc("hidePassword") : tc("showPassword")}
+                    className="absolute top-1 right-1 flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
                   >
-                    {t("fieldErrors.loginInstead")}
+                    {showPw ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
+                  </button>
+                </div>
+                {caps && (
+                  <span id="auth-caps" className="text-[13px] font-semibold text-foreground/80">
+                    {t("capsLock")}
+                  </span>
+                )}
+              </FieldBox>
+
+              {!signup && (
+                // Сброса пароля по почте в продукте нет (ни SMTP, ни домена для
+                // отправителя). Живой канал поддержки лучше тупика без подсказки.
+                <a
+                  href={TELEGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="-mt-1 text-sm font-semibold text-link hover:underline"
+                >
+                  {t("forgot")}
+                </a>
+              )}
+
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-[14px] bg-destructive/[0.08] px-3.5 py-3 text-sm leading-normal font-medium text-destructive"
+                >
+                  {error.waitSeconds !== undefined
+                    ? t(`errors.${error.key}`, { wait: waitText(error.waitSeconds) })
+                    : t(`errors.${error.key}`)}
+                  {/* Причина бана — свободный текст владельца платформы, без перевода. */}
+                  {error.detail ? ` ${error.detail}` : null}
+                  {/* Закрытие сайт обычно знает заранее и формы не показывает; сюда
+                    доходит, если флаг включили, пока страница была открыта. */}
+                  {error.key === "signup_closed" && (
+                    <a
+                      href={TELEGRAM_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1.5 block font-bold text-foreground underline underline-offset-2"
+                    >
+                      {t("closed.cta")}
+                    </a>
+                  )}
+                  {error.key === "email_taken" && (
+                    <Link
+                      href={`/login?email=${encodeURIComponent(email)}`}
+                      className="mt-1.5 block font-bold text-foreground underline underline-offset-2"
+                    >
+                      {t("fieldErrors.loginInstead")}
+                    </Link>
+                  )}
+                </p>
+              )}
+
+              <Button type="submit" size="lg" className="w-full" disabled={busy} aria-busy={busy}>
+                {busy ? (
+                  <Loader2 className="size-5 animate-spin" aria-hidden />
+                ) : (
+                  <>
+                    {signup ? t("signupBtn") : t("loginBtn")}
+                    <ArrowRight className="size-[18px]" />
+                  </>
+                )}
+              </Button>
+
+              <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-[15px] text-muted-foreground">
+                {signup ? t("haveAccount") : t("noAccount")}
+                {signupsOpen || signup ? (
+                  <Link
+                    href={`${signup ? "/login" : "/signup"}${search}`}
+                    className="inline-flex min-h-11 items-center font-bold text-link hover:underline"
+                  >
+                    {signup ? t("loginLink") : t("signupLink")}
                   </Link>
+                ) : (
+                  <a
+                    href={TELEGRAM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center font-bold text-link hover:underline"
+                  >
+                    {t("closed.requestLink")}
+                  </a>
                 )}
               </p>
-            )}
 
-            <Button type="submit" size="lg" className="w-full" disabled={busy} aria-busy={busy}>
-              {busy ? (
-                <Loader2 className="size-5 animate-spin" aria-hidden />
-              ) : (
-                <>
-                  {signup ? t("signupBtn") : t("loginBtn")}
-                  <ArrowRight className="size-[18px]" />
-                </>
+              {signup && (
+                <p className="text-center text-[13px] leading-normal text-muted-foreground">
+                  {agree}
+                </p>
               )}
-            </Button>
-
-            <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-[15px] text-muted-foreground">
-              {signup ? t("haveAccount") : t("noAccount")}
-              <Link
-                href={`${signup ? "/login" : "/signup"}${search}`}
-                className="inline-flex min-h-11 items-center font-bold text-link hover:underline"
-              >
-                {signup ? t("loginLink") : t("signupLink")}
-              </Link>
-            </p>
-
-            {signup && (
-              <p className="text-center text-[13px] leading-normal text-muted-foreground">
-                {agree}
-              </p>
-            )}
-          </form>
+            </form>
+          )}
         </div>
       </div>
 
@@ -315,7 +365,7 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
           {t("panelStatus")}
         </div>
         <h2 className="max-w-[440px] text-[30px] leading-[1.12] font-extrabold tracking-[-0.025em] text-balance">
-          {signup ? t("panelTitleSignup") : t("panelTitleLogin")}
+          {closed ? t("closed.panelTitle") : signup ? t("panelTitleSignup") : t("panelTitleLogin")}
         </h2>
         <div className="flex flex-col gap-3 rounded-[20px] border border-border bg-background p-5">
           <ChatBubble from="customer" meta="22:04" size="sm" className="[&>p]:text-[15px]">
@@ -331,6 +381,42 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
           </ChatBubble>
         </div>
       </aside>
+    </div>
+  )
+}
+
+/**
+ * Регистрация закрыта (SIGNUPS_CLOSED на API): вместо формы — что происходит и
+ * куда идти. Раньше здесь была обычная форма, и отказ человек получал только
+ * после того, как ввёл имя, почту и пароль, — без контакта, в тупике.
+ */
+function ClosedSignup({ search }: { search: string }) {
+  const t = useTranslations("auth")
+  return (
+    <div className="flex w-full max-w-[440px] flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-[32px] leading-tight font-extrabold tracking-[-0.03em] text-balance lg:text-4xl">
+          {t("closed.title")}
+        </h1>
+        <p className="text-[15px] leading-relaxed text-muted-foreground lg:text-base">
+          {t("closed.lead")}
+        </p>
+      </div>
+      <Button asChild size="lg" className="w-full">
+        <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
+          {t("closed.cta")}
+          <ArrowRight className="size-[18px]" />
+        </a>
+      </Button>
+      <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-[15px] text-muted-foreground">
+        {t("haveAccount")}
+        <Link
+          href={`/login${search}`}
+          className="inline-flex min-h-11 items-center font-bold text-link hover:underline"
+        >
+          {t("loginLink")}
+        </Link>
+      </p>
     </div>
   )
 }
@@ -365,29 +451,4 @@ function FieldBox({
       )}
     </div>
   )
-}
-
-/** Ошибка better-auth → понятная причина для человека. */
-function explain(err: { code?: string; status?: number; message?: string }): {
-  key: ErrorKey
-  detail?: string
-} {
-  const code = (err.code ?? "").toUpperCase()
-  // Бан прилетает уже после проверки пароля (хук session.create.before на
-  // API), поэтому причину видит только тот, кто ввёл верный пароль, — сам
-  // владелец аккаунта.
-  if (code === "USER_BANNED") return { key: "banned", detail: err.message ?? "" }
-  // Раньше проверки на PASSWORD ниже: код EMAIL_PASSWORD_SIGN_UP_DISABLED
-  // иначе превратился бы в «неверный email или пароль».
-  if (code === "EMAIL_PASSWORD_SIGN_UP_DISABLED") return { key: "signup_closed" }
-  // 429 приходит без внятного code — ловим по статусу (лимит 5 входов в минуту).
-  if (err.status === 429) return { key: "rate_limit" }
-  if (code.includes("ALREADY") || code.includes("EXIST")) return { key: "email_taken" }
-  if (
-    code.includes("INVALID_EMAIL_OR_PASSWORD") ||
-    code.includes("CREDENTIAL") ||
-    code.includes("PASSWORD")
-  )
-    return { key: "invalid_credentials" }
-  return { key: "generic" }
 }

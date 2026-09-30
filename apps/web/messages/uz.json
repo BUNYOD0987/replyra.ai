@@ -140,14 +140,26 @@
     "haveAccount": "Hisobingiz bormi?",
     "signupLink": "Roʻyxatdan oʻtish",
     "loginLink": "Kirish",
+    "closed": {
+      "title": "Roʻyxatdan oʻtish — ariza orqali",
+      "lead": "Hozir yangi kompaniyalarni qoʻlda ulayapmiz. Telegramda yozing — javob beramiz, kirish ochib beramiz va birinchi agentni ishga tushirishga yordam beramiz.",
+      "cta": "Telegramda yozish",
+      "requestLink": "Telegramda ariza qoldirish",
+      "panelTitle": "Siz bizga yozayotganingizda Replyra mijozlarga javob beradi"
+    },
+    "wait": {
+      "seconds": "{count} soniya",
+      "minutes": "{count} daqiqa"
+    },
     "errors": {
       "email_taken": "Bu email allaqachon roʻyxatdan oʻtgan.",
       "invalid_credentials": "Email yoki parol notoʻgʻri. Klaviatura tilini tekshirib, qayta urinib koʻring.",
       "generic": "Xatolik yuz berdi. Qaytadan urinib koʻring.",
-      "rate_limit": "Juda koʻp muvaffaqiyatsiz urinish. Bu hisobga kirish vaqtincha yopildi — 15 daqiqadan soʻng urinib koʻring.",
+      "rate_limit": "Juda koʻp kirish urinishi. {wait}dan soʻng qayta urinib koʻring.",
+      "rate_limit_signup": "Roʻyxatdan oʻtishga juda koʻp urinish. {wait}dan soʻng qayta urinib koʻring.",
       "network": "Aloqa yoʻq. Internetni tekshirib, qayta urinib koʻring.",
       "banned": "Hisob bloklangan.",
-      "signup_closed": "Roʻyxatdan oʻtish yopiq. Hisobingiz boʻlsa — kiring."
+      "signup_closed": "Roʻyxatdan oʻtish hozir ariza orqali — Telegramda yozing, kirish ochib beramiz. Hisobingiz boʻlsa — kiring."
     },
     "passwordHint": "Kamida 8 ta belgi",
     "agree": "Davom etib, siz {terms} va {privacy} rozilik bildirasiz",
@@ -168,6 +180,7 @@
       "emailInvalid": "Manzilda xato bor shekilli. Namuna: dilnoza@gmail.com",
       "passwordNew": "Parol oʻylab toping — kamida 8 ta belgi.",
       "passwordShort": "Yana {count} ta belgi — kamida 8 ta kerak.",
+      "passwordLong": "Parol juda uzun — koʻpi bilan 100 ta belgi.",
       "passwordEmpty": "Parolni kiriting.",
       "loginInstead": "Shu email bilan kirish"
     }
@@ -700,7 +713,7 @@
     "f2v": "24/7",
     "f2k": "agent dam olish kunlari va bayramlarsiz javob beradi",
     "f3v": "15 daqiqa",
-    "f3k": "roʻyxatdan oʻtishdan ishlaydigan agentgacha",
+    "f3k": "kabinetga birinchi kirishdan ishlaydigan agentgacha",
     "valuesTitle": "Biz nimaga ishonamiz",
     "v1t": "Avval til",
     "v1d": "Tabiiy oʻzbek tili — ingliz tilidan tarjima emas. Agent mijozlaringiz gapiradigandek gapiradi.",
@@ -1451,6 +1464,12 @@
     },
     "sticky": {
       "note": "Doimiy bepul · karta kerak emas"
+    },
+    "closed": {
+      "cta": "Ariza qoldirish",
+      "ctaPlan": "Ulash",
+      "note": "Ariza orqali ulaymiz — Telegramda javob beramiz",
+      "finalSub": "Hozir ariza orqali ulaymiz: Telegramda yozing — kirish ochib beramiz va birinchi agentni ishga tushirishga yordam beramiz."
     },
     "cursor": {
       "ask": "Agentdan soʻrash",

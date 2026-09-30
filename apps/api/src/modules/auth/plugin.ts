@@ -62,6 +62,18 @@ export const authPlugin = new Elysia({ name: "auth" })
     if (ok) loginThrottle.succeed(email)
     else loginThrottle.fail(email)
   })
+  /**
+   * Открыта ли регистрация — для сайта.
+   *
+   * SIGNUPS_CLOSED живёт только в окружении API, а сайт на Vercel о нём не
+   * знал: все «Начать бесплатно» вели на обычную форму, и отказ человек видел
+   * лишь после того, как заполнил её. Второй флаг в Vercel разъехался бы с
+   * этим, поэтому сайт спрашивает здесь. Значение — из самого конфига
+   * better-auth: ответ совпадает с тем, что /sign-up/email на деле пропустит.
+   */
+  .get("/auth/signup-status", () => ({
+    open: !auth.options.emailAndPassword?.disableSignUp,
+  }))
   // better-auth получает копию запроса с уже проверенным адресом клиента: сам
   // он общий секрет сервера сайта проверить не умеет (lib/client-ip.ts).
   .mount((request) => auth.handler(withResolvedClientIp(request)))

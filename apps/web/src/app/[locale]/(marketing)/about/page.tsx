@@ -1,6 +1,7 @@
+import StartLink from "@/components/landing/messenger/StartLink"
 import { Button } from "@/components/ui/button"
-import { Link } from "@/i18n/routing"
 import { buildPageMetadata } from "@/lib/seo"
+import { signupsOpen } from "@/lib/signups"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
@@ -22,6 +23,9 @@ export default function AboutPage({ params }: { params: Promise<{ locale: string
   const { locale } = use(params)
   setRequestLocale(locale)
   const t = useTranslations("about")
+  const tClosed = useTranslations("home.closed")
+  // Пока регистрация закрыта, «Начать бесплатно» ведёт в Telegram (StartLink).
+  const open = use(signupsOpen())
   const facts = [
     { v: t("f1v"), k: t("f1k") },
     { v: t("f2v"), k: t("f2k") },
@@ -88,10 +92,10 @@ export default function AboutPage({ params }: { params: Promise<{ locale: string
           {t("ctaTitle")}
         </h2>
         <Button asChild size="lg">
-          <Link href="/signup">
-            {t("ctaButton")}
+          <StartLink open={open}>
+            {open ? t("ctaButton") : tClosed("cta")}
             <ArrowRight className="size-[18px]" />
-          </Link>
+          </StartLink>
         </Button>
       </div>
     </div>
