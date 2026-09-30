@@ -332,8 +332,10 @@ export const VOICE_PLANS: Array<{
 ]
 
 /** Resolve a plan by id. Returns undefined for unknown ids. */
+// Только собственные ключи: id приходит из запроса, и "constructor" или
+// "toString" иначе находили бы члены Object.prototype (класс бага /demo/ask).
 export function getPlan(id: string): Plan | undefined {
-  return PLANS[id as PlanId]
+  return Object.hasOwn(PLANS, id) ? PLANS[id as PlanId] : undefined
 }
 
 /**

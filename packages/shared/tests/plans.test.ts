@@ -115,3 +115,10 @@ test("в каждой локали карточка называет ту мод
     }
   }
 })
+
+test("getPlan не находит члены Object.prototype по id из запроса", () => {
+  for (const id of ["constructor", "toString", "__proto__", "hasOwnProperty", "valueOf"]) {
+    expect(getPlan(id)).toBeUndefined()
+  }
+  expect(getPlan("lite")?.id).toBe("lite")
+})
