@@ -20,11 +20,17 @@ export const auth = betterAuth({
   // any page served from a developer's machine — a stray dev server, a
   // malicious package that listens on :3000 — can drive credentialed requests
   // against the live API and read the answers. It buys nothing in production.
+  //
+  // Только адреса, которые реально принадлежат владельцу. Здесь стояли
+  // https://replyra.ai и https://www.replyra.ai — но домен не куплен (30.09:
+  // NXDOMAIN, whois «Domain not found»). Доверенный origin better-auth — это и
+  // проверка Origin, и разрешённая цель callbackURL: API отвечал 302 на
+  // /reset-password/…?callbackURL=https://replyra.ai/…, то есть любой, кто
+  // купит домен, получал редирект со служебного адреса API на свою страницу.
+  // Купят домен — вернуть вместе с переездом WEB_URL, не раньше.
   trustedOrigins: [
     process.env.WEB_URL ?? "http://localhost:3000",
     ...(process.env.NODE_ENV === "production" ? [] : ["http://localhost:3000"]),
-    "https://replyra.ai",
-    "https://www.replyra.ai",
     "https://replyra-app.vercel.app",
   ],
   emailAndPassword: {
@@ -53,12 +59,13 @@ export const auth = betterAuth({
     cookiePrefix: "replyra",
     // Cookie topology, controlled by COOKIE_DOMAIN:
     //
-    // COOKIE_DOMAIN=".replyra.ai" (production): web on replyra.ai and API on
-    // api.replyra.ai are same-site, so the session cookie is scoped to the
-    // shared parent domain and shipped with SameSite=Lax. This is the only
-    // topology where Vercel's SSR sees the session (a cookie set by
-    // *.onrender.com never reaches the replyra.ai server) and where
-    // Safari/iOS — which block third-party cookies outright — can log in.
+    // COOKIE_DOMAIN=".replyra.flexart.app" (production): web on
+    // replyra.flexart.app and API on api.replyra.flexart.app are same-site, so
+    // the session cookie is scoped to the shared parent domain and shipped
+    // with SameSite=Lax. This is the only topology where Vercel's SSR sees the
+    // session (a cookie set by the API's own host never reaches the web
+    // server) and where Safari/iOS — which block third-party cookies
+    // outright — can log in.
     //
     // COOKIE_DOMAIN unset + production used to fall back to SameSite=None,
     // which was the only cross-site option — and also removed the entire CSRF
