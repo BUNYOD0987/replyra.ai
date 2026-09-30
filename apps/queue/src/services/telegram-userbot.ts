@@ -179,6 +179,7 @@ async function handleIncoming(accountId: string, session: Session, event: unknow
       date?: number
       message?: string
       media?: unknown
+      groupedId?: { toString(): string }
       out?: boolean
       senderId?: { toString(): string }
       getSender?: () => Promise<unknown>
@@ -239,6 +240,8 @@ async function handleIncoming(accountId: string, session: Session, event: unknow
     contactName,
     ...(text ? { kind: "text" as const } : { kind: "unsupported" as const, mediaKind }),
     ...(holdActive ? { holdActive: true } : {}),
+    // Часть альбома: воркер соберёт альбом и ответит на него один раз.
+    ...(msg.groupedId ? { mediaGroupId: msg.groupedId.toString(), messageId: msg.id } : {}),
   }
 
   // Deterministic id per (account, message): MTProto redelivers on reconnect,

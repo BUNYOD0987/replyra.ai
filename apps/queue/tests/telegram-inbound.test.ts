@@ -403,3 +403,64 @@ test("paused agent: saved once per job for the owner, no model and no reply", as
   expect(addCalls).toHaveLength(0)
   expect(usageInserts).toHaveLength(0)
 })
+
+test("album: parts wait for each other — one reply and one charge for the whole album", async () => {
+  // Части лежат в настоящем Redis (REDIS_URL): своя группа на каждый прогон.
+  const { connection } = await import("../src/redis")
+  const group = `g-${crypto.randomUUID()}`
+  const key = `tg-album:b1:555:${group}`
+  const part = (n: number, over: Record<string, unknown> = {}) =>
+    mediaJob(`tg:b1:${n}`, {
+      mediaKind: "photo",
+      media: { fileId: `p${n}` },
+      mediaGroupId: group,
+      messageId: n,
+      ...over,
+    })
+  mediaResult = {
+    ok: true,
+    stored: "📷 Синее платье",
+    query: "Синее платье",
+    languageHint: "Синее платье",
+    usage: { inputTokens: 900, outputTokens: 10 },
+  }
+  try {
+    // Части альбома: ни модели, ни записи, ни ответа — только отложенная задача альбома.
+    await processTelegramInbound(part(1, { text: "Сколько стоит?" }))
+    await processTelegramInbound(part(2))
+    expect(mediaCalls).toHaveLength(0)
+    expect(saveCalls).toHaveLength(0)
+    const albumOpts = { jobId: `tgalb:b1:555_${group}`, delay: 2_500 }
+    expect(addCalls.map((a) => [a.name, a.opts])).toEqual([
+      ["album", albumOpts],
+      ["album", albumOpts],
+    ])
+
+    // Задача альбома: оба фото описаны, подпись одна, ответ один, списание одно.
+    const albumJob = {
+      id: albumOpts.jobId,
+      name: "album",
+      data: addCalls[0]?.data,
+    } as unknown as Job
+    addCalls.length = 0
+    await processTelegramInbound(albumJob)
+    expect(mediaCalls).toHaveLength(2)
+    expect(saveCalls[0]?.[2]).toBe("📷 Синее платье\n📷 Синее платье\nСколько стоит?")
+    expect(replyCalls).toHaveLength(1)
+    expect(replyCalls[0]?.cfg.systemPrompt).toContain("ОТВЕЧАЙ ТОЛЬКО ПО-РУССКИ")
+    expect(usageInserts).toHaveLength(1)
+    expect(addCalls).toHaveLength(1)
+    expect(telegramOutboundPayload.safeParse(addCalls[0]?.data).success).toBe(true)
+
+    // Опоздавшая часть не теряется: альбом уже забран, она идёт отдельным сообщением.
+    selectCall = 0
+    saveCalls.length = 0
+    addCalls.length = 0
+    await processTelegramInbound(part(3))
+    expect(saveCalls[0]?.[2]).toBe("📷 Синее платье")
+    expect(replyCalls).toHaveLength(2)
+    expect(addCalls.map((a) => a.name)).toEqual(["outbound"])
+  } finally {
+    await connection.del(key, `${key}:taken`)
+  }
+})
