@@ -1,9 +1,10 @@
 import EmptyState from "@/components/app/EmptyState"
 import PageHeader from "@/components/app/PageHeader"
+import RetryButton from "@/components/app/RetryButton"
 import { serverApi } from "@/lib/api-server"
 import { getUser, redirectToLogin } from "@/lib/auth-server"
 import { buildAppPageMetadata } from "@/lib/seo"
-import { Phone } from "lucide-react"
+import { AlertCircle, Phone } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 
 /**
@@ -33,13 +34,28 @@ export default async function CallsPage({
   const { locale } = await params
   setRequestLocale(locale)
   const t = await getTranslations("callsB")
+  const tc = await getTranslations("common")
 
   const user = await getUser()
   if (!user) return redirectToLogin(locale)
 
   const api = await serverApi()
   const { error } = await api.agents.get()
-  if (error) return redirectToLogin(locale)
+  if (error) {
+    // На вход — только когда сессии нет; сбой API — это «не загрузилось».
+    const status = Number(error.status)
+    if (status === 401 || status === 403) return redirectToLogin(locale)
+    return (
+      <div>
+        <PageHeader title={t("title")} subtitle={t("subtitle")} />
+        <EmptyState
+          icon={<AlertCircle className="h-6 w-6" />}
+          title={tc("loadError")}
+          action={<RetryButton />}
+        />
+      </div>
+    )
+  }
 
   const { data: voiceStatus } = await api.voice.status.get()
   const { data: calls, error: callsError } = voiceStatus?.enabled

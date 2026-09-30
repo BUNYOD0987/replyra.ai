@@ -120,6 +120,10 @@
     "mockNote": "This page is in demo mode — data is sample",
     "loadError": "Failed to load data. Please try again.",
     "retry": "Retry",
+    "sessionExpiredTitle": "Your session has expired — sign in again",
+    "sessionExpiredDesc": "To keep unsaved changes, sign in in a new tab, then come back here and try again.",
+    "sessionExpiredLogin": "Sign in",
+    "sessionExpiredNewTab": "In a new tab",
     "showPassword": "Show password",
     "hidePassword": "Hide password"
   },

@@ -19,19 +19,32 @@ type Connection = {
  */
 export default function Bitrix24Connect() {
   const t = useTranslations("connect.bitrix24")
+  const tc = useTranslations("common")
   const [webhookUrl, setWebhookUrl] = useState("")
   const [connection, setConnection] = useState<Connection | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  // Не узнали, подключена ли CRM, — не показываем форму подключения: при сбое
+  // API владелец видел «подключите» у давно работающей Bitrix24.
+  const [loadFailed, setLoadFailed] = useState(false)
 
   async function refresh() {
-    const { data } = await api.bitrix24.connection.get()
+    const { data, error: loadError } = await api.bitrix24.connection.get()
+    if (loadError) {
+      setLoadFailed(true)
+      return
+    }
+    setLoadFailed(false)
     setConnection(data ?? null)
+  }
+
+  function load() {
+    refresh().catch(() => setLoadFailed(true))
   }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: load once on mount
   useEffect(() => {
-    refresh().catch(() => {})
+    load()
   }, [])
 
   async function connect(e: React.FormEvent) {
@@ -89,6 +102,16 @@ export default function Bitrix24Connect() {
             <Trash2 className="h-4 w-4" />
           </button>
         </div>
+      ) : loadFailed ? (
+        <p
+          role="alert"
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive"
+        >
+          {tc("loadError")}
+          <button type="button" onClick={load} className="font-medium text-link hover:underline">
+            {tc("retry")}
+          </button>
+        </p>
       ) : (
         <form onSubmit={connect} className="flex flex-wrap gap-2.5">
           <input

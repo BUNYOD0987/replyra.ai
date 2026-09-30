@@ -55,6 +55,20 @@ const nextConfig: NextConfig = {
       },
     ]
   },
+  // Корень кабинета: своей страницы у /{locale}/app нет, и там отдавалась
+  // общая 404 сайта — без меню. Ведём на панель. Именно здесь, а не
+  // redirect() в page.tsx: кабинет обёрнут в loading.tsx, и редирект со
+  // страницы доехал бы уже после стриминга — 200 и переход скриптом.
+  // Локали — те же, что в src/i18n/routing.ts.
+  async redirects() {
+    return [
+      {
+        source: "/:locale(uz|ru|en)/app",
+        destination: "/:locale/app/dashboard",
+        permanent: false,
+      },
+    ]
+  },
   // Baseline security headers. The app had none: it could be framed by any
   // site (clickjacking a logged-in owner into clicking "delete bot"), sent a
   // full referrer including path to third parties, and had no MIME-sniffing
