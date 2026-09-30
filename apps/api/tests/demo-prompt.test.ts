@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test"
-import { DEMO_QUESTIONS, buildDemoSystemPrompt, demoQuestionsFor } from "../src/modules/demo/prompt"
+import {
+  DEMO_QUESTIONS,
+  buildDemoSystemPrompt,
+  demoQuestion,
+  demoQuestionsFor,
+} from "../src/modules/demo/prompt"
 
 /**
  * Язык ответа демо прибит к вопросу детерминированно, а не «на языке вопроса»:
@@ -78,5 +83,29 @@ describe("demoQuestionsFor", () => {
     // На лендинг можно прийти по адресу с чем угодно в префиксе — список
     // вопросов не должен от этого пустеть.
     expect(demoQuestionsFor("kk")[0].id).toBe("hours")
+  })
+})
+
+/**
+ * Белый список демо — только собственные ключи. Прямой доступ к объекту
+ * находил унаследованные свойства: q="constructor" проходил проверку, и
+ * /demo/ask падал 500, успев списать попытку из суточного бюджета.
+ */
+describe("demoQuestion", () => {
+  test("ключи Object.prototype — не вопросы", () => {
+    for (const id of ["constructor", "toString", "__proto__", "hasOwnProperty", "valueOf"]) {
+      expect(demoQuestion(id)).toBeNull()
+    }
+  })
+
+  test("незнакомый id — null", () => {
+    expect(demoQuestion("nope")).toBeNull()
+    expect(demoQuestion("")).toBeNull()
+  })
+
+  test("каждый вопрос белого списка находится", () => {
+    for (const [id, q] of Object.entries(DEMO_QUESTIONS)) {
+      expect(demoQuestion(id)).toBe(q)
+    }
   })
 })

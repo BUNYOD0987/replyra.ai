@@ -113,3 +113,29 @@ test("auto-provision: workspace created on signup", async () => {
   // интерфейсе выходило «QA Владелец's workspace».
   expect(ws[0].name).toBe(users[0].name)
 })
+
+/**
+ * Доверенные origin better-auth — это и цели редиректа после сброса пароля.
+ * В списке стоял незарегистрированный replyra.ai: API отвечал 302 на любой
+ * путь этого домена, и покупатель домена получил бы редирект со служебного
+ * адреса API на свою страницу. Токен заведомо битый — ответ решает проверка
+ * callbackURL, она идёт раньше проверки токена.
+ */
+test("reset-password: callbackURL на чужой домен → 403, на свой сайт → 302", async () => {
+  const probe = (callbackURL: string) =>
+    fetch(
+      `${API_URL}/api/auth/reset-password/qa-probe-token?callbackURL=${encodeURIComponent(callbackURL)}`,
+      { redirect: "manual" },
+    )
+  for (const foreign of [
+    "https://replyra.ai/phish",
+    "https://www.replyra.ai/phish",
+    "https://evil.example/x",
+  ]) {
+    expect((await probe(foreign)).status).toBe(403)
+  }
+  const web = process.env.WEB_URL ?? "http://localhost:3000"
+  const own = await probe(`${web}/ru/reset-password`)
+  expect(own.status).toBe(302)
+  expect(own.headers.get("location") ?? "").toStartWith(`${web}/ru/reset-password`)
+})

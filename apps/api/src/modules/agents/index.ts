@@ -2,14 +2,13 @@ import { Elysia, t } from "elysia"
 import {
   type AgentInput,
   agentChannelCount,
-  createAgent,
+  createAgentWithinLimit,
   deleteAgent,
   getAgent,
   listAgents,
   updateAgent,
   updateAgentStatus,
 } from "../../services/agents"
-import { checkAgentLimit } from "../../services/plan-limits"
 import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
 
@@ -40,13 +39,14 @@ export const agentsModule = new Elysia({ prefix: "/agents", tags: ["agents"] })
     async ({ user, body, set }) => {
       const ws = await requireUserWorkspace(user.id)
       // Тарифный лимит агентов — «1 агент» на карточке теперь закон, не текст.
-      const limitCheck = await checkAgentLimit(ws.id)
-      if (!limitCheck.allowed) {
+      // Проверка и вставка — атомарно (см. createAgentWithinLimit).
+      const created = await createAgentWithinLimit(ws.id, body as AgentInput)
+      if (!created.ok) {
         set.status = 403
-        return { error: "agent_limit_reached", limit: limitCheck.limit }
+        return { error: "agent_limit_reached", limit: created.limit }
       }
       set.status = 201
-      return createAgent(ws.id, body as AgentInput)
+      return created.agent
     },
     { auth: true, body: agentInputSchema },
   )

@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto"
 import { db, schema } from "@replyra/db"
 import type { Widget } from "@replyra/db/schema"
-import { and, eq } from "drizzle-orm"
+import { and, eq, sql } from "drizzle-orm"
 
 /**
  * Website chat widget: the one channel where the request arrives from a
@@ -44,15 +44,48 @@ export async function createWidget(
   workspaceId: string,
   agentId: string,
   init: Partial<Pick<Widget, "allowedOrigins" | "greeting" | "accentColor" | "title">> = {},
+  q: Pick<typeof db, "insert"> = db,
 ): Promise<WidgetPublic> {
   // 32 hex chars of CSPRNG. The key is public, but it must still be
   // unguessable: knowing one lets a stranger spend the owner's message quota.
   const publicKey = `wk_${randomBytes(16).toString("hex")}`
-  const [row] = await db
+  const [row] = await q
     .insert(schema.widgets)
     .values({ workspaceId, agentId, publicKey, ...init })
     .returning(PUBLIC_FIELDS)
   return row
+}
+
+/** Ключ advisory-блокировки виджетов (4217 — заявки на тариф, 4218 — агенты). */
+const WIDGET_CREATE_LOCK = 4219
+
+/**
+ * Виджет для агента — один на агента: число виджетов ограничено через число
+ * агентов, а те — тарифом. Проверка «уже есть» и вставка идут под блокировкой
+ * на агента, иначе четыре параллельных POST /widgets все видели пустоту и
+ * создавали четыре виджета. Внутри транзакции — только tx (см.
+ * createAgentWithinLimit: запрос через общий пул при занятом соединении
+ * вешает API под нагрузкой).
+ *
+ * @returns null, если у агента уже есть виджет.
+ */
+export async function createAgentWidget(
+  workspaceId: string,
+  agentId: string,
+  init: Partial<Pick<Widget, "allowedOrigins" | "greeting" | "accentColor" | "title">> = {},
+): Promise<WidgetPublic | null> {
+  return db.transaction(async (tx) => {
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(${WIDGET_CREATE_LOCK}::int, hashtext(${agentId}))`,
+    )
+    const [existing] = await tx
+      .select({ id: schema.widgets.id })
+      .from(schema.widgets)
+      .where(and(eq(schema.widgets.workspaceId, workspaceId), eq(schema.widgets.agentId, agentId)))
+      .limit(1)
+    if (existing) return null
+    return createWidget(workspaceId, agentId, init, tx)
+  })
 }
 
 export async function updateWidget(

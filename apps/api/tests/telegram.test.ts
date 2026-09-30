@@ -109,6 +109,60 @@ test("webhook with valid secret → 200 and enqueues inbound job", async () => {
   expect(afterTotal).toBe(beforeTotal + 1)
 })
 
+/**
+ * Неизвестный бот с адресов Telegram. Промахи отсюда не блокируют IP (адреса
+ * общие для всех ботов), поэтому чужой бот, направленный на выдуманный UUID,
+ * иначе стоил бы запроса в базу на каждый апдейт. Первый промах запоминается
+ * по botId: чтобы доказать, что второй в базу не ходит, между ними кладём в
+ * базу строку с этим id — ответ всё равно 404.
+ */
+test("webhook: unknown botId from Telegram is remembered — the next hit skips the DB", async () => {
+  const { producerConnection } = await import("@replyra/queues")
+  const ghostId = crypto.randomUUID()
+  const hit = () =>
+    fetch(`${API_URL}/telegram/webhook/${ghostId}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Telegram-Bot-Api-Secret-Token": SECRET,
+        // Адрес из подсети Telegram — промах не считается против IP.
+        "X-Forwarded-For": "149.154.167.220",
+      },
+      body: JSON.stringify(update),
+    })
+  try {
+    expect((await hit()).status).toBe(404)
+    expect(await producerConnection.exists(`tgbot:missing:${ghostId}`)).toBe(1)
+    await db.insert(schema.telegramBots).values({
+      id: ghostId,
+      workspaceId,
+      agentId,
+      botTokenEncrypted: encryptSecret(DUMMY_TOKEN),
+      botUsername: "ghost_bot",
+      webhookSecret: SECRET,
+      status: "active",
+    })
+    expect((await hit()).status).toBe(404)
+  } finally {
+    await db.delete(schema.telegramBots).where(eq(schema.telegramBots.id, ghostId))
+    await producerConnection.del(`tgbot:missing:${ghostId}`)
+  }
+})
+
+test("webhook: a miss from a non-Telegram address is not remembered (the IP counter handles it)", async () => {
+  // Ключ на каждый выдуманный UUID с каждого адреса — рост Redis за чужой
+  // счёт, а Redis общий с очередями. Посторонних и так режет счётчик по IP.
+  const { producerConnection } = await import("@replyra/queues")
+  const ghostId = crypto.randomUUID()
+  const res = await fetch(`${API_URL}/telegram/webhook/${ghostId}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Forwarded-For": "203.0.113.77" },
+    body: JSON.stringify(update),
+  })
+  expect(res.status).toBe(404)
+  expect(await producerConnection.exists(`tgbot:missing:${ghostId}`)).toBe(0)
+})
+
 /** Total jobs across every state we care about. */
 async function jobTotal() {
   const c = await getQueue(QUEUE.telegramInbound).getJobCounts(
