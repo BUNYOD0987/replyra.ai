@@ -37,6 +37,13 @@ export const getConversationList = cache(async () => {
   }
 })
 
+/**
+ * Агент по id — один запрос на рендер: его ждут и заголовок вкладки
+ * (generateMetadata), и сама страница редактора или песочницы. Удалённый или
+ * чужой агент — 404, и заголовок обязан говорить то же, что и страница.
+ */
+export const getAgentById = cache(async (id: string) => (await serverApi()).agents({ id }).get())
+
 /** «Ждёт человека»: диалог передан владельцу, последнее слово за клиентом. */
 export async function getWaitingConversations() {
   const list = await getConversationList()

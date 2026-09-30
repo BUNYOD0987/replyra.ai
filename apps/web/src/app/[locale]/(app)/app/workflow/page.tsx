@@ -3,12 +3,13 @@ import EmptyState from "@/components/app/EmptyState"
 import FlowEditor from "@/components/app/FlowEditor"
 import NewAgentSheet from "@/components/app/NewAgentSheet"
 import PageHeader from "@/components/app/PageHeader"
+import RetryButton from "@/components/app/RetryButton"
 import WorkflowRuns from "@/components/app/WorkflowRuns"
 import { serverApi } from "@/lib/api-server"
 import { getUser, redirectToLogin } from "@/lib/auth-server"
 import { buildAppPageMetadata } from "@/lib/seo"
 import { resolveWorkflowGraph } from "@/lib/workflow-graph"
-import { Workflow as WorkflowIcon } from "lucide-react"
+import { AlertCircle, Workflow as WorkflowIcon } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import type { Edge, Node } from "reactflow"
 
@@ -29,13 +30,29 @@ export default async function WorkflowPage({
   const { agentId: selectedAgentId } = await searchParams
   setRequestLocale(locale)
   const t = await getTranslations("workflowB")
+  const tc = await getTranslations("common")
 
   const user = await getUser()
   if (!user) return redirectToLogin(locale)
 
   const api = await serverApi()
   const { data: agents, error } = await api.agents.get()
-  if (error) return redirectToLogin(locale)
+  if (error) {
+    // На вход — только когда сессии нет. Раньше туда же вела любая ошибка:
+    // при сбое API владелец внезапно видел форму входа, будто его разлогинило.
+    const status = Number(error.status)
+    if (status === 401 || status === 403) return redirectToLogin(locale)
+    return (
+      <div>
+        <PageHeader title={t("title")} subtitle={t("subtitle")} />
+        <EmptyState
+          icon={<AlertCircle className="h-6 w-6" />}
+          title={tc("loadError")}
+          action={<RetryButton />}
+        />
+      </div>
+    )
+  }
 
   if (!agents || agents.length === 0) {
     return (
