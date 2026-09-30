@@ -1,6 +1,8 @@
 "use client"
 
 import ChatBubble from "@/components/chat/ChatBubble"
+import { TELEGRAM_URL } from "@/lib/contacts"
+import { type DemoErrorKey, demoErrorKey } from "@/lib/demo-error"
 import { WORD_FADE_MS, motionVars, streamWords } from "@/lib/landing-motion"
 import { cn } from "@/lib/utils"
 import { FileText } from "lucide-react"
@@ -10,6 +12,8 @@ import AskBar from "./AskBar"
 import SourceFragment from "./SourceFragment"
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
+// Сколько прокрутка должна стоять, чтобы демо само задало первый вопрос, мс.
+const SETTLE_MS = 250
 
 type Question = { id: string; text: string }
 type Answer = { text: string; sources: string[]; snippets: { source: string; text: string }[] }
@@ -39,7 +43,7 @@ export default function DemoPicker() {
   const [loaded, setLoaded] = useState(false)
   const [picked, setPicked] = useState<string | null>(null)
   const [answer, setAnswer] = useState<Answer | null>(null)
-  const [state, setState] = useState<"idle" | "loading" | "error">("idle")
+  const [state, setState] = useState<"idle" | "loading" | DemoErrorKey>("idle")
   // Демо на экране — строка вопроса внизу (AskBar) прячется, чтобы не
   // дублировать вопросы.
   const [inView, setInView] = useState(false)
@@ -69,7 +73,10 @@ export default function DemoPicker() {
         body: JSON.stringify({ q: q.id }),
       })
       const d = (await r.json()) as Partial<Answer>
-      if (!r.ok || !d.text) throw new Error("demo")
+      if (!r.ok || !d.text) {
+        setState(demoErrorKey(d))
+        return
+      }
       setAnswer({ text: d.text, sources: d.sources ?? [], snippets: d.snippets ?? [] })
       setState("idle")
     } catch {
@@ -77,21 +84,36 @@ export default function DemoPicker() {
     }
   }, [])
 
-  // Первый вопрос — сам, когда демо подъезжает к экрану (за 200 px до него).
+  // Первый вопрос — сам, когда демо на экране или в 200 px под ним и
+  // прокрутка остановилась. Раньше вопрос уходил, едва демо подъезжало к
+  // экрану, в том числе на пролёте: меню везёт к «Тарифам», по пути демо
+  // получает ответ, карточка вырастает на ~120 px посреди плавной прокрутки —
+  // и раздел вставал на 120 px ниже шапки. Сверху запаса нет: демо, от
+  // которого уже уехали, не раздвигает страницу над глазами.
   const first = questions[0]
   useEffect(() => {
     const el = rootRef.current
     if (!el || !first || picked || typeof IntersectionObserver === "undefined") return
+    let near = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const arm = () => {
+      clearTimeout(timer)
+      if (near) timer = setTimeout(() => void ask(first), SETTLE_MS)
+    }
     const io = new IntersectionObserver(
       ([e]) => {
-        if (!e?.isIntersecting) return
-        io.disconnect()
-        void ask(first)
+        near = Boolean(e?.isIntersecting)
+        arm()
       },
-      { rootMargin: "200px 0px" },
+      { rootMargin: "0px 0px 200px 0px" },
     )
     io.observe(el)
-    return () => io.disconnect()
+    window.addEventListener("scroll", arm, { passive: true })
+    return () => {
+      clearTimeout(timer)
+      io.disconnect()
+      window.removeEventListener("scroll", arm)
+    }
   }, [first, picked, ask])
 
   // До загрузки вопросов рендерится заглушка без ref, поэтому наблюдатель
@@ -168,6 +190,20 @@ export default function DemoPicker() {
           </p>
         )}
         {state === "error" && <p className="text-[17px] text-muted-foreground">{t("error")}</p>}
+        {/* Суточный лимит: «через минуту» тут не поможет — зовём в Telegram. */}
+        {state === "errorLimit" && (
+          <div className="flex flex-col items-start gap-1">
+            <p className="text-[17px] text-muted-foreground">{t("errorLimit")}</p>
+            <a
+              href={TELEGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center font-bold text-link hover:underline"
+            >
+              {th("final.ctaTelegram")}
+            </a>
+          </div>
+        )}
         {state === "idle" && !answer && (
           <p className="text-[17px] text-muted-foreground">{t("pick")}</p>
         )}

@@ -1355,6 +1355,7 @@
       "answer": "Agent’s answer",
       "pick": "Pick a question — the answer appears here.",
       "error": "The demo isn’t responding right now. Try again in a minute.",
+      "errorLimit": "The demo has reached today’s limit. Come back tomorrow or ask us directly.",
       "sources": "Sources",
       "fallbackQ": "Can I return or exchange an item if it doesn’t fit?",
       "fallbackA": "Yes — within 10 days with a receipt, if the item hasn’t been worn and all the tags are still on.",
@@ -1423,6 +1424,7 @@
       "periodMonth": "Monthly",
       "periodQuarter": "3 months",
       "periodYear": "Yearly",
+      "periodLabel": "Billing period",
       "entTitle": "Enterprise — priced by agreement",
       "entDesc": "Unlimited agents and messages, your own server under law ZRU-547, white-label, personal integration, 24/7 support.",
       "entCta": "Discuss your project"

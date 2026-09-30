@@ -39,7 +39,7 @@ export default function PricingSection() {
   return (
     <div className="flex flex-col gap-6">
       <fieldset
-        aria-label={t("title")}
+        aria-label={t("periodLabel")}
         className="min-w-0 inline-flex w-fit gap-0.5 self-start rounded-full border border-border bg-card p-1 lg:self-end"
       >
         {BILLING_PERIODS.map((p) => (

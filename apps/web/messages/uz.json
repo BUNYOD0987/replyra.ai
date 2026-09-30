@@ -1355,6 +1355,7 @@
       "answer": "Agent javobi",
       "pick": "Savolni tanlang — javob shu yerda paydo boʻladi.",
       "error": "Demo hozir javob bermayapti. Bir daqiqadan soʻng qayta urinib koʻring.",
+      "errorLimit": "Demoning bugungi limiti tugadi. Ertaga qayta kiring yoki bizdan toʻgʻridan-toʻgʻri soʻrang.",
       "sources": "Manbalar",
       "fallbackQ": "Agar mos kelmasa, mahsulotni qaytarish yoki almashtirish mumkinmi?",
       "fallbackA": "Ha, chek boʻlsa, mahsulotni 10 kun ichida qaytarish yoki almashtirish mumkin — kiyilmagan va barcha yorliqlari joyida boʻlsa.",
@@ -1423,6 +1424,7 @@
       "periodMonth": "Oylik",
       "periodQuarter": "3 oy",
       "periodYear": "Yillik",
+      "periodLabel": "Toʻlov davri",
       "entTitle": "Enterprise — narx kelishuv asosida",
       "entDesc": "Cheklanmagan agentlar va xabarlar, OʻRQ-547 qonuni boʻyicha oʻz serveringiz, white-label, shaxsiy integratsiya, 24/7 qoʻllab-quvvatlash.",
       "entCta": "Loyihani muhokama qilish"
