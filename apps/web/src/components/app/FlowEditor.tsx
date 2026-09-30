@@ -726,14 +726,16 @@ function FlowEditorInner({
           className="w-full overflow-y-auto sm:max-w-md"
           closeLabel={tc("close")}
           // Фокус — обратно на блок, который настраивали. У панели нет своей
-          // кнопки-триггера, и Radix ронял фокус на body.
+          // кнопки-триггера, и Radix ронял фокус на body. Блок удалили — на
+          // первый блок схемы, чтобы с клавиатуры не начинать со страницы.
           onCloseAutoFocus={(e) => {
             const id = lastEditedId.current
-            const el = id
-              ? canvasRef.current?.querySelector<HTMLElement>(
-                  `.react-flow__node[data-id="${CSS.escape(id)}"]`,
-                )
-              : null
+            const el =
+              (id
+                ? canvasRef.current?.querySelector<HTMLElement>(
+                    `.react-flow__node[data-id="${CSS.escape(id)}"]`,
+                  )
+                : null) ?? canvasRef.current?.querySelector<HTMLElement>(".react-flow__node")
             if (!el) return
             e.preventDefault()
             el.focus()
