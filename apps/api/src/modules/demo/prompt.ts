@@ -52,6 +52,19 @@ export const DEMO_QUESTIONS: Record<string, DemoQuestion> = {
 }
 
 /**
+ * Вопрос белого списка по id — или null.
+ *
+ * Только собственные ключи. DEMO_QUESTIONS — обычный объект, и прямой доступ
+ * DEMO_QUESTIONS[q] находил унаследованное: на q="constructor", "toString",
+ * "__proto__" возвращалась функция или Object.prototype, проверка на
+ * истинность её пропускала, и запрос падал 500 внутри поиска по базе — успев
+ * списать попытку из суточного бюджета демо.
+ */
+export function demoQuestion(id: string): DemoQuestion | null {
+  return Object.hasOwn(DEMO_QUESTIONS, id) ? DEMO_QUESTIONS[id] : null
+}
+
+/**
  * Вопросы для локали страницы: сначала на её языке, следом — на остальных.
  *
  * Порядок важнее фильтрации: смесь языков — это и есть демонстрация («клиент

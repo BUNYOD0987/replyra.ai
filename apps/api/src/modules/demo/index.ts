@@ -5,7 +5,7 @@ import { Elysia, t } from "elysia"
 import { clientIpOf } from "../../lib/client-ip"
 import { createDailyLimiter } from "../../lib/daily-limiter"
 import { buildSnippets, createAnswerCache } from "./answer"
-import { DEMO_QUESTIONS, buildDemoSystemPrompt, demoQuestionsFor } from "./prompt"
+import { buildDemoSystemPrompt, demoQuestion, demoQuestionsFor } from "./prompt"
 
 /**
  * Public, unauthenticated RAG demo for the landing hero: "ask the agent a
@@ -88,7 +88,7 @@ export const demoModule = new Elysia({ prefix: "/demo" })
         return { error: "demo_disabled" as const }
       }
 
-      const question = DEMO_QUESTIONS[body.q]
+      const question = demoQuestion(body.q)
       if (!question) {
         set.status = 400
         return { error: "unknown_question" as const }
