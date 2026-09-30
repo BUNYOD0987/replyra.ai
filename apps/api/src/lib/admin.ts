@@ -1,5 +1,5 @@
 import { db, schema } from "@replyra/db"
-import { eq } from "drizzle-orm"
+import { eq, sql } from "drizzle-orm"
 
 /**
  * Двухуровневый гейт платформы.
@@ -16,12 +16,18 @@ export function isDeveloperEmail(email: string | undefined | null): boolean {
   return devs.includes(email.toLowerCase())
 }
 
+/**
+ * Роль admin принадлежит аккаунту (platform_admins.user_id), а email здесь —
+ * лишь способ найти этот аккаунт. Удалённый аккаунт уносит запись каскадом, и
+ * новый аккаунт на тот же адрес — это другой id без роли.
+ */
 export async function isSupportAdmin(email: string | undefined | null): Promise<boolean> {
   if (!email) return false
   const [row] = await db
-    .select({ email: schema.platformAdmins.email })
+    .select({ userId: schema.platformAdmins.userId })
     .from(schema.platformAdmins)
-    .where(eq(schema.platformAdmins.email, email.toLowerCase()))
+    .innerJoin(schema.user, eq(schema.user.id, schema.platformAdmins.userId))
+    .where(eq(sql`lower(${schema.user.email})`, email.toLowerCase()))
     .limit(1)
   return Boolean(row)
 }

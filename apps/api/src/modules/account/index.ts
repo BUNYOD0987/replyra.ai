@@ -1,4 +1,5 @@
 import { Elysia, t } from "elysia"
+import { isDeveloperEmail } from "../../lib/admin"
 import { deleteUserAccount } from "../../services/account"
 import { authPlugin } from "../auth/plugin"
 
@@ -17,6 +18,14 @@ export const accountModule = new Elysia({ prefix: "/account", tags: ["account"] 
       if (body.confirmEmail.trim().toLowerCase() !== user.email.toLowerCase()) {
         set.status = 400
         return { error: "confirmation_mismatch" as const }
+      }
+      // Developer'а не удаляет никто, в том числе он сам. Роль developer — это
+      // адрес в ADMIN_EMAILS, а не аккаунт: после удаления адрес освободился
+      // бы, и полный доступ получил бы тот, кто первым на него зарегистрируется.
+      // Консоль по той же причине не даёт удалить developer'а (checkBanAction).
+      if (isDeveloperEmail(user.email)) {
+        set.status = 409
+        return { error: "protected_user" as const }
       }
       await deleteUserAccount(user.id)
       set.status = 204

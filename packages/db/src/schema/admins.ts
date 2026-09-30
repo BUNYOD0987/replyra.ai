@@ -5,8 +5,13 @@ import { user } from "./auth"
  * Кто в этой таблице — видит обращения и пользователей (чтение), но не
  * деньги/аудит/тарифы/очереди. Developer (ADMIN_EMAILS) управляет списком. */
 export const platformAdmins = pgTable("platform_admins", {
-  // email в нижнем регистре — как ключ доступа, ровно как ADMIN_EMAILS.
-  email: text("email").primaryKey(),
+  // Роль — у аккаунта, а не у строки email. Раньше ключом был email, и после
+  // удаления аккаунта запись оставалась: права admin получал любой, кто снова
+  // регистрировался на освободившийся адрес. Каскад уносит роль вместе с
+  // аккаунтом, а новый аккаунт на тот же адрес — это другой id.
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
   grantedBy: text("granted_by").notNull(), // email developer'а, кто выдал
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 })

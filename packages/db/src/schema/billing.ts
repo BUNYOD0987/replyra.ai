@@ -1,4 +1,4 @@
-import { index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core"
+import { boolean, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core"
 import { user } from "./auth"
 import { workspaces } from "./workspaces"
 
@@ -16,7 +16,12 @@ export const subscriptions = pgTable(
     plan: text("plan").notNull(), // free | start | lite | pro | business | enterprise
     status: text("status").default("active").notNull(),
     messageQuota: integer("message_quota").default(0).notNull(),
+    // null — бессрочно (так выдают Enterprise по договору из консоли).
     periodEnd: timestamp("period_end", { withTimezone: true }),
+    // Выдан из консоли разработчика, а не куплен (заявка или онлайн-оплата).
+    // Без этого признака «Доход/мес» считал доходом любой тариф, выданный
+    // вручную, — в том числе бесплатно, в подарок или для проверки.
+    manual: boolean("manual").default(false).notNull(),
   },
   (t) => [index("subscriptions_workspace_idx").on(t.workspaceId)],
 )
@@ -47,9 +52,10 @@ export const payments = pgTable(
     id: text("id")
       .primaryKey()
       .$defaultFn(() => crypto.randomUUID()),
-    workspaceId: text("workspace_id")
-      .notNull()
-      .references(() => workspaces.id, { onDelete: "cascade" }),
+    // set null, а не cascade: сведения об оплате (сумма, дата, номер платежа)
+    // обязаны пережить удаление аккаунта — это бухгалтерский учёт, и так
+    // обещает /data-deletion. После удаления запись обезличена: воркспейса нет.
+    workspaceId: text("workspace_id").references(() => workspaces.id, { onDelete: "set null" }),
     provider: text("provider").notNull(), // click | payme
     amount: integer("amount").notNull(), // in tiyin (1/100 UZS)
     currency: text("currency").default("UZS").notNull(),
@@ -100,6 +106,11 @@ export type UsageEvent = typeof usageEvents.$inferSelect
  *
  * Сумма фиксируется в момент заявки: скидка за период и цена тарифа могут
  * поменяться, а договаривались о той, что клиент видел на экране.
+ *
+ * Включённая заявка — запись о продаже, и она переживает удаление аккаунта
+ * (set null, а не cascade): тариф, срок, сумма и даты остаются, а кто купил —
+ * нет. Новые и отменённые заявки — просто данные аккаунта, их вместе с чатом
+ * клиента стирает deleteUserAccount.
  */
 export const planRequests = pgTable(
   "plan_requests",
@@ -107,12 +118,8 @@ export const planRequests = pgTable(
     id: text("id")
       .primaryKey()
       .$defaultFn(() => crypto.randomUUID()),
-    workspaceId: text("workspace_id")
-      .notNull()
-      .references(() => workspaces.id, { onDelete: "cascade" }),
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+    workspaceId: text("workspace_id").references(() => workspaces.id, { onDelete: "set null" }),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
     planId: text("plan_id").notNull(), // lite | pro | business
     periodMonths: integer("period_months").default(1).notNull(), // 1 | 3 | 12
     amountUzs: integer("amount_uzs").notNull(), // итог за период, скидка учтена

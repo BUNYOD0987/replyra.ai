@@ -19,6 +19,17 @@ test("агент есть, но нет канала → no_channel", () => {
   ).toEqual({ ok: false, reason: "no_channel" })
 })
 
+test("владелец заблокирован → owner_banned, даже когда всё остальное в порядке", () => {
+  expect(
+    workspaceBotStatus({
+      ownerBanned: true,
+      activeAgents: 1,
+      hasMessagingChannel: true,
+      recentConversations: 3,
+    }),
+  ).toEqual({ ok: false, reason: "owner_banned" })
+})
+
 test("агент + канал, но нет свежих диалогов → no_activity", () => {
   expect(
     workspaceBotStatus({ activeAgents: 1, hasMessagingChannel: true, recentConversations: 0 }),

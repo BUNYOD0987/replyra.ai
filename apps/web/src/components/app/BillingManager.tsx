@@ -226,7 +226,11 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                         { day: "2-digit", month: "long", year: "numeric" },
                       ),
                     })
-                  : currentPlanInfo && currentPlanInfo.priceUZS === 0
+                  : // Enterprise тоже с ценой 0 («по договору») и может быть
+                    // выдан бессрочно — но он не бесплатный.
+                    currentPlanInfo &&
+                      currentPlanInfo.priceUZS === 0 &&
+                      currentPlanInfo.id !== "enterprise"
                     ? t("freeForever")
                     : null}
               </span>

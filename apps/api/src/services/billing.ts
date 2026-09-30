@@ -202,14 +202,17 @@ export async function confirmPayment(paymentId: string, planId: PlanId | null): 
 
   // How many months this payment bought — stored in metaJson alongside planId.
   const months = periodFromMeta(payment.metaJson)
+  // Воркспейса нет — аккаунт удалён, а запись о платеже осталась (set null).
+  // Выдавать тариф некому; сам платёж проводим, чтобы учёт сошёлся.
+  const workspaceId = payment.workspaceId
 
   if (payment.status === "performed") {
-    if (planId) await activateSubscription(payment.workspaceId, planId, months)
+    if (planId && workspaceId) await activateSubscription(workspaceId, planId, months)
     return
   }
 
   if (payment.status === "created") await transitionPayment(payment.id, "performing")
-  if (planId) await activateSubscription(payment.workspaceId, planId, months)
+  if (planId && workspaceId) await activateSubscription(workspaceId, planId, months)
   await transitionPayment(payment.id, "performed")
 }
 
@@ -239,6 +242,11 @@ export function isValidTransition(from: PaymentState, to: PaymentState): boolean
  * Activate (or extend) the workspace subscription for a plan.
  * Idempotent: if the subscription is already on this plan and active, no-op.
  *
+ * periodMonths = null — бессрочно (periodEnd null): так консоль выдаёт
+ * Enterprise по договору, иначе он молча откатывался на Start через месяц.
+ * manual — тариф выдан из консоли, а не куплен; «Доход/мес» его не считает.
+ * Покупка (заявка, онлайн-оплата) снимает признак.
+ *
  * `subscriptions.plan` is the SOURCE OF TRUTH for the workspace plan.
  * `workspaces.plan` is a denormalized cache of it and is updated in the SAME
  * transaction — never write one without the other. (The only other writer of
@@ -248,16 +256,18 @@ export function isValidTransition(from: PaymentState, to: PaymentState): boolean
 export async function activateSubscription(
   workspaceId: string,
   planId: PlanId,
-  periodMonths: BillingPeriodMonths = 1,
+  periodMonths: BillingPeriodMonths | null = 1,
+  opts: { manual?: boolean } = {},
 ) {
   const plan = getPlan(planId)
   if (!plan) throw new Error(`UNKNOWN_PLAN:${planId}`)
+  const manual = opts.manual ?? false
 
   // periodEnd = now + N months. Set from now (not stacked onto a remaining
   // period) — a provider retry of the same payment re-sets it to ≈the same
   // value, which is idempotent enough; genuine renewals typically land at/after
   // expiry anyway.
-  const periodEnd = addMonths(new Date(), periodMonths)
+  const periodEnd = periodMonths === null ? null : addMonths(new Date(), periodMonths)
 
   return db.transaction(async (tx) => {
     const existing = await tx
@@ -270,7 +280,7 @@ export async function activateSubscription(
     if (existing[0]) {
       const [updated] = await tx
         .update(schema.subscriptions)
-        .set({ plan: planId, status: "active", messageQuota: plan.messageQuota, periodEnd })
+        .set({ plan: planId, status: "active", messageQuota: plan.messageQuota, periodEnd, manual })
         .where(eq(schema.subscriptions.id, existing[0].id))
         .returning()
       subscription = updated
@@ -283,6 +293,7 @@ export async function activateSubscription(
           status: "active",
           messageQuota: plan.messageQuota,
           periodEnd,
+          manual,
         })
         .returning()
       subscription = created
@@ -335,6 +346,7 @@ export function effectiveSubscription(
     status: "active" as const,
     messageQuota: getPlan("free")?.messageQuota ?? 500,
     periodEnd: null,
+    manual: false,
   }
 }
 
@@ -349,7 +361,9 @@ export function effectiveSubscription(
  * Downgrades to free rather than deleting the subscription: the workspace must
  * keep working, just on the plan it is actually entitled to.
  */
-export async function revokeSubscriptionAfterRefund(workspaceId: string): Promise<void> {
+export async function revokeSubscriptionAfterRefund(workspaceId: string | null): Promise<void> {
+  // Аккаунт уже удалён (payments.workspace_id обнулён) — отзывать нечего.
+  if (!workspaceId) return
   const free = getPlan("free")
   await db.transaction(async (tx) => {
     await tx

@@ -13,6 +13,10 @@ import type { AuditEntry } from "./admin-types"
 export const AUDIT_LABEL: Record<string, string> = {
   "admin.plan.change": "planChange",
   "plan_request.activate": "planRequestActivate",
+  "plan_request.cancel": "planRequestCancel",
+  "admin.grant": "adminGrant",
+  "admin.revoke": "adminRevoke",
+  "support.reply": "supportReply",
   "user.ban": "userBan",
   "user.unban": "userUnban",
   "user.delete": "userDelete",

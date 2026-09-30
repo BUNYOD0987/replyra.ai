@@ -1,7 +1,10 @@
 import { expect, test } from "bun:test"
 import { getPlan } from "@replyra/shared/plans"
+import en from "../../../../messages/en.json"
+import ru from "../../../../messages/ru.json"
+import uz from "../../../../messages/uz.json"
 import type { AuditEntry } from "./admin-types"
-import { auditView } from "./audit-view"
+import { AUDIT_LABEL, auditView } from "./audit-view"
 
 const planName = (id: string) => getPlan(id)?.name.ru ?? id
 
@@ -94,4 +97,53 @@ test("CRM: портал или аккаунт — деталь; неизвест
   expect(unknown.labelKey).toBeNull()
   expect(unknown.actor).toBeNull()
   expect(unknown.target).toBeNull()
+})
+
+test("роли, отмена заявки и ответ поддержки подписаны: кто, что и над кем", () => {
+  const grant = auditView(
+    entry({
+      action: "admin.grant",
+      actorEmail: "dev@replyra.test",
+      payloadJson: JSON.stringify({ email: "helper@x.test" }),
+    }),
+    planName,
+  )
+  expect(grant).toMatchObject({ labelKey: "adminGrant", target: "helper@x.test" })
+  expect(
+    auditView(
+      entry({ action: "admin.revoke", payloadJson: JSON.stringify({ email: "h@x.test" }) }),
+      planName,
+    ),
+  ).toMatchObject({ labelKey: "adminRevoke", target: "h@x.test" })
+  const cancel = auditView(
+    entry({
+      action: "plan_request.cancel",
+      workspaceName: "Магазин",
+      payloadJson: JSON.stringify({ requestId: "r1", plan: "pro", months: 12, by: "dev@x.test" }),
+    }),
+    planName,
+  )
+  expect(cancel).toMatchObject({
+    labelKey: "planRequestCancel",
+    actor: "dev@x.test",
+    values: { plan: "Pro", months: 12 },
+    target: "Магазин",
+  })
+  expect(
+    auditView(
+      entry({
+        action: "support.reply",
+        actorEmail: "helper@x.test",
+        payloadJson: JSON.stringify({ email: "client@x.test", by: "helper@x.test" }),
+      }),
+      planName,
+    ),
+  ).toMatchObject({ labelKey: "supportReply", actor: "helper@x.test", target: "client@x.test" })
+})
+
+test("у каждого кода журнала есть подпись во всех трёх языках", () => {
+  for (const messages of [ru, uz, en]) {
+    const labels = messages.adminB.auditActions as Record<string, string>
+    for (const key of Object.values(AUDIT_LABEL)) expect(labels[key]).toBeString()
+  }
 })
