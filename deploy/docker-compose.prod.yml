@@ -15,6 +15,29 @@
 # API наружу не торчит (expose, не ports) — единственный вход это Caddy,
 # который сам получает и продлевает TLS.
 #
+# Сети — три, и соседи по серверу видят только одну из них. Caddy общий на весь
+# сервер: vendlingo-api и dino-game-server подключаются к нашей сети
+# deploy_default (у них она external, CADDY_NETWORK), чтобы Caddy до них
+# доставал. Раньше в той же сети жили Redis, Postgres и API — любой соседний
+# контейнер (включая публичный игровой сервер) читал и писал очереди BullMQ,
+# мог положить задание «отправь от бота клиента» и ходил в API мимо Caddy с
+# поддельным X-Forwarded-For. Теперь:
+#   default (deploy_default) — только caddy и соседи. Имя, драйвер и опции не
+#     менять: соседи ищут её по имени, другая конфигурация — и compose её не
+#     переиспользует.
+#   edge    — caddy ↔ api. У api здесь уникальное имя replyra-api: в
+#     deploy_default у vendlingo-api тоже есть имя «api», а Caddy видит обе сети.
+#   backend — api, worker, redis, postgres, db-backup. Не internal: воркеру
+#     нужен выход в интернет (Telegram, AI Gateway, Sentry), а другой сети у
+#     него нет.
+# У каждого сервиса сети перечислены явно: с ключом networks сервис перестаёт
+# попадать в default сам.
+#
+# Redis — с паролем (REDIS_PASSWORD из .env.prod, как в dev-compose). api и
+# воркер берут его из env_file: packages/queues и apps/queue ставят его поверх
+# REDIS_URL. Без переменной compose откажется даже собирать — деплой упадёт до
+# того, как что-либо перезапустится.
+#
 # Логи всех сервисов ротируются (30 МБ на контейнер): без этого json-file растёт
 # без предела — диск сервера рано или поздно кончается, а закон о персональных
 # данных требует хранить не дольше нужного, тогда как записи запросов содержат
@@ -37,6 +60,7 @@ services:
       POSTGRES_DB: replyra
     volumes:
       - pg-data:/var/lib/postgresql/data
+    networks: [backend]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U replyra -d replyra"]
       interval: 5s
@@ -55,6 +79,10 @@ services:
       REDIS_URL: redis://redis:6379
     expose:
       - "3002"
+    networks:
+      edge:
+        aliases: [replyra-api]
+      backend: {}
     depends_on:
       postgres:
         condition: service_healthy
@@ -71,6 +99,7 @@ services:
     environment:
       REDIS_URL: redis://redis:6379
       PORT: "3020" # health-сервер воркера; в контейнере конфликтов нет, но пусть совпадает с dev
+    networks: [backend]
     depends_on:
       postgres:
         condition: service_healthy
@@ -84,11 +113,24 @@ services:
     restart: unless-stopped
     logging: *logging
     # AOF: задания BullMQ переживают рестарт сервера.
-    command: ["redis-server", "--appendonly", "yes"]
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--requirepass",
+        "${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env.prod}",
+      ]
+    # Пароль для redis-cli в healthcheck (так он не светится в списке процессов).
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env.prod}
     volumes:
       - redis-data:/data
+    networks: [backend]
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      # Именно grep PONG: redis-cli выходит с кодом 0 и на «NOAUTH», так что
+      # голый ping считал бы здоровым Redis, к которому никто не может войти.
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -118,6 +160,7 @@ services:
       POSTGRES_EXTRA_OPTS: "--clean --if-exists -Z 6"
     volumes:
       - /opt/replyra/backups:/backups
+    networks: [backend]
     depends_on:
       postgres:
         condition: service_healthy
@@ -131,13 +174,31 @@ services:
     # Не задан — Caddyfile берёт свой дефолт api.replyra.flexart.app.
     environment:
       API_DOMAIN: ${API_DOMAIN:-api.replyra.flexart.app}
+    # 443/udp — HTTP/3 (QUIC). Caddy объявляет его заголовком alt-svc сам, и
+    # без опубликованного UDP браузеры зря пробовали QUIC и откатывались на TCP.
+    # С ним новое соединение из Узбекистана экономит один круг (~0,1 с).
     ports:
       - "80:80"
       - "443:443"
+      - "443:443/udp"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Каталог, а не один файл. rsync кладёт новый Caddyfile с новым inode, а
+      # монтирование одиночного файла держится за старый: контейнер неделями
+      # видел версию от 08.09, правки деплоя не применялись, а обычный
+      # `caddy reload --config /etc/caddy/Caddyfile` уронил бы сайты соседей.
+      # Каталог видит замену файла; deploy.sh после up делает caddy reload.
+      # Путь на хосте прежний (/opt/replyra/deploy/Caddyfile) — на него
+      # ссылаются инструкции соседей. Секретов в deploy/ нет.
+      - ./:/etc/caddy:ro
       - caddy-data:/data
       - caddy-config:/config
+    networks: [default, edge]
+
+# default не объявлен нарочно: compose заводит его сам (deploy_default), ровно
+# таким, каким его знают соседи.
+networks:
+  edge: {}
+  backend: {}
 
 volumes:
   redis-data:

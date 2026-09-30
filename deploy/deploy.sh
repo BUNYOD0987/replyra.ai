@@ -33,6 +33,19 @@ fi
 "${SSH[@]}" 'command -v docker >/dev/null || curl -fsSL https://get.docker.com | sh'
 "${SSH[@]}" "mkdir -p $DIR $DIR/backups"
 
+# Redis в compose запускается с паролем, и без REDIS_PASSWORD compose не
+# стартует вовсе. Проверяем ДО rsync: иначе на сервере уже лежал бы новый
+# compose, а собрать его было бы нечем — полуобновлённое состояние.
+if [ -f .env.deploy ]; then
+  grep -qE '^REDIS_PASSWORD=.+' .env.deploy
+else
+  "${SSH[@]}" "grep -qE '^REDIS_PASSWORD=.+' $DIR/.env.prod"
+fi || {
+  echo "нет REDIS_PASSWORD в .env.deploy (или в $DIR/.env.prod на сервере)." >&2
+  echo "сгенерируйте его (openssl rand -hex 24), допишите строкой REDIS_PASSWORD=значение и повторите." >&2
+  exit 1
+}
+
 # 2. Код. Исключаем всё локальное и ЛЮБЫЕ env-файлы — секреты едут шагом 3.
 #
 # backups — ОБЯЗАТЕЛЬНОЕ исключение. Шаг 1 создаёт этот каталог, но в репозитории
@@ -79,9 +92,32 @@ COMPOSE="docker compose --env-file .env.prod -f deploy/docker-compose.prod.yml"
 "${SSH[@]}" "cd $DIR && $COMPOSE build"
 "${SSH[@]}" "cd $DIR && $COMPOSE run --rm api sh -c 'cd /app && bun run db:migrate'"
 "${SSH[@]}" "cd $DIR && $COMPOSE up -d --remove-orphans"
+# --remove-orphans безопасен для соседей: их compose-проекты называются
+# vendlingo и dino-survival, а не deploy, — чужие контейнеры он не видит.
 
-# 5. Смоук: health API изнутри сети compose (снаружи он закрыт — и это правильно).
 sleep 5
+
+# Caddy сам файл не перечитывает, а compose не пересоздаёт контейнер, если
+# поменялось только содержимое Caddyfile. reload сначала проверяет конфиг и
+# при ошибке оставляет прежний (деплой тогда падает здесь, громко), а при
+# успехе меняет его без обрыва соединений. Пауза выше — чтобы только что
+# пересозданный Caddy успел открыть свой admin-порт.
+"${SSH[@]}" "cd $DIR && $COMPOSE exec -T caddy \
+  caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile"
+
+# 5. Смоук: health API изнутри сети compose (снаружи он закрыт — и это правильно)
+# и тот же health глазами Caddy — по сети edge и имени replyra-api, как ходит
+# живой трафик.
 "${SSH[@]}" "cd $DIR && $COMPOSE exec -T api \
   bun -e \"fetch('http://localhost:3002/health').then(r=>r.text()).then(t=>{console.log('health:',t)})\""
+"${SSH[@]}" "cd $DIR && $COMPOSE exec -T caddy wget -qO- http://replyra-api:3002/health" \
+  | sed 's/^/caddy→api: /'
+
+# 6. Уборка. Кэш сборки BuildKit рос на 10–14 ГБ в месяц (29 ГБ к 30.09), а
+# каждая сборка оставляет прежний образ replyra-app без тега. Кэш старше недели
+# (по последнему использованию) и образы без тега не нужны ни одному
+# контейнеру. Кэш общий на весь сервер — соседи просто соберутся чуть дольше.
+# Сбой уборки не делает удачный деплой неудачным.
+"${SSH[@]}" "docker builder prune -f --filter until=168h && docker image prune -f" \
+  | tail -n 2 || echo "предупреждение: уборка docker не прошла, деплой при этом цел" >&2
 echo "OK: деплой прошёл. Снаружи: https://api.replyra.flexart.app/health"
