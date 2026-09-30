@@ -49,13 +49,20 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
     metadataBase: new URL(SITE_URL),
     title: { default: t("title"), template: "%s · Replyra.AI" },
     description: t("description"),
+    // Манифест на языке страницы: с /uz устанавливается узбекское приложение
+    // (см. lib/web-manifest.ts).
+    manifest: `/${locale}/manifest.webmanifest`,
     // iOS ignores the web manifest entirely: "Add to Home Screen" reads these
     // instead. Without them an installed app on iPhone gets a screenshot of
     // the page as its icon and opens inside Safari's chrome.
     appleWebApp: {
       capable: true,
       title: "Replyra",
-      statusBarStyle: "black-translucent",
+      // Не black-translucent: при нём iOS кладёт страницу ПОД строку
+      // состояния, и часы с батареей ложились поверх логотипа и шапки —
+      // отступа env(safe-area-inset-top) на сайте нет. default отдаёт строке
+      // состояния своё место над страницей.
+      statusBarStyle: "default",
     },
     icons: {
       icon: [

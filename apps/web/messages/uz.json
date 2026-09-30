@@ -5,6 +5,13 @@
     "ogTagline": "Biznes uchun AI agentlar. Oʻzbek, rus va ingliz tillarida.",
     "langLabel": "Til"
   },
+  "manifest": {
+    "description": "Mijozlarga Telegramda va saytda hujjatlaringiz asosida javob beradi. Suhbatlar, bilimlar bazasi va CRM bir joyda.",
+    "conversations": "Suhbatlar",
+    "conversationsDesc": "Mijozlarning agent bilan yozishmalari",
+    "knowledge": "Bilimlar bazasi",
+    "knowledgeDesc": "Agent javob beradigan hujjatlar"
+  },
   "pricing": {
     "eyebrow": "Narxlar",
     "title": "Noldan Enterpriseʼgacha tariflar",
