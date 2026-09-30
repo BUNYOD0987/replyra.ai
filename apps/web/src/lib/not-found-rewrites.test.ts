@@ -54,3 +54,20 @@ describe("notFoundRewrites — 404 уровня маршрута вместо п
     }
   })
 })
+
+describe("notFoundRewrites — навигация (RSC) не превращается в 404", () => {
+  test("внутренние пути Vercel для RSC-запросов — мимо", () => {
+    const slug = getPosts("en")[0].slug
+    expect(rewrite("/ru.rsc")).toBeNull()
+    expect(rewrite("/ru.prefetch.rsc")).toBeNull()
+    expect(rewrite("/ru.segments")).toBeNull()
+    expect(rewrite(`/en/blog/${slug}.rsc`)).toBeNull()
+    expect(rewrite(`/en/blog/${slug}.prefetch.rsc`)).toBeNull()
+    // Выдуманные файлы по-прежнему уходят на 404.
+    expect(rewrite("/wp-login.php")).toBe("/wp-login.php/404")
+  })
+
+  test("каждое правило пропускает запросы с заголовком RSC", () => {
+    for (const rule of rules) expect(rule.missing).toEqual([{ type: "header", key: "rsc" }])
+  })
+})
