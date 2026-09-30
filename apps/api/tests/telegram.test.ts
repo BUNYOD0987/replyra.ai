@@ -149,6 +149,20 @@ test("webhook: unknown botId from Telegram is remembered — the next hit skips 
   }
 })
 
+test("webhook: a miss from a non-Telegram address is not remembered (the IP counter handles it)", async () => {
+  // Ключ на каждый выдуманный UUID с каждого адреса — рост Redis за чужой
+  // счёт, а Redis общий с очередями. Посторонних и так режет счётчик по IP.
+  const { producerConnection } = await import("@replyra/queues")
+  const ghostId = crypto.randomUUID()
+  const res = await fetch(`${API_URL}/telegram/webhook/${ghostId}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Forwarded-For": "203.0.113.77" },
+    body: JSON.stringify(update),
+  })
+  expect(res.status).toBe(404)
+  expect(await producerConnection.exists(`tgbot:missing:${ghostId}`)).toBe(0)
+})
+
 /** Total jobs across every state we care about. */
 async function jobTotal() {
   const c = await getQueue(QUEUE.telegramInbound).getJobCounts(
