@@ -19,8 +19,21 @@ const DEV = process.env.NODE_ENV !== "production"
  * но ответ здесь уже собрал next-intl — со своим rewrite на локаль, — и
  * пересоздавать его значило бы потерять маршрутизацию. Поэтому дописываем те
  * же служебные заголовки, которые `NextResponse.next` выставил бы сам.
+ *
+ * Свои заголовки запроса next-intl уже положил в ответ тем же способом
+ * (`x-next-intl-locale`), и его список `x-middleware-override-headers` мы
+ * перезаписываем. Раньше его заголовки из списка выпадали: Next не узнавал в
+ * них заголовки запроса и отдавал наружу как есть —
+ * `x-middleware-request-x-next-intl-locale: ru` в каждом ответе сайта, — а до
+ * рендерера локаль из middleware так и не доезжала. Поэтому сначала
+ * забираем их к себе.
  */
 function forwardRequestHeaders(res: NextResponse, headers: Headers): NextResponse {
+  for (const key of res.headers.get("x-middleware-override-headers")?.split(",") ?? []) {
+    const name = key.trim()
+    const value = res.headers.get(`x-middleware-request-${name}`)
+    if (name && value !== null && !headers.has(name)) headers.set(name, value)
+  }
   res.headers.set("x-middleware-override-headers", [...headers.keys()].join(","))
   for (const [key, value] of headers) {
     res.headers.set(`x-middleware-request-${key}`, value)
@@ -48,9 +61,11 @@ export function proxy(req: NextRequest) {
   requestHeaders.set("content-security-policy", csp)
   // Исходный путь — рендереру: у серверного layout кабинета своего pathname
   // нет, а при протухшей сессии он обязан вернуть на вход с тем же `?next=`,
-  // что и гард ниже (lib/auth-server.ts → redirectToLogin). Ставим сами,
-  // поверх любого пришедшего снаружи значения.
-  requestHeaders.set("x-replyra-path", pathname)
+  // что и гард ниже (lib/auth-server.ts → redirectToLogin). Со строкой
+  // запроса: `?open=` из оповещения в Telegram — это тот самый диалог, ради
+  // которого владелец пришёл. Ставим сами, поверх пришедшего снаружи значения.
+  const path = pathname + req.nextUrl.search
+  requestHeaders.set("x-replyra-path", path)
 
   // Let next-intl handle locale routing first
   const res = intlMiddleware(req)
@@ -60,14 +75,12 @@ export function proxy(req: NextRequest) {
   if (isAppPath(pathname, routing.locales) && !findSessionCookie((n) => req.cookies.get(n))) {
     const locale =
       routing.locales.find((l) => pathname.startsWith(`/${l}`)) ?? routing.defaultLocale
-    return NextResponse.redirect(new URL(loginPath(locale, pathname, routing.locales), req.url))
+    return NextResponse.redirect(new URL(loginPath(locale, path, routing.locales), req.url))
   }
 
-  // Путь для страницы 404: она рендерится ВНЕ сегмента [locale], провайдера
-  // переводов там нет, а заголовков с исходным адресом Next больше не отдаёт.
-  // Без этого «не найдено» показывалось по-узбекски и человеку, пришедшему на
-  // /ru/... — то есть на не своём языке в момент, когда он и так растерян.
-  res.headers.set("x-replyra-path", pathname)
+  // Путь для страницы 404 (она рендерится ВНЕ сегмента [locale] и берёт язык
+  // из адреса) едет в x-replyra-path ЗАПРОСА — см. выше. В ответ его не
+  // кладём: наружу он только раскрывал внутреннюю кухню.
   res.headers.set("content-security-policy", csp)
   return forwardRequestHeaders(res, requestHeaders)
 }
