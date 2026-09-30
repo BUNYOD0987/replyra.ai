@@ -317,7 +317,7 @@
       "name": "Agent name",
       "namePlaceholder": "Sales assistant",
       "language": "Fallback language",
-      "languageHint": "The agent always replies in the customer's language — Uzbek, Russian or English. This choice is used only when the message language cannot be detected: a single emoji, for example.",
+      "languageHint": "The agent always replies in the customer's language — Uzbek, Russian or English. This language is used when a message's language cannot be detected (a single emoji, for example). The website widget also uses it to greet visitors, for the input hint and to tell visitors the agent is paused or out of messages.",
       "voice": "Voice",
       "tone": "Tone",
       "toneFriendly": "Friendly",
@@ -343,7 +343,7 @@
     "confirmDelete": "Delete agent?",
     "pause": "Pause",
     "activate": "Activate",
-    "confirmDeleteDesc": "“{name}” will be deleted along with its settings. This cannot be undone.",
+    "confirmDeleteDesc": "“{name}” will be deleted along with its settings, conversations and playbooks. This cannot be undone.",
     "templates": {
       "shop": {
         "label": "Shop",
@@ -363,6 +363,7 @@
       "agentLimit": "Your plan allows {limit} agent(s). Upgrade on the Billing page to create more."
     },
     "deleteChannelsWarn": "Deleting the agent breaks its connected channels ({n}) — the bot, number or widget will stop answering.",
+    "deleteHistoryWarn": "The agent's history will be deleted for good: {n, plural, one {# conversation} other {# conversations}} with all messages — they will disappear from Conversations and the leads export.",
     "deleteAnyway": "Delete anyway",
     "configure": "Configure",
     "test": "Test",
@@ -1047,7 +1048,6 @@
         "gold": "Gold"
       },
       "previewTitle": "How the widget looks on your site",
-      "previewAgent": "Hi! How can I help?",
       "previewCustomer": "How much is delivery?"
     },
     "amocrm": {

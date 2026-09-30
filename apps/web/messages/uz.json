@@ -317,7 +317,7 @@
       "name": "Agent nomi",
       "namePlaceholder": "Sotuv yordamchisi",
       "language": "Zaxira til",
-      "languageHint": "Agent doimo mijoz yozgan tilda javob beradi — oʻzbek, rus yoki ingliz tilida. Bu tanlov faqat xabar tili aniqlanmaganda kerak boʻladi: masalan, bitta emoji kelgan boʻlsa.",
+      "languageHint": "Agent doimo mijoz yozgan tilda javob beradi — oʻzbek, rus yoki ingliz tilida. Bu til xabar tili aniqlanmaganda kerak boʻladi (masalan, bitta emoji kelgan boʻlsa). Saytdagi vidjet ham shu tilda salomlashadi, yozish maydonida maslahat beradi va tashrif buyuruvchiga agent pauzada yoki xabarlar tugaganini aytadi.",
       "voice": "Ovoz",
       "tone": "Ton",
       "toneFriendly": "Doʻstona",
@@ -343,7 +343,7 @@
     "confirmDelete": "Agentni oʻchirish?",
     "pause": "Toʻxtatib turish",
     "activate": "Faollashtirish",
-    "confirmDeleteDesc": "«{name}» sozlamalari bilan birga oʻchiriladi. Bu amalni bekor qilib boʻlmaydi.",
+    "confirmDeleteDesc": "«{name}» sozlamalari, suhbatlari va stsenariylari bilan birga oʻchiriladi. Bu amalni bekor qilib boʻlmaydi.",
     "templates": {
       "shop": {
         "label": "Doʻkon",
@@ -363,6 +363,7 @@
       "agentLimit": "Tarifingizda mavjud agentlar soni: {limit}. Koʻproq yaratish uchun «Toʻlovlar» sahifasida tarifni yangilang."
     },
     "deleteChannelsWarn": "Agent bilan birga ulangan kanallar ({n}) ishlamay qoladi — bot, raqam yoki vidjet javobsiz qoladi.",
+    "deleteHistoryWarn": "Agent bilan birga uning tarixi ham butunlay oʻchadi: {n} ta suhbat barcha xabarlari bilan — ular «Suhbatlar»dan va lidlar eksportidan yoʻqoladi.",
     "deleteAnyway": "Baribir oʻchirish",
     "configure": "Sozlash",
     "test": "Sinab koʻrish",
@@ -1047,7 +1048,6 @@
         "gold": "Tilla rang"
       },
       "previewTitle": "Vidjet saytda shunday koʻrinadi",
-      "previewAgent": "Assalomu alaykum! Qanday yordam beray?",
       "previewCustomer": "Yetkazib berish qancha turadi?"
     },
     "amocrm": {

@@ -2,6 +2,7 @@ import { Elysia, t } from "elysia"
 import {
   type AgentInput,
   agentChannelCount,
+  countAgentConversations,
   createAgent,
   deleteAgent,
   getAgent,
@@ -111,10 +112,23 @@ export const agentsModule = new Elysia({ prefix: "/agents", tags: ["agents"] })
       // ON DELETE SET NULL, поэтому бот/номер/виджет переживают агента, но
       // перестают отвечать — раньше это происходило молча, а в кабинете канал
       // всё ещё светился зелёным. Требуем осознанного подтверждения.
-      const channels = await agentChannelCount(ws.id, params.id)
-      if (channels > 0 && query.force !== "true") {
+      // То же с историей: conversations.agent_id — ON DELETE CASCADE, и все
+      // диалоги агента с сообщениями (а из них — выгрузка лидов) пропадают
+      // вместе с ним. Подтверждение говорило только о «настройках», и
+      // владелец терял переписку с клиентами, не зная об этом. Отдаём оба
+      // числа, чтобы кабинет сказал, что именно исчезнет. Код ошибки прежний,
+      // когда есть каналы, — его понимает и кабинет, выкаченный до этой правки.
+      const [channels, conversations] = await Promise.all([
+        agentChannelCount(ws.id, params.id),
+        countAgentConversations(ws.id, params.id),
+      ])
+      if ((channels > 0 || conversations > 0) && query.force !== "true") {
         set.status = 409
-        return { error: "agent_has_channels", channels }
+        return {
+          error: channels > 0 ? "agent_has_channels" : "agent_has_history",
+          channels,
+          conversations,
+        }
       }
       await deleteAgent(ws.id, params.id)
       set.status = 204
