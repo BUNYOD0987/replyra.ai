@@ -81,7 +81,7 @@ function Branch({
         className,
       )}
     >
-      <span className="flow-tag mt-3 shrink-0 rounded-full border border-border bg-card px-2 py-px text-[11px] font-semibold text-muted-foreground transition-colors duration-500">
+      <span className="flow-tag mt-3 shrink-0 rounded-full border border-border bg-card px-2 py-px text-xs font-semibold text-muted-foreground transition-colors duration-500">
         {tag}
       </span>
       <Node icon={icon}>{children}</Node>

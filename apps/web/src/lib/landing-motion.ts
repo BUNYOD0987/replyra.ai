@@ -71,3 +71,16 @@ export function motionVars(v: Record<string, number>): CSSProperties {
     Object.entries(v).map(([k, n]) => [`--${k}`, `${n}ms`]),
   ) as CSSProperties
 }
+
+/** Цикл точек «печатает» (keyframes lc-dot) — самый короткий из анимаций фазы «думает», мс. */
+export const THINK_LOOP_MS = 900
+
+/**
+ * Фаза «думает» с `at` до `until`: задержки плюс число циклов (--loops) для
+ * точек и блика «ищу в …» — столько, чтобы они шли, пока фаза на экране, и
+ * останавливались вместе с ней, а не крутились невидимыми весь простой.
+ */
+export function thinkVars(at: number, until: number): CSSProperties {
+  const loops = Math.max(1, Math.ceil((until - at) / THINK_LOOP_MS))
+  return { ...motionVars({ at, until }), "--loops": String(loops) } as CSSProperties
+}
