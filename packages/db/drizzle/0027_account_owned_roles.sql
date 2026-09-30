@@ -29,4 +29,13 @@ ALTER TABLE "payments" ADD CONSTRAINT "payments_workspace_id_workspaces_id_fk" F
 ALTER TABLE "plan_requests" ADD CONSTRAINT "plan_requests_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "plan_requests" ADD CONSTRAINT "plan_requests_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 -- Тариф выдан из консоли, а не куплен: не считается в «Доход/мес».
-ALTER TABLE "subscriptions" ADD COLUMN "manual" boolean DEFAULT false NOT NULL;
+ALTER TABLE "subscriptions" ADD COLUMN "manual" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+-- Уже выданные из консоли тарифы: признак восстанавливаем по журналу — ручная,
+-- если последним тариф менял admin.plan.change, а не включение по заявке.
+-- Онлайн-оплата скрыта, других путей смены тарифа на проде не было.
+UPDATE "subscriptions" SET "manual" = true FROM (
+  SELECT DISTINCT ON ("workspace_id") "workspace_id", "action" FROM "audit_logs"
+  WHERE "action" IN ('admin.plan.change', 'plan_request.activate') AND "workspace_id" IS NOT NULL
+  ORDER BY "workspace_id", "created_at" DESC
+) AS "last_change"
+WHERE "last_change"."workspace_id" = "subscriptions"."workspace_id" AND "last_change"."action" = 'admin.plan.change';
