@@ -1,5 +1,5 @@
 import { type ModelMessage, generateText } from "ai"
-import { type AgentConfig, buildAgent } from "./agents"
+import { type AgentConfig, buildAgent, handedOffIn } from "./agents"
 import { DEFAULT_MODEL, FALLBACK_MODEL } from "./models"
 
 /**
@@ -21,6 +21,8 @@ export async function generateAgentReply(
 ): Promise<{
   text: string
   usage: { inputTokens: number; outputTokens: number }
+  /** Агент передал диалог человеку (requestHuman) — канал будит владельца. */
+  handedOff: boolean
 }> {
   const run = (model: string | null | undefined) =>
     buildAgent({ ...cfg, model }).generate({
@@ -49,6 +51,7 @@ export async function generateAgentReply(
       inputTokens: result.usage?.inputTokens ?? 0,
       outputTokens: result.usage?.outputTokens ?? 0,
     },
+    handedOff: handedOffIn(result.steps),
   }
 }
 

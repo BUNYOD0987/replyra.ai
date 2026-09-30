@@ -1,10 +1,11 @@
-export { buildAgent, type AgentConfig, type AgentUIMessage } from "./agents"
+export { buildAgent, handedOffIn, type AgentConfig, type AgentUIMessage } from "./agents"
 export { DEFAULT_MODEL, FALLBACK_MODEL, EMBEDDING_MODEL } from "./models"
 export { buildTools, type ToolConfig } from "./tools"
 export { chunkText } from "./chunk"
 export { embedTexts, embedQuery } from "./embed"
 export { retrieveChunks } from "./rag"
 export { buildKnowledgeContext, NO_KNOWLEDGE_DIRECTIVE } from "./knowledge-context"
+export { admitsNoAnswer, recordGapIfUnanswered } from "./knowledge-gaps"
 export { generateAgentReply, generateGroundedAnswer } from "./generate"
 export { understandMedia, type MediaKind, type MediaLang } from "./media"
 export {

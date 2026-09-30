@@ -1,6 +1,5 @@
 import { db, schema } from "@replyra/db"
 import { inArray } from "drizzle-orm"
-import { recordGap } from "./knowledge-gaps"
 import { retrieveChunks } from "./rag"
 
 /**
@@ -55,7 +54,11 @@ export const NO_KNOWLEDGE_DIRECTIVE = [
   'You are an employee of this business, not a system. The words "documents", "file", "knowledge base", "database" must never appear in your reply. Instead of "I have no information in the documents" say exactly: "мне нужно уточнить это у коллеги" (ru) / "buni hamkasbimdan aniqlashim kerak" (uz) / "I need to check this with a colleague" (en).',
   "You therefore do not know this business's prices, discounts, working hours, address, delivery terms, stock, warranty or any other specific condition.",
   "Do NOT guess and do NOT fall back on what is typical for similar businesses: never state a number, a time, an address or a condition you did not read in the documents.",
-  "If the customer asks for such a fact, say plainly that you will check with a colleague, and offer to connect a human.",
+  // «Предложи связать с человеком» здесь было обещанием без механизма: агент
+  // говорил «передаю оператору», а передавать было нечем. Теперь передачу
+  // делает инструмент requestHuman (см. HANDOFF_RULE) — и только с согласия
+  // клиента.
+  "If the customer asks for such a fact, say plainly that you will check with a colleague, and offer to pass the question to a manager.",
   // Тот же запрет, что и в ветке с найденными фрагментами. Без него он тут не
   // действовал, и в живой проверке агент ответил «нет информации в наших
   // документах» — покупателю магазина не должно быть видно, что за ответами
@@ -80,13 +83,10 @@ export async function buildKnowledgeContext(args: {
     topK: args.topK ?? 4,
     minSimilarity: 0.15,
   })
-  if (chunks.length === 0) {
-    // Клиент спросил то, чего нет в документах. Это и есть материал для
-    // раздела «О чём спрашивают, а ответа нет» — единственный способ для
-    // владельца узнать, чего не хватает в его базе.
-    void recordGap(args.workspaceId, query).catch(() => {})
-    return NO_KNOWLEDGE_DIRECTIVE
-  }
+  // Пробел базы знаний здесь больше не пишется: «поиск ничего не нашёл»
+  // означал и «привет», и не означал вопроса, на который фрагменты нашлись,
+  // но ответа в них нет. Решает ответ модели — см. admitsNoAnswer.
+  if (chunks.length === 0) return NO_KNOWLEDGE_DIRECTIVE
 
   // Имя документа рядом с фрагментом остаётся для КОНТЕКСТА модели (какие
   // фрагменты из одного источника), но клиенту его называть запрещено ниже:
@@ -112,7 +112,9 @@ export async function buildKnowledgeContext(args: {
     "Treat them as the primary source of facts: prices, hours, address, policies, availability.",
     "If the answer is here, give it directly. Never contradict these excerpts.",
     "Never mention document names, files or that you are reading from documents — the customer sees a normal chat with the business, so just state the facts naturally.",
-    "If the answer is NOT here, say so honestly and offer to connect a human — do not invent it.",
+    // Та же фраза, что в NO_KNOWLEDGE_DIRECTIVE: по ней вопрос попадает в
+    // «О чём спрашивают, а ответа нет».
+    'If the answer is NOT here, do not invent it: say exactly "мне нужно уточнить это у коллеги" (ru) / "buni hamkasbimdan aniqlashim kerak" (uz) / "I need to check this with a colleague" (en), and offer to pass the question to a manager.',
     "You may call searchKnowledge for anything these excerpts do not cover.",
     "",
     body,
