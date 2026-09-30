@@ -1,5 +1,6 @@
 import { cache } from "react"
 import { serverApi } from "./api-server"
+import { waitsForHuman } from "./waiting"
 
 /**
  * Данные кабинета, которые нужны и оболочке (меню), и странице — один запрос
@@ -37,8 +38,8 @@ export const getConversationList = cache(async () => {
   }
 })
 
-/** «Ждёт человека»: диалог передан владельцу, последнее слово за клиентом. */
+/** «Ждёт человека»: диалог у человека, а человек ещё не ответил (lib/waiting). */
 export async function getWaitingConversations() {
   const list = await getConversationList()
-  return list ? list.filter((c) => c.status === "handoff" && c.lastRole === "user") : null
+  return list ? list.filter(waitsForHuman) : null
 }
