@@ -108,11 +108,13 @@ export default async function MessengerLanding() {
             data-askbar-hide: строка вопроса (AskBar) появляется только после
             первого экрана — на ноутбуках она закрывала его нижний край.
             Чат выше текста, и сетка раздаёт разницу обеим строкам — текст
-            опускается к низу чата. На низком ноутбуке (1280×720) кнопки так
-            уходили за край окна, поэтому там первая строка — ровно по тексту. */}
+            опускается к низу чата. В низком окне ноутбука (1280×720, окно
+            браузера 1366×657) и в узкой колонке до xl (1024×768) кнопки так
+            уходили за край, поэтому там первая строка — ровно по тексту, а в
+            низком окне ещё и отступ сверху с заголовком меньше. */}
         <section
           data-askbar-hide
-          className="grid grid-cols-1 gap-y-7 overflow-x-clip px-5 pt-7 pb-12 [grid-template-areas:'copy'_'chat'_'trust'] lg:grid-cols-[0.92fr_1.08fr] lg:gap-x-16 lg:px-20 lg:pt-16 lg:pb-14 lg:[grid-template-areas:'copy_chat'_'trust_chat'] lg:[@media(max-height:820px)]:grid-rows-[auto_1fr]"
+          className="grid grid-cols-1 gap-y-7 overflow-x-clip px-5 pt-7 pb-12 [grid-template-areas:'copy'_'chat'_'trust'] lg:grid-cols-[0.92fr_1.08fr] lg:gap-x-16 lg:px-20 lg:pt-16 lg:pb-14 lg:[grid-template-areas:'copy_chat'_'trust_chat'] lg:max-xl:grid-rows-[auto_1fr] lg:[@media(max-height:740px)]:grid-rows-[auto_1fr] lg:[@media(max-height:740px)]:pt-10"
         >
           <div className="@container flex flex-col gap-5 [grid-area:copy] lg:gap-7 lg:self-end">
             <div className="flex items-center gap-2.5 text-sm font-medium">
@@ -123,7 +125,7 @@ export default async function MessengerLanding() {
             {/* Два тона, как у 21st.dev и Rachel How: завязка приглушена,
                 ударная часть — в полный цвет. В узкой колонке (1024) 68 px
                 давали пять строк, и кнопки уходили под край окна. */}
-            <h1 className="text-[40px] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-5xl lg:text-[68px] lg:leading-none lg:@max-[26rem]:text-[52px]">
+            <h1 className="text-[40px] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-5xl lg:text-[68px] lg:leading-none lg:[@media(max-height:740px)]:text-[56px] lg:@max-[26rem]:text-[52px]">
               {lead && <span className="text-muted-foreground">{lead}</span>} {punch}
             </h1>
             <p className="max-w-[520px] text-base leading-relaxed text-muted-foreground sm:text-[17px] lg:text-[19px]">
