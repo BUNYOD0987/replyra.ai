@@ -594,6 +594,8 @@
     "chats": "Chatlar",
     "byChannel": "Kanallar boʻyicha",
     "trend": "Chatlar dinamikasi",
+    "monthsShort": "yan,fev,mar,apr,may,iyn,iyl,avg,sen,okt,noy,dek",
+    "dayMonth": "{day}-{month}",
     "d7": "7 kun",
     "d30": "30 kun",
     "d90": "90 kun",
