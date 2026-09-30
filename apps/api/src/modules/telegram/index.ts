@@ -318,8 +318,11 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
       }
       const rec = await getBotRecord(params.botId)
       if (!rec) {
-        await rememberMissingBot(params.botId)
-        if (!fromTelegram) await recordWebhookMiss(ip)
+        // Запоминаем только промахи с адресов Telegram: остальных и так режет
+        // счётчик по IP, а ключ на каждый выдуманный UUID с каждого адреса —
+        // это рост Redis за чужой счёт, и Redis общий с очередями (noeviction).
+        if (fromTelegram) await rememberMissingBot(params.botId)
+        else await recordWebhookMiss(ip)
         return new Response(null, { status: 404 })
       }
 
