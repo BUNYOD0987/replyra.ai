@@ -54,6 +54,21 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   // Сообщение всё равно сохраняем в транскрипт: владелец должен видеть, что
   // ему писали, пока агент стоял на паузе.
   if (agent.status === "paused") {
+    const paused = await fillInstagramContact(
+      await loadInstagramConversation(d.workspaceId, d.agentId, d.senderId, d.senderName),
+      d.accountId,
+      d.senderId,
+    )
+    // Вложение на паузе модели не отдаём — в переписку уходит его метка.
+    const label = d.attachment ? `[${d.attachment.kind}]` : d.storyReply ? IG_MARK.storyReply : ""
+    await saveInstagramMessage(
+      paused.id,
+      "user",
+      [label, d.text.trim()].filter(Boolean).join(" "),
+      {
+        dedupeKey: `${jobKey}:user`,
+      },
+    )
     console.warn(
       `[queue] агент на паузе — автоответ не отправлен. workspace=${d.workspaceId} agent=${d.agentId} channel=instagram`,
     )
