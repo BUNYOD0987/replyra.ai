@@ -191,6 +191,7 @@ export default function TelegramAccountConnect() {
             <select
               value={agentId}
               onChange={(e) => setAgentId(e.target.value)}
+              aria-label={t("agentPh")}
               className="max-w-full min-w-0 cursor-pointer h-12 rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50"
             >
               <option value="">{t("agentPh")}</option>
