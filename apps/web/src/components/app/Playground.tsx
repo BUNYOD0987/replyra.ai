@@ -242,6 +242,8 @@ export default function Playground({
           id={`playground-${agentId}`}
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          // Как у виджета: длиннее сервер всё равно обрежет (lib/chat-history.ts).
+          maxLength={2000}
           placeholder={t("inputPlaceholder")}
           aria-label={t("inputPlaceholder")}
           className="flex-1 rounded-full border-[1.5px]"
