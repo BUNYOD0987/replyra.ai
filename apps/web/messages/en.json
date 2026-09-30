@@ -438,6 +438,7 @@
     "errInvalidUrl": "That link did not work. Check the address — it must open in a browser.",
     "errInvalidName": "Give the source a real name — “Price list” or “Delivery terms”, for example.",
     "errFileTooLarge": "The file is over 10 MB. Split it or paste it as text.",
+    "errEmptyFile": "The file is empty. Check it is the right file and upload it again.",
     "errAddFailed": "Could not add the source. Please try again.",
     "retryIngest": "Retry",
     "errNoPages": "could not read a single page",

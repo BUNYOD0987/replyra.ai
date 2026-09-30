@@ -121,3 +121,15 @@ test("POST /knowledge/sources/text: пробелы по краям срезаю�
   expect(res.status).toBe(201)
   expect((await res.json()).name).toBe("Прайс магазина")
 })
+
+test("POST /knowledge/sources/file: пустой файл → 400 empty_file, а не 500", async () => {
+  const fd = new FormData()
+  fd.append("file", new File([], "empty.txt", { type: "text/plain" }))
+  const res = await fetch(`${API_URL}/knowledge/sources/file`, {
+    method: "POST",
+    headers: { cookie: cookieA },
+    body: fd,
+  })
+  expect(res.status).toBe(400)
+  expect((await res.json()).error).toBe("empty_file")
+})
