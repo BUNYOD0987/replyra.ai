@@ -1281,7 +1281,8 @@
     "fieldAgent": "Agent",
     "fieldMessages": "Xabarlar",
     "openCrm": "CRMʼni ochish",
-    "filterLabel": "Qaysi suhbatlarni koʻrsatish"
+    "filterLabel": "Qaysi suhbatlarni koʻrsatish",
+    "loadMore": "Yana koʻrsatish"
   },
   "errorPage": {
     "title": "Nimadir notoʻgʻri ketdi",
