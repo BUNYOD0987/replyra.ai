@@ -11,6 +11,10 @@ const FALLBACK_LANG = "ru"
 export type PostMeta = {
   slug: string
   title: string
+  /** Короткий заголовок для вкладки и выдачи — если title длиннее ~50 знаков:
+   *  с приставкой « · Replyra.AI» длинный title обрезался в выдаче вместе с
+   *  брендом. На странице (h1, JSON-LD, превью) остаётся полный title. */
+  seoTitle?: string
   date: string
   excerpt: string
   /** Язык ТЕКСТА статьи. Может не совпадать с локалью страницы — тогда
@@ -53,6 +57,7 @@ function read(file: string, slug: string, lang: string) {
   const meta: PostMeta = {
     slug,
     title: data.title as string,
+    ...(data.seoTitle ? { seoTitle: data.seoTitle as string } : {}),
     date: data.date as string,
     excerpt: data.excerpt as string,
     lang: (data.lang as string) ?? lang,
