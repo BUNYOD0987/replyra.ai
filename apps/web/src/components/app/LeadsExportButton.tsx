@@ -1,6 +1,7 @@
 "use client"
 
 import { api } from "@/lib/api"
+import { csvField } from "@/lib/csv"
 import { Download, Loader2 } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
@@ -11,11 +12,6 @@ import { useState } from "react"
  * бизнес, живущий в Excel/Google-таблицах). Файл: UTF-8 c BOM и точкой с
  * запятой — иначе русский Excel показывает кракозябры и слепляет колонки.
  */
-
-/** Экранирование по RFC 4180: кавычки удваиваются, поле в кавычках. */
-function csvField(v: string): string {
-  return `"${v.replace(/"/g, '""')}"`
-}
 
 /**
  * Одна страница API — 200 диалогов (жёсткий потолок роута). Файл обязан

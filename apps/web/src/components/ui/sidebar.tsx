@@ -163,6 +163,10 @@ function Sidebar({
   srDescription?: string
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  // Кто открыл мобильное меню («Ещё» внизу или кнопка в шапке). Radix
+  // возвращает фокус только своему DialogTrigger, а его здесь нет: после Esc
+  // фокус падал на body, и с клавиатуры приходилось начинать страницу сначала.
+  const openerRef = React.useRef<HTMLElement | null>(null)
 
   if (collapsible === "none") {
     return (
@@ -202,10 +206,19 @@ function Sidebar({
             const menu = event.currentTarget
             if (!(menu instanceof HTMLElement)) return
             event.preventDefault()
+            openerRef.current =
+              document.activeElement instanceof HTMLElement ? document.activeElement : null
             const first = menu.querySelector<HTMLElement>(
               '[data-sidebar="content"] [data-sidebar="menu-button"]',
             )
             ;(first ?? menu).focus()
+          }}
+          onCloseAutoFocus={(event) => {
+            const opener = openerRef.current
+            openerRef.current = null
+            if (!opener?.isConnected || opener === document.body) return
+            event.preventDefault()
+            opener.focus()
           }}
         >
           <SheetHeader className="sr-only">
@@ -533,6 +546,7 @@ function SidebarMenuButton({
 } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const Comp = asChild ? Slot.Root : "button"
   const { isMobile, state } = useSidebar()
+  const [tooltipOpen, setTooltipOpen] = React.useState(false)
 
   const button = (
     <Comp
@@ -555,15 +569,17 @@ function SidebarMenuButton({
     }
   }
 
+  // Подсказка нужна только у свёрнутого меню. Скрыть её одним `hidden` мало:
+  // фокус всё равно открывает Tooltip, и его слой забирает себе первый Esc —
+  // мобильное меню, где фокус сразу встаёт на пункт, закрывалось только со
+  // второго нажатия. Поэтому закрыта сама подсказка, а обёртка остаётся на
+  // месте, чтобы при сворачивании ссылка не пересоздавалась и не теряла фокус.
+  const hidden = state !== "collapsed" || isMobile
+
   return (
-    <Tooltip>
+    <Tooltip open={tooltipOpen && !hidden} onOpenChange={setTooltipOpen}>
       <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent
-        side="right"
-        align="center"
-        hidden={state !== "collapsed" || isMobile}
-        {...tooltip}
-      />
+      <TooltipContent side="right" align="center" hidden={hidden} {...tooltip} />
     </Tooltip>
   )
 }

@@ -620,9 +620,17 @@ export default function ConversationsInbox({
               )}
             </div>
 
+            {/* Лента прокручивается сама по себе, поэтому должна принимать
+                фокус: иначе без мыши и тачпада старые сообщения не прочитать
+                (WCAG 2.1.1). role="log" — это переписка, новое дописывается в
+                конец. */}
             <div
               ref={scrollRef}
-              className="flex flex-1 flex-col gap-3.5 overflow-y-auto bg-background/50 px-5 py-5"
+              role="log"
+              // biome-ignore lint/a11y/noNoninteractiveTabindex: прокручиваемой области нужен фокус с клавиатуры
+              tabIndex={0}
+              aria-label={t("transcriptLabel")}
+              className="flex flex-1 flex-col gap-3.5 overflow-y-auto bg-background/50 px-5 py-5 focus-visible:outline-offset-[-2px]"
             >
               {/* Каркас, а не спиннер: он показывает, ЧТО грузится, и панель не
                   прыгает от пустоты сразу к тексту. */}
