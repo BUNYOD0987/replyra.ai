@@ -112,6 +112,7 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
           c.id,
           "user",
           d.kind === "text" ? d.text : `[${d.mediaKind ?? "unknown"}] ${d.text}`.trim(),
+          { dedupeKey: `${jobKey}:user` },
         ),
       )
       .catch(() => {})

@@ -1,4 +1,4 @@
-import { beforeEach, expect, mock, test } from "bun:test"
+import { beforeEach, expect, mock, spyOn, test } from "bun:test"
 import * as aiActual from "@replyra/ai"
 import * as schema from "@replyra/db/schema"
 import { telegramOutboundPayload } from "@replyra/queues"
@@ -381,5 +381,21 @@ test("handoff: the operator gets the transcript, the bot stays silent", async ()
 
   expect(saveCalls[0]?.[2]).toBe("🎤 Allo, qachon yetkazasiz?")
   expect(replyCalls).toHaveLength(0)
+  expect(usageInserts).toHaveLength(0)
+})
+
+test("paused agent: saved once per job for the owner, no model and no reply", async () => {
+  selectResults[0] = [
+    { id: "a1", name: "Agent", systemPrompt: null, temperature: 70, status: "paused" },
+  ]
+  const warn = spyOn(console, "warn").mockImplementation(() => {})
+  await processTelegramInbound(mediaJob("job-pause"))
+  warn.mockRestore()
+
+  // Ключ задачи: повтор после сбоя не удвоит строку в «Диалогах».
+  expect(saveCalls).toEqual([["conv1", "user", "[voice]", { dedupeKey: "tg-in:job-pause:user" }]])
+  expect(mediaCalls).toHaveLength(0)
+  expect(replyCalls).toHaveLength(0)
+  expect(addCalls).toHaveLength(0)
   expect(usageInserts).toHaveLength(0)
 })

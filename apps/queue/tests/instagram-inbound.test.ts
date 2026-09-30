@@ -1,4 +1,4 @@
-import { beforeEach, expect, mock, test } from "bun:test"
+import { beforeEach, expect, mock, spyOn, test } from "bun:test"
 import * as aiActual from "@replyra/ai"
 import * as schema from "@replyra/db/schema"
 import * as queuesActual from "@replyra/queues"
@@ -282,4 +282,26 @@ test("no words from the customer: reply language from their earlier messages, el
   await processInstagramInbound(job("j10", { attachment: { kind: "reel" } }))
   expect(replyCalls[1]?.systemPrompt).toContain("FAQAT O‘ZBEK TILIDA")
   expect(replyCalls[1]?.systemPrompt).not.toContain("ENGLISH")
+})
+
+test("paused agent: the DM lands in the transcript, but no model, no reply, no quota", async () => {
+  ;(selectResults[0]?.[0] as { status: string }).status = "paused"
+  const warn = spyOn(console, "warn").mockImplementation(() => {})
+  await processInstagramInbound(job("j11", { text: "Assalomu alaykum, yetkazib berish bormi?" }))
+  expect(saveCalls).toEqual([
+    ["conv1", "user", "Assalomu alaykum, yetkazib berish bormi?", { dedupeKey: "ig-in:j11:user" }],
+  ])
+
+  // Вложение на паузе модели не отдаём — владелец видит метку.
+  saveCalls.length = 0
+  selectCall = 0
+  await processInstagramInbound(
+    job("j12", { attachment: { kind: "photo", url: "https://x.fbsbx.com/p" } }),
+  )
+  warn.mockRestore()
+  expect(saveCalls[0]?.[2]).toBe("[photo]")
+  expect(mediaCalls).toHaveLength(0)
+  expect(replyCalls).toHaveLength(0)
+  expect(addCalls).toHaveLength(0)
+  expect(usageInserts).toHaveLength(0)
 })
