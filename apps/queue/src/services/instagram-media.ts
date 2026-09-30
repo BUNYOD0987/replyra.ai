@@ -10,6 +10,7 @@
 import type { MediaKind } from "@replyra/ai"
 import { detectReplyLanguage } from "@replyra/ai"
 import type { InstagramInboundPayload } from "@replyra/queues"
+import { META_CDN_HOST } from "@replyra/shared"
 import { resolveLang } from "./greeting"
 import { IG_MARK } from "./media-replies"
 import { MediaError, type MediaText, downloadCapped, fileToMediaText } from "./media-text"
@@ -43,6 +44,7 @@ async function readFile(
   const { bytes, contentType } = await downloadCapped(
     url,
     kind === "video" ? MAX_VIDEO_BYTES : MAX_BYTES,
+    META_CDN_HOST,
   )
   const type = contentType?.split(";")[0]?.trim().toLowerCase()
   const res = await fileToMediaText({
@@ -65,7 +67,7 @@ async function describePostPicture(
   lang: ReturnType<typeof resolveLang>,
 ): Promise<Extract<MediaText, { ok: true }> | null> {
   if (!url) return null
-  const { bytes, contentType } = await downloadCapped(url, MAX_BYTES).catch(() => ({
+  const { bytes, contentType } = await downloadCapped(url, MAX_BYTES, META_CDN_HOST).catch(() => ({
     bytes: null,
     contentType: null,
   }))
