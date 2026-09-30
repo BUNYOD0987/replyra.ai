@@ -83,6 +83,7 @@ export default async function MessengerLanding() {
   ]
 
   const section = "mx-5 border-t border-border py-16 lg:mx-20 lg:py-[72px]"
+  const heroCta = "@max-[33rem]:h-12 @max-[33rem]:px-5 @max-[33rem]:text-base"
   const h2 =
     "text-[32px] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance lg:text-[44px]"
 
@@ -105,35 +106,42 @@ export default async function MessengerLanding() {
         {/* Области сетки: на телефоне «доверие» уходит под чат, иначе из
             переписки над липкой кнопкой был виден один пузырь.
             data-askbar-hide: строка вопроса (AskBar) появляется только после
-            первого экрана — на ноутбуках она закрывала его нижний край. */}
+            первого экрана — на ноутбуках она закрывала его нижний край.
+            Чат выше текста, и сетка раздаёт разницу обеим строкам — текст
+            опускается к низу чата. На низком ноутбуке (1280×720) кнопки так
+            уходили за край окна, поэтому там первая строка — ровно по тексту. */}
         <section
           data-askbar-hide
-          className="grid grid-cols-1 gap-y-7 overflow-x-clip px-5 pt-7 pb-12 [grid-template-areas:'copy'_'chat'_'trust'] lg:grid-cols-[0.92fr_1.08fr] lg:gap-x-16 lg:px-20 lg:pt-16 lg:pb-14 lg:[grid-template-areas:'copy_chat'_'trust_chat']"
+          className="grid grid-cols-1 gap-y-7 overflow-x-clip px-5 pt-7 pb-12 [grid-template-areas:'copy'_'chat'_'trust'] lg:grid-cols-[0.92fr_1.08fr] lg:gap-x-16 lg:px-20 lg:pt-16 lg:pb-14 lg:[grid-template-areas:'copy_chat'_'trust_chat'] lg:[@media(max-height:820px)]:grid-rows-[auto_1fr]"
         >
-          <div className="flex flex-col gap-5 [grid-area:copy] lg:gap-7 lg:self-end">
+          <div className="@container flex flex-col gap-5 [grid-area:copy] lg:gap-7 lg:self-end">
             <div className="flex items-center gap-2.5 text-sm font-medium">
               <span className="size-2 rounded-full bg-online ring-4 ring-online-soft" />
               <span className="font-mono text-[13px] text-link">21:47</span>
               <span className="text-muted-foreground">{t("hero.kicker")}</span>
             </div>
             {/* Два тона, как у 21st.dev и Rachel How: завязка приглушена,
-                ударная часть — в полный цвет. */}
-            <h1 className="text-[40px] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-5xl lg:text-[68px] lg:leading-none">
+                ударная часть — в полный цвет. В узкой колонке (1024) 68 px
+                давали пять строк, и кнопки уходили под край окна. */}
+            <h1 className="text-[40px] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-5xl lg:text-[68px] lg:leading-none lg:@max-[26rem]:text-[52px]">
               {lead && <span className="text-muted-foreground">{lead}</span>} {punch}
             </h1>
             <p className="max-w-[520px] text-base leading-relaxed text-muted-foreground sm:text-[17px] lg:text-[19px]">
               {t("hero.sub")}
             </p>
             {/* До md основное действие — в липкой панели внизу или в шапке:
-                здесь оно было бы дублем и отодвигало чат за край первого экрана. */}
+                здесь оно было бы дублем и отодвигало чат за край первого экрана.
+                Крупные кнопки /ru и /uz — ≈520 px в ряд, а колонка текста на
+                1280 — 486 px: вторая переносилась и уходила за нижний край окна
+                1280×720. В колонке уже 33rem кнопки компактнее (@container). */}
             <div className="hidden flex-wrap items-center gap-3 md:flex">
-              <Button asChild size="lg">
+              <Button asChild size="lg" className={heroCta}>
                 <Link href="/signup" className="group/cta">
                   {t("hero.ctaStart")}
                   <SlideArrow />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline">
+              <Button asChild size="lg" variant="outline" className={heroCta}>
                 <a href="#demo">{t("hero.ctaDemo")}</a>
               </Button>
             </div>
@@ -327,8 +335,10 @@ export default async function MessengerLanding() {
               <span className="text-muted-foreground">{t("final.now")}</span>
             </div>
             {/* Каждая фраза со своей строки: на телефоне «Агент» прилипал к
-                концу первой фразы и рвал смысл. */}
-            <h2 className="text-[52px] leading-[0.94] font-extrabold tracking-[-0.045em] text-balance sm:text-[72px] lg:text-[112px]">
+                концу первой фразы и рвал смысл. Кегль до sm — от ширины окна:
+                при 52 px «navbatchilikda.» (≈346 px) не влезало в колонку
+                320 px на экране 360 и срезалось краем. */}
+            <h2 className="text-[clamp(40px,13vw,52px)] leading-[0.94] font-extrabold tracking-[-0.045em] text-balance sm:text-[72px] lg:text-[112px]">
               {finalLead && <span className="block text-muted-foreground">{finalLead}</span>}
               {finalPunch}
             </h2>
