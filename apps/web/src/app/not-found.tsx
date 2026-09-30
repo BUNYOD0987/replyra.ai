@@ -67,7 +67,9 @@ export default async function NotFound() {
   // исходным адресом Next для этой страницы не отдаёт.
   const path = list.get("x-replyra-path") ?? ""
   const referer = list.get("referer") ?? ""
-  const match = `${path} ${referer}`.match(/\/(uz|ru|en)(?:\/|$)/)
+  // Путь приходит со строкой запроса (`/ru?utm=…`), поэтому граница локали —
+  // не только «/», но и «?» и «#».
+  const match = `${path} ${referer}`.match(/\/(uz|ru|en)(?:[/?#\s]|$)/)
   const locale = (match?.[1] ?? "uz") as keyof typeof TEXT
   const t = TEXT[locale]
 
