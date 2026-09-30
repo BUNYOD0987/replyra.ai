@@ -2,7 +2,6 @@ import { db, schema } from "@replyra/db"
 import { tool } from "ai"
 import { inArray, sql } from "drizzle-orm"
 import { z } from "zod"
-import { recordGap } from "../knowledge-gaps"
 import { retrieveChunks } from "../rag"
 
 /**
@@ -43,12 +42,10 @@ export const searchKnowledge = (workspaceId: string) =>
         minSimilarity: 0.15,
       })
       if (chunks.length === 0) {
-        // Record the miss. A question the knowledge base could not answer is
-        // the single most useful thing the owner can learn from their bot, and
-        // it was being thrown away — the agent said "I don't know" and nobody
-        // ever found out what about. Best-effort: a failure here must never
-        // cost the customer their reply.
-        void recordGap(workspaceId, query).catch(() => {})
+        // Пробел здесь не пишется: запрос инструмента — переформулировка
+        // модели (часто по-английски), а владелец должен видеть слова своих
+        // клиентов. Вопрос клиента попадёт в пробелы из ответа агента — см.
+        // admitsNoAnswer в knowledge-gaps.ts.
         return {
           results: [],
           note: "No relevant information found. Try rephrasing the query in English or Russian.",

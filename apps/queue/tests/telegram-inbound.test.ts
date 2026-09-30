@@ -4,6 +4,7 @@ import * as schema from "@replyra/db/schema"
 import { telegramOutboundPayload } from "@replyra/queues"
 import * as queuesActual from "@replyra/queues"
 import type { Job } from "bullmq"
+import * as alertsActual from "../src/services/owner-alerts"
 
 // Sequential results: 1st select = agents lookup, 2nd = ready knowledge source.
 const selectResults: unknown[][] = [
@@ -78,12 +79,34 @@ mock.module("../src/services/workflows", () => ({
 // файл падал на «Export named 'defaultAgentSystemPrompt' not found» — ошибка
 // про экспорт пакета, хотя пакет его экспортирует. Подменяем только то, что
 // действительно нужно подменить: сетевой вызов модели.
-const replyCalls: Array<{ cfg: { systemPrompt: string }; history: unknown }> = []
+type ReplyCfg = {
+  systemPrompt: string
+  conversationId?: string | null
+  channel?: string
+  question?: string
+}
+const replyCalls: Array<{ cfg: ReplyCfg; history: unknown }> = []
+// true — модель вызвала requestHuman (передала диалог человеку).
+let replyHandedOff = false
 mock.module("@replyra/ai", () => ({
   ...aiActual,
-  generateAgentReply: async (cfg: { systemPrompt: string }, history: unknown) => {
+  generateAgentReply: async (cfg: ReplyCfg, history: unknown) => {
     replyCalls.push({ cfg, history })
-    return { text: "javob", usage: { inputTokens: 100, outputTokens: 50 } }
+    return {
+      text: "javob",
+      usage: { inputTokens: 100, outputTokens: 50 },
+      handedOff: replyHandedOff,
+    }
+  },
+}))
+
+// Оповещение владельца уходит в его Telegram-бот; здесь — был ли вызов.
+const alertCalls: Array<Record<string, unknown>> = []
+mock.module("../src/services/owner-alerts", () => ({
+  ...alertsActual,
+  alertOwner: async (args: Record<string, unknown>) => {
+    alertCalls.push(args)
+    return true
   },
 }))
 
@@ -124,6 +147,8 @@ beforeEach(() => {
   usageInserts.length = 0
   usageConflicts.length = 0
   replyCalls.length = 0
+  replyHandedOff = false
+  alertCalls.length = 0
   mediaCalls.length = 0
   mediaResult = { ok: false, reason: "failed" }
 })
@@ -463,4 +488,44 @@ test("album: parts wait for each other — one reply and one charge for the whol
   } finally {
     await connection.del(key, `${key}:taken`)
   }
+})
+
+test("агент передал диалог человеку: ответ уходит клиенту, владелец получает оповещение", async () => {
+  replyHandedOff = true
+  const job = {
+    id: "job-h1",
+    data: {
+      botId: "b1",
+      workspaceId: "w1",
+      agentId: "a1",
+      chatId: "555",
+      text: "Menejer bilan gaplashsam boʻladimi?",
+      contactName: "Aziz",
+    },
+  } as unknown as Job
+  await processTelegramInbound(job)
+
+  // Агент знает свой диалог — иначе requestHuman ему не выдаётся.
+  expect(replyCalls[0]?.cfg.conversationId).toBe("conv1")
+  expect(replyCalls[0]?.cfg.channel).toBe("telegram")
+  expect(replyCalls[0]?.cfg.question).toBe("Menejer bilan gaplashsam boʻladimi?")
+  // Реплика «передал менеджеру» доходит до клиента…
+  expect(addCalls.map((c) => c.name)).toEqual(["outbound"])
+  // …а владелец узнаёт сразу, как от узла «Оператору».
+  expect(alertCalls).toHaveLength(1)
+  expect(alertCalls[0]).toMatchObject({
+    kind: "handoff",
+    workspaceId: "w1",
+    conversationId: "conv1",
+    botId: "b1",
+    contactName: "Aziz",
+  })
+})
+
+test("обычный ответ без передачи владельца не будит", async () => {
+  await processTelegramInbound({
+    id: "job-h2",
+    data: { botId: "b1", workspaceId: "w1", agentId: "a1", chatId: "555", text: "salom" },
+  } as unknown as Job)
+  expect(alertCalls).toHaveLength(0)
 })

@@ -271,6 +271,11 @@ export async function processWorkflow(job: Job): Promise<{ ok: true }> {
               agentId: d.agentId,
               ragEnabled: Boolean(kb),
               knowledgeContext,
+              // Передача человеку (requestHuman) и пробелы базы знаний — как
+              // у прямого ответа.
+              conversationId: d.conversationId,
+              channel: d.target.channel,
+              question: customerText,
             },
             history,
           )
@@ -296,6 +301,24 @@ export async function processWorkflow(job: Job): Promise<{ ok: true }> {
           )
           vars.aiText = saved.text
           detail = saved.text
+          // Агент передал диалог человеку — то же оповещение, что у узла
+          // «Оператору».
+          if (reply.handedOff) {
+            const [who] = await db
+              .select({ name: schema.conversations.contactName })
+              .from(schema.conversations)
+              .where(eq(schema.conversations.id, d.conversationId))
+              .limit(1)
+            await alertOwner({
+              kind: "handoff",
+              workspaceId: d.workspaceId,
+              conversationId: d.conversationId,
+              botId: d.target.channel === "telegram" ? (d.target.botId ?? null) : null,
+              senderChatId: d.target.channel === "telegram" ? d.target.chatId : undefined,
+              contactName: who?.name ?? null,
+              text: customerText,
+            })
+          }
           break
         }
 

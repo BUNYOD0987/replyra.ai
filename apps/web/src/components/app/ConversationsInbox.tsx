@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Link } from "@/i18n/routing"
 import { api } from "@/lib/api"
 import { cn } from "@/lib/utils"
+import { canReplyFromCabinet, waitsForHuman } from "@/lib/waiting"
 import {
   Bot,
   Globe,
@@ -31,6 +32,8 @@ type Item = {
   lastMessageAt: string
   lastMessage: string
   lastRole: string | null
+  /** Последнее слово за оператором (см. lib/waiting). Нет у старого API. */
+  lastOperator?: boolean
   messageCount: number
   /** «4 ч назад» — готовая подпись с сервера (см. conversations/page.tsx). */
   when: string
@@ -73,8 +76,8 @@ const PREV_KEYS = new Set(["ArrowUp", "k"])
  *
  * Клиент справа на зелёном, агент слева — как клиент видит чат у себя в
  * Telegram; тот же пузырь, что на лендинге. «Ждут вас» — диалоги, переданные
- * человеку, где последнее слово за клиентом: одного статуса handoff мало, он
- * остаётся и после ответа оператора.
+ * человеку, где человек ещё не ответил (lib/waiting): одного статуса handoff
+ * мало, он остаётся и после ответа оператора.
  *
  * Относительное время и дата первого сообщения приходят готовыми подписями с
  * сервера: и мгновение «сейчас» одно, и языковые данные полные.
@@ -103,7 +106,7 @@ export default function ConversationsInbox({
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([])
 
   const statusOf = (c: Item) => statuses[c.id] ?? c.status
-  const waitsForYou = (c: Item) => statusOf(c) === "handoff" && c.lastRole === "user"
+  const waitsForYou = (c: Item) => waitsForHuman({ ...c, status: statusOf(c) })
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: statusOf/waitsForYou читают statuses
   const visible = useMemo(() => {
@@ -220,7 +223,7 @@ export default function ConversationsInbox({
   // и не уходило — клиент оставался вообще без ответа.
   // "web" — канал песочницы: так его пишет API (modules/chat, POST /chat).
   const isSandbox = active?.channel === "web"
-  const noOutbound = active?.channel === "widget" || isSandbox
+  const noOutbound = active ? !canReplyFromCabinet(active.channel) : false
 
   const channelLabel = (channel: string) => CHANNEL_LABEL[channel] ?? t(`channel_${channel}`)
 
@@ -407,11 +410,13 @@ export default function ConversationsInbox({
                   />
                   {humanInCharge ? t("aiOff") : t("aiOn")}
                 </span>
-                {/* Песочнице ответить некуда: проверку пишет сам владелец, и
-                    исходящей доставки у канала нет. «Ответить самому» только
-                    глушило бота, а поле ввода так и оставалось закрытым.
-                    «Вернуть боту» оставляем — диалог мог застрять в передаче. */}
-                {(!isSandbox || humanInCharge) && (
+                {/* Песочнице и чату на сайте ответить некуда: исходящей
+                    доставки у этих каналов нет. «Ответить самому» только
+                    глушило бота — посетитель сайта получал «с вами общается
+                    менеджер», а поле ввода так и оставалось закрытым: тупик.
+                    «Вернуть боту» оставляем — диалог передаёт человеку и сам
+                    бот (просьба клиента, пауза, лимит тарифа). */}
+                {(!noOutbound || humanInCharge) && (
                   <Button variant="outline" size="sm" onClick={() => toggleAgent(humanInCharge)}>
                     {humanInCharge ? <Bot className="size-4" /> : <Hand className="size-4" />}
                     {humanInCharge ? t("resumeAi") : t("takeOver")}
@@ -422,10 +427,17 @@ export default function ConversationsInbox({
                 <p
                   className={cn(
                     "w-full text-xs leading-normal",
-                    isSandbox ? "text-muted-foreground" : "text-warning",
+                    !isSandbox && humanInCharge ? "text-warning" : "text-muted-foreground",
                   )}
                 >
-                  {isSandbox ? t("sandboxNote") : t("noOutboundWarn")}
+                  {/* Диалог с сайта у человека: ответить в чат нельзя, но бот
+                      попросил у посетителя контакт — дело владельца теперь
+                      связаться самому и вернуть диалог боту. */}
+                  {isSandbox
+                    ? t("sandboxNote")
+                    : humanInCharge
+                      ? t("siteHandoffNote")
+                      : t("noOutboundWarn")}
                 </p>
               )}
             </div>

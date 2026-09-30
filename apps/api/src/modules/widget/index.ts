@@ -6,7 +6,7 @@ import {
 } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import { stripMarkdown } from "@replyra/shared"
-import { and, desc, eq } from "drizzle-orm"
+import { and, desc, eq, ne } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { createDailyLimiter } from "../../lib/daily-limiter"
 import { allowDaily, dailyCapForQuota } from "../../lib/redis-limiter"
@@ -74,26 +74,72 @@ const GREETING_FALLBACK = {
  * произошло, и уходил. На странице цен при этом обещано прямо обратное:
  * «Лимит закончился — агент вежливо передаст диалог вам».
  */
+/*
+ * Обещание «менеджер ответит» здесь было ложным дважды. Сообщение при паузе и
+ * исчерпанной квоте отвергалось ДО сохранения — владелец его не видел вовсе,
+ * вместе с телефоном и заказом. А ответить в чат на сайте из кабинета нельзя
+ * по устройству: страница посетителя держит соединение, только пока открыта.
+ * Теперь сообщение сохраняется, диалог уходит человеку («Ждут вас» и панель),
+ * а посетителя просим оставить контакт — это единственный путь, которым
+ * менеджер до него дотянется.
+ *
+ * limit и busy — разные отказы: личный суточный лимит посетителя снимается
+ * только в полночь (UTC), и «подождите немного» обещало то, чего не будет;
+ * busy — общий потолок платформы.
+ */
 const WIDGET_ERRORS = {
   ru: {
-    quota: "Извините, сейчас я не могу ответить. Оставьте сообщение — вам ответит менеджер.",
-    busy: "Слишком много сообщений подряд. Подождите немного и напишите снова.",
-    paused: "Сейчас с вами общается менеджер — он скоро ответит.",
+    quota: "Сейчас я не могу ответить. Оставьте телефон или Telegram — менеджер свяжется с вами.",
+    busy: "Чат сейчас перегружен. Попробуйте написать позже.",
+    limit: "Сегодня вы отправили слишком много сообщений. Напишите нам завтра.",
+    paused:
+      "Ваше сообщение передано менеджеру. Если ещё не оставили телефон или Telegram — напишите их, чтобы с вами связались.",
     generic: "Не получилось отправить сообщение. Попробуйте ещё раз через минуту.",
   },
   uz: {
-    quota: "Kechirasiz, hozir javob bera olmayman. Xabar qoldiring — menejer javob beradi.",
-    busy: "Juda koʻp xabar yubordingiz. Biroz kuting va yana yozing.",
-    paused: "Hozir siz bilan menejer suhbatlashmoqda — u tez orada javob beradi.",
+    quota:
+      "Hozir javob bera olmayman. Telefon raqamingiz yoki Telegramingizni qoldiring — menejer siz bilan bogʻlanadi.",
+    busy: "Chat hozir band. Keyinroq yana yozib koʻring.",
+    limit: "Bugun juda koʻp xabar yubordingiz. Ertaga yozing.",
+    paused:
+      "Xabaringiz menejerga yetkazildi. Hali qoldirmagan boʻlsangiz, telefon raqamingiz yoki Telegramingizni yozing — siz bilan bogʻlanishadi.",
     generic: "Xabar yuborilmadi. Bir daqiqadan soʻng yana urinib koʻring.",
   },
   en: {
-    quota: "Sorry, I can't reply right now. Leave a message and a manager will get back to you.",
-    busy: "Too many messages at once. Please wait a moment and try again.",
-    paused: "A manager is handling this chat — they will reply shortly.",
+    quota:
+      "I can't reply right now. Leave your phone number or Telegram and a manager will contact you.",
+    busy: "The chat is overloaded right now. Please try again later.",
+    limit: "You've sent too many messages today. Please write to us tomorrow.",
+    paused:
+      "Your message has been passed to a manager. If you haven't yet, leave your phone number or Telegram so they can contact you.",
     generic: "Could not send the message. Please try again in a minute.",
   },
 } as const
+
+type WidgetLang = keyof typeof WIDGET_ERRORS
+
+function widgetErrors(language: string | null | undefined) {
+  return WIDGET_ERRORS[(language ?? "uz") as WidgetLang] ?? WIDGET_ERRORS.en
+}
+
+/**
+ * Отдать диалог человеку, когда бот ответить не может (пауза, квота).
+ *
+ * Переход — условным UPDATE: пометка и заглушка в переписке появляются один
+ * раз на диалог, а не на каждое следующее сообщение. Заглушка — ровно то, что
+ * увидел посетитель: владелец читает в кабинете тот же разговор, что и клиент.
+ */
+async function parkWithHuman(conversationId: string, note: string): Promise<void> {
+  const moved = await db
+    .update(schema.conversations)
+    .set({ status: "handoff" })
+    .where(
+      and(eq(schema.conversations.id, conversationId), ne(schema.conversations.status, "handoff")),
+    )
+    .returning({ id: schema.conversations.id })
+  if (moved.length > 0)
+    await persistMessage(conversationId, "assistant", [{ type: "text", text: note }])
+}
 
 /**
  * Цвет виджета: только #rrggbb. Значение подставляется в стили виджета на
@@ -160,7 +206,7 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
       // Тексты отказов приезжают вместе с конфигом: скрипт виджета живёт на
       // чужом сайте и не имеет доступа к нашим локалям, а посетителю магазина
       // нужна фраза на его языке, а не код ошибки.
-      errors: WIDGET_ERRORS[lang] ?? WIDGET_ERRORS.en,
+      errors: widgetErrors(lang),
     }
   })
 
@@ -177,18 +223,16 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
       const w = await getWidgetByKey(params.key)
       if (!w || w.status !== "active") return fail(404, "widget_not_found")
       if (!originAllowed(w, origin)) return fail(403, "origin_not_allowed")
+      // Отказы при паузе и квоте тоже считаются: сообщение теперь пишется в
+      // базу, и без лимита один посетитель заваливал бы кабинет магазина.
       if (!visitorLimiter.allowKey(visitorKey(request, body.sessionId)))
         return fail(429, "too_many_messages")
       if (!visitorLimiter.allowGlobal()) return fail(429, "busy")
 
       const agent = await getAgent(w.workspaceId, w.agentId)
       if (!agent) return fail(404, "agent_not_found")
-      // Пауза должна останавливать ВСЕ каналы, включая чат на сайте: иначе
-      // «Приостановить» выключает бота, но виджет продолжает отвечать и жечь
-      // квоту владельца.
-      if (agent.status === "paused") return fail(409, "agent_paused")
 
-      // Бан — раньше квоты, и намеренно не через fail(): у квоты есть свой
+      // Бан — первым и намеренно не через fail(): у квоты и паузы есть свой
       // вежливый ответ покупателю, а забаненный воркспейс обязан молчать.
       // Решение владельца платформы не выносится наружу, поэтому 204 без
       // тела: виджет ничего не показывает, для покупателя это выглядит как
@@ -198,10 +242,7 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
         return
       }
 
-      // The owner's plan is what pays for this, so it gates the widget exactly
-      // as it gates every other channel.
       const quota = await checkQuota(w.workspaceId)
-      if (!quota.allowed) return fail(402, "quota_exceeded")
 
       // Суточный потолок на виджет — единственная защита, которая здесь
       // работает, и вот почему остальные не работают.
@@ -222,8 +263,16 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
       //
       // Потолок считается от тарифа и живёт в Redis: счётчик в памяти
       // обнулялся на каждом деплое и не существовал бы для второго экземпляра.
+      //
+      // Стоит ДО сохранения: сообщения при паузе и квоте теперь пишутся в базу,
+      // и без потолка чужой скрипт с новым sessionId на каждый запрос плодил
+      // бы диалоги в кабинете магазина.
+      //
+      // Код busy, а не too_many_messages: потолок общий на весь виджет, и
+      // посетителю, написавшему первое сообщение, «вы отправили слишком
+      // много» было бы неправдой.
       if (!(await allowDaily(`wg:${params.key}`, dailyCapForQuota(quota.quota))))
-        return fail(429, "too_many_messages")
+        return fail(429, "busy")
 
       // One conversation per visitor session, so the owner reads a coherent
       // thread in the inbox instead of a pile of one-line chats.
@@ -253,15 +302,34 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
             .returning()
         )[0]
 
+      // Сообщение посетителя сохраняется ДО проверок паузы и квоты — как в
+      // Telegram. Раньше обе проверки стояли выше, и «Здравствуйте, хочу две
+      // футболки, мой телефон …» исчезало бесследно: в «Диалогах» его не было,
+      // а посетителю при этом обещали ответ менеджера.
       const text = body.text.slice(0, 2000)
       await persistMessage(conversation.id, "user", [{ type: "text", text }])
       void syncLeadIfNew(conversation, text).catch(() => {})
 
-      // Оператор забрал диалог себе — «Взять на себя» в кабинете или нода
-      // handoff в сценарии. Три канала из четырёх это уважают, а виджет не
-      // проверял статус вовсе: человек пишет клиенту сам, и одновременно ему
-      // отвечает агент. Хуже, чем молчание: клиент получает два разных ответа
-      // на один вопрос. Сообщение сохраняем — оператор должен его увидеть.
+      // Пауза останавливает ВСЕ каналы, включая чат на сайте: иначе
+      // «Приостановить» выключает бота, но виджет продолжает отвечать и жечь
+      // квоту владельца. А лимит тарифа гейтит виджет ровно как остальные
+      // каналы. В обоих случаях ответить может только человек — диалог уходит
+      // ему, посетителя просим оставить контакт.
+      const errors = widgetErrors(agent.language)
+      if (agent.status === "paused") {
+        await parkWithHuman(conversation.id, errors.paused)
+        return fail(409, "agent_paused")
+      }
+      if (!quota.allowed) {
+        await parkWithHuman(conversation.id, errors.quota)
+        return fail(402, "quota_exceeded")
+      }
+
+      // Диалог у человека — кнопка «Ответить самому» в кабинете, передача
+      // агентом (requestHuman) или пауза и квота выше. Три канала из четырёх
+      // это уважают, а виджет не проверял статус вовсе: человек пишет клиенту
+      // сам, и одновременно ему отвечает агент. Сообщение уже сохранено —
+      // оператор его увидит.
       if (conversation.status === "handoff") {
         set.status = 202
         return { handoff: true }
@@ -326,6 +394,10 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
         agentId: w.agentId,
         ragEnabled: Boolean(kb),
         knowledgeContext,
+        // Передача человеку и пробелы базы знаний — см. packages/ai/agents.ts.
+        conversationId: conversation.id,
+        channel: "widget",
+        question: text,
       }).stream({
         messages: history.map((m) => ({
           role: m.role === "assistant" ? ("assistant" as const) : ("user" as const),
@@ -350,8 +422,6 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
             // Скрипт виджета печатает ev.error как есть, поэтому в чате
             // появлялась строка «generation_failed»: человек видел ошибку
             // разработчика в переписке с продавцом.
-            const lang = (agent?.language ?? "uz") as keyof typeof WIDGET_ERRORS
-            const errors = WIDGET_ERRORS[lang] ?? WIDGET_ERRORS.en
             controller.enqueue(
               encoder.encode(`data: ${JSON.stringify({ error: errors.generic })}\n\n`),
             )

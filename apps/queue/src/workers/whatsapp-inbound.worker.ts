@@ -15,6 +15,7 @@ import {
 import type { Job } from "bullmq"
 import { and, eq } from "drizzle-orm"
 import { syncLeadIfNew } from "../services/crm-sync"
+import { alertOwner } from "../services/owner-alerts"
 import { getWorkspaceModel, isWithinQuota } from "../services/quota"
 import {
   loadHistory,
@@ -147,6 +148,10 @@ export async function processWhatsappInbound(job: Job): Promise<{ ok: true }> {
       agentId: d.agentId,
       ragEnabled: Boolean(kb),
       knowledgeContext,
+      // Передача человеку (requestHuman) и пробелы базы знаний.
+      conversationId: conv.id,
+      channel: "whatsapp",
+      question: d.text,
     },
     history,
   )
@@ -182,5 +187,15 @@ export async function processWhatsappInbound(job: Job): Promise<{ ok: true }> {
   await getQueue(QUEUE.whatsappOutbound).add("outbound", out, {
     jobId: `in-${job.id}`,
   })
+  // Агент передал диалог человеку по просьбе клиента — владелец узнаёт сразу.
+  if (reply.handedOff) {
+    await alertOwner({
+      kind: "handoff",
+      workspaceId: d.workspaceId,
+      conversationId: conv.id,
+      contactName: d.contactName,
+      text: d.text,
+    })
+  }
   return { ok: true }
 }
