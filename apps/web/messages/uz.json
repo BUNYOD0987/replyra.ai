@@ -438,6 +438,7 @@
     "errInvalidUrl": "Havola toʻgʻri kelmadi. Manzilni tekshiring — u brauzerda ochilishi kerak.",
     "errInvalidName": "Nom biror narsani anglatishi kerak — masalan «Narxlar» yoki «Yetkazib berish shartlari».",
     "errFileTooLarge": "Fayl 10 MB dan katta. Uni boʻling yoki matn koʻrinishida yuklang.",
+    "errEmptyFile": "Fayl boʻsh — unda hech narsa yoʻq. Toʻgʻri fayl ekanini tekshirib, qayta yuklang.",
     "errAddFailed": "Manbani qoʻshib boʻlmadi. Qayta urinib koʻring.",
     "retryIngest": "Qayta urinish",
     "errNoPages": "birorta ham sahifani oʻqib boʻlmadi",

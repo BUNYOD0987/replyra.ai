@@ -4,7 +4,8 @@
   "private": true,
   "exports": {
     ".": "./src/index.ts",
-    "./plans": "./src/plans.ts"
+    "./plans": "./src/plans.ts",
+    "./knowledge-errors": "./src/knowledge-errors.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit",
