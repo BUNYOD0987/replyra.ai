@@ -6,6 +6,9 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts")
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // «X-Powered-By: Next.js» в каждом ответе — бесплатная подсказка, какой стек
+  // и под какие известные уязвимости подбирать запросы. Людям он не нужен.
+  poweredByHeader: false,
   // Типы проверяются и здесь, и отдельным прогоном в CI (`bunx turbo
   // check-types`). Раньше тут стоял `ignoreBuildErrors: true` — билд оставался
   // зелёным при красных типах, а ошибка всплывала только в том прогоне, который
