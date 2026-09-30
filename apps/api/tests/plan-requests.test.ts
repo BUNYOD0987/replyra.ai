@@ -1,6 +1,6 @@
 import { db, schema } from "@replyra/db"
 import { getPlan, periodPriceUZS } from "@replyra/shared"
-import { count, eq } from "drizzle-orm"
+import { and, count, eq, like, sql } from "drizzle-orm"
 import { activatePlanRequest, cancelPlanRequest } from "../src/services/sales"
 import {
   API_URL,
@@ -184,6 +184,33 @@ test("обработанную заявку нельзя включить или
     ok: false,
     error: "already_handled",
   })
+})
+
+test("параллельные «Включить» по одной заявке: тариф включается один раз", async () => {
+  // Раньше было «прочитали статус → включили → пометили»: все запросы видели
+  // new, тариф включался по разу на каждый, в журнале столько же записей, а
+  // клиенту ушло бы столько же сообщений «тариф включён».
+  const req = await (await post("/billing/requests", { planId: "pro", period: 1 })).json()
+  // Пул открывает соединения лениво: на «холодном» запросы встают в очередь
+  // одного соединения и гонки не видно. Прогреваем, чтобы каждый вызов шёл
+  // своим соединением — как параллельные запросы к API.
+  await Promise.all(Array.from({ length: 6 }, () => db.execute(sql`select pg_sleep(0.05)`)))
+  const results = await Promise.all(
+    Array.from({ length: 6 }, () => activatePlanRequest(req.id, "dev@replyra.test")),
+  )
+  expect(results.filter((r) => r.ok)).toHaveLength(1)
+  expect(results.filter((r) => !r.ok && r.error === "already_handled")).toHaveLength(5)
+
+  const [{ n }] = await db
+    .select({ n: count() })
+    .from(schema.auditLogs)
+    .where(
+      and(
+        eq(schema.auditLogs.action, "plan_request.activate"),
+        like(schema.auditLogs.payloadJson, `%${req.id}%`),
+      ),
+    )
+  expect(n).toBe(1)
 })
 
 test("несуществующая заявка — not_found, а не падение", async () => {
