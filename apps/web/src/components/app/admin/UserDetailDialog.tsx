@@ -98,13 +98,15 @@ export default function UserDetailDialog({
   }, [workspaceId])
 
   const reasonText = (reason: WorkspaceDetail["botStatus"]["reason"]) =>
-    reason === "no_agent"
-      ? t("botNoAgent")
-      : reason === "no_channel"
-        ? t("botNoChannel")
-        : reason === "no_activity"
-          ? t("botNoActivity")
-          : ""
+    reason === "owner_banned"
+      ? t("botOwnerBanned")
+      : reason === "no_agent"
+        ? t("botNoAgent")
+        : reason === "no_channel"
+          ? t("botNoChannel")
+          : reason === "no_activity"
+            ? t("botNoActivity")
+            : ""
 
   const ownerId = data?.workspace.ownerId ?? null
   const ownerEmail = data?.workspace.ownerEmail ?? ""
@@ -187,6 +189,19 @@ export default function UserDetailDialog({
                 {t("created")}:{" "}
                 <span className="text-foreground">{fmtDate(data.workspace.createdAt)}</span>
               </div>
+              {/* Срок тарифа: без него ручная выдача молча заканчивалась, и
+                  поддержка не видела, почему клиент вдруг снова на Start. */}
+              {(data.workspace.periodEnd || data.workspace.plan !== "free") && (
+                <div className="col-span-2">
+                  {t("planPeriod")}:{" "}
+                  <span className="text-foreground">
+                    {data.workspace.periodEnd
+                      ? t("planUntil", { date: fmtDate(data.workspace.periodEnd) })
+                      : t("planForever")}
+                    {data.workspace.manual ? ` · ${t("planManual")}` : ""}
+                  </span>
+                </div>
+              )}
               <div className="col-span-2">
                 {t("usage")}:{" "}
                 <span className="text-foreground">

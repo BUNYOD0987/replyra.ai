@@ -30,6 +30,10 @@ export type WorkspaceDetail = {
     /** Состояние бана владельца: null в дате — не забанен. */
     ownerBannedAt: string | null
     ownerBanReason: string | null
+    /** До какого числа действует тариф; null — бессрочно (или бесплатный). */
+    periodEnd: string | null
+    /** Тариф выдан из консоли, а не куплен. */
+    manual: boolean
   }
   channels: WorkspaceChannels
   agents: Array<{ id: string; name: string; status: string }>
@@ -41,13 +45,19 @@ export type WorkspaceDetail = {
     status: string
     lastMessageAt: string
   }>
-  botStatus: { ok: boolean; reason: "no_agent" | "no_channel" | "no_activity" | null }
+  botStatus: {
+    ok: boolean
+    reason: "owner_banned" | "no_agent" | "no_channel" | "no_activity" | null
+  }
 }
 
 export type Overview = {
   totals: { users: number; workspaces: number; conversations: number; messages: number }
   byPlan: { plan: string; count: number }[]
+  /** Доход по купленным тарифам; выданные из консоли сюда не входят. */
   mrrUZS: number
+  /** Воркспейсов на платном тарифе, выданном вручную. */
+  manualPaid: number
 }
 
 export type Workspace = {
@@ -62,6 +72,10 @@ export type Workspace = {
   knowledgeSources: number
   usedMessages: number
   messageQuota: number
+  /** До какого числа действует тариф; null — бессрочно (или бесплатный). */
+  periodEnd: string | null
+  /** Тариф выдан из консоли, а не куплен. */
+  manual: boolean
   channels: WorkspaceChannels
 }
 
@@ -93,6 +107,9 @@ export type SupportMsg = {
   createdAt: string
   workspaceName: string | null
 }
+
+/** Срок ручной выдачи тарифа: месяцы или null — бессрочно. */
+export type PlanPeriod = 1 | 3 | 12 | null
 
 export type PlatformErr = {
   id: string

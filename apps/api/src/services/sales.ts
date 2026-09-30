@@ -290,12 +290,23 @@ export async function activatePlanRequest(
     return { ok: false, error: exists ? "already_handled" : "not_found" }
   }
 
+  // Воркспейса нет — аккаунт удалён (FK SET NULL); такие заявки
+  // deleteUserAccount стирает, но включать тариф некуда в любом случае.
+  const workspaceId = req.workspaceId
+  if (!workspaceId) {
+    await db
+      .update(schema.planRequests)
+      .set({ status: "new", handledAt: null, handledBy: null })
+      .where(eq(schema.planRequests.id, id))
+    return { ok: false, error: "not_found" }
+  }
+
   // Тариф не включился — возвращаем заявку в «новые», чтобы её можно было
   // включить повторно, а не потерять с пометкой «сделано».
   let sub: Awaited<ReturnType<typeof activateSubscription>>
   try {
     sub = await activateSubscription(
-      req.workspaceId,
+      workspaceId,
       req.planId as PlanId,
       req.periodMonths as BillingPeriodMonths,
     )
@@ -307,7 +318,7 @@ export async function activatePlanRequest(
     throw e
   }
   await db.insert(schema.auditLogs).values({
-    workspaceId: req.workspaceId,
+    workspaceId,
     actorId: null,
     action: "plan_request.activate",
     payloadJson: JSON.stringify({
@@ -338,8 +349,27 @@ export async function cancelPlanRequest(
     .update(schema.planRequests)
     .set({ status: "cancelled", handledAt: new Date(), handledBy: actorEmail })
     .where(and(eq(schema.planRequests.id, id), eq(schema.planRequests.status, "new")))
-    .returning({ id: schema.planRequests.id })
-  if (req) return { ok: true, notified: false }
+    .returning({
+      workspaceId: schema.planRequests.workspaceId,
+      planId: schema.planRequests.planId,
+      periodMonths: schema.planRequests.periodMonths,
+    })
+  if (req) {
+    // Отмена — такое же решение по деньгам, как включение: в журнал её тоже,
+    // иначе по консоли не восстановить, кто отказал клиенту и когда.
+    await db.insert(schema.auditLogs).values({
+      workspaceId: req.workspaceId,
+      actorId: null,
+      action: "plan_request.cancel",
+      payloadJson: JSON.stringify({
+        requestId: id,
+        plan: req.planId,
+        months: req.periodMonths,
+        by: actorEmail,
+      }),
+    })
+    return { ok: true, notified: false }
+  }
   const [exists] = await db
     .select({ id: schema.planRequests.id })
     .from(schema.planRequests)

@@ -65,12 +65,15 @@ export const amocrmModule = new Elysia({ prefix: "/amocrm", tags: ["amocrm"] })
     "/connection",
     async ({ user, set }) => {
       const ws = await requireUserWorkspace(user.id)
-      await disconnect(ws.id)
-      await db.insert(schema.auditLogs).values({
-        workspaceId: ws.id,
-        actorId: user.id,
-        action: "crm.amocrm.disconnect",
-      })
+      // Повторное отключение — не ошибка (204, как было), но и не событие:
+      // в журнал пишем, только если подключение действительно было.
+      if (await disconnect(ws.id)) {
+        await db.insert(schema.auditLogs).values({
+          workspaceId: ws.id,
+          actorId: user.id,
+          action: "crm.amocrm.disconnect",
+        })
+      }
       set.status = 204
     },
     { auth: true },
