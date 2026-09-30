@@ -290,6 +290,21 @@ body {
   background: var(--muted-foreground);
 }
 
+/* Поля ввода на сенсорных экранах — не мельче 16 px. Safari на iPhone
+   увеличивает страницу при фокусе на поле с более мелким шрифтом и обратно не
+   возвращает: форма входа и формы кабинета (15 px) уезжали вбок. Правило вне
+   слоя НАМЕРЕННО — так оно перебивает утилиты text-[15px]/text-sm у любого
+   поля, в том числе у полей, собранных без общих компонентов. На компьютере
+   размеры остаются прежними. Масштаб через maximum-scale не запрещаем: он
+   нужен слабовидящим. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -320,7 +335,12 @@ body {
   --color-muted-token: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-destructive: var(--destructive);
+  /* Без этих двух строк классы text-destructive-foreground и
+     text-success-foreground пустые: красная кнопка подтверждения наследовала
+     цвет обычного текста (2,4–2,8:1 против фона в обеих темах). */
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-border: var(--border);
