@@ -271,23 +271,41 @@ export async function activatePlanRequest(
   id: string,
   actorEmail: string,
 ): Promise<HandlePlanRequestResult> {
+  // Сначала ЗАБИРАЕМ заявку условным UPDATE, как в cancelPlanRequest, и только
+  // потом включаем тариф. Раньше было «прочитали статус → включили → пометили»:
+  // два параллельных клика (две вкладки консоли, повтор запроса) оба видели
+  // new, и тариф включался дважды — с двумя строками в журнале и двумя
+  // сообщениями клиенту. Условный UPDATE атомарен: второй получит 0 строк.
   const [req] = await db
-    .select()
-    .from(schema.planRequests)
-    .where(eq(schema.planRequests.id, id))
-    .limit(1)
-  if (!req) return { ok: false, error: "not_found" }
-  if (req.status !== "new") return { ok: false, error: "already_handled" }
-
-  const sub = await activateSubscription(
-    req.workspaceId,
-    req.planId as PlanId,
-    req.periodMonths as BillingPeriodMonths,
-  )
-  await db
     .update(schema.planRequests)
     .set({ status: "done", handledAt: new Date(), handledBy: actorEmail })
-    .where(eq(schema.planRequests.id, id))
+    .where(and(eq(schema.planRequests.id, id), eq(schema.planRequests.status, "new")))
+    .returning()
+  if (!req) {
+    const [exists] = await db
+      .select({ id: schema.planRequests.id })
+      .from(schema.planRequests)
+      .where(eq(schema.planRequests.id, id))
+      .limit(1)
+    return { ok: false, error: exists ? "already_handled" : "not_found" }
+  }
+
+  // Тариф не включился — возвращаем заявку в «новые», чтобы её можно было
+  // включить повторно, а не потерять с пометкой «сделано».
+  let sub: Awaited<ReturnType<typeof activateSubscription>>
+  try {
+    sub = await activateSubscription(
+      req.workspaceId,
+      req.planId as PlanId,
+      req.periodMonths as BillingPeriodMonths,
+    )
+  } catch (e) {
+    await db
+      .update(schema.planRequests)
+      .set({ status: "new", handledAt: null, handledBy: null })
+      .where(eq(schema.planRequests.id, id))
+    throw e
+  }
   await db.insert(schema.auditLogs).values({
     workspaceId: req.workspaceId,
     actorId: null,
