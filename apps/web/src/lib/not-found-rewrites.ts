@@ -13,6 +13,13 @@ import { getPosts } from "./blog"
  *
  * Хвост `/404` в назначении — просто путь, которому точно нет маршрута.
  */
+// Навигация внутри сайта (переход по ссылке, предзагрузка) приходит с
+// заголовком RSC, и Vercel переписывает её в путь вида /ru.rsc или
+// /en/blog/<статья>.rsc — под правило «файл с точкой» и «чужая статья» такой
+// путь попадал, и каждый переход получал 404 вместо страницы. Эти запросы
+// правила не трогают: 404 для них и так отдаёт сама страница.
+const notRsc = [{ type: "header" as const, key: "rsc" }]
+
 export function notFoundRewrites(locales: readonly string[]) {
   return [
     // Выдуманная статья блога: /ru/blog/net-takoy. Набор статей берётся при
@@ -26,8 +33,9 @@ export function notFoundRewrites(locales: readonly string[]) {
         // path-to-regexp захватывающие в шаблоне параметра не принимает. И он
         // сравнивает без учёта регистра: /Skolko-Stoit-Chat-Bot сюда не
         // попадёт — его переводит на строчные сама страница статьи.
-        source: `/${locale}/blog/:slug((?!(?:${known.join("|")})$)[^/]+)`,
+        source: `/${locale}/blog/:slug((?!(?:${known.join("|")})(?:\\.[a-z.]+)?$)[^/]+)`,
         destination: `/${locale}/blog/:slug/404`,
+        missing: notRsc,
       }
     }),
     // Файл в корне, которого нет: /wp-login.php, /apple-touch-icon-precomposed.png.
@@ -35,6 +43,10 @@ export function notFoundRewrites(locales: readonly string[]) {
     // [locale]/layout.tsx — тот же пустой документ. Настоящие файлы (robots.txt,
     // sitemap.xml, favicon.ico, sw.js…) отдаются раньше: rewrites без
     // beforeFiles Next проверяет после файлов.
-    { source: "/:file([^/]*\\.[^/]*)", destination: "/:file/404" },
+    {
+      source: "/:file((?![^/]*\\.(?:rsc|segments)(?:$|\\.))[^/]*\\.[^/]*)",
+      destination: "/:file/404",
+      missing: notRsc,
+    },
   ]
 }
