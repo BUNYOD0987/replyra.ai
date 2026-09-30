@@ -17,11 +17,26 @@ function planLimits(plan: string): { agents: number; channels: number } {
   return { agents: p.agentLimit, channels: p.channelLimit }
 }
 
-export async function checkAgentLimit(workspaceId: string): Promise<LimitCheck> {
+/** Сколько агентов разрешает тариф воркспейса (0 = безлимит). */
+export async function agentLimitOf(workspaceId: string): Promise<number> {
   const sub = await getWorkspaceSubscription(workspaceId)
-  const limit = planLimits(sub.plan).agents
+  return planLimits(sub.plan).agents
+}
+
+/**
+ * Лимит агентов. `knownLimit` можно передать заранее прочитанным, а `q` —
+ * транзакцией: создание агента считает и вставляет под блокировкой
+ * (createAgentWithinLimit), и внутри неё всё идёт одним соединением — иначе
+ * параллельные запросы разберут пул и встанут, ожидая друг друга.
+ */
+export async function checkAgentLimit(
+  workspaceId: string,
+  knownLimit?: number,
+  q: Pick<typeof db, "select"> = db,
+): Promise<LimitCheck> {
+  const limit = knownLimit ?? (await agentLimitOf(workspaceId))
   if (limit === 0) return { allowed: true, used: 0, limit: 0 }
-  const [row] = await db
+  const [row] = await q
     .select({ n: count() })
     .from(schema.agents)
     .where(eq(schema.agents.workspaceId, workspaceId))

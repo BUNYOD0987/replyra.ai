@@ -146,3 +146,40 @@ export async function recordWebhookMiss(ip: string): Promise<void> {
     // см. выше
   }
 }
+
+/**
+ * Отрицательный кэш: «бота с таким id у нас нет».
+ *
+ * Промахи с адресов самого Telegram в счётчик выше не идут — адреса у него
+ * общие для всех ботов, и блокировка задела бы наших (см. 6f79e64). Но тогда
+ * чужой бот, чей вебхук направлен на /telegram/webhook/<выдуманный UUID>,
+ * получал бесплатный канал нагрузки: каждое его сообщение (и каждый повтор
+ * Telegram после 404) стоило запроса в Postgres. Теперь первый промах с
+ * адреса Telegram запоминается по botId, следующие отбиваются одной командой
+ * в Redis. Промахи с прочих адресов не запоминаются — их режет счётчик выше,
+ * а ключ на каждый выдуманный UUID раздувал бы Redis, общий с очередями.
+ *
+ * Ложных отказов нет: id ботов — crypto.randomUUID, выдаётся при вставке
+ * строки, так что id, которого не было в базе, в ней уже не появится.
+ * Найденные записи не кэшируем — секрет и агент у них меняются.
+ */
+export const MISSING_BOT_TTL_SEC = 10 * 60
+
+const missingBotKey = (botId: string) => `tgbot:missing:${botId}`
+
+export async function isMissingBot(botId: string): Promise<boolean> {
+  try {
+    return (await producerConnection.exists(missingBotKey(botId))) === 1
+  } catch {
+    // Redis недоступен — идём в базу, как раньше.
+    return false
+  }
+}
+
+export async function rememberMissingBot(botId: string): Promise<void> {
+  try {
+    await producerConnection.set(missingBotKey(botId), "1", "EX", MISSING_BOT_TTL_SEC)
+  } catch {
+    // см. выше
+  }
+}

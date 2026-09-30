@@ -4,9 +4,14 @@ import { Elysia, t } from "elysia"
 import { Bot, webhookCallback } from "grammy"
 import type { Message, UserFromGetMe } from "grammy/types"
 import { clientIpOf } from "../../lib/client-ip"
-import { isWebhookMissBlocked, recordWebhookMiss } from "../../lib/request-limit"
+import {
+  isMissingBot,
+  isWebhookMissBlocked,
+  recordWebhookMiss,
+  rememberMissingBot,
+} from "../../lib/request-limit"
 import { isTelegramIp } from "../../lib/telegram-ip"
-import { activateAgentOnChannelConnect } from "../../services/agents"
+import { activateAgentOnChannelConnect, getAgent } from "../../services/agents"
 import { checkChannelLimit } from "../../services/plan-limits"
 import {
   TelegramError,
@@ -109,6 +114,12 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
     "/bots",
     async ({ user, body, set }) => {
       const ws = await requireUserWorkspace(user.id)
+      // Агент — только из этого воркспейса, и до getMe/setWebhook: иначе бот
+      // привязывался к чужому или несуществующему агенту и молча не отвечал.
+      if (body.agentId && !(await getAgent(ws.id, body.agentId))) {
+        set.status = 404
+        return { error: "agent_not_found" }
+      }
       // Лимит каналов проверяем только для НОВОГО подключения. Переподключение
       // своего же бота (сменить агента, обновить токен после /revoke) новых
       // каналов не добавляет, а на Free и Start с лимитом в один канал
@@ -210,6 +221,11 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
     "/accounts/login",
     async ({ user, body, set }) => {
       const ws = await requireUserWorkspace(user.id)
+      // До отправки кода в Telegram — см. POST /bots.
+      if (body.agentId && !(await getAgent(ws.id, body.agentId))) {
+        set.status = 404
+        return { error: "agent_not_found" }
+      }
       const limitCheck = await checkChannelLimit(ws.id, "telegram")
       if (!limitCheck.allowed) {
         set.status = 403
@@ -293,9 +309,20 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
       // удалённого без снятия вебхука (или со сменённым секретом). Адреса у
       // Telegram общие для всех ботов — счётчик заблокировал бы и наших.
       const fromTelegram = isTelegramIp(ip)
+      // Бота с этим id уже искали и не нашли — в базу не идём. Промах с
+      // адреса Telegram иначе стоил бы запроса в Postgres на каждый апдейт
+      // чужого бота, направленного сюда (подробности у isMissingBot).
+      if (await isMissingBot(params.botId)) {
+        if (!fromTelegram) await recordWebhookMiss(ip)
+        return new Response(null, { status: 404 })
+      }
       const rec = await getBotRecord(params.botId)
       if (!rec) {
-        if (!fromTelegram) await recordWebhookMiss(ip)
+        // Запоминаем только промахи с адресов Telegram: остальных и так режет
+        // счётчик по IP, а ключ на каждый выдуманный UUID с каждого адреса —
+        // это рост Redis за чужой счёт, и Redis общий с очередями (noeviction).
+        if (fromTelegram) await rememberMissingBot(params.botId)
+        else await recordWebhookMiss(ip)
         return new Response(null, { status: 404 })
       }
 
