@@ -6,14 +6,15 @@ import { useEffect, useRef } from "react"
 /**
  * Обёртка живого чата. Анимация — CSS по готовым задержкам (landing-motion),
  * здесь только перезапуск: сервер отдаёт data-play, и первый показ идёт без
- * JS; чат целиком ушёл из вида — атрибут снимаем, вернулся в кадр хотя бы на
- * REPLAY_AT — ставим, и разговор проигрывается с начала.
+ * JS; чат целиком ушёл из вида — атрибут снимаем, вернулся — ставим, и
+ * разговор проигрывается с начала.
  *
- * Между «ушёл» и «вернулся» атрибута нет, и видна готовая переписка. Раньше
- * перезапуск шёл с первого же пикселя: при возврате к низу карточки её видимая
- * часть пустела на 5–6 с, пока реплики заново доходили до неё.
- * «В кадре» — REPLAY_AT самого чата или, если он выше окна (телефон набок),
- * REPLAY_AT высоты окна.
+ * Снизу (виден верх карточки) — сразу: реплики идут сверху вниз, и видимая
+ * часть заполняется первой. Сверху (виден только низ) — лишь когда чат в кадре
+ * хотя бы на REPLAY_AT (или занимает REPLAY_AT высоты окна, если он выше
+ * окна, как у телефона набок); до того атрибута нет и видна готовая переписка.
+ * Раньше перезапуск шёл с первого пикселя с любой стороны: при возврате к
+ * низу карточки её видимая часть пустела на 5–6 с, пока реплики доходили.
  */
 const REPLAY_AT = 0.6
 const STEPS = Array.from({ length: 11 }, (_, i) => i / 10)
@@ -37,9 +38,13 @@ export default function LiveChat({
           el.removeAttribute("data-play")
           return
         }
+        const topVisible = e.boundingClientRect.top >= (e.rootBounds?.top ?? 0)
         const fillsView =
           e.rootBounds !== null && e.intersectionRect.height >= e.rootBounds.height * REPLAY_AT
-        if ((e.intersectionRatio >= REPLAY_AT || fillsView) && !el.hasAttribute("data-play"))
+        if (
+          (topVisible || e.intersectionRatio >= REPLAY_AT || fillsView) &&
+          !el.hasAttribute("data-play")
+        )
           el.setAttribute("data-play", "")
       },
       { threshold: STEPS },
