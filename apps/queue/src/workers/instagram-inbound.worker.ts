@@ -30,6 +30,7 @@ import {
   lastCustomerLanguage,
   mediaFailureReply,
 } from "../services/media-replies"
+import { alertOwner } from "../services/owner-alerts"
 import { getWorkspaceModel, isWithinQuota } from "../services/quota"
 import { getEnabledWorkflow } from "../services/workflows"
 import { isOwnerBanned } from "../services/workspace-ban"
@@ -209,6 +210,10 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
       agentId: d.agentId,
       ragEnabled: Boolean(kb),
       knowledgeContext,
+      // Передача человеку (requestHuman) и пробелы базы знаний.
+      conversationId: conv.id,
+      channel: "instagram",
+      question: ragQuery ?? text,
     },
     history,
   )
@@ -245,5 +250,15 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   await getQueue(QUEUE.instagramOutbound).add("outbound", out, {
     jobId: `in-${job.id}`,
   })
+  // Агент передал диалог человеку по просьбе клиента — владелец узнаёт сразу.
+  if (reply.handedOff) {
+    await alertOwner({
+      kind: "handoff",
+      workspaceId: d.workspaceId,
+      conversationId: conv.id,
+      contactName: conv.contactName ?? d.senderName,
+      text,
+    })
+  }
   return { ok: true }
 }
