@@ -24,7 +24,17 @@
 		Referrer-Policy "no-referrer"
 		-Server
 	}
-	reverse_proxy api:3002
+	# Сжатие: embed.js грузится на сайте каждого клиента, JSON кабинета идёт
+	# по линии Ташкент→Хельсинки — gzip режет embed.js с 10 КБ до 4 КБ.
+	# Потоки text/event-stream (ответ виджета, чат кабинета) идут кусками без
+	# задержки: виджет помечен no-transform, первый кусок чата короче порога
+	# в 512 байт, а если сжатие всё же включится — Caddy сбрасывает его на
+	# каждом flush. Проверено на caddy 2.11 перед выкаткой.
+	encode zstd gzip
+	# Имя уникальное нарочно: Caddy сидит и в общей сети deploy_default, где
+	# у соседа (vendlingo-api) тоже есть имя «api». По «api:3002» Docker DNS
+	# мог бы ответить чужим контейнером — вместе с куками наших клиентов.
+	reverse_proxy replyra-api:3002
 }
 
 # Vendlingo API — append to the shared Caddyfile of the Replyra stack (container deploy-caddy-1).
