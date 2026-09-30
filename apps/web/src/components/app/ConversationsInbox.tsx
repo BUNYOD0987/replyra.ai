@@ -1,11 +1,13 @@
 "use client"
 
+import { useReportWaitingCount } from "@/components/app/WaitingCount"
 import ChatBubble from "@/components/chat/ChatBubble"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Link } from "@/i18n/routing"
 import { api } from "@/lib/api"
+import { INBOX_MAX, INBOX_PAGE } from "@/lib/inbox-window"
 import { cn } from "@/lib/utils"
 import {
   Bot,
@@ -18,7 +20,7 @@ import {
   Search,
   Send,
 } from "lucide-react"
-import { useFormatter, useTranslations } from "next-intl"
+import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { useEffect, useMemo, useRef, useState } from "react"
 
 type Item = {
@@ -32,7 +34,7 @@ type Item = {
   lastMessage: string
   lastRole: string | null
   messageCount: number
-  /** «4 ч назад» — готовая подпись с сервера (см. conversations/page.tsx). */
+  /** «4 ч назад» — готовая подпись с сервера (см. lib/inbox-data.ts). */
   when: string
   /** Дата и время первого сообщения — тоже с сервера. */
   startedLabel: string
@@ -68,6 +70,15 @@ const CHANNEL_ICON: Record<string, typeof Send> = {
 const NEXT_KEYS = new Set(["ArrowDown", "j"])
 const PREV_KEYS = new Set(["ArrowUp", "k"])
 
+/** Раз в 10 с — в пределах того, что оператор ждёт от «живого» инбокса. */
+const REFRESH_MS = 10_000
+
+type InboxList = { items: Item[]; hasMore: boolean; size: number }
+
+/** Время в мс. Eden-клиент отдаёт даты из ответа API объектом Date, а список
+ *  с сервера страницы — строкой ISO; сравнивать их напрямую нельзя. */
+const timeOf = (v: string | Date) => new Date(v).getTime()
+
 /**
  * Диалоги: список, переписка и карточка клиента в одной рамке.
  *
@@ -78,17 +89,34 @@ const PREV_KEYS = new Set(["ArrowUp", "k"])
  *
  * Относительное время и дата первого сообщения приходят готовыми подписями с
  * сервера: и мгновение «сейчас» одно, и языковые данные полные.
+ *
+ * Список обновляется сам: раньше новое сообщение клиента было видно только
+ * после F5, и оператор, перехвативший диалог, не видел ответа клиента. Раз в
+ * 10 с, пока вкладка видна, окно перечитывается из conversations/feed (там же,
+ * почему не router.refresh), открытая переписка дочитывается тихо — без
+ * каркаса и без сброса прокрутки.
  */
 export default function ConversationsInbox({
-  items,
+  items: initialItems,
+  hasMore: initialHasMore = false,
+  windowSize = INBOX_PAGE,
   initialOpenId,
+  empty,
 }: {
   items: Item[]
+  /** За окном есть ещё диалоги — показать кнопку «Показать ещё». */
+  hasMore?: boolean
+  /** Сколько диалогов в окне (?more=) — столько же перечитывает автообновление. */
+  windowSize?: number
   /** ?open=<id> — ссылка «Ответить» с панели ведёт сразу в нужный диалог. */
   initialOpenId?: string
+  /** Что показать, пока диалогов нет вовсе. */
+  empty?: React.ReactNode
 }) {
   const t = useTranslations("conversationsB")
   const format = useFormatter()
+  const locale = useLocale()
+  const reportWaiting = useReportWaitingCount()
   const [openId, setOpenId] = useState<string | null>(null)
   const [messages, setMessages] = useState<TranscriptMessage[]>([])
   const [loading, setLoading] = useState(false)
@@ -98,9 +126,86 @@ export default function ConversationsInbox({
   const [sending, setSending] = useState(false)
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<Filter>("all")
+  const [loadingMore, setLoadingMore] = useState(false)
   const threadRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([])
+  /** Какой диалог открыт сейчас — ответ на запрос, отправленный для другого, не нужен. */
+  const openIdRef = useRef<string | null>(null)
+  /** lastMessageAt открытой переписки в момент загрузки (мс) — чтобы знать, что она устарела. */
+  const loadedAtRef = useRef<number | null>(null)
+  /** Прокручивать ли ленту вниз после обновления сообщений. */
+  const stickRef = useRef(true)
+  /** Номер последнего запроса списка: ответ на более ранний уже устарел. */
+  const listSeq = useRef(0)
+  const listBusy = useRef(false)
+
+  const [list, setList] = useState<InboxList>({
+    items: initialItems,
+    hasMore: initialHasMore,
+    size: windowSize,
+  })
+  // Страница перерисована сервером (F5 не нужен — например, «Повторить») —
+  // её данные свежее наших.
+  const [seenInitial, setSeenInitial] = useState(initialItems)
+  if (seenInitial !== initialItems) {
+    setSeenInitial(initialItems)
+    setList({ items: initialItems, hasMore: initialHasMore, size: windowSize })
+    setStatuses({})
+  }
+  const { items, hasMore } = list
+
+  /**
+   * Перечитать окно. Свежий список главнее локальных пометок статуса: они
+   * нужны, только пока список старый, — иначе диалог, который вернули боту в
+   * другой вкладке или сценарием, так и оставался бы здесь «Отвечаете вы».
+   * `force` — после своего действия: ответ опроса, ушедшего раньше, отбрасывается.
+   */
+  async function reloadList(size: number, force = false): Promise<boolean> {
+    if (listBusy.current && !force) return false
+    const seq = ++listSeq.current
+    listBusy.current = true
+    try {
+      const res = await fetch(`/${locale}/app/conversations/feed?more=${size}`, {
+        cache: "no-store",
+      })
+      // Сессия кончилась — proxy отвечает переходом на вход (HTML): молчим,
+      // страница сама уведёт на вход при следующем переходе.
+      if (!res.ok || !res.headers.get("content-type")?.includes("application/json")) return false
+      const data = (await res.json()) as { items: Item[]; hasMore: boolean }
+      if (seq !== listSeq.current || !Array.isArray(data.items)) return false
+      setList({ items: data.items, hasMore: data.hasMore, size })
+      setStatuses({})
+      return true
+    } catch {
+      return false
+    } finally {
+      if (seq === listSeq.current) listBusy.current = false
+    }
+  }
+
+  // Опрос, пока вкладка видна; вернулся человек на вкладку — сразу.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reloadList читает свежий размер окна
+  useEffect(() => {
+    let timer: ReturnType<typeof setInterval> | null = null
+    const tick = () => void reloadList(list.size)
+    const stop = () => {
+      if (timer) clearInterval(timer)
+      timer = null
+    }
+    const onVisibility = () => {
+      stop()
+      if (document.hidden) return
+      tick()
+      timer = setInterval(tick, REFRESH_MS)
+    }
+    if (!document.hidden) timer = setInterval(tick, REFRESH_MS)
+    document.addEventListener("visibilitychange", onVisibility)
+    return () => {
+      stop()
+      document.removeEventListener("visibilitychange", onVisibility)
+    }
+  }, [list.size, locale])
 
   const statusOf = (c: Item) => statuses[c.id] ?? c.status
   const waitsForYou = (c: Item) => statusOf(c) === "handoff" && c.lastRole === "user"
@@ -123,12 +228,19 @@ export default function ConversationsInbox({
   }, [items, query, filter, statuses])
   const waitingCount = items.filter(waitsForYou).length
 
+  // Бейдж в меню и счётчик во вкладке — то же число, что у фильтра «Ждут вас».
+  useEffect(() => {
+    reportWaiting?.(waitingCount)
+  }, [reportWaiting, waitingCount])
+
   // Переписка растёт вниз, а лента скроллится внутри себя: без этого
   // открытый диалог показывал самое СТАРОЕ сообщение, и последнее — то самое,
   // на которое надо отвечать — оставалось за нижней кромкой ленты.
+  // При тихом обновлении ленту вниз не тянем, если оператор отлистал выше —
+  // читать историю, пока каждые 10 с его уносит к концу, невозможно.
   useEffect(() => {
     const el = scrollRef.current
-    if (!el || messages.length === 0) return
+    if (!el || messages.length === 0 || !stickRef.current) return
     el.scrollTop = el.scrollHeight
   }, [messages])
 
@@ -138,6 +250,9 @@ export default function ConversationsInbox({
   }, [])
 
   async function open(id: string) {
+    openIdRef.current = id
+    loadedAtRef.current = null
+    stickRef.current = true
     setOpenId(id)
     setMessages([])
     setError("")
@@ -151,16 +266,55 @@ export default function ConversationsInbox({
     }
     try {
       const { data, error: reqError } = await api.conversations({ id }).get()
+      if (openIdRef.current !== id) return
       // The 404 branch shares the success type here, so narrow on the payload
       // rather than trusting the absence of `error`.
       if (reqError || !data || !("messages" in data)) {
         setError(t("notFound"))
         return
       }
+      loadedAtRef.current = timeOf(data.conversation.lastMessageAt)
       setMessages(data.messages)
       setStatuses((prev) => ({ ...prev, [id]: data.conversation.status }))
     } finally {
-      setLoading(false)
+      if (openIdRef.current === id) setLoading(false)
+    }
+  }
+
+  /** Дочитать открытую переписку без каркаса: список сообщил, что в ней новое. */
+  async function refreshOpen(id: string) {
+    const { data } = await api.conversations({ id }).get()
+    if (openIdRef.current !== id || !data || !("messages" in data)) return
+    loadedAtRef.current = timeOf(data.conversation.lastMessageAt)
+    const el = scrollRef.current
+    stickRef.current = !el || el.scrollHeight - el.scrollTop - el.clientHeight < 80
+    setMessages(data.messages)
+  }
+
+  const active = items.find((i) => i.id === openId)
+
+  // Автообновление принесло диалог с новым сообщением — дочитываем открытую
+  // переписку. Раньше ответ клиента появлялся только после F5.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: повод — только смена lastMessageAt
+  useEffect(() => {
+    if (!active || loading || loadedAtRef.current === null) return
+    // «Позже», а не «не равно»: список бывает старше только что загруженной
+    // переписки, и это не повод её перечитывать.
+    if (timeOf(active.lastMessageAt) > loadedAtRef.current) void refreshOpen(active.id)
+  }, [active?.id, active?.lastMessageAt, loading])
+
+  /** «Показать ещё»: окно растёт на страницу, адрес помнит его размер —
+   *  автообновление и F5 перечитывают ровно столько же. */
+  async function loadMore() {
+    const size = Math.min(list.size + INBOX_PAGE, INBOX_MAX)
+    setLoadingMore(true)
+    try {
+      if (!(await reloadList(size, true))) return
+      const url = new URL(window.location.href)
+      url.searchParams.set("more", String(size))
+      window.history.replaceState(null, "", url)
+    } finally {
+      setLoadingMore(false)
     }
   }
 
@@ -169,6 +323,7 @@ export default function ConversationsInbox({
    *  видимой рамкой фокуса, но не навигацией. */
   function onListKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
     if (e.key === "Escape") {
+      openIdRef.current = null
       setOpenId(null)
       return
     }
@@ -198,6 +353,8 @@ export default function ConversationsInbox({
       setDraft("")
       setStatuses((prev) => ({ ...prev, [openId]: data.status }))
       await open(openId)
+      // Список и счётчики — сразу, не дожидаясь очередного автообновления.
+      void reloadList(list.size, true)
     } finally {
       setSending(false)
     }
@@ -207,10 +364,11 @@ export default function ConversationsInbox({
     if (!openId) return
     setError("")
     const { data } = await api.conversations({ id: openId }).agent.post({ enabled })
-    if (data && "status" in data) setStatuses((prev) => ({ ...prev, [openId]: data.status }))
+    if (data && "status" in data) {
+      setStatuses((prev) => ({ ...prev, [openId]: data.status }))
+      void reloadList(list.size, true)
+    }
   }
-
-  const active = items.find((i) => i.id === openId)
   const activeStatus = openId ? (statuses[openId] ?? active?.status ?? "active") : "active"
   const humanInCharge = activeStatus === "handoff"
   // Каналы, куда из панели дописать нельзя: посетитель сайта и проверки в
@@ -241,6 +399,10 @@ export default function ConversationsInbox({
     { key: "bot", label: t("filterBot") },
   ]
   const ActiveIcon = active ? (CHANNEL_ICON[active.channel] ?? MessageSquare) : MessageSquare
+
+  // Диалогов пока нет: пустое состояние страницы, но опрос уже идёт — первый
+  // диалог нового кабинета появится без F5.
+  if (items.length === 0 && empty) return <>{empty}</>
 
   return (
     // Высота вьюпорта, а не высота содержимого: в мессенджерах поле ответа
@@ -340,6 +502,22 @@ export default function ConversationsInbox({
               </button>
             )
           })}
+          {/* Кнопка и при поиске: он идёт по загруженным диалогам, и нужный
+              может оказаться в следующей странице. */}
+          {hasMore && list.size < INBOX_MAX && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mx-auto my-2 shrink-0"
+              onClick={loadMore}
+              disabled={loadingMore}
+              aria-busy={loadingMore}
+            >
+              {loadingMore && <Loader2 className="size-4 animate-spin" aria-hidden />}
+              {t("loadMore")}
+            </Button>
+          )}
         </div>
       </div>
 

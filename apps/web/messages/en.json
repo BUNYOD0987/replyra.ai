@@ -1262,7 +1262,8 @@
     "fieldAgent": "Agent",
     "fieldMessages": "Messages",
     "openCrm": "Open CRM",
-    "filterLabel": "Which conversations to show"
+    "filterLabel": "Which conversations to show",
+    "loadMore": "Show more"
   },
   "errorPage": {
     "title": "Something went wrong",

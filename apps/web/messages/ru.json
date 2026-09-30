@@ -1262,7 +1262,8 @@
     "fieldAgent": "Агент",
     "fieldMessages": "Сообщений",
     "openCrm": "Открыть CRM",
-    "filterLabel": "Какие диалоги показать"
+    "filterLabel": "Какие диалоги показать",
+    "loadMore": "Показать ещё"
   },
   "errorPage": {
     "title": "Что-то пошло не так",
