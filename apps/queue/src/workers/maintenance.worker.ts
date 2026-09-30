@@ -1,7 +1,7 @@
 import { type MaintenancePayload, maintenancePayload } from "@replyra/queues"
 import type { Job } from "bullmq"
 import { refreshInstagramTokens } from "../services/instagram-tokens"
-import { warmWeb } from "../services/keep-warm"
+import { keepWarm } from "../services/keep-warm"
 import { pruneOldErrors } from "../services/prune"
 
 /** Имя задачи чистки. Одно место, чтобы планировщик и обработчик не разъехались. */
@@ -21,7 +21,7 @@ export async function processMaintenance(job: Job): Promise<{ ok: true; task: st
   const data: MaintenancePayload = maintenancePayload.parse(job.data)
 
   if (data.task === WARM_WEB_TASK) {
-    await warmWeb()
+    await keepWarm()
   }
 
   if (data.task === REFRESH_IG_TOKENS_TASK) {
