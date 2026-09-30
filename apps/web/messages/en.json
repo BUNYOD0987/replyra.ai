@@ -928,7 +928,7 @@
       "submit": "Connect",
       "empty": "No bots connected.",
       "remove": "Remove",
-      "confirmRemoveTitle": "Disconnect the bot?",
+      "confirmRemoveTitle": "Remove the bot?",
       "confirmRemoveDesc": "@{bot} will stop replying to customers, and notifications in it will stop too. You can bring the bot back by pasting its token again.",
       "errInvalidToken": "That token is wrong. Check it with @BotFather and copy it again.",
       "errWebhook": "Token is valid, but Telegram rejected the webhook. Make sure your server is reachable over HTTPS, then retry.",
