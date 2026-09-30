@@ -2,7 +2,7 @@
 
 import { XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
-import type * as React from "react"
+import * as React from "react"
 
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -44,17 +44,44 @@ function DialogContent({
   children,
   showCloseButton = true,
   closeLabel = "Close",
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
   /** Подпись крестика для скринридера; приложение передаёт перевод. */
   closeLabel?: string
 }) {
+  // Куда вернуть фокус после закрытия. Radix возвращает его только своему
+  // DialogTrigger, а подтверждения («Удалить виджет?» и т. п.) открываются
+  // из состояния, без триггера, — после «Отмена» или Esc фокус падал на body,
+  // и с клавиатуры страницу приходилось проходить с начала.
+  const openerRef = React.useRef<HTMLElement | null>(null)
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        onOpenAutoFocus={(event) => {
+          const active =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null
+          // Открыли из выпадающего меню («Действия» → «Удалить»): пункт меню
+          // исчезнет вместе с ним, возвращаться надо на кнопку, открывшую меню.
+          const menu = active?.closest<HTMLElement>('[role="menu"]')
+          const menuTrigger = menu?.id
+            ? document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(menu.id)}"]`)
+            : null
+          openerRef.current = menuTrigger ?? active
+          onOpenAutoFocus?.(event)
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          const opener = openerRef.current
+          openerRef.current = null
+          if (event.defaultPrevented || !opener?.isConnected || opener === document.body) return
+          event.preventDefault()
+          opener.focus()
+        }}
         className={cn(
           "fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-xl border bg-card/95 backdrop-blur-xl p-6 shadow-lg duration-300 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:max-w-lg",
           className,

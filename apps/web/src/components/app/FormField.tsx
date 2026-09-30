@@ -19,6 +19,10 @@ const FormField = forwardRef<HTMLInputElement, Props>(
     // type="password".
     const isPassword = type === "password"
     const [show, setShow] = useState(false)
+    // Текст ошибки привязан к полю: иначе скринридер слышит только «неверно»
+    // (aria-invalid), но не что именно не так.
+    const errorId = error && inputId ? `${inputId}-error` : undefined
+    const describedBy = [rest["aria-describedby"], errorId].filter(Boolean).join(" ") || undefined
     return (
       <div className="flex flex-col gap-1.5">
         <label htmlFor={inputId} className="block text-[13px] font-semibold text-foreground/80">
@@ -36,6 +40,8 @@ const FormField = forwardRef<HTMLInputElement, Props>(
               className,
             )}
             {...rest}
+            aria-invalid={error ? true : rest["aria-invalid"]}
+            aria-describedby={describedBy}
           />
           {isPassword && (
             <button
@@ -49,7 +55,11 @@ const FormField = forwardRef<HTMLInputElement, Props>(
             </button>
           )}
         </div>
-        {error && <p className="text-xs text-destructive mt-1">{error}</p>}
+        {error && (
+          <p id={errorId} className="text-xs text-destructive mt-1">
+            {error}
+          </p>
+        )}
       </div>
     )
   },

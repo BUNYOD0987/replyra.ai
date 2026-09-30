@@ -29,7 +29,7 @@ export default function MobileNav() {
   const t = useTranslations("sidebar")
   const pathname = usePathname()
   const waiting = useWaitingCount()
-  const { setOpenMobile } = useSidebar()
+  const { openMobile, setOpenMobile } = useSidebar()
 
   return (
     <nav
@@ -66,6 +66,8 @@ export default function MobileNav() {
       <button
         type="button"
         onClick={() => setOpenMobile(true)}
+        aria-haspopup="dialog"
+        aria-expanded={openMobile}
         className="flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold text-muted-foreground"
       >
         <Menu className="size-[22px]" strokeWidth={1.8} aria-hidden />

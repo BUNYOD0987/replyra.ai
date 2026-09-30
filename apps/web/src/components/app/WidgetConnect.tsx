@@ -1,5 +1,6 @@
 "use client"
 
+import ConfirmDialog from "@/components/app/admin/ConfirmDialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Link } from "@/i18n/routing"
@@ -39,6 +40,12 @@ export default function WidgetConnect() {
   // Раньше «мой магазин пекарня» сохранялся молча, предупреждение о пустом
   // списке пропадало, а сервер считал список пустым и пускал любой сайт.
   const [badOrigins, setBadOrigins] = useState<Record<string, string[]>>({})
+  // Удаление — через подтверждение: код на сайте клиента перестаёт работать
+  // сразу, а новый виджет получает другой ключ. Раньше хватало одного
+  // промаха по корзине.
+  const [removeId, setRemoveId] = useState<string | null>(null)
+  const [removing, setRemoving] = useState(false)
+  const [removeError, setRemoveError] = useState("")
 
   // Единственного агента подставляем сами: выбор из одного варианта — это не
   // выбор, а лишний клик, на котором подключение канала и останавливалось.
@@ -106,12 +113,21 @@ export default function WidgetConnect() {
 
   async function remove(id: string) {
     setError("")
-    const { error: reqError } = await api.widgets({ id }).delete()
-    if (reqError) {
-      setError(t("errDelete"))
-      return
+    setRemoveError("")
+    setRemoving(true)
+    try {
+      const { error: reqError } = await api.widgets({ id }).delete()
+      if (reqError) {
+        setRemoveError(t("errDelete"))
+        return
+      }
+      setRemoveId(null)
+      await refresh()
+    } catch {
+      setRemoveError(t("errDelete"))
+    } finally {
+      setRemoving(false)
     }
-    await refresh()
   }
 
   function snippet(w: Widget) {
@@ -159,6 +175,7 @@ export default function WidgetConnect() {
           <select
             value={agentId}
             onChange={(e) => setAgentId(e.target.value)}
+            aria-label={t("agentPh")}
             className="min-w-[10rem] flex-1 basis-48 cursor-pointer h-12 rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50"
           >
             <option value="">{t("agentPh")}</option>
@@ -191,7 +208,10 @@ export default function WidgetConnect() {
               </div>
               <button
                 type="button"
-                onClick={() => remove(w.id)}
+                onClick={() => {
+                  setRemoveError("")
+                  setRemoveId(w.id)
+                }}
                 className="-m-2 grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/[0.06] hover:text-destructive"
                 aria-label={t("remove")}
               >
@@ -279,6 +299,18 @@ export default function WidgetConnect() {
           </div>
         ))}
       </div>
+
+      <ConfirmDialog
+        open={removeId !== null}
+        title={t("confirmRemoveTitle")}
+        description={t("confirmRemoveDesc")}
+        confirmLabel={t("remove")}
+        destructive
+        busy={removing}
+        error={removeError}
+        onConfirm={() => removeId && void remove(removeId)}
+        onCancel={() => setRemoveId(null)}
+      />
     </div>
   )
 }
