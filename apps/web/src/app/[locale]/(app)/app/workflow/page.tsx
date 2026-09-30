@@ -4,10 +4,11 @@ import FlowEditor from "@/components/app/FlowEditor"
 import NewAgentSheet from "@/components/app/NewAgentSheet"
 import PageHeader from "@/components/app/PageHeader"
 import WorkflowRuns from "@/components/app/WorkflowRuns"
+import { routing } from "@/i18n/routing"
 import { serverApi } from "@/lib/api-server"
 import { getUser, redirectToLogin } from "@/lib/auth-server"
 import { buildAppPageMetadata } from "@/lib/seo"
-import { resolveWorkflowGraph } from "@/lib/workflow-graph"
+import { resolveWorkflowGraph, stripDefaultLabels } from "@/lib/workflow-graph"
 import { Workflow as WorkflowIcon } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import type { Edge, Node } from "reactflow"
@@ -61,7 +62,11 @@ export default async function WorkflowPage({
   // подсказки, с чего начать. То же правило обязано решать и судьбу связей:
   // раньше их выбирали по отдельному условию, и заготовка приезжала без
   // единой стрелки (см. resolveWorkflowGraph).
-  const { nodes: initialNodes, edges: initialEdges } = resolveWorkflowGraph(
+  //
+  // Имена у заготовки пустые: редактор подписывает такой блок типом на языке
+  // кабинета. Раньше здесь стояло t("nodes.*") — название на языке ПЕРВОГО
+  // открытия, и после сохранения узбекский кабинет видел «Boshlash / Старт».
+  const { nodes: resolvedNodes, edges: initialEdges } = resolveWorkflowGraph(
     wf && "nodesJson" in wf ? wf : null,
     {
       nodes: [
@@ -69,19 +74,19 @@ export default async function WorkflowPage({
           id: "start-1",
           type: "custom",
           position: { x: 80, y: 200 },
-          data: { label: t("nodes.start"), nodeType: "start" },
+          data: { label: "", nodeType: "start" },
         },
         {
           id: "ai-1",
           type: "custom",
           position: { x: 320, y: 200 },
-          data: { label: t("nodes.ai"), nodeType: "ai" },
+          data: { label: "", nodeType: "ai" },
         },
         {
           id: "finish-1",
           type: "custom",
           position: { x: 560, y: 200 },
-          data: { label: t("nodes.finish"), nodeType: "finish" },
+          data: { label: "", nodeType: "finish" },
         },
       ],
       edges: [
@@ -90,6 +95,16 @@ export default async function WorkflowPage({
       ],
     },
   )
+  // Уже сохранённые схемы несут такие «имена» в базе — снимаем их при
+  // показе, сверяя с названиями типов на всех языках кабинета.
+  const typeNames: Record<string, string[]> = {}
+  for (const l of routing.locales) {
+    const tl = await getTranslations({ locale: l, namespace: "workflowB" })
+    for (const [type, name] of Object.entries(tl.raw("nodes") as Record<string, string>)) {
+      typeNames[type] = [...(typeNames[type] ?? []), name]
+    }
+  }
+  const initialNodes = stripDefaultLabels(resolvedNodes, typeNames)
 
   return (
     <div>

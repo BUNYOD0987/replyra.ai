@@ -117,13 +117,15 @@ export default async function DashboardPage({
 
   // Суффикс был зашит латинской «s» — в русском и узбекском интерфейсе на
   // плитке стояло «120s». Заодно минуты: две минуты читаются как «2 мин», а
-  // не как трёхзначное число секунд, которое надо делить в уме.
+  // не как трёхзначное число секунд, которое надо делить в уме. Числа — через
+  // формат языка: String() давал «2.2 с», а в ru и uz разделитель — запятая.
+  const num = (n: number) => format.number(n)
   const latency =
     kpis.avgLatencySec == null
       ? { value: "—", unit: undefined }
       : kpis.avgLatencySec < 60
-        ? { value: String(kpis.avgLatencySec), unit: t("units.sec") }
-        : { value: String(Math.round(kpis.avgLatencySec / 60)), unit: t("units.min") }
+        ? { value: num(kpis.avgLatencySec), unit: t("units.sec") }
+        : { value: num(Math.round(kpis.avgLatencySec / 60)), unit: t("units.min") }
   // null означает «в прошлом периоде не было ничего»: рост с нуля до сотни
   // диалогов раньше подписывался «+0% · Без изменений за период» — ровно
   // тогда, когда владельцу важнее всего увидеть результат.
@@ -183,18 +185,18 @@ export default async function DashboardPage({
           <div className="grid grid-cols-2 gap-3">
             <KpiCard
               label={t("stats.chats")}
-              value={String(kpis.chats)}
+              value={num(kpis.chats)}
               delta={chatsDelta ?? undefined}
               insight={chatsInsight}
             />
             <KpiCard
               label={t("stats.leads")}
-              value={String(kpis.contacts)}
+              value={num(kpis.contacts)}
               insight={t("insights.contactsWindow")}
             />
             <KpiCard
               label={t("stats.agents")}
-              value={String(kpis.activeAgents)}
+              value={num(kpis.activeAgents)}
               insight={t("insights.agentsNow")}
             />
             <KpiCard
@@ -219,7 +221,7 @@ export default async function DashboardPage({
               a.type === "agentCreated"
                 ? t("activity.agentCreated", { name: a.label })
                 : a.type === "docUploaded"
-                  ? t("activity.docUploaded", { name: a.label })
+                  ? t(a.failed ? "activity.docFailed" : "activity.docUploaded", { name: a.label })
                   : t("activity.conversationStarted", {
                       name: a.label || channelLabels[a.channel ?? ""] || a.channel || "",
                     })

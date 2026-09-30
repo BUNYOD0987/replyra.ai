@@ -1,6 +1,6 @@
 "use client"
 
-import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react"
+import { type KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from "react"
 import ReactFlow, {
   Background,
   Handle,
@@ -12,6 +12,7 @@ import ReactFlow, {
   useNodesState,
   useEdgesState,
   useReactFlow,
+  useNodesInitialized,
   getConnectedEdges,
   type Node,
   type Edge,
@@ -32,6 +33,7 @@ import {
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
 import { api } from "@/lib/api"
+import { graphSnapshot, saveFailureKind } from "@/lib/workflow-graph"
 import { Check, Loader2, Save, Trash2 } from "lucide-react"
 import { useTranslations } from "next-intl"
 
@@ -67,6 +69,16 @@ function nodeSummary(d: NodeData): string {
     (c.seconds ? `${c.seconds} s` : "")
   )
 }
+
+/**
+ * Невидимая зона захвата вокруг точки соединения. Сама точка — 10px схемы, а
+ * на телефоне холст уменьшен: попасть пальцем в 4px было почти невозможно, и
+ * связь не проводилась. Для пальца (pointer: coarse) зона ~38px схемы — это
+ * ≥24px на экране при READABLE_ZOOM; для мыши хватает скромной, чтобы край
+ * блока по-прежнему можно было тянуть и нажимать.
+ */
+const HANDLE_HIT =
+  "before:absolute before:-inset-[5px] before:rounded-full before:content-[''] pointer-coarse:before:-inset-[14px]"
 
 /* ── Node data model ── */
 
@@ -117,6 +129,9 @@ function CustomNode({ data, selected }: NodeProps) {
     background: "var(--foreground)",
     border: "2px solid var(--card)",
   }
+  // Имя, которого владелец не давал (пустое у заготовки и новых блоков), —
+  // это название типа на текущем языке.
+  const named = Boolean(d.label) && d.label !== typeLabel
   return (
     <div
       className={`flex w-[200px] flex-col gap-0.5 rounded-2xl border bg-card px-4 py-3 text-left shadow-[0_1px_3px_rgba(18,22,19,0.06)] transition-shadow ${
@@ -127,13 +142,15 @@ function CustomNode({ data, selected }: NodeProps) {
           связи и не рисует уже существующие рёбра: конструктор выглядел
           рабочим, но соединить два узла было физически невозможно, а
           сохранённый граф открывался рассыпанным. */}
-      {d.nodeType !== "start" && <Handle type="target" position={Position.Left} style={handle} />}
+      {d.nodeType !== "start" && (
+        <Handle type="target" position={Position.Left} style={handle} className={HANDLE_HIT} />
+      )}
       {/* Узел, которому не дали своего названия, зовётся по типу: тогда одна
           строка, а не «Старт / Старт». */}
-      {d.label === typeLabel ? (
+      {!named ? (
         <span className="flex items-center gap-2 text-[15px] leading-snug font-bold text-foreground">
           <span className="size-2 rounded-[3px]" style={{ background: def?.dot }} aria-hidden />
-          {d.label}
+          {typeLabel}
         </span>
       ) : (
         <>
@@ -158,16 +175,18 @@ function CustomNode({ data, selected }: NodeProps) {
             type="source"
             position={Position.Right}
             style={{ ...handle, top: "30%", background: "var(--online)" }}
+            className={HANDLE_HIT}
           />
           <Handle
             id="false"
             type="source"
             position={Position.Right}
             style={{ ...handle, top: "70%" }}
+            className={HANDLE_HIT}
           />
         </>
       ) : (
-        <Handle type="source" position={Position.Right} style={handle} />
+        <Handle type="source" position={Position.Right} style={handle} className={HANDLE_HIT} />
       )}
     </div>
   )
@@ -194,6 +213,18 @@ function onFlowError(code: string, message: string) {
 const NODE_WIDTH = 200
 const NODE_HEIGHT = 80
 const NODE_GAP = 24
+
+/**
+ * Меньше этого масштаба подписи блоков не читаются. На телефоне fitView
+ * вписывал «Старт → ИИ → Финиш» в 330px холста при 0.42: текст ~6px, точки
+ * связи 4px. На узком холсте открываемся в читаемом масштабе от «Старта», а
+ * остальное — прокруткой холста; весь сценарий целиком — кнопкой масштаба.
+ */
+const READABLE_ZOOM = 0.7
+/** Холст уже этого — телефонный: там и включается правило выше. */
+const NARROW_CANVAS = 768
+
+type SaveError = ReturnType<typeof saveFailureKind>
 
 /**
  * Свободное место под новый узел: от точки `from` вниз, пока не перестанет
@@ -253,76 +284,174 @@ function FlowEditorInner({
   const tc = useTranslations("common")
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
-  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle")
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle")
+  const [saveError, setSaveError] = useState<SaveError>("network")
   // Runtime switch. Autosave/manual save never send `enabled` (the API keeps
   // the stored value) — only the toggle does, so a debounce can't flip it.
   const [enabled, setEnabled] = useState(initialEnabled)
   const [toggleError, setToggleError] = useState(false)
-  const [toggleErrorCode, setToggleErrorCode] = useState<"invalid" | "cannotReply" | "cycle">(
-    "invalid",
-  )
+  const [toggleErrorCode, setToggleErrorCode] = useState<
+    "invalid" | "cannotReply" | "cycle" | "session" | "network"
+  >("invalid")
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Снимок схемы, которая сейчас лежит в базе (или пришла с сервера). Пока
+  // схема с ним совпадает, сохранять нечего: раньше автосохранение уходило
+  // уже при открытии страницы — на замер узлов ReactFlow — и записывало
+  // заготовку в базу без единого действия владельца.
+  const savedSnapshot = useRef(graphSnapshot(initialNodes, initialEdges))
+  // Номер последнего запроса: ответ устаревшего не должен перетирать статус.
+  const saveSeq = useRef(0)
 
   // Node edit panel state
   const [editNodeId, setEditNodeId] = useState<string | null>(null)
   const editNode = nodes.find((n) => n.id === editNodeId) ?? null
+  // Какой блок настраивали — чтобы вернуть на него фокус, когда панель
+  // закроется: без этого фокус падал на body, и с клавиатуры терялось место.
+  const lastEditedId = useRef<string | null>(null)
+  const fieldId = useId()
 
   // ReactFlow hooks for node deletion
-  const { getNode, getEdges, deleteElements, screenToFlowPosition } = useReactFlow()
+  const { getNode, getNodes, getZoom, setViewport, screenToFlowPosition, flowToScreenPosition } =
+    useReactFlow()
   const canvasRef = useRef<HTMLDivElement>(null)
+  // Высота нижней панели телефона (--app-bottom-nav из AppShell, 0 на md+):
+  // холст уходит под неё, и то, что оказалось там, человек не видит.
+  const bottomNavRef = useRef<HTMLDivElement>(null)
+  // Кнопки «Выключен / Сохранить» лежат поверх холста — под ними блок тоже
+  // не виден.
+  const toolbarRef = useRef<HTMLDivElement>(null)
+  const nodesInitialized = useNodesInitialized()
+  const viewportReady = useRef(false)
 
   const onConnect = useCallback(
     (params: Connection) => setEdges((eds) => addEdge({ ...params, animated: true }, eds)),
     [setEdges],
   )
 
-  // Autosave (debounced) on change
-  const triggerSave = useCallback(() => {
-    if (saveTimer.current) clearTimeout(saveTimer.current)
+  /**
+   * Сохраняет схему и честно говорит, получилось ли. Eden не бросает
+   * исключений — ни на ответ с ошибкой, ни на обрыв сети, — всё приходит в
+   * `error`. Раньше его не смотрели и писали «Сохранено» при 500, 401 и без
+   * сети; владелец уходил, а правки пропадали.
+   */
+  async function persist(nodesNow: Node[], edgesNow: Edge[]) {
+    const snapshot = graphSnapshot(nodesNow, edgesNow)
+    const seq = ++saveSeq.current
     setSaveState("saving")
-    saveTimer.current = setTimeout(async () => {
-      try {
-        await api.workflows.post({
-          agentId,
-          nodesJson: JSON.stringify(nodes),
-          edgesJson: JSON.stringify(edges),
-        })
-        setSaveState("saved")
-        setTimeout(() => setSaveState("idle"), 1500)
-      } catch {
-        setSaveState("idle")
-      }
-    }, 1000)
-  }, [agentId, nodes, edges])
+    const { error } = await api.workflows.post({
+      agentId,
+      nodesJson: JSON.stringify(nodesNow),
+      edgesJson: JSON.stringify(edgesNow),
+    })
+    if (seq !== saveSeq.current) return
+    if (error) {
+      setSaveError(saveFailureKind(error.status))
+      setSaveState("error")
+      return
+    }
+    savedSnapshot.current = snapshot
+    // Сессия и связь, выходит, на месте — их ошибка у тумблера устарела.
+    setToggleError((shown) => shown && !["session", "network"].includes(toggleErrorCode))
+    setSaveState("saved")
+    setTimeout(() => setSaveState((s) => (s === "saved" ? "idle" : s)), 1500)
+  }
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: triggerSave depends on nodes/edges via useCallback; including it would double-fire
+  // Autosave (debounced) — только когда схема правда изменилась.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: persist берёт nodes/edges из аргументов; таймер перезапускается только на их изменение
   useEffect(() => {
-    triggerSave()
+    if (saveTimer.current) clearTimeout(saveTimer.current)
+    if (graphSnapshot(nodes, edges) === savedSnapshot.current) return
+    saveTimer.current = setTimeout(() => void persist(nodes, edges), 1000)
   }, [nodes, edges])
 
-  function addNode(type: string, labelKey: string) {
+  // Первый вид холста. fitView вписывает всю схему, но на телефоне это 0.42 —
+  // подписи не прочесть, в точки связи не попасть. Там начинаем со «Старта» в
+  // читаемом масштабе, а дальше — прокрутка холста.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: один раз — когда ReactFlow измерил узлы и уже применил fitView
+  useEffect(() => {
+    if (!nodesInitialized || viewportReady.current) return
+    viewportReady.current = true
+    const box = visibleCanvasBox()
+    if (!box || box.rect.width >= NARROW_CANVAS || getZoom() >= READABLE_ZOOM) return
+    const all = getNodes()
+    const anchor = all.find((n) => (n.data as NodeData)?.nodeType === "start") ?? all[0]
+    if (!anchor) return
+    const left = Math.min(...all.map((n) => n.position.x))
+    const pad = 16
+    // По вертикали — в середину ВИДИМОЙ части холста: на телефоне его низ
+    // уходит под нижнюю панель, и блоки вставали ровно под неё.
+    const anchorMid = anchor.position.y + (anchor.height ?? NODE_HEIGHT) / 2
+    setViewport({
+      zoom: READABLE_ZOOM,
+      x: pad - left * READABLE_ZOOM,
+      y: (box.top + box.bottom) / 2 - box.rect.top - anchorMid * READABLE_ZOOM,
+    })
+  }, [nodesInitialized])
+
+  /**
+   * Часть холста, которую сейчас видно: без прокрученного за край, без полосы
+   * кнопок сверху и без нижней панели телефона.
+   */
+  function visibleCanvasBox() {
+    const rect = canvasRef.current?.getBoundingClientRect()
+    if (!rect) return null
+    const top = Math.max(rect.top, 0, toolbarRef.current?.getBoundingClientRect().bottom ?? 0)
+    const bottom = Math.min(
+      rect.bottom,
+      window.innerHeight - (bottomNavRef.current?.offsetHeight ?? 0),
+    )
+    // Холст целиком за краем экрана — ориентируемся на него весь.
+    return bottom - top > NODE_HEIGHT
+      ? { rect, left: rect.left, right: rect.right, top, bottom }
+      : { rect, left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }
+  }
+
+  function addNode(type: string) {
     // Новый блок — в центре того, что человек сейчас видит на холсте (а не у
     // начала координат, которое после прокрутки может быть за краем), и
-    // ниже, если центр занят.
-    const rect = canvasRef.current?.getBoundingClientRect()
-    const center = rect
-      ? screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
+    // ниже, если центр занят. Видимое — это без части холста под нижней
+    // панелью телефона: раньше блок вставал ровно туда.
+    const box = visibleCanvasBox()
+    const center = box
+      ? screenToFlowPosition({ x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 })
       : { x: NODE_WIDTH, y: NODE_HEIGHT }
+    const position = freeSpot(nodes, {
+      x: center.x - NODE_WIDTH / 2,
+      y: center.y - NODE_HEIGHT / 2,
+    })
+    // Имя не задаём: пустое показывается как тип на текущем языке, и в базу
+    // не попадает «Задержка», которую потом видят в узбекском кабинете.
     setNodes((nds) => [
       ...nds,
       {
         id: `${type}-${Date.now()}`,
         type: "custom",
-        position: freeSpot(nds, { x: center.x - NODE_WIDTH / 2, y: center.y - NODE_HEIGHT / 2 }),
-        data: { label: t(`nodes.${labelKey}`), nodeType: type },
+        position,
+        data: { label: "", nodeType: type },
       },
     ])
+    if (!box) return
+    // Центр занят, и freeSpot увёл блок ниже — за видимый край. Тогда
+    // сдвигаем холст так, чтобы новый блок встал в середину видимого.
+    const tl = flowToScreenPosition(position)
+    const br = flowToScreenPosition({ x: position.x + NODE_WIDTH, y: position.y + NODE_HEIGHT })
+    if (tl.x >= box.left && br.x <= box.right && tl.y >= box.top && br.y <= box.bottom) return
+    const zoom = getZoom()
+    setViewport(
+      {
+        zoom,
+        x: (box.left + box.right) / 2 - box.rect.left - (position.x + NODE_WIDTH / 2) * zoom,
+        y: (box.top + box.bottom) / 2 - box.rect.top - (position.y + NODE_HEIGHT / 2) * zoom,
+      },
+      { duration: 250 },
+    )
   }
 
   async function toggleEnabled() {
     const next = !enabled
     setEnabled(next) // optimistic — reverted if the API refuses
     setToggleError(false)
+    const snapshot = graphSnapshot(nodes, edges)
     const { error } = await api.workflows.post({
       agentId,
       nodesJson: JSON.stringify(nodes),
@@ -330,36 +459,37 @@ function FlowEditorInner({
       enabled: next,
     })
     if (error) {
+      setEnabled(!next)
       // 422 invalid_graph (нет «Старта»), graph_cannot_reply (из старта не
       // дотянуться ни до одной отвечающей ноды) или graph_has_cycle (связь
       // замкнута назад). Последние два важно назвать своими словами: такой
       // сценарий не «не сохранился», а оставил бы клиента без ответа —
       // обычный автоответ включённый сценарий перехватывает целиком.
+      // Остальное — не схема: истёкшая сессия или сервер/сеть. Раньше и их
+      // сводили к «нужен блок „Старт“», хотя «Старт» на схеме был.
+      const kind = saveFailureKind(error.status)
       const code = (error.value as { error?: string } | undefined)?.error
-      setEnabled(!next)
       setToggleErrorCode(
-        code === "graph_cannot_reply"
-          ? "cannotReply"
-          : code === "graph_has_cycle"
-            ? "cycle"
-            : "invalid",
+        kind !== "invalid"
+          ? kind
+          : code === "graph_cannot_reply"
+            ? "cannotReply"
+            : code === "graph_has_cycle"
+              ? "cycle"
+              : "invalid",
       )
       setToggleError(true)
+      return
     }
+    // Тумблер отправил и схему — она теперь тоже в базе, и прежняя ошибка
+    // сохранения больше не про неё.
+    savedSnapshot.current = snapshot
+    setSaveState((s) => (s === "error" ? "idle" : s))
   }
 
   function manualSave() {
-    setSaveState("saving")
-    api.workflows
-      .post({
-        agentId,
-        nodesJson: JSON.stringify(nodes),
-        edgesJson: JSON.stringify(edges),
-      })
-      .then(() => {
-        setSaveState("saved")
-        setTimeout(() => setSaveState("idle"), 1500)
-      })
+    if (saveTimer.current) clearTimeout(saveTimer.current)
+    void persist(nodes, edges)
   }
 
   // Delete selected node + connected edges
@@ -395,8 +525,24 @@ function FlowEditorInner({
     )
   }
 
+  function openNode(id: string) {
+    lastEditedId.current = id
+    setEditNodeId(id)
+  }
+
   // Keyboard delete
   function onKeyDown(e: KeyboardEvent) {
+    // Enter/пробел на блоке — как нажатие мышью: открыть настройки. Сам
+    // ReactFlow по этим клавишам только выделяет блок, и с клавиатуры
+    // настроить его было нельзя.
+    if (e.key === "Enter" || e.key === " ") {
+      const target = e.target as HTMLElement
+      if (target.classList.contains("react-flow__node") && target.dataset.id) {
+        e.preventDefault()
+        openNode(target.dataset.id)
+        return
+      }
+    }
     if ((e.key === "Delete" || e.key === "Backspace") && editNodeId) {
       // Don't intercept if focus is in an input/textarea
       const target = e.target as HTMLElement
@@ -433,7 +579,7 @@ function FlowEditorInner({
             <button
               type="button"
               key={n.type}
-              onClick={() => addNode(n.type, n.labelKey)}
+              onClick={() => addNode(n.type)}
               className="flex h-11 shrink-0 items-center gap-2.5 rounded-[14px] border bg-card px-3.5 text-left text-[15px] font-bold text-foreground transition-colors hover:border-foreground/40"
             >
               <span
@@ -453,14 +599,29 @@ function FlowEditorInner({
         className="relative h-[62svh] min-h-[420px] overflow-hidden rounded-[20px] border bg-background/60 lg:h-auto lg:min-h-0"
         onKeyDown={onKeyDown}
       >
-        <div className="absolute top-3 right-3 z-10 flex flex-wrap items-center justify-end gap-2 max-w-[calc(100%-1.5rem)]">
+        <div
+          ref={bottomNavRef}
+          aria-hidden
+          className="pointer-events-none invisible absolute w-0 h-(--app-bottom-nav,0px)"
+        />
+        <div
+          ref={toolbarRef}
+          className="absolute top-3 right-3 z-10 flex flex-wrap items-center justify-end gap-2 max-w-[calc(100%-1.5rem)]"
+        >
           {toggleError && (
-            <span className="rounded-full bg-card px-3 py-1.5 text-xs font-bold text-destructive">
+            <span
+              role="alert"
+              className="order-last rounded-2xl bg-card px-3 py-1.5 text-right text-xs font-bold text-destructive"
+            >
               {toggleErrorCode === "cannotReply"
                 ? t("runtimeCannotReply")
                 : toggleErrorCode === "cycle"
                   ? t("runtimeCycle")
-                  : t("runtimeError")}
+                  : toggleErrorCode === "session"
+                    ? t("sessionExpired")
+                    : toggleErrorCode === "network"
+                      ? t("runtimeNetwork")
+                      : t("runtimeError")}
             </span>
           )}
           <button
@@ -488,6 +649,20 @@ function FlowEditorInner({
               <Check className="h-3 w-3" /> {t("saved")}
             </span>
           )}
+          {/* Не сохранилось — так и пишем, и держим надпись, пока следующая
+              попытка не пройдёт: правка ещё только в браузере. */}
+          {saveState === "error" && (
+            <span
+              role="alert"
+              className="order-last rounded-2xl bg-card px-3 py-1.5 text-right text-xs font-bold text-destructive"
+            >
+              {saveError === "session"
+                ? t("sessionExpired")
+                : saveError === "invalid"
+                  ? t("saveInvalid")
+                  : t("saveNetwork")}
+            </span>
+          )}
           <button
             type="button"
             onClick={manualSave}
@@ -511,7 +686,7 @@ function FlowEditorInner({
           // открывая панель. Нажатие на точку соединения — не «настроить».
           onNodeClick={(event, node) => {
             if ((event.target as HTMLElement).closest(".react-flow__handle")) return
-            setEditNodeId(node.id)
+            openNode(node.id)
           }}
           // Отступ по краям и minZoom ниже умолчания (0.5): на телефоне
           // (холст ~330px) цепочка «Старт → ИИ → Финиш» шириной 680px в 0.5
@@ -550,6 +725,21 @@ function FlowEditorInner({
           side="right"
           className="w-full overflow-y-auto sm:max-w-md"
           closeLabel={tc("close")}
+          // Фокус — обратно на блок, который настраивали. У панели нет своей
+          // кнопки-триггера, и Radix ронял фокус на body. Блок удалили — на
+          // первый блок схемы, чтобы с клавиатуры не начинать со страницы.
+          onCloseAutoFocus={(e) => {
+            const id = lastEditedId.current
+            const el =
+              (id
+                ? canvasRef.current?.querySelector<HTMLElement>(
+                    `.react-flow__node[data-id="${CSS.escape(id)}"]`,
+                  )
+                : null) ?? canvasRef.current?.querySelector<HTMLElement>(".react-flow__node")
+            if (!el) return
+            e.preventDefault()
+            el.focus()
+          }}
         >
           {editNode && (
             <>
@@ -563,10 +753,16 @@ function FlowEditorInner({
               <div className="px-4 py-4 space-y-4">
                 {/* Label — shown for ALL node types */}
                 <div className="space-y-1.5">
-                  <span className="block text-[13px] font-semibold text-foreground/80">
+                  <label
+                    htmlFor={`${fieldId}-label`}
+                    className="block text-[13px] font-semibold text-foreground/80"
+                  >
                     {t("label")}
-                  </span>
+                  </label>
+                  {/* Пустое имя — блок зовётся по типу на языке кабинета. */}
                   <Input
+                    id={`${fieldId}-label`}
+                    placeholder={t(`nodes.${(editNode.data as NodeData).nodeType}` as never)}
                     value={(editNode.data as NodeData).label}
                     onChange={(e) => updateNodeConfig(editNode.id, { label: e.target.value })}
                   />
@@ -576,13 +772,18 @@ function FlowEditorInner({
                 {CONFIG_FIELDS[(editNode.data as NodeData).nodeType]?.map((field) => {
                   const nodeData = editNode.data as NodeData
                   const val = nodeData.config?.[field.key] ?? ""
+                  const id = `${fieldId}-${field.key}`
                   return (
                     <div key={field.key} className="space-y-1.5">
-                      <span className="block text-[13px] font-semibold text-foreground/80">
+                      <label
+                        htmlFor={id}
+                        className="block text-[13px] font-semibold text-foreground/80"
+                      >
                         {t(`fields.${field.key}` as never)}
-                      </span>
+                      </label>
                       {field.type === "textarea" && (
                         <Textarea
+                          id={id}
                           value={val}
                           onChange={(e) =>
                             updateNodeConfig(editNode.id, {
@@ -594,6 +795,7 @@ function FlowEditorInner({
                       )}
                       {field.type === "input" && (
                         <Input
+                          id={id}
                           value={val}
                           onChange={(e) =>
                             updateNodeConfig(editNode.id, {
@@ -604,6 +806,7 @@ function FlowEditorInner({
                       )}
                       {field.type === "number" && (
                         <Input
+                          id={id}
                           type="number"
                           value={val}
                           onChange={(e) =>
@@ -620,7 +823,7 @@ function FlowEditorInner({
                             updateNodeConfig(editNode.id, { config: { [field.key]: v } })
                           }
                         >
-                          <SelectTrigger className="w-full">
+                          <SelectTrigger id={id} className="w-full">
                             <SelectValue placeholder="—" />
                           </SelectTrigger>
                           <SelectContent>
