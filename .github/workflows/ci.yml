@@ -115,6 +115,13 @@ jobs:
       - name: Env docs match code
         run: node scripts/check-env-docs.mjs
 
+      # The prod box is shared: neighbours' containers join our deploy_default
+      # network to reach the shared Caddy. Redis, Postgres and the API used to
+      # sit on that network with no Redis password — one service added without
+      # a `networks:` key would put them back there silently.
+      - name: Prod deploy config (networks, Redis auth, Caddy)
+        run: bun scripts/check-deploy-config.ts
+
       # apps/queue files run one process each: bun's mock.module registry is
       # global per process, so a file that mocks a module under test in another
       # file breaks it when they share a run.

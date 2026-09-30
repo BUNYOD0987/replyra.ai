@@ -29,6 +29,11 @@ if [ -f .env.deploy ]; then
     bun run scripts/check-plan-models.ts
 fi
 
+# Preflight конфига сервера: сети, пароль Redis, апстрим Caddy. Сервер общий с
+# соседними проектами, и одна строка в compose может снова положить Redis и
+# базу в их сеть — скрипт объясняет, что именно не так.
+bun run scripts/check-deploy-config.ts
+
 # 1. Docker на сервере (идемпотентно). backups/ — том для ночных pg_dump'ов.
 "${SSH[@]}" 'command -v docker >/dev/null || curl -fsSL https://get.docker.com | sh'
 "${SSH[@]}" "mkdir -p $DIR $DIR/backups"
