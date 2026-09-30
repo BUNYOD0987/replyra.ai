@@ -90,6 +90,10 @@ jobs:
       - name: Bun version matches the production image
         run: |
           want=$(node -p 'require("./package.json").packageManager.split("@")[1]')
+          [ "$(bun --version)" = "$want" ] || {
+            echo "CI runs bun $(bun --version), packageManager says ${want}"
+            exit 1
+          }
           grep -Eq "^FROM oven/bun:${want}( |$)" Dockerfile.api || {
             echo "Dockerfile.api must use FROM oven/bun:${want} (packageManager in package.json)"
             grep -n '^FROM' Dockerfile.api
