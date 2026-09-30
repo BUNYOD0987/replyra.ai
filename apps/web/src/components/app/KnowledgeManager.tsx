@@ -1,5 +1,6 @@
 "use client"
 
+import ConfirmDialog from "@/components/app/admin/ConfirmDialog"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import {
@@ -93,6 +94,11 @@ export default function KnowledgeManager({
   const [dragging, setDragging] = useState(false)
   const [addError, setAddError] = useState("")
   const [openChunks, setOpenChunks] = useState<Chunk[] | null>(null)
+  // Источник, который владелец собирается удалить. Удаление необратимо и
+  // уносит все фрагменты — раньше хватало одного пункта меню.
+  const [removeSource, setRemoveSource] = useState<Source | null>(null)
+  const [removing, setRemoving] = useState(false)
+  const [removeError, setRemoveError] = useState("")
   // Пробел, на который сейчас пишут ответ: после сохранения закрываем его сами.
   const [answering, setAnswering] = useState<AnswerDetail | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -321,8 +327,21 @@ export default function KnowledgeManager({
   }
 
   async function remove(id: string) {
-    await api.knowledge.sources({ id }).delete()
-    await refresh()
+    setRemoveError("")
+    setRemoving(true)
+    try {
+      const { error } = await api.knowledge.sources({ id }).delete()
+      if (error) {
+        setRemoveError(t("errRemove"))
+        return
+      }
+      setRemoveSource(null)
+      await refresh()
+    } catch {
+      setRemoveError(t("errRemove"))
+    } finally {
+      setRemoving(false)
+    }
   }
 
   async function viewChunks(id: string) {
@@ -573,7 +592,13 @@ export default function KnowledgeManager({
                           {t("viewChunks")}
                         </DropdownMenuItem>
                       )}
-                      <DropdownMenuItem variant="destructive" onSelect={() => void remove(s.id)}>
+                      <DropdownMenuItem
+                        variant="destructive"
+                        onSelect={() => {
+                          setRemoveError("")
+                          setRemoveSource(s)
+                        }}
+                      >
                         {t("remove")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -584,6 +609,18 @@ export default function KnowledgeManager({
           })}
         </ul>
       </section>
+
+      <ConfirmDialog
+        open={removeSource !== null}
+        title={t("confirmRemoveTitle")}
+        description={t("confirmRemoveDesc", { name: removeSource?.name ?? "" })}
+        confirmLabel={t("remove")}
+        destructive
+        busy={removing}
+        error={removeError}
+        onConfirm={() => removeSource && void remove(removeSource.id)}
+        onCancel={() => setRemoveSource(null)}
+      />
 
       <Dialog open={openChunks !== null} onOpenChange={(o) => !o && setOpenChunks(null)}>
         <DialogContent className="max-w-2xl" closeLabel={t("close")}>
