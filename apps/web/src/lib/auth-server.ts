@@ -56,8 +56,8 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
  * чей redirect сработает первым, заранее не известно — адрес обязан совпадать.
  */
 export async function redirectToLogin(locale: string): Promise<never> {
-  const pathname = (await headers()).get("x-replyra-path")
-  redirect(loginPath(locale, pathname, routing.locales))
+  const path = (await headers()).get("x-replyra-path")
+  redirect(loginPath(locale, path, routing.locales))
 }
 
 /**
