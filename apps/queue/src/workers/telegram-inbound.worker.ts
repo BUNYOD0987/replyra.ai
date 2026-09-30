@@ -172,6 +172,21 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     const text = d.kind === "unsupported" ? `[${d.mediaKind ?? "unknown"}]` : d.text
     await saveTelegramMessage(conv.id, "user", text, { dedupeKey: `${jobKey}:user` })
     await syncLeadIfNew(conv, text)
+    // Расшифровку для оператора делала платная модель, а ответа, который
+    // списал бы сообщение, здесь не будет. Без списания поток голосовых в
+    // перехваченный диалог звал бы модель бесконечно: квота не расходуется,
+    // и проверка isWithinQuota перед расшифровкой его никогда не остановит.
+    if (mediaUsage.inputTokens + mediaUsage.outputTokens > 0) {
+      await db
+        .insert(schema.usageEvents)
+        .values({
+          workspaceId: d.workspaceId,
+          kind: "message",
+          qty: 1,
+          dedupeKey: `${jobKey}:media`,
+        })
+        .onConflictDoNothing({ target: schema.usageEvents.dedupeKey })
+    }
     // Бот здесь молчит — значит, клиенту ответит только человек. Раньше
     // владелец узнавал об этом, лишь случайно зайдя в кабинет. holdActive —
     // владелец прямо сейчас печатает сам: будить его незачем.
