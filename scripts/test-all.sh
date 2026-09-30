@@ -107,7 +107,7 @@ fi
 if listening 3020; then
   echo "  Воркер на :3020 (уже запущен — переиспользую)"
 else
-  (cd "$ROOT/apps/queue" && node --import tsx --import ./src/load-env.ts src/index.ts >"$LOGS/worker.log" 2>&1) &
+  (cd "$ROOT/apps/queue" && bun run src/index.ts >"$LOGS/worker.log" 2>&1) &
   WORKER_PID=$!
   for _ in $(seq 1 60); do
     curl -sf http://localhost:3020/health >/dev/null 2>&1 && break
