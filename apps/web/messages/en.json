@@ -5,6 +5,13 @@
     "ogTagline": "AI agents for business. In Uzbek, Russian and English.",
     "langLabel": "Language"
   },
+  "manifest": {
+    "description": "Answers your customers in Telegram and on your website from your own documents. Conversations, knowledge base and CRM in one place.",
+    "conversations": "Conversations",
+    "conversationsDesc": "Customer chats with your agent",
+    "knowledge": "Knowledge Base",
+    "knowledgeDesc": "Documents your agent answers from"
+  },
   "pricing": {
     "eyebrow": "Pricing",
     "title": "Plans from zero to Enterprise",
