@@ -17,11 +17,12 @@ import { notFound } from "next/navigation"
  * generateMetadata выполняется независимо от того, вызовет ли страница
  * notFound(). Без этой проверки посторонний видел 404 в теле, но «Developer-
  * консоль» в заголовке вкладки — то есть страница всё-таки сообщала, что по
- * этому адресу что-то есть, вопреки обещанию выше. Пусто = остаётся общий
- * заголовок сайта из корневого layout.
+ * этому адресу что-то есть, вопреки обещанию выше. Постороннему — «404», как
+ * у любого несуществующего адреса кабинета: общий заголовок сайта над
+ * страницей «Такой страницы нет» выглядел так, будто что-то открылось.
  */
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
-  if ((await getPlatformRole()) !== "developer") return {}
+  if ((await getPlatformRole()) !== "developer") return buildAppPageMetadata("404")
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: "sidebar" })
   return buildAppPageMetadata(t("admin"))

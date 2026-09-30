@@ -1,10 +1,12 @@
+import EmptyState from "@/components/app/EmptyState"
 import LeadsExportButton from "@/components/app/LeadsExportButton"
 import PageHeader from "@/components/app/PageHeader"
+import RetryButton from "@/components/app/RetryButton"
 import { Link } from "@/i18n/routing"
 import { serverApi } from "@/lib/api-server"
 import { getUser, redirectToLogin } from "@/lib/auth-server"
 import { buildAppPageMetadata } from "@/lib/seo"
-import { Link2, Plug } from "lucide-react"
+import { AlertCircle, Link2, Plug } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 
 const STAGES = ["new", "contacted", "qualified", "won", "lost"] as const
@@ -39,8 +41,30 @@ export default async function CrmPage({
 
   // Which CRM, if any, this workspace connected.
   const api = await serverApi()
-  const { data: conn } = await api.bitrix24.connection.get()
-  const { data: amo } = conn ? { data: null } : await api.amocrm.connection.get()
+  const { data: conn, error: connError } = await api.bitrix24.connection.get()
+  const { data: amo, error: amoError } = conn
+    ? { data: null, error: null }
+    : await api.amocrm.connection.get()
+
+  // Не узнали, подключена ли CRM, — так и говорим. Раньше ошибка
+  // проглатывалась, и при сбое API владелец читал «CRM не подключена» и шёл
+  // подключать заново то, что давно работает.
+  const loadError = connError ?? amoError
+  if (loadError) {
+    const status = Number(loadError.status)
+    if (status === 401 || status === 403) return redirectToLogin(locale)
+    const tc = await getTranslations("common")
+    return (
+      <div>
+        <PageHeader className="mb-5 lg:mb-6" title={t("title")} subtitle={t("subtitle")} />
+        <EmptyState
+          icon={<AlertCircle className="h-6 w-6" />}
+          title={tc("loadError")}
+          action={<RetryButton />}
+        />
+      </div>
+    )
+  }
 
   const leadsByStage: Record<
     string,

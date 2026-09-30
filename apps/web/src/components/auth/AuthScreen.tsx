@@ -5,9 +5,9 @@ import LocaleSegment from "@/components/landing/messenger/LocaleSegment"
 import Wordmark from "@/components/layout/Wordmark"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Link, useRouter } from "@/i18n/routing"
+import { Link, routing, useRouter } from "@/i18n/routing"
 import { signIn, signUp } from "@/lib/auth-client"
-import { safeNextPath } from "@/lib/auth-redirect"
+import { nextAfterLogin } from "@/lib/auth-redirect"
 import { TELEGRAM_URL } from "@/lib/contacts"
 import { cn } from "@/lib/utils"
 import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react"
@@ -119,9 +119,12 @@ export default function AuthScreen({ mode }: { mode: Mode }) {
         return
       }
       // Один переход. router.refresh() добавлял второй RSC-рендер дашборда —
-      // лишний межконтинентальный round-trip на каждом входе. safeNextPath
-      // отсекает open-redirect и падает на /app/dashboard.
-      router.push(safeNextPath(new URLSearchParams(window.location.search).get("next")))
+      // лишний межконтинентальный round-trip на каждом входе. nextAfterLogin
+      // отсекает open-redirect, снимает чужой префикс локали (язык — тот, что
+      // выбран на форме) и падает на /app/dashboard.
+      router.push(
+        nextAfterLogin(new URLSearchParams(window.location.search).get("next"), routing.locales),
+      )
     } catch {
       setError({ key: "network" })
       setBusy(false)

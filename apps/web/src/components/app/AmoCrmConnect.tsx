@@ -32,20 +32,33 @@ const ERROR_KEY: Record<string, string> = {
 
 export default function AmoCrmConnect() {
   const t = useTranslations("connect.amocrm")
+  const tc = useTranslations("common")
   const [account, setAccount] = useState("")
   const [token, setToken] = useState("")
   const [connection, setConnection] = useState<Connection | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  // Не узнали, подключена ли CRM, — не показываем форму подключения: при сбое
+  // API владелец видел «подключите» у давно работающей amoCRM.
+  const [loadFailed, setLoadFailed] = useState(false)
 
   async function refresh() {
-    const { data } = await api.amocrm.connection.get()
+    const { data, error: loadError } = await api.amocrm.connection.get()
+    if (loadError) {
+      setLoadFailed(true)
+      return
+    }
+    setLoadFailed(false)
     setConnection((data as Connection | null) ?? null)
+  }
+
+  function load() {
+    refresh().catch(() => setLoadFailed(true))
   }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: load once on mount
   useEffect(() => {
-    refresh().catch(() => {})
+    load()
   }, [])
 
   async function connect(e: React.FormEvent) {
@@ -117,6 +130,16 @@ export default function AmoCrmConnect() {
             <Trash2 className="h-4 w-4" />
           </button>
         </div>
+      ) : loadFailed ? (
+        <p
+          role="alert"
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive"
+        >
+          {tc("loadError")}
+          <button type="button" onClick={load} className="font-medium text-link hover:underline">
+            {tc("retry")}
+          </button>
+        </p>
       ) : (
         <>
           <form

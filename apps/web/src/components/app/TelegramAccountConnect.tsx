@@ -34,6 +34,7 @@ type Step = "phone" | "code" | "password"
 
 export default function TelegramAccountConnect() {
   const t = useTranslations("connect.telegramAccount")
+  const tc = useTranslations("common")
   const [configured, setConfigured] = useState(true)
   const [accounts, setAccounts] = useState<Account[]>([])
   const [agents, setAgents] = useState<Agent[]>([])
@@ -46,6 +47,8 @@ export default function TelegramAccountConnect() {
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  // Сбой загрузки — не «агента нет» и не «аккаунтов нет» (как в TelegramConnect).
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "failed">("loading")
 
   // Единственного агента подставляем сами: выбор из одного варианта — это не
   // выбор, а лишний клик, на котором подключение канала и останавливалось.
@@ -60,11 +63,16 @@ export default function TelegramAccountConnect() {
       setConfigured(acc.data.configured)
       setAccounts(acc.data.accounts as Account[])
     }
+    setLoadState(a.data && acc.data ? "ready" : "failed")
+  }
+
+  function load() {
+    refresh().catch(() => setLoadState("failed"))
   }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: load once on mount
   useEffect(() => {
-    refresh().catch(() => {})
+    load()
   }, [])
 
   function fail(reqError: unknown): void {
@@ -160,7 +168,18 @@ export default function TelegramAccountConnect() {
         <p className="text-xs leading-relaxed text-muted-foreground">{t("warning")}</p>
       </div>
 
-      {agents.length === 0 && (
+      {loadState === "failed" && (
+        <p
+          role="alert"
+          className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive"
+        >
+          {tc("loadError")}
+          <button type="button" onClick={load} className="font-medium text-link hover:underline">
+            {tc("retry")}
+          </button>
+        </p>
+      )}
+      {loadState === "ready" && agents.length === 0 && (
         // Без агента канал бесполезен: вебхук получает сообщение и отбрасывает
         // его, потому что отвечать некому. Раньше это выражалось намертво
         // заблокированной кнопкой без единого слова почему.
@@ -255,7 +274,9 @@ export default function TelegramAccountConnect() {
       {error && <p className="text-xs text-destructive mb-3">{error}</p>}
 
       <div className="space-y-2">
-        {accounts.length === 0 && <p className="text-xs text-muted-foreground">{t("empty")}</p>}
+        {loadState === "ready" && accounts.length === 0 && (
+          <p className="text-xs text-muted-foreground">{t("empty")}</p>
+        )}
         {accounts.map((a) => (
           <div
             key={a.id}
