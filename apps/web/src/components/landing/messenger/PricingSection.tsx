@@ -1,7 +1,6 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { Link } from "@/i18n/routing"
 import { TELEGRAM_URL } from "@/lib/contacts"
 import { cn } from "@/lib/utils"
 import {
@@ -14,6 +13,7 @@ import {
 import { Check } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
+import StartLink from "./StartLink"
 
 type Loc = "ru" | "uz" | "en"
 // Порядок витрины. Lite — тариф, закрывающий разрыв между 0 и 790 000, —
@@ -24,9 +24,12 @@ const FEATURED = "lite"
 /**
  * Тарифы. Цены и составы — из @replyra/shared/plans, того же источника, что и
  * биллинг: лендинг не может обещать не то, что включит кабинет.
+ *
+ * Пока регистрация закрыта, кнопки тарифов ведут в Telegram (см. StartLink).
  */
-export default function PricingSection() {
+export default function PricingSection({ signupsOpen }: { signupsOpen: boolean }) {
   const t = useTranslations("home.pricing")
+  const tClosed = useTranslations("home.closed")
   const locale = useLocale() as Loc
   const [months, setMonths] = useState<BillingPeriodMonths>(1)
   const fmt = new Intl.NumberFormat(locale === "en" ? "en-US" : "ru-RU")
@@ -116,7 +119,15 @@ export default function PricingSection() {
                 )}
               </div>
               <Button asChild variant={featured ? "default" : "outline"} className="w-full">
-                <Link href="/signup">{free ? t("ctaFree") : t("ctaPaid")}</Link>
+                <StartLink open={signupsOpen}>
+                  {signupsOpen
+                    ? free
+                      ? t("ctaFree")
+                      : t("ctaPaid")
+                    : free
+                      ? tClosed("cta")
+                      : tClosed("ctaPlan")}
+                </StartLink>
               </Button>
               <ul className="flex flex-col gap-2.5">
                 {plan.features[locale].map((f) => (

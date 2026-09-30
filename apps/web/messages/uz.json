@@ -97,7 +97,7 @@
       },
       "3": {
         "q": "Maʼlumotlarim qayerda saqlanadi?",
-        "a": "Yevropadagi himoyalangan bulutda, kirish faqat sizda. «Shaxsga doir maʼlumotlar toʻgʻrisida»gi qonun (OʻRQ-547) talab qilganidek Oʻzbekistondagi serverlarda joylashtirish — Enterprise tarifida shartnoma asosida."
+        "a": "Finlyandiyadagi (YI) serverlarimizda. Jamoada maʼlumotlarga faqat qoʻllab-quvvatlash yoki ishlab chiqish uchun zarur boʻlganlar kira oladi, agent javob berishi uchun esa suhbat matni AI-modellar provayderiga uzatiladi. Maʼlumotlarni Oʻzbekistonda saqlash kerak boʻlsa — Enterpriseʼda shartnoma asosida serverni oʻsha yerda joylaymiz."
       },
       "4": {
         "q": "Tarifni qanday toʻlayman?",
@@ -151,14 +151,26 @@
     "haveAccount": "Hisobingiz bormi?",
     "signupLink": "Roʻyxatdan oʻtish",
     "loginLink": "Kirish",
+    "closed": {
+      "title": "Roʻyxatdan oʻtish — ariza orqali",
+      "lead": "Hozir yangi kompaniyalarni qoʻlda ulayapmiz. Telegramda yozing — javob beramiz, kirish ochib beramiz va birinchi agentni ishga tushirishga yordam beramiz.",
+      "cta": "Telegramda yozish",
+      "requestLink": "Telegramda ariza qoldirish",
+      "panelTitle": "Siz bizga yozayotganingizda Replyra mijozlarga javob beradi"
+    },
+    "wait": {
+      "seconds": "{count} soniya",
+      "minutes": "{count} daqiqa"
+    },
     "errors": {
       "email_taken": "Bu email allaqachon roʻyxatdan oʻtgan.",
       "invalid_credentials": "Email yoki parol notoʻgʻri. Klaviatura tilini tekshirib, qayta urinib koʻring.",
       "generic": "Xatolik yuz berdi. Qaytadan urinib koʻring.",
-      "rate_limit": "Juda koʻp muvaffaqiyatsiz urinish. Bu hisobga kirish vaqtincha yopildi — 15 daqiqadan soʻng urinib koʻring.",
+      "rate_limit": "Juda koʻp kirish urinishi. {wait}dan soʻng qayta urinib koʻring.",
+      "rate_limit_signup": "Roʻyxatdan oʻtishga juda koʻp urinish. {wait}dan soʻng qayta urinib koʻring.",
       "network": "Aloqa yoʻq. Internetni tekshirib, qayta urinib koʻring.",
       "banned": "Hisob bloklangan.",
-      "signup_closed": "Roʻyxatdan oʻtish yopiq. Hisobingiz boʻlsa — kiring."
+      "signup_closed": "Roʻyxatdan oʻtish hozir ariza orqali — Telegramda yozing, kirish ochib beramiz. Hisobingiz boʻlsa — kiring."
     },
     "passwordHint": "Kamida 8 ta belgi",
     "agree": "Davom etib, siz {terms} va {privacy} rozilik bildirasiz",
@@ -179,6 +191,7 @@
       "emailInvalid": "Manzilda xato bor shekilli. Namuna: dilnoza@gmail.com",
       "passwordNew": "Parol oʻylab toping — kamida 8 ta belgi.",
       "passwordShort": "Yana {count} ta belgi — kamida 8 ta kerak.",
+      "passwordLong": "Parol juda uzun — koʻpi bilan 100 ta belgi.",
       "passwordEmpty": "Parolni kiriting.",
       "loginInstead": "Shu email bilan kirish"
     }
@@ -740,14 +753,14 @@
     "f2v": "24/7",
     "f2k": "agent dam olish kunlari va bayramlarsiz javob beradi",
     "f3v": "15 daqiqa",
-    "f3k": "roʻyxatdan oʻtishdan ishlaydigan agentgacha",
+    "f3k": "kabinetga birinchi kirishdan ishlaydigan agentgacha",
     "valuesTitle": "Biz nimaga ishonamiz",
     "v1t": "Avval til",
     "v1d": "Tabiiy oʻzbek tili — ingliz tilidan tarjima emas. Agent mijozlaringiz gapiradigandek gapiradi.",
     "v2t": "Kodsiz soddalik",
     "v2d": "Agentni sozlash xodim yollashdan osonroq boʻlishi kerak. Dasturchi oʻrniga konstruktor.",
     "v3t": "Maʼlumotlar nazoratda",
-    "v3d": "Yozishmalar Yevropadagi himoyalangan bulutda saqlanadi, kirish faqat sizda. Oʻzbekistondagi server kerak boʻlsa (OʻRQ-547) — Enterpriseʼda joylaymiz.",
+    "v3d": "Yozishmalar Finlyandiyadagi serverlarimizda saqlanadi, jamoada ularga faqat qoʻllab-quvvatlash yoki ishlab chiqish uchun zarur boʻlganlar kira oladi. Oʻzbekistondagi server kerak boʻlsa — Enterpriseʼda joylaymiz.",
     "ctaTitle": "Bu sizda qanday ishlashini koʻring",
     "ctaButton": "Bepul boshlash"
   },
@@ -765,6 +778,10 @@
     "metaDescription": "Oʻzbekistonda AI agentlar, qoʻllab-quvvatlashni avtomatlashtirish va savdo haqida maqolalar.",
     "title": "Blog",
     "sub": "AI agentlar, mijozlarni qoʻllab-quvvatlash va Oʻzbekistondagi biznes haqida.",
+    "ctaTitle": "Agentni oʻz savollaringiz bilan sinang",
+    "ctaSub": "Demo-chatda oʻzbek yoki rus tilida savol bering va soʻmdagi tariflarni solishtiring — qoʻngʻiroq va taqdimotlarsiz.",
+    "ctaDemo": "Demo-chatni ochish",
+    "ctaPricing": "Tariflarni koʻrish",
     "back": "← Barcha maqolalar"
   },
   "legal": {
@@ -1488,7 +1505,7 @@
       "periodQuarter": "3 oy",
       "periodYear": "Yillik",
       "entTitle": "Enterprise — narx kelishuv asosida",
-      "entDesc": "Cheklanmagan agentlar va xabarlar, OʻRQ-547 qonuni boʻyicha oʻz serveringiz, white-label, shaxsiy integratsiya, 24/7 qoʻllab-quvvatlash.",
+      "entDesc": "Cheklanmagan agentlar va xabarlar, Oʻzbekistonda oʻz serveringiz, white-label, shaxsiy integratsiya, 24/7 qoʻllab-quvvatlash.",
       "entCta": "Loyihani muhokama qilish"
     },
     "faq": {
@@ -1515,6 +1532,12 @@
     },
     "sticky": {
       "note": "Doimiy bepul · karta kerak emas"
+    },
+    "closed": {
+      "cta": "Ariza qoldirish",
+      "ctaPlan": "Ulash",
+      "note": "Ariza orqali ulaymiz — Telegramda javob beramiz",
+      "finalSub": "Hozir ariza orqali ulaymiz: Telegramda yozing — kirish ochib beramiz va birinchi agentni ishga tushirishga yordam beramiz."
     },
     "cursor": {
       "ask": "Agentdan soʻrash",

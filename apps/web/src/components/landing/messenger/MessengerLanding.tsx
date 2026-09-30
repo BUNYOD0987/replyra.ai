@@ -3,6 +3,7 @@ import { SlideArrow } from "@/components/ui/slide-arrow"
 import { Link } from "@/i18n/routing"
 import { TELEGRAM_URL } from "@/lib/contacts"
 import { splitLead } from "@/lib/landing-motion"
+import { signupsOpen } from "@/lib/signups"
 import { ArrowRight, Check, Plus } from "lucide-react"
 import { getTranslations } from "next-intl/server"
 import CursorLabel from "./CursorLabel"
@@ -14,6 +15,7 @@ import LandingHeader from "./LandingHeader"
 import LiveHeroChat, { type HeroTurn } from "./LiveHeroChat"
 import PricingSection from "./PricingSection"
 import SiteFooter from "./SiteFooter"
+import StartLink from "./StartLink"
 import { ChannelScreen, CreateAgentScreen, KnowledgeScreen, StepHeading } from "./StepScreens"
 import StepsRail from "./StepsRail"
 import StickyCta from "./StickyCta"
@@ -48,6 +50,8 @@ const PRICE_LINE =
 export default async function MessengerLanding() {
   const t = await getTranslations("home")
   const tf = await getTranslations("faq")
+  // Регистрация закрыта (SIGNUPS_CLOSED на API) — все «Начать» ведут в Telegram.
+  const open = await signupsOpen()
 
   const steps = [
     ["k1", "t1", "d1"],
@@ -98,7 +102,7 @@ export default async function MessengerLanding() {
         aria-hidden
         className="landing-flare pointer-events-none absolute inset-x-0 top-0 -z-10 h-[1180px] lg:h-[960px]"
       />
-      <LandingHeader home />
+      <LandingHeader home signupsOpen={open} />
 
       <main className="mx-auto max-w-[1440px]">
         {/* ── Первый экран ── */}
@@ -128,10 +132,10 @@ export default async function MessengerLanding() {
                 здесь оно было бы дублем и отодвигало чат за край первого экрана. */}
             <div className="hidden flex-wrap items-center gap-3 md:flex">
               <Button asChild size="lg">
-                <Link href="/signup" className="group/cta">
-                  {t("hero.ctaStart")}
+                <StartLink open={open} className="group/cta">
+                  {open ? t("hero.ctaStart") : t("closed.cta")}
                   <SlideArrow />
-                </Link>
+                </StartLink>
               </Button>
               <Button asChild size="lg" variant="outline">
                 <a href="#demo">{t("hero.ctaDemo")}</a>
@@ -283,7 +287,7 @@ export default async function MessengerLanding() {
             </span>
             <h2 className={h2}>{t("pricing.title")}</h2>
           </div>
-          <PricingSection />
+          <PricingSection signupsOpen={open} />
         </section>
 
         {/* ── Частые вопросы: <details> работает без скриптов ── */}
@@ -333,19 +337,23 @@ export default async function MessengerLanding() {
               {finalPunch}
             </h2>
             <p className="max-w-[560px] text-[17px] leading-relaxed text-muted-foreground lg:text-xl">
-              {t("final.sub")}
+              {open ? t("final.sub") : t("closed.finalSub")}
             </p>
             <div className="flex flex-wrap items-center gap-3">
               {/* На телефоне «Начать бесплатно» уже в липкой панели внизу —
                   здесь была бы вторая такая же кнопка вплотную к ней. С sm
-                  панели нет (см. StickyCta), и финалу нужна своя кнопка. */}
-              <Button asChild size="lg" className="hidden sm:inline-flex">
-                <Link href="/signup" className="group/cta">
-                  {t("final.ctaStart")}
-                  <SlideArrow />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
+                  панели нет (см. StickyCta), и финалу нужна своя кнопка.
+                  Пока регистрация закрыта, она вела бы туда же, куда
+                  «Написать в Telegram», — остаётся одна, главная. */}
+              {open && (
+                <Button asChild size="lg" className="hidden sm:inline-flex">
+                  <Link href="/signup" className="group/cta">
+                    {t("final.ctaStart")}
+                    <SlideArrow />
+                  </Link>
+                </Button>
+              )}
+              <Button asChild size="lg" variant={open ? "outline" : "default"}>
                 <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
                   {t("final.ctaTelegram")}
                 </a>
@@ -357,7 +365,7 @@ export default async function MessengerLanding() {
 
       <SiteFooter home />
 
-      <StickyCta />
+      <StickyCta signupsOpen={open} />
       <CursorLabel />
     </div>
   )

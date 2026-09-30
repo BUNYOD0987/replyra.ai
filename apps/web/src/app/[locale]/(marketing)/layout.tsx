@@ -1,6 +1,7 @@
 import LandingHeader from "@/components/landing/messenger/LandingHeader"
 import SiteFooter from "@/components/landing/messenger/SiteFooter"
 import { routing } from "@/i18n/routing"
+import { signupsOpen } from "@/lib/signups"
 import { setRequestLocale } from "next-intl/server"
 
 export function generateStaticParams() {
@@ -23,7 +24,7 @@ export default async function MarketingLayout({
   setRequestLocale(locale)
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <LandingHeader />
+      <LandingHeader signupsOpen={await signupsOpen()} />
       <main className="mx-auto w-full max-w-[1240px] px-5 pt-12 pb-24 md:px-10 md:pt-16">
         {children}
       </main>

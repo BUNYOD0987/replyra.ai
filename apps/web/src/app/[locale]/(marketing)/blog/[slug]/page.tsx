@@ -1,4 +1,5 @@
 import JsonLd from "@/components/seo/JsonLd"
+import { Button } from "@/components/ui/button"
 import { Link } from "@/i18n/routing"
 import { routing } from "@/i18n/routing"
 import { getPost, getPosts } from "@/lib/blog"
@@ -30,7 +31,7 @@ export async function generateMetadata({
   return buildPageMetadata({
     locale,
     path: `/blog/${slug}`,
-    title: post.meta.title,
+    title: post.meta.seoTitle ?? post.meta.title,
     description: post.meta.excerpt,
     ogType: "article",
     ogImage: `${SITE_URL}/${locale}/blog/${slug}/opengraph-image`,
@@ -88,6 +89,26 @@ export default async function BlogPost({
       <div className="prose-landing mt-10">
         <MDXRemote source={post.content} options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }} />
       </div>
+      {/* Блог — главный вход из поиска, а дойти из статьи до демо и тарифов
+          можно было только через шапку: сами статьи ссылаются на «демо-чат»
+          и «страницу тарифов» текстом. Регистрацию блок не зовёт — кнопки
+          тарифов сами знают, открыта ли она (StartLink). */}
+      <aside className="mt-14 flex flex-col gap-5 rounded-[22px] border border-border bg-card p-6 lg:p-8">
+        <div className="flex flex-col gap-2">
+          <h2 className="text-[1.45rem] font-extrabold leading-tight tracking-[-0.02em]">
+            {t("ctaTitle")}
+          </h2>
+          <p className="text-[0.98rem] leading-relaxed text-muted-foreground">{t("ctaSub")}</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild size="lg">
+            <Link href="/#demo">{t("ctaDemo")}</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link href="/#pricing">{t("ctaPricing")}</Link>
+          </Button>
+        </div>
+      </aside>
     </article>
   )
 }

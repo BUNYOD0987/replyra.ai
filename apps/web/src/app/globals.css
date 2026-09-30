@@ -417,6 +417,24 @@ body {
   border-collapse: collapse;
   font-size: 0.93rem;
   line-height: 1.5;
+  /* Тень у края, за которым ещё есть колонки: полосы прокрутки на телефоне не
+     видно, и срезанная таблица выглядела законченной. Заглушки (local) едут
+     вместе с содержимым и закрывают тень, когда край достигнут. */
+  background:
+    linear-gradient(to right, var(--background) 40%, transparent) left / 2.5em 100% no-repeat local,
+    linear-gradient(to left, var(--background) 40%, transparent) right / 2.5em 100% no-repeat local,
+    radial-gradient(
+      farthest-side at 0 50%,
+      color-mix(in oklab, var(--foreground) 22%, transparent),
+      transparent
+    )
+    left / 0.9em 100% no-repeat scroll,
+    radial-gradient(
+      farthest-side at 100% 50%,
+      color-mix(in oklab, var(--foreground) 22%, transparent),
+      transparent
+    )
+    right / 0.9em 100% no-repeat scroll;
 }
 .prose-landing th,
 .prose-landing td {

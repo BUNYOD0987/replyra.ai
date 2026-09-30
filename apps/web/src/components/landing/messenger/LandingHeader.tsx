@@ -7,6 +7,7 @@ import { Menu, X } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import LocaleSegment from "./LocaleSegment"
+import StartLink from "./StartLink"
 import { useAuthed } from "./useAuthed"
 
 /**
@@ -18,9 +19,16 @@ import { useAuthed } from "./useAuthed"
  *
  * Та же шапка стоит на вторичных страницах: там пункты меню ведут на секции
  * главной (`/#pricing`), а на самой главной — якорем без перехода (`home`).
+ *
+ * signupsOpen — от сервера (lib/signups.ts): пока регистрация закрыта, кнопка
+ * ведёт в Telegram и называется иначе (см. StartLink).
  */
-export default function LandingHeader({ home = false }: { home?: boolean }) {
+export default function LandingHeader({
+  home = false,
+  signupsOpen,
+}: { home?: boolean; signupsOpen: boolean }) {
   const t = useTranslations("home.nav")
+  const tClosed = useTranslations("home.closed")
   const [open, setOpen] = useState(false)
   const authed = useAuthed()
 
@@ -62,7 +70,9 @@ export default function LandingHeader({ home = false }: { home?: boolean }) {
                 asChild
                 className="hidden sm:inline-flex [@media(max-height:500px)_and_(orientation:landscape)]:inline-flex"
               >
-                <Link href="/signup">{t("start")}</Link>
+                <StartLink open={signupsOpen}>
+                  {signupsOpen ? t("start") : tClosed("cta")}
+                </StartLink>
               </Button>
             </>
           )}
