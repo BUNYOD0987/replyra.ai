@@ -3,7 +3,6 @@ import { type NextRequest, NextResponse } from "next/server"
 import { routing } from "./i18n/routing"
 import { isAppPath, loginPath } from "./lib/auth-redirect"
 import { buildCsp, makeNonce } from "./lib/csp"
-import { legacyRedirectTarget } from "./lib/legacy-host"
 import { findSessionCookie } from "./lib/session-cookie"
 
 const intlMiddleware = createMiddleware(routing)
@@ -35,11 +34,6 @@ function forwardRequestHeaders(res: NextResponse, headers: Headers): NextRespons
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
-
-  // Старый адрес прода уводим на домен раньше всего остального: там живой
-  // лендинг, но мёртвый кабинет — кука и CORS теперь принадлежат домену.
-  const legacy = legacyRedirectTarget(req.headers.get("host"), new URL(req.url))
-  if (legacy) return NextResponse.redirect(legacy, 308)
 
   const nonce = makeNonce()
   const csp = buildCsp({ nonce, dev: DEV, apiUrl: process.env.NEXT_PUBLIC_API_URL })

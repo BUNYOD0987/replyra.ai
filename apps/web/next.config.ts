@@ -1,6 +1,7 @@
 import path from "node:path"
 import type { NextConfig } from "next"
 import createNextIntlPlugin from "next-intl/plugin"
+import { legacyHostRedirects } from "./src/lib/legacy-host"
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts")
 
@@ -29,6 +30,11 @@ const nextConfig: NextConfig = {
           serverFunctions: false,
           browserToTerminal: "error",
         },
+  // Старый адрес прода (replyra-app.vercel.app) — постоянным редиректом на
+  // домен, все пути, включая robots.txt и sitemap.xml (см. lib/legacy-host.ts).
+  async redirects() {
+    return legacyHostRedirects()
+  },
   // ВРЕМЕННЫЙ прокси к API для бездоменной топологии: браузер ходит только на
   // свой origin (куки first-party — иначе Safari их режет, а lib/auth.ts в
   // кросс-сайт режиме отказывает намеренно), а Vercel проксирует /backend/* на
