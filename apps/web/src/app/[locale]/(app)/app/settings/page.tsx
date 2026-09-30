@@ -1,3 +1,4 @@
+import ChangePasswordForm from "@/components/app/ChangePasswordForm"
 import DeleteAccountCard from "@/components/app/DeleteAccountCard"
 import PageHeader from "@/components/app/PageHeader"
 import ProfileForm from "@/components/app/ProfileForm"
@@ -38,6 +39,7 @@ export default async function SettingsPage({
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
           <ProfileForm name={user?.name ?? ""} email={user?.email ?? ""} />
+          <ChangePasswordForm email={user?.email ?? ""} />
 
           <section className="rounded-[20px] border bg-card p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3">
