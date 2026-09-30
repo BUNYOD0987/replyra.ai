@@ -29,7 +29,8 @@ export default function DeleteAccountCard({ email }: { email: string }) {
     try {
       const { error: reqError } = await api.account.delete({ confirmEmail: confirm.trim() })
       if (reqError) {
-        setError(t("failed"))
+        const code = (reqError as { value?: { error?: string } } | undefined)?.value?.error
+        setError(t(code === "protected_user" ? "protected" : "failed"))
         return
       }
       // Полная перезагрузка, а не router.push: сессия указывает на удалённого
