@@ -33,11 +33,23 @@ import { voiceModule } from "./modules/voice"
 import { whatsappModule } from "./modules/whatsapp"
 import { widgetAdminModule, widgetModule } from "./modules/widget"
 import { workflowsModule } from "./modules/workflows"
+import { MAX_UPLOAD_BYTES } from "./services/knowledge"
 import { recordPlatformError } from "./services/ops"
 import { WorkspaceError } from "./services/workspace"
 
 const WEB_URL = process.env.WEB_URL ?? "http://localhost:3000"
 const PORT = Number(process.env.PORT ?? 3002)
+/** Сайты, которым API отвечает с куками: только наш кабинет. */
+const SITE_ORIGINS = [
+  WEB_URL,
+  ...(process.env.NODE_ENV === "production" ? [] : ["http://localhost:3000"]),
+]
+/**
+ * Потолок тела запроса. У Bun по умолчанию 128 МБ — столько читалось в память
+ * на любом публичном маршруте. Самое крупное легальное тело — файл базы знаний
+ * (MAX_UPLOAD_BYTES) в multipart; запас на обёртку формы.
+ */
+const MAX_REQUEST_BODY_BYTES = MAX_UPLOAD_BYTES + 1024 * 1024
 
 // Error monitoring. Without SENTRY_DSN this never initializes and every
 // capture below is a no-op — dev and CI run clean without an account.
@@ -71,6 +83,19 @@ const app = new Elysia()
       },
     )
   })
+  // Куки — только нашему кабинету. Плагин ставит allow-credentials на КАЖДЫЙ
+  // ответ, а origin отражает и для виджета на чужом сайте, и «*» для запросов
+  // без Origin: выходило «*» + credentials на /health и чужой отражённый
+  // origin + credentials на /widget/*. Куки туда не ходят (решает
+  // originAllowed виджета), но и разрешать там нечего. Хук стоит ДО плагина:
+  // на preflight плагин отвечает сам, и после него хук бы не выполнился.
+  .onRequest(({ request, set }) => {
+    const origin = request.headers.get("origin")
+    if (!origin || !SITE_ORIGINS.includes(origin)) {
+      // biome-ignore lint/performance/noDelete: присвоение undefined ушло бы в ответ строкой «undefined»
+      delete set.headers["access-control-allow-credentials"]
+    }
+  })
   .use(
     cors({
       // Same reasoning as trustedOrigins in lib/auth.ts: a credentialed CORS
@@ -89,13 +114,15 @@ const app = new Elysia()
         if (path.startsWith("/widget/")) return true
         const origin = request.headers.get("origin")
         if (!origin) return true
-        const allowed = [
-          WEB_URL,
-          ...(process.env.NODE_ENV === "production" ? [] : ["http://localhost:3000"]),
-        ]
-        return allowed.includes(origin)
+        return SITE_ORIGINS.includes(origin)
       },
       credentials: true,
+      // По умолчанию плагин перечислял в expose-headers имена заголовков
+      // ЗАПРОСА — за Caddy это host, via, x-forwarded-for…: схема прокси
+      // наружу, а пользы ноль. content-type/content-length браузер отдаёт и
+      // без списка; из своих заголовков кабинету может пригодиться только
+      // retry-after (его ставят лимиты входа).
+      exposeHeaders: ["retry-after"],
       allowedHeaders: ["Content-Type", "Authorization"],
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     }),
@@ -138,12 +165,21 @@ const app = new Elysia()
     // undefined отдаёт их дефолтной обработке. Без этой ветки обработчик
     // подменял их на 500 — клиент переставал понимать, что именно не так,
     // а лог заполняли чужие сканеры, стучащиеся в несуществующие пути.
-    if (
-      code === "VALIDATION" ||
-      code === "NOT_FOUND" ||
-      code === "PARSE" ||
-      code === "INVALID_COOKIE_SIGNATURE"
-    ) {
+    //
+    // Кроме VALIDATION: дефолтный ответ Elysia кладёт в found присланное тело
+    // целиком — 2 МБ на входе давали 2 МБ ответа (в dev вдвое больше, с
+    // errors). Эхо бесплатно умножало трафик и работу сервера на любом
+    // публичном POST. Отвечаем тем же 422, но только где и что не так.
+    if (code === "VALIDATION") {
+      set.status = 422
+      return {
+        error: "validation",
+        on: error.type,
+        property: error.valueError?.path || undefined,
+        message: error.valueError?.message,
+      }
+    }
+    if (code === "NOT_FOUND" || code === "PARSE" || code === "INVALID_COOKIE_SIGNATURE") {
       return
     }
     console.error(`[api] ${code}:`, error)
@@ -220,7 +256,7 @@ const app = new Elysia()
   .use(supportModule)
   .use(accountModule)
   .use(adminBoard)
-  .listen(PORT)
+  .listen({ port: PORT, maxRequestBodySize: MAX_REQUEST_BODY_BYTES })
 
 export type App = typeof app
 
