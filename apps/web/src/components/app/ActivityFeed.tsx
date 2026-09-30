@@ -1,6 +1,8 @@
-import { Bot, FileText, MessageSquareText } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { Bot, FileText, FileX, MessageSquareText } from "lucide-react"
 
-type Item = { type: string; label: string; at: string; channel?: string }
+/** failed — документ не разобрался: своя иконка, чтобы не слиться с «загружен». */
+type Item = { type: string; label: string; at: string; channel?: string; failed?: boolean }
 
 const ICON = {
   agentCreated: Bot,
@@ -30,10 +32,16 @@ export default function ActivityFeed({
       ) : (
         <ul>
           {items.map((a, i) => {
-            const Icon = ICON[a.type as keyof typeof ICON] ?? MessageSquareText
+            const Icon = a.failed ? FileX : (ICON[a.type as keyof typeof ICON] ?? MessageSquareText)
             return (
               <li key={`${a.type}-${a.at}-${i}`} className="flex items-center gap-3 border-t py-3">
-                <Icon className="size-[17px] shrink-0 text-muted-foreground" aria-hidden />
+                <Icon
+                  className={cn(
+                    "size-[17px] shrink-0",
+                    a.failed ? "text-destructive" : "text-muted-foreground",
+                  )}
+                  aria-hidden
+                />
                 <span className="min-w-0 flex-1 truncate text-sm">{render(a)}</span>
                 <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
                   {formatTime(a.at)}

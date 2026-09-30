@@ -4,7 +4,7 @@ import { api } from "@/lib/api"
 import { type TrendPoint, dayLabel } from "@/lib/trend"
 import { cn } from "@/lib/utils"
 import { TrendingDown, TrendingUp } from "lucide-react"
-import { useFormatter, useTranslations } from "next-intl"
+import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { useRef, useState, useTransition } from "react"
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 
@@ -140,6 +140,9 @@ export default function AnalyticsCharts({
   const td = useTranslations("dashboard")
   const tc = useTranslations("common")
   const format = useFormatter()
+  const locale = useLocale()
+  // Числа — через формат языка: «2,2 с», а не «2.2 с» (в ru и uz десятичный
+  // разделитель — запятая), и «1 234» с разделителем разрядов.
   const fmt = (n: number) => format.number(n)
 
   // Активный период и ЕГО серия меняются одним setState — рассинхрон
@@ -210,7 +213,7 @@ export default function AnalyticsCharts({
     }))
 
   const maxByChannel = Math.max(1, ...bars.map((c) => c.value))
-  const chartData = series.map((p) => ({ ...p, label: dayLabel(p.day) }))
+  const chartData = series.map((p) => ({ ...p, label: dayLabel(p.day, locale) }))
   const rangeLabel: Record<Range, string> = { 7: t("d7"), 30: t("d30"), 90: t("d90") }
 
   return (
@@ -232,8 +235,8 @@ export default function AnalyticsCharts({
             win.avgLatencySec == null
               ? "—"
               : win.avgLatencySec < 60
-                ? `${win.avgLatencySec} ${td("units.sec")}`
-                : `${Math.round(win.avgLatencySec / 60)} ${td("units.min")}`
+                ? `${fmt(win.avgLatencySec)} ${td("units.sec")}`
+                : `${fmt(Math.round(win.avgLatencySec / 60))} ${td("units.min")}`
           }
         />
       </div>
