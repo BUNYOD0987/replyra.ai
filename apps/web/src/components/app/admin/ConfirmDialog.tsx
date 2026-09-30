@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog"
 import { Loader2 } from "lucide-react"
 import { useTranslations } from "next-intl"
+import type { ReactNode } from "react"
 
 /**
  * «Вы уверены?» для денежных и необратимых действий консоли: включить тариф по
@@ -29,6 +30,7 @@ export default function ConfirmDialog({
   destructive = false,
   busy = false,
   error,
+  children,
   onConfirm,
   onCancel,
 }: {
@@ -40,6 +42,8 @@ export default function ConfirmDialog({
   destructive?: boolean
   busy?: boolean
   error?: string | null
+  /** Дополнительный выбор внутри диалога (например, срок тарифа). */
+  children?: ReactNode
   onConfirm: () => void
   onCancel: () => void
 }) {
@@ -56,6 +60,7 @@ export default function ConfirmDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
+        {children}
         {error && (
           <p role="alert" className="text-sm text-destructive">
             {error}

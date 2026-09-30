@@ -18,6 +18,7 @@ import type {
   Overview,
   Payment,
   PlanId,
+  PlanPeriod,
   SupportMsg,
   Workspace,
 } from "./admin/admin-types"
@@ -76,29 +77,32 @@ export default function AdminPanel() {
   }, [])
 
   /**
-   * Перечитать клиентов и журнал после смены тарифа — из консоли или по
-   * заявке. Смена трогает не только тариф: квоту, оплаченный период и с ним
+   * Перечитать клиентов, плитки и журнал после смены тарифа — из консоли или
+   * по заявке. Смена трогает не только тариф: квоту, оплаченный период и с ним
    * окно расхода, — поэтому строку не угадываем на клиенте, а берём у API.
+   * Плитки тоже: без них «Доход/мес» показывал цифру до смены.
    * Сбой перечитывания не страшен: данные на сервере уже верные.
    */
   const refreshAfterPlanChange = useCallback(async () => {
-    const [w, a] = await Promise.allSettled([
+    const [w, a, o] = await Promise.allSettled([
       getJSON<Workspace[]>("/admin/workspaces"),
       getJSON<AuditEntry[]>("/admin/audit"),
+      getJSON<Overview>("/admin/overview"),
     ])
     if (w.status === "fulfilled") setRows(w.value)
     if (a.status === "fulfilled") setAudit(a.value)
+    if (o.status === "fulfilled") setOverview(o.value)
   }, [])
 
   // Без оптимистичной подмены: раньше строка менялась до ответа API, а при
   // успехе так и оставалась со старой квотой и старым расходом.
-  async function changePlan(id: string, plan: PlanId): Promise<boolean> {
+  async function changePlan(id: string, plan: PlanId, period: PlanPeriod): Promise<boolean> {
     try {
       const res = await fetch(`${API}/admin/workspaces/${id}/plan`, {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan }),
+        body: JSON.stringify({ plan, periodMonths: period }),
       })
       if (!res.ok) return false
     } catch {
@@ -131,6 +135,10 @@ export default function AdminPanel() {
       setSupport((s) => s.map((m) => (m.id === id ? { ...m, reply: text, status: "replied" } : m)))
       setReplyDrafts((d) => ({ ...d, [id]: "" }))
       setReplyOpenId(null)
+      // Ответ ушёл в журнал действий — показываем его там сразу.
+      getJSON<AuditEntry[]>("/admin/audit")
+        .then(setAudit)
+        .catch(() => {})
     } catch {
       // черновик остаётся в поле — можно повторить отправку
     } finally {
@@ -165,14 +173,20 @@ export default function AdminPanel() {
     { key: "users", icon: Users, value: overview?.totals.users },
     { key: "conversations", icon: MessagesSquare, value: overview?.totals.conversations },
     { key: "messages", icon: Activity, value: overview?.totals.messages },
-    { key: "mrr", icon: Wallet, value: overview ? `${nf.format(overview.mrrUZS)}` : undefined },
+    {
+      key: "mrr",
+      icon: Wallet,
+      value: overview ? `${nf.format(overview.mrrUZS)}` : undefined,
+      // Выданное вручную в доход не входит — но видно, что оно есть.
+      note: overview?.manualPaid ? t("mrrManual", { n: overview.manualPaid }) : null,
+    },
   ] as const
 
   return (
     <div className="flex flex-col gap-5">
       {/* Global rollup */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-        {cards.map(({ key, icon: Icon, value }) => (
+        {cards.map(({ key, icon: Icon, value, ...rest }) => (
           <div key={key} className="rounded-[20px] border bg-card p-5">
             <div className="flex items-center justify-between">
               <span className="min-w-0 truncate text-[13px] text-muted-foreground">{t(key)}</span>
@@ -181,6 +195,9 @@ export default function AdminPanel() {
             <div className="mt-1.5 font-mono text-[26px] leading-tight font-medium tracking-[-0.02em] text-foreground tabular-nums">
               {value ?? "…"}
             </div>
+            {"note" in rest && rest.note && (
+              <div className="mt-1 truncate text-xs text-muted-foreground">{rest.note}</div>
+            )}
           </div>
         ))}
       </div>

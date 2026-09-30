@@ -5,9 +5,16 @@ import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 import ConfirmDialog from "./ConfirmDialog"
 import UserDetailDialog from "./UserDetailDialog"
-import { ASSIGNABLE_PLANS, type PlanId, type Workspace } from "./admin-types"
+import { ASSIGNABLE_PLANS, type PlanId, type PlanPeriod, type Workspace } from "./admin-types"
 
 const nf = new Intl.NumberFormat("ru-RU")
+
+// Сроки ручной выдачи: те же 1/3/12, что у заявок, плюс бессрочно (null).
+const PERIODS: PlanPeriod[] = [1, 3, 12, null]
+const PERIOD_KEY = { 1: "planPeriod1", 3: "planPeriod3", 12: "planPeriod12" } as const
+
+/** Срок по умолчанию: Enterprise идёт по договору — бессрочно, остальное — месяц. */
+const defaultPeriod = (plan: PlanId): PlanPeriod => (plan === "enterprise" ? null : 1)
 
 function fmtDate(iso: string): string {
   const d = new Date(iso)
@@ -44,8 +51,9 @@ export default function WorkspacesTab({
   /** Бан и удаление. Отдельно от canEditPlan: это куда более тяжёлое право,
    * и сваливать их в один флаг значит однажды выдать оба вместе по ошибке. */
   canModerate?: boolean
-  /** Сменить тариф; true — получилось (строки родитель перечитает сам). */
-  onChangePlan?: (id: string, plan: PlanId) => Promise<boolean>
+  /** Сменить тариф на срок (null — бессрочно); true — получилось (строки
+   * родитель перечитает сам). */
+  onChangePlan?: (id: string, plan: PlanId, period: PlanPeriod) => Promise<boolean>
 }) {
   const t = useTranslations("adminB")
   const tConv = useTranslations("conversationsB")
@@ -62,6 +70,7 @@ export default function WorkspacesTab({
     from: string
     client: string
   } | null>(null)
+  const [period, setPeriod] = useState<PlanPeriod>(1)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [planError, setPlanError] = useState(false)
@@ -73,7 +82,7 @@ export default function WorkspacesTab({
     if (!pending || !onChangePlan) return
     setSaving(true)
     setPlanError(false)
-    const ok = await onChangePlan(pending.id, pending.plan)
+    const ok = await onChangePlan(pending.id, pending.plan, period)
     setSaving(false)
     if (ok) setConfirmOpen(false)
     else setPlanError(true)
@@ -156,12 +165,14 @@ export default function WorkspacesTab({
                         disabled={saving && pending?.id === w.id}
                         onChange={(e) => {
                           setPlanError(false)
+                          const plan = e.target.value as PlanId
                           setPending({
                             id: w.id,
-                            plan: e.target.value as PlanId,
+                            plan,
                             from: w.plan,
                             client: w.ownerEmail ?? w.name,
                           })
+                          setPeriod(defaultPeriod(plan))
                           setConfirmOpen(true)
                         }}
                         aria-label={t("changePlan")}
@@ -183,6 +194,16 @@ export default function WorkspacesTab({
                       </select>
                     ) : (
                       <span>{planName(w.plan)}</span>
+                    )}
+                    {/* Срок — прямо под тарифом: ручная выдача кончается
+                        молча, и без даты перед глазами это не заметить. */}
+                    {(w.periodEnd || w.plan !== "free") && (
+                      <div className="mt-1 whitespace-nowrap text-xs text-muted-foreground">
+                        {w.periodEnd
+                          ? t("planUntil", { date: fmtDate(w.periodEnd) })
+                          : t("planForever")}
+                        {w.manual ? ` · ${t("planManual")}` : ""}
+                      </div>
                     )}
                   </td>
                 </tr>
@@ -213,7 +234,27 @@ export default function WorkspacesTab({
         error={planError ? t("planErr") : null}
         onConfirm={() => void confirmPlan()}
         onCancel={() => setConfirmOpen(false)}
-      />
+      >
+        <label className="flex flex-col gap-1.5 text-sm text-muted-foreground">
+          {t("planPeriod")}
+          <select
+            value={period === null ? "forever" : String(period)}
+            onChange={(e) =>
+              setPeriod(
+                e.target.value === "forever" ? null : (Number(e.target.value) as PlanPeriod),
+              )
+            }
+            disabled={saving}
+            className="h-12 rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50"
+          >
+            {PERIODS.map((p) => (
+              <option key={p ?? "forever"} value={p === null ? "forever" : String(p)}>
+                {p === null ? t("planPeriodForever") : t(PERIOD_KEY[p])}
+              </option>
+            ))}
+          </select>
+        </label>
+      </ConfirmDialog>
     </div>
   )
 }
