@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto"
 import { db, schema } from "@replyra/db"
 import type { Widget } from "@replyra/db/schema"
-import { and, eq, sql } from "drizzle-orm"
+import { and, desc, eq, sql } from "drizzle-orm"
+import { textFromParts } from "./conversations"
 
 /**
  * Website chat widget: the one channel where the request arrives from a
@@ -119,6 +120,61 @@ export async function getWidgetByKey(publicKey: string): Promise<Widget | null> 
     .where(eq(schema.widgets.publicKey, publicKey))
     .limit(1)
   return row ?? null
+}
+
+/** Сколько последних реплик виджет показывает посетителю после загрузки страницы. */
+export const WIDGET_HISTORY_LIMIT = 30
+
+export type WidgetHistoryMessage = { role: "user" | "assistant"; text: string }
+
+/**
+ * Переписка посетителя с виджетом — чтобы она переживала F5 и переход по
+ * страницам сайта.
+ *
+ * Раньше после каждой загрузки страницы окно показывало одно приветствие, а
+ * сервер продолжал тот же диалог: sessionId живёт в localStorage посетителя,
+ * и бот помнил, о чём говорили, а человек этого уже не видел. На сайте
+ * магазина каждый переход к товару стирал чат.
+ *
+ * Диалог ищется ровно так же, как его находит POST /message: воркспейс,
+ * агент этого виджета, канал и sessionId. Соседний виджет на том же сайте
+ * делит с этим localStorage, но чужую переписку не получит.
+ */
+export async function listWidgetHistory(
+  widget: Pick<Widget, "workspaceId" | "agentId">,
+  sessionId: string,
+  limit = WIDGET_HISTORY_LIMIT,
+): Promise<WidgetHistoryMessage[]> {
+  const [conv] = await db
+    .select({ id: schema.conversations.id })
+    .from(schema.conversations)
+    .where(
+      and(
+        eq(schema.conversations.workspaceId, widget.workspaceId),
+        eq(schema.conversations.agentId, widget.agentId),
+        eq(schema.conversations.channel, "widget"),
+        eq(schema.conversations.externalChatId, sessionId),
+      ),
+    )
+    .limit(1)
+  if (!conv) return []
+
+  // Последние, а не первые: длинный разговор должен открываться там, где
+  // посетитель остановился. Разворачиваем обратно в хронологический порядок.
+  const rows = await db
+    .select({ role: schema.messages.role, partsJson: schema.messages.partsJson })
+    .from(schema.messages)
+    .where(eq(schema.messages.conversationId, conv.id))
+    .orderBy(desc(schema.messages.createdAt))
+    .limit(limit)
+
+  return rows
+    .reverse()
+    .map((m) => ({
+      role: m.role === "user" ? ("user" as const) : ("assistant" as const),
+      text: textFromParts(m.partsJson),
+    }))
+    .filter((m) => m.text.trim() !== "")
 }
 
 // Разбор списка доменов и решение о доступе живут отдельно, без клиента базы:
