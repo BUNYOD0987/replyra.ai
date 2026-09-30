@@ -4,7 +4,7 @@ import { api } from "@/lib/api"
 import { type TrendPoint, dayLabel } from "@/lib/trend"
 import { cn } from "@/lib/utils"
 import { TrendingDown, TrendingUp } from "lucide-react"
-import { useFormatter, useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useRef, useState, useTransition } from "react"
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 
@@ -139,8 +139,14 @@ export default function AnalyticsCharts({
   const t = useTranslations("analyticsB")
   const td = useTranslations("dashboard")
   const tc = useTranslations("common")
-  const format = useFormatter()
-  const fmt = (n: number) => format.number(n)
+  const locale = useLocale()
+  // Числа — как на лендинге и в оплатах: ru/uz — «2,2» и «1 234», en —
+  // «2.2» и «1,234». Не format.number(): в Chrome нет данных узбекской
+  // локали, и Intl("uz") там печатает по-английски «2.2», а сервер (Node) —
+  // «2,2»; у ru и uz правила чисел совпадают.
+  const nf = new Intl.NumberFormat(locale === "en" ? "en-US" : "ru-RU")
+  const fmt = (n: number) => nf.format(n)
+  const months = t("monthsShort").split(",")
 
   // Активный период и ЕГО серия меняются одним setState — рассинхрон
   // «ярлык 7 дней, данные 30» невозможен по построению.
@@ -212,7 +218,12 @@ export default function AnalyticsCharts({
     }))
 
   const maxByChannel = Math.max(1, ...bars.map((c) => c.value))
-  const chartData = series.map((p) => ({ ...p, label: dayLabel(p.day) }))
+  const chartData = series.map((p) => ({
+    ...p,
+    label: dayLabel(p.day, ({ day, month }) =>
+      t("dayMonth", { day: String(day), month: months[month] ?? "" }),
+    ),
+  }))
   const rangeLabel: Record<Range, string> = { 7: t("d7"), 30: t("d30"), 90: t("d90") }
 
   return (
@@ -234,8 +245,8 @@ export default function AnalyticsCharts({
             win.avgLatencySec == null
               ? "—"
               : win.avgLatencySec < 60
-                ? `${win.avgLatencySec} ${td("units.sec")}`
-                : `${Math.round(win.avgLatencySec / 60)} ${td("units.min")}`
+                ? `${fmt(win.avgLatencySec)} ${td("units.sec")}`
+                : `${fmt(Math.round(win.avgLatencySec / 60))} ${td("units.min")}`
           }
         />
       </div>

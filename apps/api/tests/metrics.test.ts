@@ -5,6 +5,7 @@ import { API_URL, cleanupByEmail, cookieValue, register, testEmail } from "./hel
 
 let email: string
 let cookie: string
+const extraEmails: string[] = []
 
 beforeAll(async () => {
   email = testEmail()
@@ -14,7 +15,32 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await cleanupByEmail(email)
+  for (const e of extraEmails) await cleanupByEmail(e)
 })
+
+/** Отдельный воркспейс с агентом: у обзора кэш на воркспейс, общий мешал бы. */
+async function workspaceWithAgent(): Promise<{
+  cookie: string
+  workspaceId: string
+  agentId: string
+}> {
+  const e = testEmail()
+  extraEmails.push(e)
+  const c = cookieValue((await register(e)).cookie)
+  const res = await fetch(`${API_URL}/agents`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", cookie: c },
+    body: JSON.stringify({ name: "Metrics Agent", language: "ru" }),
+  })
+  const agent = (await res.json()) as { id: string; workspaceId: string }
+  return { cookie: c, workspaceId: agent.workspaceId, agentId: agent.id }
+}
+
+async function overview(c: string) {
+  const res = await fetch(`${API_URL}/metrics/overview`, { headers: { cookie: c } })
+  expect(res.status).toBe(200)
+  return res.json()
+}
 
 test("pctDelta computes rounded percent change", () => {
   expect(pctDelta(120, 100)).toBe(20)
@@ -147,4 +173,62 @@ test("песочница не считается в чатах, тренде и 
   } finally {
     await cleanupByEmail(own)
   }
+})
+
+/**
+ * Шаг чек-листа «Спросите свою цену» отмечается по первому вопросу в песочнице
+ * (setup.tested > 0). Обзор кэшируется на 30 секунд только у настроенного
+ * воркспейса, но «настроенным» считался любой с агентом, прайсом и каналом —
+ * диалоги не учитывались. Владелец спрашивал в песочнице, возвращался на
+ * панель и полминуты видел шаг невыполненным: из кэша приходил chats = 0.
+ */
+test("первый вопрос в песочнице виден в обзоре сразу, даже когда агент, прайс и канал уже есть", async () => {
+  const ws = await workspaceWithAgent()
+  await db.insert(schema.knowledgeSources).values({
+    workspaceId: ws.workspaceId,
+    type: "text",
+    name: "Прайс",
+    status: "ready",
+  })
+  await db.insert(schema.widgets).values({
+    workspaceId: ws.workspaceId,
+    agentId: ws.agentId,
+    publicKey: `wk_test_${crypto.randomUUID()}`,
+  })
+
+  const before = await overview(ws.cookie)
+  expect(before.setup.agents).toBeGreaterThan(0)
+  expect(before.setup.knowledge).toBeGreaterThan(0)
+  expect(before.setup.channels).toBeGreaterThan(0)
+  expect(before.setup.tested).toBe(0)
+
+  // Вопрос в песочнице пишется в те же conversations, что и диалоги клиентов.
+  await db.insert(schema.conversations).values({
+    workspaceId: ws.workspaceId,
+    agentId: ws.agentId,
+    channel: "web",
+  })
+
+  const after = await overview(ws.cookie)
+  expect(after.setup.tested).toBe(1)
+})
+
+/**
+ * Лента «Недавняя активность» писала «Загружен документ «broken.pdf»» про
+ * источник, который не разобрался (status = error): владелец читал это как
+ * «прайс на месте», хотя агент его не видит. Такой источник помечается failed.
+ */
+test("упавший источник знаний в ленте помечен failed, готовый — нет", async () => {
+  const ws = await workspaceWithAgent()
+  await db.insert(schema.knowledgeSources).values([
+    { workspaceId: ws.workspaceId, type: "file", name: "broken.pdf", status: "error" },
+    { workspaceId: ws.workspaceId, type: "text", name: "price.txt", status: "ready" },
+  ])
+
+  const data = await overview(ws.cookie)
+  const docs = (data.activity as { type: string; label: string; failed?: boolean }[]).filter(
+    (a) => a.type === "docUploaded",
+  )
+  expect(docs.find((d) => d.label === "broken.pdf")?.failed).toBe(true)
+  expect(docs.find((d) => d.label === "price.txt")?.failed).toBeUndefined()
 })

@@ -31,3 +31,54 @@ function parse<T>(json: string | undefined): T[] {
     return []
   }
 }
+
+/**
+ * Снимает с узлов имена, которые на самом деле — название их типа на одном из
+ * языков кабинета («Старт», «Boshlash», «Start» у узла start).
+ *
+ * Заготовку и новые блоки раньше подписывали названием типа на языке, на
+ * котором страницу открыли впервые, и автосохранение тут же писало это в
+ * базу. Открыв «Сценарии» по-узбекски, владелец видел «Boshlash / Старт»:
+ * тип на языке интерфейса и русское «имя», которое он не давал. Пустое имя
+ * редактор подписывает типом на текущем языке. Имена, которые владелец дал
+ * сам, не трогаем.
+ */
+export function stripDefaultLabels(
+  nodes: Node[],
+  defaultNames: Record<string, readonly string[]>,
+): Node[] {
+  return nodes.map((n) => {
+    const data = n.data as { label?: unknown; nodeType?: unknown } | undefined
+    if (typeof data?.label !== "string" || typeof data.nodeType !== "string") return n
+    const names = defaultNames[data.nodeType]
+    return names?.includes(data.label.trim()) ? { ...n, data: { ...data, label: "" } } : n
+  })
+}
+
+/**
+ * Схема без того, что ReactFlow дописывает сам: размеров узлов, выделения,
+ * флага перетаскивания. По этому снимку редактор решает, есть ли что
+ * сохранять: раньше автосохранение срабатывало уже при открытии страницы —
+ * на замер узлов, — и заготовка ложилась в базу без единого действия
+ * владельца.
+ */
+export function graphSnapshot(nodes: Node[], edges: Edge[]): string {
+  return JSON.stringify([
+    nodes.map((n) => [n.id, n.type, n.position, n.data]),
+    edges.map((e) => [e.id, e.source, e.target, e.sourceHandle ?? null, e.targetHandle ?? null]),
+  ])
+}
+
+/**
+ * Почему API не принял схему — от этого зависит, что сказать владельцу.
+ * Eden не бросает исключений: и ответ сервера с ошибкой, и обрыв сети
+ * (status 503) приходят в `error`. Раньше его не проверяли, и редактор писал
+ * «Сохранено», когда ничего не сохранилось.
+ */
+export function saveFailureKind(status: unknown): "session" | "invalid" | "network" {
+  const code = Number(status)
+  if (code === 401 || code === 403) return "session"
+  // 422 — сценарий включён, а схема в таком виде не ответит клиенту.
+  if (code === 422) return "invalid"
+  return "network"
+}
