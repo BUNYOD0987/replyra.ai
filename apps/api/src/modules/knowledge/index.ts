@@ -98,8 +98,16 @@ export const knowledgeModule = new Elysia({
         set.status = 413
         return { error: "file_too_large", maxBytes: MAX_UPLOAD_BYTES }
       }
+      // Пустой файл — ошибка владельца, а не сервера. Раньше он доходил до
+      // вставки строки: разбор multipart отдаёт у пустой части name = null,
+      // NOT NULL в knowledge_sources ронял запрос в 500, а кабинет советовал
+      // «попробуйте ещё раз» — повтор ничего не менял.
+      if (bytes.byteLength === 0) {
+        set.status = 400
+        return { error: "empty_file" }
+      }
       set.status = 201
-      return createFileSource(ws.id, file.name, file.type, bytes)
+      return createFileSource(ws.id, file.name || "file", file.type, bytes)
     },
     { auth: true, body: t.Object({ file: t.File() }) },
   )

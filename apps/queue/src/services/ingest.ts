@@ -123,7 +123,15 @@ export async function fileToText(
 }
 
 async function pdfToText(data: Uint8Array): Promise<string> {
-  const pdf = await getDocumentProxy(data)
+  // Любой отказ разбора — «Invalid PDF structure.», пароль, обрезанный файл —
+  // означает, что сам файл негоден. Сырое сообщение pdf.js кабинет не узнавал
+  // и показывал «попробуйте ещё раз», а повтор ничего не менял.
+  let pdf: Awaited<ReturnType<typeof getDocumentProxy>>
+  try {
+    pdf = await getDocumentProxy(data)
+  } catch {
+    throw new Error("file_unreadable")
+  }
   const { text } = await extractText(pdf, { mergePages: true })
   return text
 }

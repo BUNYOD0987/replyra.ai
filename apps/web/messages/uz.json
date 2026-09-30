@@ -320,7 +320,7 @@
       "name": "Agent nomi",
       "namePlaceholder": "Sotuv yordamchisi",
       "language": "Zaxira til",
-      "languageHint": "Agent doimo mijoz yozgan tilda javob beradi — oʻzbek, rus yoki ingliz tilida. Bu tanlov faqat xabar tili aniqlanmaganda kerak boʻladi: masalan, bitta emoji kelgan boʻlsa.",
+      "languageHint": "Agent doimo mijoz yozgan tilda javob beradi — oʻzbek, rus yoki ingliz tilida. Bu til xabar tili aniqlanmaganda kerak boʻladi (masalan, bitta emoji kelgan boʻlsa). Saytdagi vidjet ham shu tilda salomlashadi, yozish maydonida maslahat beradi va tashrif buyuruvchiga agent pauzada yoki xabarlar tugaganini aytadi.",
       "voice": "Ovoz",
       "tone": "Ton",
       "toneFriendly": "Doʻstona",
@@ -346,7 +346,7 @@
     "confirmDelete": "Agentni oʻchirish?",
     "pause": "Toʻxtatib turish",
     "activate": "Faollashtirish",
-    "confirmDeleteDesc": "«{name}» sozlamalari bilan birga oʻchiriladi. Bu amalni bekor qilib boʻlmaydi.",
+    "confirmDeleteDesc": "«{name}» sozlamalari, suhbatlari va stsenariylari bilan birga oʻchiriladi. Bu amalni bekor qilib boʻlmaydi.",
     "templates": {
       "shop": {
         "label": "Doʻkon",
@@ -366,6 +366,7 @@
       "agentLimit": "Tarifingizda mavjud agentlar soni: {limit}. Koʻproq yaratish uchun «Toʻlovlar» sahifasida tarifni yangilang."
     },
     "deleteChannelsWarn": "Agent bilan birga ulangan kanallar ({n}) ishlamay qoladi — bot, raqam yoki vidjet javobsiz qoladi.",
+    "deleteHistoryWarn": "Agent bilan birga uning tarixi ham butunlay oʻchadi: {n} ta suhbat barcha xabarlari bilan — ular «Suhbatlar»dan va lidlar eksportidan yoʻqoladi.",
     "deleteAnyway": "Baribir oʻchirish",
     "configure": "Sozlash",
     "test": "Sinab koʻrish",
@@ -396,7 +397,9 @@
     "testFor": "Sinovda: {name}",
     "starterQuestion": "Eng arzon mahsulot qancha turadi?",
     "afterAsk": "Bu javob sizning narxingizdan. Endi mijozlar Telegramda xuddi shunday yoza oladi.",
-    "afterAskCta": "Telegramni ulash"
+    "afterAskCta": "Telegramni ulash",
+    "afterAskNoKnowledge": "Bilimlar bazasida bu savolga hozircha javob yoʻq — agent narxlaringizsiz javob berdi. Fayl hali ishlanayotgan boʻlsa, bir daqiqa kuting va «Qayta javob berish»ni bosing.",
+    "afterAskKnowledgeCta": "Bilimlar bazasini ochish"
   },
   "knowledge": {
     "title": "Bilimlar bazasi",
@@ -441,6 +444,7 @@
     "errInvalidUrl": "Havola toʻgʻri kelmadi. Manzilni tekshiring — u brauzerda ochilishi kerak.",
     "errInvalidName": "Nom biror narsani anglatishi kerak — masalan «Narxlar» yoki «Yetkazib berish shartlari».",
     "errFileTooLarge": "Fayl 10 MB dan katta. Uni boʻling yoki matn koʻrinishida yuklang.",
+    "errEmptyFile": "Fayl boʻsh — unda hech narsa yoʻq. Toʻgʻri fayl ekanini tekshirib, qayta yuklang.",
     "errAddFailed": "Manbani qoʻshib boʻlmadi. Qayta urinib koʻring.",
     "retryIngest": "Qayta urinish",
     "errNoPages": "birorta ham sahifani oʻqib boʻlmadi",
@@ -551,7 +555,7 @@
     "export": {
       "button": "CSV yuklab olish",
       "error": "Yuklab boʻlmadi — yana urinib koʻring",
-      "empty": "Hozircha yuklab olishga hech narsa yoʻq — suhbatlar yoʻq",
+      "empty": "Hozircha yuklab olishga hech narsa yoʻq — mijozlar hali yozmagan. Sinov chatidagi tekshiruvlar faylga kirmaydi.",
       "capped": "Faylga oxirgi {n} ta suhbat kirdi",
       "colDate": "Sana",
       "colChannel": "Kanal",
@@ -1048,7 +1052,6 @@
         "gold": "Tilla rang"
       },
       "previewTitle": "Vidjet saytda shunday koʻrinadi",
-      "previewAgent": "Assalomu alaykum! Qanday yordam beray?",
       "previewCustomer": "Yetkazib berish qancha turadi?"
     },
     "amocrm": {

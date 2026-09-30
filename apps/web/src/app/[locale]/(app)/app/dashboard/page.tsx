@@ -89,12 +89,18 @@ export default async function DashboardPage({
   // выкатывает фронт сразу после push, API — вручную через deploy.sh. Пока
   // прод-API старый, поля просто нет, и `setup.channels` уронил бы дашборд
   // всем. Нет поля — ведём себя как раньше, без онбординга.
-  const setup = (data as { setup?: { agents: number; knowledge: number; channels: number } }).setup
+  const setup = (
+    data as {
+      setup?: { agents: number; knowledge: number; channels: number; tested?: number }
+    }
+  ).setup
   const agentList = (agentsRes as { data?: { id?: string }[] } | null)?.data
   const firstAgentId = Array.isArray(agentList) ? (agentList[0]?.id ?? null) : null
-  // «Спросили свою цену» — любой диалог, в том числе из песочницы: он пишется
-  // в те же conversations, что и сообщения клиентов.
-  const tried = kpis.chats > 0
+  // «Спросили свою цену» — любой диалог, в том числе из песочницы. Песочница
+  // в «Чаты» больше не входит (это проверки владельца, а не клиенты), поэтому
+  // API отдаёт её отдельно — setup.tested. Старый API поля не знает, но у него
+  // песочница ещё внутри kpis.chats.
+  const tried = kpis.chats > 0 || (setup?.tested ?? 0) > 0
   const setupLeft =
     Boolean(setup) &&
     (setup?.agents === 0 || setup?.knowledge === 0 || !tried || setup?.channels === 0)

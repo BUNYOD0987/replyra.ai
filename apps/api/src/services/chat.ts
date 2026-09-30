@@ -33,6 +33,76 @@ export async function loadOrCreateConversation(
   return created
 }
 
+/** Сообщение песочницы в форме UIMessage — только текст, без служебных частей. */
+export type SandboxHistoryMessage = {
+  id: string
+  role: "user" | "assistant"
+  parts: { type: "text"; text: string }[]
+}
+
+/**
+ * Хвост переписки песочницы для восстановления после перезагрузки страницы.
+ *
+ * Раньше после F5 песочница открывалась пустой, хотя сервер продолжал тот же
+ * диалог: переписка оставалась только в «Диалогах». Диалог не создаётся —
+ * только ищется тем же порядком, что и в loadOrCreateConversation.
+ *
+ * Только текст: вызовы инструментов и step-start из сохранённых частей
+ * вернулись бы в следующий POST /chat, и validateUIMessages мог бы отвергнуть
+ * запрос целиком. Хвост ограничен: useChat пересылает всю историю на каждом
+ * ходе, и старые проверки не должны раздувать каждый следующий запрос.
+ */
+export async function loadSandboxHistory(
+  workspaceId: string,
+  agentId: string,
+  limit = 40,
+): Promise<SandboxHistoryMessage[]> {
+  const [conv] = await db
+    .select({ id: schema.conversations.id })
+    .from(schema.conversations)
+    .where(
+      and(
+        eq(schema.conversations.workspaceId, workspaceId),
+        eq(schema.conversations.agentId, agentId),
+        eq(schema.conversations.channel, "web"),
+      ),
+    )
+    .orderBy(desc(schema.conversations.lastMessageAt))
+    .limit(1)
+  if (!conv) return []
+
+  const rows = await db
+    .select({
+      id: schema.messages.id,
+      role: schema.messages.role,
+      partsJson: schema.messages.partsJson,
+    })
+    .from(schema.messages)
+    .where(eq(schema.messages.conversationId, conv.id))
+    .orderBy(desc(schema.messages.createdAt))
+    .limit(limit)
+
+  const out: SandboxHistoryMessage[] = []
+  for (const m of rows.reverse()) {
+    if (m.role !== "user" && m.role !== "assistant") continue
+    let text = ""
+    try {
+      const parts = JSON.parse(m.partsJson) as Array<{ type?: string; text?: string }>
+      text = parts
+        .filter((p) => p.type === "text")
+        .map((p) => p.text ?? "")
+        .join("")
+    } catch {
+      continue
+    }
+    if (!text.trim()) continue
+    out.push({ id: m.id, role: m.role, parts: [{ type: "text", text }] })
+  }
+  // Хвост не должен начинаться с ответа без вопроса.
+  while (out[0]?.role === "assistant") out.shift()
+  return out
+}
+
 /** Insert one message (parts stored as JSON) and bump the conversation clock. */
 export async function persistMessage(
   conversationId: string,

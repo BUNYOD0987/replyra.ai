@@ -1,7 +1,8 @@
 import { chunkText, embedTexts } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import { ingestionPayload } from "@replyra/queues"
-import type { Job } from "bullmq"
+import { isPermanentIngestError } from "@replyra/shared/knowledge-errors"
+import { type Job, UnrecoverableError } from "bullmq"
 import { eq } from "drizzle-orm"
 import { extractSourceText } from "../services/ingest"
 
@@ -73,6 +74,12 @@ export async function processIngestion(job: Job): Promise<{ ok: true; chunks: nu
         metaJson: JSON.stringify({ ...prevMeta, error: (e as Error).message }),
       })
       .where(eq(schema.knowledgeSources.id, sourceId))
+    // Битый или пустой файл не починится повтором: раньше задача честно
+    // падала пять раз подряд с той же ошибкой, занимая очередь, а кабинет
+    // всё это время звал «попробуйте ещё раз». Такие отказы — без ретраев.
+    if (isPermanentIngestError((e as Error).message)) {
+      throw new UnrecoverableError((e as Error).message)
+    }
     throw e
   }
 }

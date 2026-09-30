@@ -320,7 +320,7 @@
       "name": "Agent name",
       "namePlaceholder": "Sales assistant",
       "language": "Fallback language",
-      "languageHint": "The agent always replies in the customer's language — Uzbek, Russian or English. This choice is used only when the message language cannot be detected: a single emoji, for example.",
+      "languageHint": "The agent always replies in the customer's language — Uzbek, Russian or English. This language is used when a message's language cannot be detected (a single emoji, for example). The website widget also uses it to greet visitors, for the input hint and to tell visitors the agent is paused or out of messages.",
       "voice": "Voice",
       "tone": "Tone",
       "toneFriendly": "Friendly",
@@ -346,7 +346,7 @@
     "confirmDelete": "Delete agent?",
     "pause": "Pause",
     "activate": "Activate",
-    "confirmDeleteDesc": "“{name}” will be deleted along with its settings. This cannot be undone.",
+    "confirmDeleteDesc": "“{name}” will be deleted along with its settings, conversations and playbooks. This cannot be undone.",
     "templates": {
       "shop": {
         "label": "Shop",
@@ -366,6 +366,7 @@
       "agentLimit": "Your plan allows {limit} agent(s). Upgrade on the Billing page to create more."
     },
     "deleteChannelsWarn": "Deleting the agent breaks its connected channels ({n}) — the bot, number or widget will stop answering.",
+    "deleteHistoryWarn": "The agent's history will be deleted for good: {n, plural, one {# conversation} other {# conversations}} with all messages — they will disappear from Conversations and the leads export.",
     "deleteAnyway": "Delete anyway",
     "configure": "Configure",
     "test": "Test",
@@ -396,7 +397,9 @@
     "testFor": "Testing: {name}",
     "starterQuestion": "How much is your cheapest item?",
     "afterAsk": "That answer came from your price list. Customers can ask the same thing in Telegram.",
-    "afterAskCta": "Connect Telegram"
+    "afterAskCta": "Connect Telegram",
+    "afterAskNoKnowledge": "The knowledge base has no answer to this yet — the agent replied without your price list. If the file is still processing, wait a minute and press “Answer again”.",
+    "afterAskKnowledgeCta": "Open knowledge base"
   },
   "knowledge": {
     "title": "Knowledge Base",
@@ -441,6 +444,7 @@
     "errInvalidUrl": "That link did not work. Check the address — it must open in a browser.",
     "errInvalidName": "Give the source a real name — “Price list” or “Delivery terms”, for example.",
     "errFileTooLarge": "The file is over 10 MB. Split it or paste it as text.",
+    "errEmptyFile": "The file is empty. Check it is the right file and upload it again.",
     "errAddFailed": "Could not add the source. Please try again.",
     "retryIngest": "Retry",
     "errNoPages": "could not read a single page",
@@ -551,7 +555,7 @@
     "export": {
       "button": "Download CSV",
       "error": "Export failed — please try again",
-      "empty": "Nothing to export yet — no conversations",
+      "empty": "Nothing to export yet — no customers have written. Playground tests are not included in the file.",
       "capped": "The file holds the latest {n} conversations",
       "colDate": "Date",
       "colChannel": "Channel",
@@ -1048,7 +1052,6 @@
         "gold": "Gold"
       },
       "previewTitle": "How the widget looks on your site",
-      "previewAgent": "Hi! How can I help?",
       "previewCustomer": "How much is delivery?"
     },
     "amocrm": {

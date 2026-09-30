@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Link, useRouter } from "@/i18n/routing"
 import { api } from "@/lib/api"
 import { cn } from "@/lib/utils"
+import { isPermanentIngestError } from "@replyra/shared/knowledge-errors"
 import {
   AlignLeft,
   FileText,
@@ -70,6 +71,15 @@ const FILE_ACCEPT = [
   "text/markdown",
 ].join(",")
 const MAX_FILE_BYTES = 10 * 1024 * 1024
+
+/** Код отказа воркера из metaJson источника; undefined — причины нет. */
+function errorCode(src: Source): string | undefined {
+  try {
+    return (JSON.parse(src.metaJson ?? "{}") as { error?: string }).error
+  } catch {
+    return undefined
+  }
+}
 
 export default function KnowledgeManager({
   onboardingAgentId = null,
@@ -172,6 +182,7 @@ export default function KnowledgeManager({
     if (code === "invalid_url") return t("errInvalidUrl")
     if (code === "invalid_name") return t("errInvalidName")
     if (code === "file_too_large") return t("errFileTooLarge")
+    if (code === "empty_file") return t("errEmptyFile")
     return t("errAddFailed")
   }
 
@@ -273,6 +284,10 @@ export default function KnowledgeManager({
       setAddError(t("errFileTooLarge"))
       return
     }
+    if (file.size === 0) {
+      setAddError(t("errEmptyFile"))
+      return
+    }
     void run(
       () => api.knowledge.sources.file.post({ file }),
       () => {},
@@ -285,25 +300,20 @@ export default function KnowledgeManager({
    * страница, — а значит и починить не мог.
    */
   function errorReason(src: Source): string {
-    try {
-      const meta = JSON.parse(src.metaJson ?? "{}") as { error?: string }
-      const code = meta.error
-      if (!code) return ""
-      const known: Record<string, string> = {
-        no_pages_read: t("errNoPages"),
-        enqueue_failed: t("errEnqueue"),
-        file_missing: t("errFileMissing"),
-        no_text_extracted: t("errNoText"),
-        unsupported_format: t("errUnsupported"),
-        legacy_office: t("errLegacy"),
-        file_unreadable: t("errUnreadable"),
-        file_too_complex: t("errTooComplex"),
-      }
-      // Незнакомый код (сбой сети, модели) — владельцу он ничего не скажет.
-      return known[code] ?? t("errProcessing")
-    } catch {
-      return ""
+    const code = errorCode(src)
+    if (!code) return ""
+    const known: Record<string, string> = {
+      no_pages_read: t("errNoPages"),
+      enqueue_failed: t("errEnqueue"),
+      file_missing: t("errFileMissing"),
+      no_text_extracted: t("errNoText"),
+      unsupported_format: t("errUnsupported"),
+      legacy_office: t("errLegacy"),
+      file_unreadable: t("errUnreadable"),
+      file_too_complex: t("errTooComplex"),
     }
+    // Незнакомый код (сбой сети, модели) — владельцу он ничего не скажет.
+    return known[code] ?? t("errProcessing")
   }
 
   async function reingest(id: string) {
@@ -550,7 +560,10 @@ export default function KnowledgeManager({
                   {reason}
                 </span>
                 <span className="row-span-2 flex justify-end md:row-span-1">
-                  {s.status === "error" ? (
+                  {/* Битый или пустой файл повтор не исправит — кнопка только
+                      обещала бы то, чего не будет. Причина рядом говорит, что
+                      сделать с самим файлом. */}
+                  {s.status === "error" && !isPermanentIngestError(errorCode(s)) ? (
                     <Button
                       variant="outline"
                       size="sm"

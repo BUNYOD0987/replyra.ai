@@ -161,4 +161,9 @@ describe("отказ вместо мусора", () => {
     const broken = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 1, 2, 3])
     await expect(fileToText(broken, { name: "x.xlsx" })).rejects.toThrow("file_unreadable")
   })
+
+  test("битый PDF — код file_unreadable, а не сырое сообщение pdf.js", async () => {
+    const notPdf = strToU8("this is not a pdf at all")
+    await expect(fileToText(notPdf, { name: "broken.pdf" })).rejects.toThrow("file_unreadable")
+  })
 })

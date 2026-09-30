@@ -40,10 +40,11 @@ export default function AgentCard({
   const [busy, setBusy] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [deleteFailed, setDeleteFailed] = useState(false)
-  // Сколько каналов отвалится вместе с агентом. API отвечает 409, пока
-  // владелец не подтвердил: раньше удаление молча ломало бота, а в кабинете
-  // тот оставался «active».
-  const [channelWarn, setChannelWarn] = useState(0)
+  // Что пропадёт вместе с агентом. API отвечает 409, пока владелец не
+  // подтвердил: раньше удаление молча ломало бота (в кабинете тот оставался
+  // «active») и так же молча стирало все диалоги агента — подтверждение
+  // говорило только о «настройках».
+  const [warn, setWarn] = useState<{ channels: number; conversations: number } | null>(null)
 
   async function toggleStatus() {
     setBusy(true)
@@ -66,9 +67,16 @@ export default function AgentCard({
         .agents({ id: agent.id })
         .delete(undefined, force ? { query: { force: "true" } } : undefined)
       if (error) {
-        const payload = error.value as { error?: string; channels?: number } | undefined
-        if (payload?.error === "agent_has_channels") {
-          setChannelWarn(payload.channels ?? 1)
+        const payload = error.value as
+          | { error?: string; channels?: number; conversations?: number }
+          | undefined
+        // agent_has_history — только диалоги, без каналов. API до этой правки
+        // знал лишь agent_has_channels и числа диалогов не присылал.
+        if (payload?.error === "agent_has_channels" || payload?.error === "agent_has_history") {
+          setWarn({
+            channels: payload.channels ?? (payload.error === "agent_has_channels" ? 1 : 0),
+            conversations: payload.conversations ?? 0,
+          })
           return
         }
         setDeleteFailed(true)
@@ -161,9 +169,14 @@ export default function AgentCard({
             <DialogTitle>{t("confirmDelete")}</DialogTitle>
             <DialogDescription>{t("confirmDeleteDesc", { name: agent.name })}</DialogDescription>
           </DialogHeader>
-          {channelWarn > 0 && (
+          {warn && warn.conversations > 0 && (
             <p role="alert" className="text-sm text-destructive">
-              {t("deleteChannelsWarn", { n: channelWarn })}
+              {t("deleteHistoryWarn", { n: warn.conversations })}
+            </p>
+          )}
+          {warn && warn.channels > 0 && (
+            <p role="alert" className="text-sm text-destructive">
+              {t("deleteChannelsWarn", { n: warn.channels })}
             </p>
           )}
           {deleteFailed && (
@@ -175,8 +188,8 @@ export default function AgentCard({
             <Button variant="outline" onClick={() => setConfirmOpen(false)} disabled={busy}>
               {tc("cancel")}
             </Button>
-            <Button variant="destructive" onClick={() => onDelete(channelWarn > 0)} disabled={busy}>
-              {channelWarn > 0 ? t("deleteAnyway") : t("delete")}
+            <Button variant="destructive" onClick={() => onDelete(warn !== null)} disabled={busy}>
+              {warn ? t("deleteAnyway") : t("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -4,6 +4,7 @@ import FormField from "@/components/app/FormField"
 import { Button } from "@/components/ui/button"
 import { useRouter } from "@/i18n/routing"
 import { api } from "@/lib/api"
+import { fillTemplate, hasTemplatePlaceholder } from "@/lib/prompt-template"
 import { toDbTemperature, toSliderTemperature } from "@/lib/temperature"
 import { cn } from "@/lib/utils"
 import type { Agent } from "@replyra/db/schema"
@@ -27,17 +28,10 @@ type Props = {
   firstRun?: boolean
 }
 
-/** Placeholder-имена в шаблоне промпта — куда подставляется название бизнеса.
- *
- * Добавление нового языка требует только добавить ключ в этот объект; если
- * placeholder'а нет — старый (бывший) placeholder по-прежнему заменится, но
- * лог можно вывести в/dev/null одной строкой. */
-const PLACEHOLDER_NAMES = ["НАЗВАНИЕ", "NOMI", "NAME"] as const
-
-/** Заменяет placeholder-имена шаблона на реальное название бизнеса. */
-function fillTemplate(template: string, business: string): string {
-  return PLACEHOLDER_NAMES.reduce((str, key) => str.replaceAll(key, business), template)
-}
+/** Потолок имени агента — тот же, что в agentInputSchema API (maxLength 100).
+ *  Без него длинное имя уходило на сервер, получало 422, а форма говорила
+ *  «попробуйте ещё раз» — повтор не помогал, причина не называлась. */
+const NAME_MAX = 100
 
 const PROMPT_TEMPLATES = ["shop", "food", "services"] as const
 
@@ -133,6 +127,7 @@ export default function AgentForm({
             placeholder={t("firstRunNamePh")}
             value={businessName}
             onChange={(e) => setBusinessName(e.target.value)}
+            maxLength={NAME_MAX}
             required
           />
           <fieldset className="space-y-1.5">
@@ -170,6 +165,7 @@ export default function AgentForm({
           label={t("fields.name")}
           placeholder={t("fields.namePlaceholder")}
           defaultValue={agent?.name}
+          maxLength={NAME_MAX}
           required
         />
       )}
@@ -264,7 +260,7 @@ export default function AgentForm({
             Незаполненным оно уезжает к КЛИЕНТАМ: агент так и представляется
             магазином «НАЗВАНИЕ». Предупреждаем прямо под полем, пока это ещё
             можно поправить. */}
-            {/\bНАЗВАНИЕ\b|«NOMI»|«NAME»/.test(prompt) && (
+            {hasTemplatePlaceholder(prompt) && (
               <p className="text-xs text-warning">{t("fields.promptPlaceholderLeft")}</p>
             )}
           </div>
