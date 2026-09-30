@@ -278,9 +278,13 @@ export async function activatePlanRequest(
     .limit(1)
   if (!req) return { ok: false, error: "not_found" }
   if (req.status !== "new") return { ok: false, error: "already_handled" }
+  // Воркспейса нет — аккаунт удалён; такие заявки deleteUserAccount стирает,
+  // но включать тариф некуда в любом случае.
+  const workspaceId = req.workspaceId
+  if (!workspaceId) return { ok: false, error: "not_found" }
 
   const sub = await activateSubscription(
-    req.workspaceId,
+    workspaceId,
     req.planId as PlanId,
     req.periodMonths as BillingPeriodMonths,
   )
@@ -289,7 +293,7 @@ export async function activatePlanRequest(
     .set({ status: "done", handledAt: new Date(), handledBy: actorEmail })
     .where(eq(schema.planRequests.id, id))
   await db.insert(schema.auditLogs).values({
-    workspaceId: req.workspaceId,
+    workspaceId,
     actorId: null,
     action: "plan_request.activate",
     payloadJson: JSON.stringify({
@@ -320,8 +324,27 @@ export async function cancelPlanRequest(
     .update(schema.planRequests)
     .set({ status: "cancelled", handledAt: new Date(), handledBy: actorEmail })
     .where(and(eq(schema.planRequests.id, id), eq(schema.planRequests.status, "new")))
-    .returning({ id: schema.planRequests.id })
-  if (req) return { ok: true, notified: false }
+    .returning({
+      workspaceId: schema.planRequests.workspaceId,
+      planId: schema.planRequests.planId,
+      periodMonths: schema.planRequests.periodMonths,
+    })
+  if (req) {
+    // Отмена — такое же решение по деньгам, как включение: в журнал её тоже,
+    // иначе по консоли не восстановить, кто отказал клиенту и когда.
+    await db.insert(schema.auditLogs).values({
+      workspaceId: req.workspaceId,
+      actorId: null,
+      action: "plan_request.cancel",
+      payloadJson: JSON.stringify({
+        requestId: id,
+        plan: req.planId,
+        months: req.periodMonths,
+        by: actorEmail,
+      }),
+    })
+    return { ok: true, notified: false }
+  }
   const [exists] = await db
     .select({ id: schema.planRequests.id })
     .from(schema.planRequests)

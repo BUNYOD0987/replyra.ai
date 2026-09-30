@@ -36,10 +36,15 @@ export const supportMessages = pgTable(
     id: text("id")
       .primaryKey()
       .$defaultFn(() => crypto.randomUUID()),
-    // set null, а не cascade: обращение — сигнал разработчику, оно должно
-    // пережить удаление воркспейса или аккаунта, из которого его отправили.
+    // Воркспейс — set null: обращение принимается и от аккаунта без воркспейса.
     workspaceId: text("workspace_id").references(() => workspaces.id, { onDelete: "set null" }),
-    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    // Аккаунт — cascade. Раньше здесь был set null «чтобы сигнал пережил
+    // удаление», и после удаления аккаунта в консолях оставались email и текст
+    // человека, хотя /data-deletion обещает стереть всё. Ответить удалённому
+    // всё равно некуда: ответ читают в настройках его же аккаунта.
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
     email: text("email").notNull(),
     text: text("text").notNull(),
     status: text("status").notNull().default("new"), // new | read | replied

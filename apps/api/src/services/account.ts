@@ -1,5 +1,5 @@
 import { db, schema } from "@replyra/db"
-import { eq } from "drizzle-orm"
+import { and, eq, inArray, ne, or } from "drizzle-orm"
 import { deleteBot, listBots } from "./telegram"
 import { deleteAccount as deleteTelegramAccount } from "./telegram-account"
 
@@ -11,7 +11,12 @@ import { deleteAccount as deleteTelegramAccount } from "./telegram-account"
  * пользователя. Удалить строку первым проще, но тогда Telegram навсегда
  * останется с вебхуком на наш адрес, а ключи от чужого аккаунта — живыми у
  * нас в момент падения. Всё, что лежит в нашей базе (воркспейсы, агенты, база
- * знаний, диалоги, токены), уносит каскад внешнего ключа на user.
+ * знаний, диалоги, токены, обращения в поддержку, роль admin), уносит каскад
+ * внешнего ключа на user.
+ *
+ * Исключение — записи о продажах: платежи и включённые заявки на тариф
+ * переживают удаление обезличенными (set null), как обещает /data-deletion —
+ * сведения об оплатах хранятся по закону о бухгалтерском учёте.
  */
 export async function deleteUserAccount(userId: string): Promise<void> {
   const workspaces = await db
@@ -41,6 +46,27 @@ export async function deleteUserAccount(userId: string): Promise<void> {
       )
     }
   }
+
+  // Невключённые заявки (ждут или отменены) — не продажа, а данные аккаунта:
+  // их стираем. Включённые остаются, но без следов человека: чат с ботом и
+  // диалог убираем здесь, аккаунт и воркспейс обнулит set null.
+  const ownRequests =
+    workspaces.length > 0
+      ? or(
+          eq(schema.planRequests.userId, userId),
+          inArray(
+            schema.planRequests.workspaceId,
+            workspaces.map((w) => w.id),
+          ),
+        )
+      : eq(schema.planRequests.userId, userId)
+  await db
+    .delete(schema.planRequests)
+    .where(and(ownRequests, ne(schema.planRequests.status, "done")))
+  await db
+    .update(schema.planRequests)
+    .set({ customerChatId: null, customerLang: null, conversationId: null })
+    .where(ownRequests)
 
   await db.delete(schema.user).where(eq(schema.user.id, userId))
 }

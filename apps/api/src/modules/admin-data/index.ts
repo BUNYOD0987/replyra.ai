@@ -1,6 +1,12 @@
 import { db, schema } from "@replyra/db"
 import { QUEUE, getQueue } from "@replyra/queues"
-import { ASSIGNABLE_PLANS, type PlanId, getPlan } from "@replyra/shared"
+import {
+  ASSIGNABLE_PLANS,
+  type BillingPeriodMonths,
+  type PlanId,
+  getPlan,
+  isBillingPeriod,
+} from "@replyra/shared"
 import { and, count, desc, eq, gte, inArray } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { canHelpUsers, isDeveloperEmail, platformRole } from "../../lib/admin"
@@ -116,29 +122,42 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
         return { error: "forbidden" }
       }
 
-      const [[users], [workspaces], [conversations], [messages], byPlan] = await Promise.all([
+      const [[users], [conversations], [messages], wsRows, subs] = await Promise.all([
         db.select({ n: count() }).from(schema.user),
-        db.select({ n: count() }).from(schema.workspaces),
         db.select({ n: count() }).from(schema.conversations),
         db.select({ n: count() }).from(schema.messages),
-        db
-          .select({ plan: schema.workspaces.plan, n: count() })
-          .from(schema.workspaces)
-          .groupBy(schema.workspaces.plan),
+        db.select({ id: schema.workspaces.id }).from(schema.workspaces),
+        db.select().from(schema.subscriptions),
       ])
 
-      // MRR estimate: sum each workspace's plan price (UZS/month).
-      const mrrUZS = byPlan.reduce((sum, r) => sum + (getPlan(r.plan)?.priceUZS ?? 0) * r.n, 0)
+      // Тарифы и доход — по действующей подписке (effectiveSubscription), как
+      // в таблице клиентов, а не по кэшу workspaces.plan: кэш держал истёкшие
+      // тарифы, и плитки расходились с таблицей под ними. Выданное вручную из
+      // консоли — не доход: считаем отдельно, чтобы подарок или проверка не
+      // выглядели как продажа.
+      const subBy = new Map(subs.map((sub) => [sub.workspaceId, sub]))
+      const planCounts = new Map<string, number>()
+      let mrrUZS = 0
+      let manualPaid = 0
+      for (const w of wsRows) {
+        const sub = effectiveSubscription(w.id, subBy.get(w.id))
+        planCounts.set(sub.plan, (planCounts.get(sub.plan) ?? 0) + 1)
+        const price = getPlan(sub.plan)?.priceUZS ?? 0
+        if (!sub.manual) mrrUZS += price
+        else if (price > 0) manualPaid++
+      }
 
       return {
         totals: {
           users: users?.n ?? 0,
-          workspaces: workspaces?.n ?? 0,
+          workspaces: wsRows.length,
           conversations: conversations?.n ?? 0,
           messages: messages?.n ?? 0,
         },
-        byPlan: byPlan.map((r) => ({ plan: r.plan, count: r.n })),
+        byPlan: [...planCounts].map(([plan, n]) => ({ plan, count: n })),
         mrrUZS,
+        // Воркспейсов на платном тарифе, выданном из консоли (в mrrUZS не входят).
+        manualPaid,
       }
     },
     { auth: true },
@@ -209,6 +228,11 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
           usedMessages: usageBy.get(w.id) ?? 0,
           // 0 = безлимит (enterprise) — как в quota-сервисе.
           messageQuota: sub.messageQuota ?? 0,
+          // До какого числа действует тариф; null — бессрочно или бесплатный.
+          // Без этого срок ручной выдачи нигде не был виден, и клиент молча
+          // откатывался на Start.
+          periodEnd: sub.periodEnd,
+          manual: sub.manual,
           channels: channelsOf(w.id),
         }
       })
@@ -290,6 +314,8 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
       const hasMessagingChannel =
         channels.telegram || channels.instagram || channels.whatsapp || channels.widget
       const botStatus = workspaceBotStatus({
+        // Бан владельца глушит и виджет, и воркеры каналов — это первая причина.
+        ownerBanned: ws.ownerBannedAt !== null,
         activeAgents,
         hasMessagingChannel,
         recentConversations: recentCnt[0]?.n ?? 0,
@@ -297,7 +323,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
 
       return {
         // plan — действующий, а не кэш workspaces.plan (см. /workspaces выше).
-        workspace: { ...ws, plan: sub.plan },
+        workspace: { ...ws, plan: sub.plan, periodEnd: sub.periodEnd, manual: sub.manual },
         channels,
         agents: agentsRows,
         usage: {
@@ -465,20 +491,39 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
       // alone changed what the admin sees but nothing the customer feels.
       // This updates the subscription (plan + quota + period) and the cache
       // in one transaction, so the new plan takes effect immediately.
-      const sub = await activateSubscription(params.id, plan)
+      //
+      // Срок выбирает developer: 1/3/12 месяцев или null — бессрочно (Enterprise
+      // по договору). Раньше срок был всегда месяц, и безлимитный клиент через
+      // месяц молча оказывался на Start. Не передан — месяц, как было.
+      const months = body.periodMonths === undefined ? 1 : body.periodMonths
+      if (months !== null && !isBillingPeriod(months)) {
+        set.status = 400
+        return { error: "invalid_period" }
+      }
+      const sub = await activateSubscription(
+        params.id,
+        plan,
+        months as BillingPeriodMonths | null,
+        {
+          manual: true,
+        },
+      )
 
       await db.insert(schema.auditLogs).values({
         workspaceId: params.id,
         actorId: user.id,
         action: "admin.plan.change",
-        payloadJson: JSON.stringify({ plan, by: user.email }),
+        payloadJson: JSON.stringify({ plan, months, by: user.email }),
       })
-      return { id: params.id, plan: sub.plan }
+      return { id: params.id, plan: sub.plan, periodEnd: sub.periodEnd }
     },
     {
       auth: true,
       params: t.Object({ id: t.String() }),
-      body: t.Object({ plan: t.String() }),
+      body: t.Object({
+        plan: t.String(),
+        periodMonths: t.Optional(t.Union([t.Number(), t.Null()])),
+      }),
     },
   )
 
@@ -533,10 +578,26 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
         set.status = 403
         return { error: "forbidden" }
       }
-      await db
+      const [msg] = await db
         .update(schema.supportMessages)
         .set({ reply: body.text.trim(), repliedAt: new Date(), status: "replied" })
         .where(eq(schema.supportMessages.id, params.id))
+        .returning({
+          workspaceId: schema.supportMessages.workspaceId,
+          email: schema.supportMessages.email,
+        })
+      if (!msg) {
+        set.status = 404
+        return { error: "not_found" }
+      }
+      // Ответ клиенту от имени платформы — в журнал: отвечать может и admin
+      // поддержки, и по консоли должно быть видно, кто кому что ответил.
+      await db.insert(schema.auditLogs).values({
+        workspaceId: msg.workspaceId,
+        actorId: user.id,
+        action: "support.reply",
+        payloadJson: JSON.stringify({ email: msg.email, by: user.email }),
+      })
       return { ok: true }
     },
     {

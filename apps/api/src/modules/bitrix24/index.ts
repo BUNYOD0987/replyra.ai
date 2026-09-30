@@ -94,7 +94,13 @@ export const bitrix24Module = new Elysia({
     "/connection/:id",
     async ({ user, params, set }) => {
       const ws = await requireUserWorkspace(user.id)
-      await deleteConnection(ws.id, params.id)
+      // Журнал — только о том, что случилось: раньше запрос с чужим или
+      // выдуманным id отвечал 204 и писал «отключил Bitrix24», хотя удалять
+      // было нечего, и журнал можно было засорить ложными событиями.
+      if (!(await deleteConnection(ws.id, params.id))) {
+        set.status = 404
+        return { error: "not_found" }
+      }
       await db.insert(schema.auditLogs).values({
         workspaceId: ws.id,
         actorId: user.id,

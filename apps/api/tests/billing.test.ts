@@ -19,6 +19,9 @@ const CLICK_SECRET = process.env.CLICK_SECRET_KEY ?? "test_click_secret"
 const PAYME_KEY = process.env.PAYME_KEY ?? "test_payme_key"
 const PRO_UZS = 790_000
 const PRO_TIYIN = PRO_UZS * 100
+// Номера транзакций уникальны на прогон: платежи переживают удаление аккаунта
+// (сведения об оплатах храним), и повтор с тем же номером нашёл бы прошлый.
+const RUN = Date.now()
 
 let email: string
 let cookie: string
@@ -44,6 +47,8 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
+  // Каскад платежи не уносит (set null — это учёт), тестовые убираем сами.
+  await db.delete(schema.payments).where(eq(schema.payments.workspaceId, wsId))
   await cleanupByEmail(email)
 })
 
@@ -64,7 +69,7 @@ function clickSign(p: Record<string, string>): string {
 
 function clickBody(over: Record<string, string> = {}) {
   const base: Record<string, string> = {
-    click_trans_id: "CLK-1001",
+    click_trans_id: `CLK-1001-${RUN}`,
     service_id: "test_service",
     merchant_trans_id: `pro:${wsId}`,
     amount: String(PRO_UZS),
@@ -223,7 +228,7 @@ test("Payme: CreateTransaction without a checkout session → -31050", async () 
 })
 
 test("Payme: CheckPerform → allow, Create → state 1, Perform → state 2 + sub active (idempotent replay)", async () => {
-  const txnId = "PAYME-TXN-2001"
+  const txnId = `PAYME-TXN-2001-${RUN}`
   await checkout("payme")
 
   const check = await paymePost({

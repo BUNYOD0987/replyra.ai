@@ -1,6 +1,7 @@
 import { db, schema } from "@replyra/db"
 import { getPlan, periodPriceUZS } from "@replyra/shared"
-import { count, eq } from "drizzle-orm"
+import { count, eq, inArray } from "drizzle-orm"
+import { deleteUserAccount } from "../src/services/account"
 import { activatePlanRequest, cancelPlanRequest } from "../src/services/sales"
 import {
   API_URL,
@@ -39,6 +40,7 @@ async function requestsInWorkspaceOf(id: string): Promise<number> {
     .select({ workspaceId: schema.planRequests.workspaceId })
     .from(schema.planRequests)
     .where(eq(schema.planRequests.id, id))
+  if (!req.workspaceId) return 0
   const [{ n }] = await db
     .select({ n: count() })
     .from(schema.planRequests)
@@ -51,7 +53,18 @@ beforeAll(async () => {
   cookie = cookieValue((await register(email)).cookie)
 })
 
+/** Включённые заявки переживают удаление аккаунта — тестовые убираем сами. */
+const doneIds: string[] = []
+
 afterAll(async () => {
+  const [u] = await db
+    .select({ id: schema.user.id })
+    .from(schema.user)
+    .where(eq(schema.user.email, email))
+  if (u) await db.delete(schema.planRequests).where(eq(schema.planRequests.userId, u.id))
+  if (doneIds.length > 0) {
+    await db.delete(schema.planRequests).where(inArray(schema.planRequests.id, doneIds))
+  }
   await cleanupByEmail(email)
 })
 
@@ -192,4 +205,50 @@ test("несуществующая заявка — not_found, а не паде�
     ok: false,
     error: "not_found",
   })
+})
+
+test("удаление аккаунта: включённая заявка остаётся обезличенной, ожидающая и обращения — стёрты", async () => {
+  const buyer = testEmail()
+  const buyerCookie = cookieValue((await register(buyer)).cookie)
+  const done = await (
+    await post("/billing/requests", { planId: "lite", period: 1 }, buyerCookie)
+  ).json()
+  doneIds.push(done.id)
+  expect((await activatePlanRequest(done.id, "dev@replyra.test")).ok).toBe(true)
+  await db
+    .update(schema.planRequests)
+    .set({ customerChatId: "123456", customerLang: "ru" })
+    .where(eq(schema.planRequests.id, done.id))
+  const pending = await (
+    await post("/billing/requests", { planId: "pro", period: 3 }, buyerCookie)
+  ).json()
+  expect((await post("/support/", { text: "личный вопрос" }, buyerCookie)).status).toBe(200)
+
+  const [u] = await db
+    .select({ id: schema.user.id })
+    .from(schema.user)
+    .where(eq(schema.user.email, buyer))
+  await deleteUserAccount(u.id)
+
+  const [kept] = await db
+    .select()
+    .from(schema.planRequests)
+    .where(eq(schema.planRequests.id, done.id))
+  // Запись о продаже: тариф, срок и сумма на месте, а кто купил — нет.
+  expect(kept.status).toBe("done")
+  expect(kept.amountUzs).toBe(done.amountUzs)
+  expect(kept.userId).toBeNull()
+  expect(kept.workspaceId).toBeNull()
+  expect(kept.customerChatId).toBeNull()
+
+  const gone = await db
+    .select()
+    .from(schema.planRequests)
+    .where(eq(schema.planRequests.id, pending.id))
+  expect(gone).toHaveLength(0)
+  const support = await db
+    .select()
+    .from(schema.supportMessages)
+    .where(eq(schema.supportMessages.email, buyer))
+  expect(support).toHaveLength(0)
 })
