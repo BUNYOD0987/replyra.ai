@@ -172,7 +172,13 @@ export function widgetScript(apiUrl: string): string {
         // часто. Раньше всё это превращалось в один значок «⚠», и человек на
         // сайте магазина уходил, не поняв, что произошло.
         if (res.status === 402) throw new Error("quota")
-        if (res.status === 429) throw new Error("busy")
+        // 429 бывает двух родов: личный суточный лимит посетителя (снимется
+        // только завтра) и общий потолок (попробовать позже). Раньше оба
+        // показывались «подождите немного» — и человек ждал того, чего не будет.
+        if (res.status === 429)
+          return res.json().catch(function () { return {} }).then(function (b) {
+            throw new Error(b && b.error === "too_many_messages" ? "limit" : "busy")
+          })
         if (res.status === 409 || res.status === 202) throw new Error("paused")
         if (!res.ok || !res.body) throw new Error("generic")
         var reader = res.body.getReader()
