@@ -77,6 +77,17 @@ COMPOSE="docker compose --env-file .env.prod -f deploy/docker-compose.prod.yml"
 # Без --no-deps: `run api` сам поднимет postgres (и redis) и дождётся их
 # healthcheck перед миграцией — migrate.ts создаст vector+pg_trgm+схему.
 "${SSH[@]}" "cd $DIR && $COMPOSE build"
+# Дамп ДО миграций. Ночной бэкап может быть почти суточной давности, а
+# миграция с переносом данных (как 0027: роли по email → по user_id) без
+# свежей копии откатывается только с потерей всего, что пришло за день.
+# Пустой или битый дамп останавливает релиз до миграции. Храним пять
+# последних — ротация db-backup эти файлы не трогает.
+"${SSH[@]}" "set -euo pipefail; cd $DIR && $COMPOSE up -d postgres >/dev/null \
+  && F=backups/pre-deploy-\$(date -u +%Y%m%d-%H%M%S).sql.gz \
+  && $COMPOSE exec -T postgres pg_dump -U replyra -d replyra | gzip > \$F \
+  && gzip -t \$F && [ \$(stat -c %s \$F) -gt 1024 ] \
+  && echo \"pre-deploy dump: \$F (\$(stat -c %s \$F) bytes)\" \
+  && ls -1t backups/pre-deploy-*.sql.gz | tail -n +6 | xargs -r rm --"
 "${SSH[@]}" "cd $DIR && $COMPOSE run --rm api sh -c 'cd /app && bun run db:migrate'"
 "${SSH[@]}" "cd $DIR && $COMPOSE up -d --remove-orphans"
 
