@@ -301,6 +301,36 @@ test("no words from the customer: reply language from their earlier messages, el
   expect(replyCalls[1]?.systemPrompt).not.toContain("ENGLISH")
 })
 
+test("photo without words: reply in the customer's earlier language, not the description's", async () => {
+  // Агент русский, описание фото — по-русски, а клиент до этого писал по-узбекски.
+  mediaResult = {
+    ok: true,
+    stored: "📷 Красная сумка, цена 320 000 сум.",
+    query: "Красная сумка, цена 320 000 сум.",
+    languageHint: "",
+    usage: { inputTokens: 900, outputTokens: 15 },
+  }
+  history = [
+    { role: "user", content: "Yetkazib berish bormi?" },
+    { role: "assistant", content: "Ha, bor." },
+    { role: "user", content: "📷 Красная сумка, цена 320 000 сум." },
+  ]
+  await processInstagramInbound(
+    job("j13", { attachment: { kind: "photo", url: "https://x.fbsbx.com/p" } }),
+  )
+  expect(replyCalls[0]?.systemPrompt).toContain("FAQAT O‘ZBEK TILIDA")
+  expect(replyCalls[0]?.systemPrompt).not.toContain("ОТВЕЧАЙ ТОЛЬКО ПО-РУССКИ")
+
+  // Не прочиталось — причина тоже на языке клиента, а не агента.
+  selectCall = 0
+  addCalls.length = 0
+  mediaResult = { ok: false, reason: "too_large" }
+  await processInstagramInbound(
+    job("j14", { attachment: { kind: "video", url: "https://x.fbsbx.com/v" } }),
+  )
+  expect((addCalls[0]?.data as { text: string }).text).toContain("Fayl juda katta")
+})
+
 test("paused agent: the DM lands in the transcript, but no model, no reply, no quota", async () => {
   ;(selectResults[0]?.[0] as { status: string }).status = "paused"
   const warn = spyOn(console, "warn").mockImplementation(() => {})

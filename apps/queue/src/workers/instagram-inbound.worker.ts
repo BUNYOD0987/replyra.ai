@@ -146,10 +146,13 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   // auto-reply is skipped.
   if (!(await isWithinQuota(d.workspaceId))) return { ok: true }
 
-  // Вложение не прочиталось: причина на языке агента (профиль Instagram языка
-  // не сообщает). Без модели — квота не списывается.
+  // Вложение не прочиталось: причина на языке прошлых сообщений клиента, а
+  // если их нет — на языке агента (профиль Instagram языка не сообщает). Без
+  // модели — квота не списывается.
   if (mediaFailure) {
-    const fallbackText = mediaFailureReply(mediaFailure, resolveLang(undefined, agent.language))
+    const lang =
+      lastCustomerLanguage(await loadHistory(conv.id)) ?? resolveLang(undefined, agent.language)
+    const fallbackText = mediaFailureReply(mediaFailure, lang)
     const saved = await saveInstagramMessage(conv.id, "assistant", fallbackText, {
       dedupeKey: `${jobKey}:assistant`,
     })
@@ -220,8 +223,8 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
         // Метка вроде «[sticker]» — не слова человека: язык по ней не определяем.
         customerMessage: languageHint ?? text,
         extraRules: languageHint !== null ? MEDIA_REPLY_RULE : undefined,
-        // Слов нет вовсе (стикер, рилс) — язык из прошлых сообщений клиента,
-        // а если их нет — язык агента.
+        // Слов нет вовсе (стикер, рилс, фото или видео без подписи) — язык из
+        // прошлых сообщений клиента, а если их нет — язык агента.
         replyLanguage:
           languageHint === ""
             ? (lastCustomerLanguage(history) ?? resolveLang(undefined, agent.language))

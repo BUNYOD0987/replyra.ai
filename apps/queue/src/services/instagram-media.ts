@@ -45,13 +45,18 @@ async function readFile(
     kind === "video" ? MAX_VIDEO_BYTES : MAX_BYTES,
   )
   const type = contentType?.split(";")[0]?.trim().toLowerCase()
-  return fileToMediaText({
+  const res = await fileToMediaText({
     kind,
     data: bytes,
     mediaType: type?.startsWith(TYPE_PREFIX[kind]) ? type : DEFAULT_TYPE[kind],
     caption,
     lang,
   })
+  // Язык ответа — по словам человека. Расшифровка голосового — его слова, а
+  // описание фото или видео написано на языке агента: по нему клиенту, который
+  // писал по-русски, ушёл бы ответ по-узбекски. Нет слов — пустая подсказка,
+  // и воркер берёт язык из прошлых сообщений клиента, как для стикера.
+  return res.ok && kind !== "voice" ? { ...res, languageHint: caption } : res
 }
 
 /** Картинка пересланного поста; не картинка или не открылась — только подпись. */

@@ -77,6 +77,9 @@ test("photo and video: described in the agent's language when there are no words
   const photo = await instagramMediaToText(msg({ attachment: { kind: "photo", url: CDN } }), "uz")
   expect(photo.ok && photo.stored).toBe("📷 Qizil sumka, 320 000 soʻm.")
   expect(understandCalls[0]).toMatchObject({ kind: "photo", mediaType: "image/jpeg", lang: "uz" })
+  // Описание — не слова клиента: язык ответа по нему не определяем, воркер
+  // возьмёт его из прошлых сообщений клиента.
+  expect(photo.ok && photo.languageHint).toBe("")
 
   contentType = "video/mp4"
   understand = async () => ({
@@ -86,6 +89,14 @@ test("photo and video: described in the agent's language when there are no words
   const video = await instagramMediaToText(msg({ attachment: { kind: "video", url: CDN } }), "ru")
   expect(video.ok && video.stored).toBe("🎬 Девушка показывает платье.")
   expect(understandCalls[1]).toMatchObject({ kind: "video", mediaType: "video/mp4", lang: "ru" })
+  expect(video.ok && video.languageHint).toBe("")
+
+  // Со словами язык ответа — по словам, а не по описанию.
+  const worded = await instagramMediaToText(
+    msg({ text: "Bu qancha turadi?", attachment: { kind: "video", url: CDN } }),
+    "ru",
+  )
+  expect(worded.ok && worded.languageHint).toBe("Bu qancha turadi?")
 })
 
 test("CDN without a usable content-type: a sane default per kind", async () => {
