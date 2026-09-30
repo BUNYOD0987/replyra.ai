@@ -54,6 +54,15 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   // Сообщение всё равно сохраняем в транскрипт: владелец должен видеть, что
   // ему писали, пока агент стоял на паузе.
   if (agent.status === "paused") {
+    const paused = await fillInstagramContact(
+      await loadInstagramConversation(d.workspaceId, d.agentId, d.senderId, d.senderName),
+      d.accountId,
+      d.senderId,
+    )
+    // Вложение на паузе модели не отдаём — в переписку уходит его метка.
+    const label = d.attachment ? `[${d.attachment.kind}]` : d.storyReply ? IG_MARK.storyReply : ""
+    const stored = [label, d.text.trim()].filter(Boolean).join(" ")
+    await saveInstagramMessage(paused.id, "user", stored, { dedupeKey: `${jobKey}:user` })
     console.warn(
       `[queue] агент на паузе — автоответ не отправлен. workspace=${d.workspaceId} agent=${d.agentId} channel=instagram`,
     )
@@ -100,6 +109,20 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   if (conv.status === "handoff") {
     await saveInstagramMessage(conv.id, "user", text, { dedupeKey: `${jobKey}:user` })
     await syncLeadIfNew(conv, text)
+    // Расшифровку для оператора делала платная модель, а ответа, который
+    // списал бы сообщение, не будет — списываем её саму (как в Telegram).
+    // Метки стикера, рилса и истории модель не зовут — они бесплатны.
+    if (mediaUsage.inputTokens + mediaUsage.outputTokens > 0) {
+      await db
+        .insert(schema.usageEvents)
+        .values({
+          workspaceId: d.workspaceId,
+          kind: "message",
+          qty: 1,
+          dedupeKey: `${jobKey}:media`,
+        })
+        .onConflictDoNothing({ target: schema.usageEvents.dedupeKey })
+    }
     return { ok: true }
   }
 
@@ -123,10 +146,13 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   // auto-reply is skipped.
   if (!(await isWithinQuota(d.workspaceId))) return { ok: true }
 
-  // Вложение не прочиталось: причина на языке агента (профиль Instagram языка
-  // не сообщает). Без модели — квота не списывается.
+  // Вложение не прочиталось: причина на языке прошлых сообщений клиента, а
+  // если их нет — на языке агента (профиль Instagram языка не сообщает). Без
+  // модели — квота не списывается.
   if (mediaFailure) {
-    const fallbackText = mediaFailureReply(mediaFailure, resolveLang(undefined, agent.language))
+    const lang =
+      lastCustomerLanguage(await loadHistory(conv.id)) ?? resolveLang(undefined, agent.language)
+    const fallbackText = mediaFailureReply(mediaFailure, lang)
     const saved = await saveInstagramMessage(conv.id, "assistant", fallbackText, {
       dedupeKey: `${jobKey}:assistant`,
     })
@@ -197,8 +223,8 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
         // Метка вроде «[sticker]» — не слова человека: язык по ней не определяем.
         customerMessage: languageHint ?? text,
         extraRules: languageHint !== null ? MEDIA_REPLY_RULE : undefined,
-        // Слов нет вовсе (стикер, рилс) — язык из прошлых сообщений клиента,
-        // а если их нет — язык агента.
+        // Слов нет вовсе (стикер, рилс, фото или видео без подписи) — язык из
+        // прошлых сообщений клиента, а если их нет — язык агента.
         replyLanguage:
           languageHint === ""
             ? (lastCustomerLanguage(history) ?? resolveLang(undefined, agent.language))

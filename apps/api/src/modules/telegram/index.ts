@@ -393,6 +393,11 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
       // Without it those updates match no handler, the webhook 200s, and the
       // customer is left with silence.
       bot.on("message", async (ctx) => {
+        // Часть альбома — любая: фото, видео, документ. Воркер соберёт альбом
+        // по media_group_id и ответит на него один раз, а не на каждую часть.
+        const album = ctx.message.media_group_id
+          ? { mediaGroupId: ctx.message.media_group_id, messageId: ctx.message.message_id }
+          : {}
         // Голосовое и фото воркер превратит в текст — вместе с подписью, чтобы
         // «сколько стоит вот это?» пришло к агенту вместе с тем, что на фото.
         const readable = readableMedia(ctx.message)
@@ -409,6 +414,7 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
               username: ctx.from?.username,
               kind: "media",
               ...readable,
+              ...album,
             },
             ctx.update.update_id,
           )
@@ -437,6 +443,9 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
               languageCode: ctx.from?.language_code,
               username: ctx.from?.username,
               kind: "text",
+              // Что было под подписью — для метки в переписке альбома.
+              mediaKind: mediaKindOf(ctx.message),
+              ...album,
             },
             ctx.update.update_id,
           )
@@ -454,6 +463,7 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
             username: ctx.from?.username,
             kind: "unsupported",
             mediaKind: mediaKindOf(ctx.message),
+            ...album,
           },
           ctx.update.update_id,
         )

@@ -267,6 +267,33 @@ test("image sent as a file is a photo; a sticker stays unsupported", async () =>
   expect(sticker?.data.mediaKind).toBe("sticker")
 })
 
+test("album parts carry the group id and order — the worker answers the album once", async () => {
+  const photo = await postUpdate(987_659, {
+    media_group_id: "album-1",
+    photo: [{ file_id: "a1", file_unique_id: "ua1", width: 800, height: 800 }],
+    caption: "Сколько стоит?",
+  })
+  expect(photo?.data).toMatchObject({ kind: "media", mediaGroupId: "album-1", messageId: 987_659 })
+
+  // Видео с подписью в альбоме: отвечаем на подпись, но метка «[video]» нужна переписке.
+  const video = await postUpdate(987_660, {
+    media_group_id: "album-1",
+    video: { file_id: "v1", file_unique_id: "uv1", width: 1, height: 1, duration: 3 },
+    caption: "А это?",
+  })
+  expect(video?.data).toMatchObject({
+    kind: "text",
+    mediaKind: "video",
+    mediaGroupId: "album-1",
+    messageId: 987_660,
+  })
+
+  const single = await postUpdate(987_661, {
+    photo: [{ file_id: "s1", file_unique_id: "us1", width: 800, height: 800 }],
+  })
+  expect(single?.data.mediaGroupId).toBeUndefined()
+})
+
 test("deleteBot logs deleteWebhook failure and still deletes the row", async () => {
   const [row] = await db
     .insert(schema.telegramBots)

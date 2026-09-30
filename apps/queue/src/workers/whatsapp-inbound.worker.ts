@@ -45,6 +45,13 @@ export async function processWhatsappInbound(job: Job): Promise<{ ok: true }> {
   // Сообщение всё равно сохраняем в транскрипт: владелец должен видеть, что
   // ему писали, пока агент стоял на паузе.
   if (agent.status === "paused") {
+    const paused = await loadWhatsappConversation(
+      d.workspaceId,
+      d.agentId,
+      d.fromPhone,
+      d.contactName,
+    )
+    await saveWhatsappMessage(paused.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
     console.warn(
       `[queue] агент на паузе — автоответ не отправлен. workspace=${d.workspaceId} agent=${d.agentId} channel=whatsapp`,
     )

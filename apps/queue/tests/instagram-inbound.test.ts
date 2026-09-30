@@ -1,4 +1,4 @@
-import { beforeEach, expect, mock, test } from "bun:test"
+import { beforeEach, expect, mock, spyOn, test } from "bun:test"
 import * as aiActual from "@replyra/ai"
 import * as schema from "@replyra/db/schema"
 import * as queuesActual from "@replyra/queues"
@@ -216,6 +216,23 @@ test("handoff: the operator sees the transcript, the bot stays silent", async ()
   expect(saveCalls[0]?.[2]).toBe("📷 Qizil sumka")
   expect(replyCalls).toHaveLength(0)
   expect(addCalls).toHaveLength(0)
+  // Описание делала платная модель — одно сообщение с квоты, раз ответа не будет.
+  expect(usageInserts).toEqual([
+    { workspaceId: "w1", kind: "message", qty: 1, dedupeKey: "ig-in:j5:media" },
+  ])
+
+  // Стикер модель не зовёт — и в перехваченном диалоге он бесплатен.
+  usageInserts.length = 0
+  selectCall = 0
+  mediaResult = {
+    ok: true,
+    stored: "[sticker]",
+    query: "",
+    languageHint: "",
+    usage: { inputTokens: 0, outputTokens: 0 },
+  }
+  await processInstagramInbound(job("j5s", { attachment: { kind: "sticker" } }))
+  expect(usageInserts).toHaveLength(0)
 })
 
 test("banned owner or exhausted quota: the model is never called for the attachment", async () => {
@@ -282,4 +299,56 @@ test("no words from the customer: reply language from their earlier messages, el
   await processInstagramInbound(job("j10", { attachment: { kind: "reel" } }))
   expect(replyCalls[1]?.systemPrompt).toContain("FAQAT O‘ZBEK TILIDA")
   expect(replyCalls[1]?.systemPrompt).not.toContain("ENGLISH")
+})
+
+test("photo without words: reply in the customer's earlier language, not the description's", async () => {
+  // Агент русский, описание фото — по-русски, а клиент до этого писал по-узбекски.
+  mediaResult = {
+    ok: true,
+    stored: "📷 Красная сумка, цена 320 000 сум.",
+    query: "Красная сумка, цена 320 000 сум.",
+    languageHint: "",
+    usage: { inputTokens: 900, outputTokens: 15 },
+  }
+  history = [
+    { role: "user", content: "Yetkazib berish bormi?" },
+    { role: "assistant", content: "Ha, bor." },
+    { role: "user", content: "📷 Красная сумка, цена 320 000 сум." },
+  ]
+  await processInstagramInbound(
+    job("j13", { attachment: { kind: "photo", url: "https://x.fbsbx.com/p" } }),
+  )
+  expect(replyCalls[0]?.systemPrompt).toContain("FAQAT O‘ZBEK TILIDA")
+  expect(replyCalls[0]?.systemPrompt).not.toContain("ОТВЕЧАЙ ТОЛЬКО ПО-РУССКИ")
+
+  // Не прочиталось — причина тоже на языке клиента, а не агента.
+  selectCall = 0
+  addCalls.length = 0
+  mediaResult = { ok: false, reason: "too_large" }
+  await processInstagramInbound(
+    job("j14", { attachment: { kind: "video", url: "https://x.fbsbx.com/v" } }),
+  )
+  expect((addCalls[0]?.data as { text: string }).text).toContain("Fayl juda katta")
+})
+
+test("paused agent: the DM lands in the transcript, but no model, no reply, no quota", async () => {
+  ;(selectResults[0]?.[0] as { status: string }).status = "paused"
+  const warn = spyOn(console, "warn").mockImplementation(() => {})
+  await processInstagramInbound(job("j11", { text: "Assalomu alaykum, yetkazib berish bormi?" }))
+  expect(saveCalls).toEqual([
+    ["conv1", "user", "Assalomu alaykum, yetkazib berish bormi?", { dedupeKey: "ig-in:j11:user" }],
+  ])
+
+  // Вложение на паузе модели не отдаём — владелец видит метку.
+  saveCalls.length = 0
+  selectCall = 0
+  await processInstagramInbound(
+    job("j12", { attachment: { kind: "photo", url: "https://x.fbsbx.com/p" } }),
+  )
+  warn.mockRestore()
+  expect(saveCalls[0]?.[2]).toBe("[photo]")
+  expect(mediaCalls).toHaveLength(0)
+  expect(replyCalls).toHaveLength(0)
+  expect(addCalls).toHaveLength(0)
+  expect(usageInserts).toHaveLength(0)
 })

@@ -7,6 +7,7 @@
  * воркер (apps/queue/src/services/instagram-media.ts).
  */
 import type { InstagramInboundPayload } from "@replyra/queues"
+import { META_CDN_HOST } from "@replyra/shared"
 
 type Attachment = NonNullable<InstagramInboundPayload["attachment"]>
 
@@ -57,13 +58,11 @@ const KIND_BY_TYPE: Record<string, Attachment["kind"]> = {
  * https на CDN Meta. Подпись вебхука уже проверена, но скачивать произвольный
  * адрес из тела запроса — лишний риск, если проверку когда-нибудь ослабят.
  */
-const META_CDN = /(^|\.)(fbsbx\.com|cdninstagram\.com|fbcdn\.net|instagram\.com)$/i
-
 function safeCdnUrl(raw: string | undefined): string | undefined {
   if (!raw || raw.length > 4096) return undefined
   try {
     const u = new URL(raw)
-    return u.protocol === "https:" && META_CDN.test(u.hostname) ? u.toString() : undefined
+    return u.protocol === "https:" && META_CDN_HOST.test(u.hostname) ? u.toString() : undefined
   } catch {
     return undefined
   }
