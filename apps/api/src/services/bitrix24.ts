@@ -91,8 +91,12 @@ export async function getWebhookUrl(workspaceId: string): Promise<string | null>
   return decryptSecret(conn.webhookUrlEncrypted)
 }
 
-export async function deleteConnection(workspaceId: string, connectionId: string): Promise<void> {
-  await db
+/** true — подключение было и удалено; false — в этом воркспейсе такого нет. */
+export async function deleteConnection(
+  workspaceId: string,
+  connectionId: string,
+): Promise<boolean> {
+  const deleted = await db
     .delete(schema.bitrix24Connections)
     .where(
       and(
@@ -100,6 +104,8 @@ export async function deleteConnection(workspaceId: string, connectionId: string
         eq(schema.bitrix24Connections.workspaceId, workspaceId),
       ),
     )
+    .returning({ id: schema.bitrix24Connections.id })
+  return deleted.length > 0
 }
 
 /* ── Lead operations (delegate REST to @replyra/shared) ──────────── */

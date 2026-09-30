@@ -94,10 +94,13 @@ export async function connect(
   return row
 }
 
-export async function disconnect(workspaceId: string): Promise<void> {
-  await db
+/** true — подключение было и удалено; false — отключать было нечего. */
+export async function disconnect(workspaceId: string): Promise<boolean> {
+  const deleted = await db
     .delete(schema.amocrmConnections)
     .where(eq(schema.amocrmConnections.workspaceId, workspaceId))
+    .returning({ id: schema.amocrmConnections.id })
+  return deleted.length > 0
 }
 
 export { AmoError }

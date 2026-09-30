@@ -41,13 +41,13 @@ export function checkBanAction(
 }
 
 /**
- * Платформенное действие в журнал. workspaceId намеренно null: бан и удаление
- * относятся к человеку, а не к воркспейсу, и запись обязана пережить удаление
+ * Платформенное действие в журнал. workspaceId намеренно null: бан, удаление и
+ * выдача роли относятся к человеку, а не к воркспейсу, и запись обязана пережить удаление
  * воркспейса (см. миграцию, снявшую notNull с audit_logs.workspace_id).
  */
 export async function recordPlatformAction(
   actorId: string | null,
-  action: "user.ban" | "user.unban" | "user.delete",
+  action: "user.ban" | "user.unban" | "user.delete" | "admin.grant" | "admin.revoke",
   payload: Record<string, unknown>,
 ): Promise<void> {
   await db.insert(schema.auditLogs).values({

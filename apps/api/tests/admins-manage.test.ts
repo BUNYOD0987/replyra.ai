@@ -17,19 +17,23 @@ let saEmail: string
 let saCookie: string
 const target = `target-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.test`
 
+/** Выдать роль admin аккаунту с этим адресом (роль — у аккаунта, не у email). */
+async function grantAdmin(email: string) {
+  const [u] = await db
+    .select({ id: schema.user.id })
+    .from(schema.user)
+    .where(eq(schema.user.email, email))
+  await db.insert(schema.platformAdmins).values({ userId: u.id, grantedBy: "boss@replyra.ai" })
+}
+
 beforeAll(async () => {
   saEmail = testEmail()
   saCookie = cookieValue((await register(saEmail)).cookie)
-  await db
-    .insert(schema.platformAdmins)
-    .values({ email: saEmail.toLowerCase(), grantedBy: "boss@replyra.ai" })
+  await grantAdmin(saEmail)
 })
 
 afterAll(async () => {
-  await db
-    .delete(schema.platformAdmins)
-    .where(eq(schema.platformAdmins.email, saEmail.toLowerCase()))
-  await db.delete(schema.platformAdmins).where(eq(schema.platformAdmins.email, target))
+  // Роль admin уносит каскад вместе с аккаунтом.
   await cleanupByEmail(saEmail)
 })
 
