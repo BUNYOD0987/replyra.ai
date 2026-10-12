@@ -1,6 +1,6 @@
 # STATUS — Replyra.AI
 
-> Точка входа для продолжения работы. Обновлено: 2026-10-01.
+> Точка входа для продолжения работы. Обновлено: 2026-10-12.
 > История решений по фазам: `docs/plans/`. Мастер-план: `PLAN_V2.md` (местами устарел — этот файл главнее).
 
 ## Что это
@@ -48,11 +48,16 @@
   пять последних); образ API на bun 1.3.14; .dockerignore не пускает backups в образ;
   воркер и локально на Bun; `restore-db.sh` — выбор дампа, остановка сервисов, ON_ERROR_STOP.
 
-**Этап 2 — ветка `infra/stage2-isolation`, НЕ выкачена (нужно согласие владельца):**
-Redis/Postgres во внутренней сети, уникальный upstream Caddy (vendlingo-api
-отзывается на то же имя `api`), Caddy монтирует каталог + reload при деплое, сжатие
-API, HTTP/3 по UDP. Требует `REDIS_PASSWORD` в .env.deploy и пересоздаёт контейнеры,
-включая общий Caddy соседей.
+**Этап 2 — ВЫКАЧЕН 12.10.2026 (04b15de):** три сети — deploy_default (только Caddy и
+соседи vendlingo/dino), edge (Caddy ↔ api, имя `replyra-api`), backend (api, воркер,
+Redis, Postgres, db-backup). Redis с паролем (`REDIS_PASSWORD` в .env.deploy;
+без него deploy.sh не стартует). Caddy монтирует каталог deploy/ и после `up`
+делает `caddy reload`; сжатие API (embed.js 17→7 КБ); HTTP/3 (ufw 443/udp открыт).
+deploy.sh чистит кэш сборки старше недели и образы без тега. CI проверяет прод-конфиг
+скриптом `scripts/check-deploy-config.ts`. Проверено: игровой сервер не резолвит
+`redis`, Redis без пароля — NOAUTH, соседи живы, Chrome идёт по h3.
+Там же: overrides sharp 0.35.5, source-map-js 1.2.2, argparse 2 (sprintf-js без фикса,
+тянулся только CLI js-yaml).
 
 ## Instagram: вложения в директе и подключение (17.09.2026, вечер)
 
