@@ -18,7 +18,7 @@
     "@replyra/db": "workspace:*",
     "@replyra/queues": "workspace:*",
     "@replyra/shared": "workspace:*",
-    "@sentry/node": "^10.66.0",
+    "@sentry/node": "^10.76.2",
     "ai": "catalog:",
     "big-integer": "^1.6.52",
     "bullmq": "^5.81.5",
@@ -28,11 +28,11 @@
     "ioredis": "5.11.1",
     "postgres": "^3.4.9",
     "telegram": "^2.26.22",
-    "undici": "^6.28.0",
+    "undici": "^6.29.0",
     "unpdf": "^1.8.1"
   },
   "devDependencies": {
-    "@types/node": "^24.13.6",
+    "@types/node": "^24.19.2",
     "tsup": "^8.5.1",
     "typescript": "catalog:"
   }
