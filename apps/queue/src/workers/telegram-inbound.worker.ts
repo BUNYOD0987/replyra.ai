@@ -129,6 +129,8 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   // Сообщение всё равно сохраняем в транскрипт: владелец должен видеть, что
   // ему писали, пока агент стоял на паузе.
   if (agent.status === "paused") {
+    // Повтор из кабинета: сообщение уже в транскрипте, ответа на паузе нет.
+    if (d.replay) return { ok: true }
     await loadTelegramConversation(
       d.workspaceId,
       d.agentId,
@@ -200,6 +202,8 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   // Перехват оператором: либо диалог помечен handoff, либо владелец прямо
   // сейчас печатает в этом чате со своего личного аккаунта (holdActive).
   if (conv.status === "handoff" || d.holdActive) {
+    // Повтор, а владелец успел снова перехватить диалог — молчим.
+    if (d.replay) return { ok: true }
     const text = d.kind === "unsupported" ? `[${d.mediaKind ?? "unknown"}]` : d.text
     await saveTelegramMessage(conv.id, "user", text, { dedupeKey: `${jobKey}:user` })
     await syncLeadIfNew(conv, text)
@@ -251,7 +255,9 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
           conversationId: conv.id,
         }))) ??
       startGreeting(agent.name, d.languageCode, agent.language)
-    await saveTelegramMessage(conv.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
+    if (!d.replay) {
+      await saveTelegramMessage(conv.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
+    }
     await saveTelegramMessage(conv.id, "assistant", reply, { dedupeKey: `${jobKey}:assistant` })
     const out: TelegramOutboundPayload = {
       ...carrier,
@@ -269,7 +275,9 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   // ПО-АНГЛИЙСКИ — латиница «/start» уводила определение языка в en. А это
   // первое, что видит от продукта каждый новый человек.
   if (d.kind !== "unsupported" && isStartCommand(d.text)) {
-    await saveTelegramMessage(conv.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
+    if (!d.replay) {
+      await saveTelegramMessage(conv.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
+    }
     const greeting = startGreeting(agent.name, d.languageCode, agent.language)
     await saveTelegramMessage(conv.id, "assistant", greeting, {
       dedupeKey: `${jobKey}:assistant`,
@@ -312,11 +320,15 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     return { ok: true }
   }
 
-  await saveTelegramMessage(conv.id, "user", d.text, {
-    dedupeKey: `${jobKey}:user`,
-  })
-  // Best-effort CRM sync (idempotent — fires only on first message).
-  await syncLeadIfNew(conv, d.text)
+  // Повтор из кабинета отвечает на сообщение, которое уже в транскрипте:
+  // второй строки клиента и второго лида не нужно.
+  if (!d.replay) {
+    await saveTelegramMessage(conv.id, "user", d.text, {
+      dedupeKey: `${jobKey}:user`,
+    })
+    // Best-effort CRM sync (idempotent — fires only on first message).
+    await syncLeadIfNew(conv, d.text)
+  }
 
   // Новый человек — карточка владельцу в личку. Раньше он узнавал о лиде,
   // только если сам заходил в кабинет: спросивший про Enterprise в три ночи

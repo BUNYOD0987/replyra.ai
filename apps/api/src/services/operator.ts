@@ -1,13 +1,17 @@
 import { db, schema } from "@replyra/db"
 import {
+  type InstagramInboundPayload,
   type InstagramOutboundPayload,
   QUEUE,
+  type TelegramInboundPayload,
   type TelegramOutboundPayload,
+  type WhatsappInboundPayload,
   type WhatsappOutboundPayload,
   getQueue,
 } from "@replyra/queues"
-import { and, eq } from "drizzle-orm"
+import { and, desc, eq } from "drizzle-orm"
 import { persistMessage } from "./chat"
+import { textFromParts } from "./conversations"
 
 /**
  * Operator takeover — the owner answering a customer by hand, from the inbox.
@@ -42,6 +46,11 @@ async function loadConversation(workspaceId: string, id: string): Promise<Conver
   return conv
 }
 
+type Target =
+  | { channel: "telegram"; botId?: string; accountId?: string; chatId: string }
+  | { channel: "instagram"; accountId: string; recipientId: string }
+  | { channel: "whatsapp"; accountId: string; toPhone: string }
+
 /**
  * Which carrier can reach this conversation's customer.
  *
@@ -50,7 +59,7 @@ async function loadConversation(workspaceId: string, id: string): Promise<Conver
  * used. A channel with no live connection is a clear error rather than a
  * message that silently goes nowhere.
  */
-async function dispatch(conv: Conversation, text: string): Promise<void> {
+async function resolveTarget(conv: Conversation): Promise<Target> {
   const chatId = conv.externalChatId
   if (!chatId) throw new OperatorError("channel_not_reachable")
 
@@ -86,15 +95,7 @@ async function dispatch(conv: Conversation, text: string): Promise<void> {
           )
           .limit(1)
     if (!bot && !account) throw new OperatorError("channel_not_reachable")
-
-    const payload: TelegramOutboundPayload = {
-      ...(bot ? { botId: bot.id } : { accountId: account.id }),
-      chatId,
-      conversationId: conv.id,
-      text,
-    }
-    await getQueue(QUEUE.telegramOutbound).add("operator", payload)
-    return
+    return { channel: "telegram", ...(bot ? { botId: bot.id } : { accountId: account.id }), chatId }
   }
 
   if (conv.channel === "instagram") {
@@ -109,14 +110,7 @@ async function dispatch(conv: Conversation, text: string): Promise<void> {
       )
       .limit(1)
     if (!acc) throw new OperatorError("channel_not_reachable")
-    const payload: InstagramOutboundPayload = {
-      accountId: acc.id,
-      recipientId: chatId,
-      conversationId: conv.id,
-      text,
-    }
-    await getQueue(QUEUE.instagramOutbound).add("operator", payload)
-    return
+    return { channel: "instagram", accountId: acc.id, recipientId: chatId }
   }
 
   if (conv.channel === "whatsapp") {
@@ -131,20 +125,112 @@ async function dispatch(conv: Conversation, text: string): Promise<void> {
       )
       .limit(1)
     if (!acc) throw new OperatorError("channel_not_reachable")
-    const payload: WhatsappOutboundPayload = {
-      accountId: acc.id,
-      toPhone: chatId,
-      conversationId: conv.id,
-      text,
-    }
-    await getQueue(QUEUE.whatsappOutbound).add("operator", payload)
-    return
+    return { channel: "whatsapp", accountId: acc.id, toPhone: chatId }
   }
 
   // web / widget: the visitor's browser holds the connection, and there is no
   // way to push into a page the visitor may have closed. Saying so beats
   // accepting the message and dropping it.
   throw new OperatorError("channel_not_reachable")
+}
+
+async function dispatch(conv: Conversation, text: string): Promise<void> {
+  const target = await resolveTarget(conv)
+  if (target.channel === "telegram") {
+    const { channel: _, ...carrier } = target
+    const payload: TelegramOutboundPayload = { ...carrier, conversationId: conv.id, text }
+    await getQueue(QUEUE.telegramOutbound).add("operator", payload)
+  } else if (target.channel === "instagram") {
+    const { channel: _, ...rest } = target
+    const payload: InstagramOutboundPayload = { ...rest, conversationId: conv.id, text }
+    await getQueue(QUEUE.instagramOutbound).add("operator", payload)
+  } else {
+    const { channel: _, ...rest } = target
+    const payload: WhatsappOutboundPayload = { ...rest, conversationId: conv.id, text }
+    await getQueue(QUEUE.whatsappOutbound).add("operator", payload)
+  }
+}
+
+/**
+ * Сообщения клиента в хвосте переписки, на которые ещё никто не ответил:
+ * пришли во время перехвата, а оператор так и не написал. Пусто — если
+ * последним говорил бот или оператор.
+ */
+async function pendingCustomerMessages(
+  conversationId: string,
+): Promise<{ id: string; text: string } | null> {
+  const rows = await db
+    .select({
+      id: schema.messages.id,
+      role: schema.messages.role,
+      partsJson: schema.messages.partsJson,
+    })
+    .from(schema.messages)
+    .where(eq(schema.messages.conversationId, conversationId))
+    .orderBy(desc(schema.messages.createdAt))
+    .limit(10)
+  const tail: string[] = []
+  for (const m of rows) {
+    if (m.role !== "user") break
+    tail.unshift(textFromParts(m.partsJson))
+  }
+  const text = tail.join("\n").trim()
+  return text && rows[0] ? { id: rows[0].id, text } : null
+}
+
+/**
+ * «Вернуть боту» — бот отвечает на то, что клиент написал во время перехвата.
+ *
+ * Раньше возврат только менял статус: вопрос клиента так и висел без ответа,
+ * пока тот не напишет ещё раз, а он ждал ответа и не писал. Задача идёт через
+ * обычный входящий воркер канала (квота, бан, сценарии, база знаний — всё то
+ * же), с пометкой replay, чтобы сообщение не сохранилось второй раз. jobId по
+ * последнему сообщению: двойной клик или «перехватить → вернуть» без новых
+ * сообщений не даст второго ответа.
+ */
+async function replayPending(conv: Conversation): Promise<void> {
+  const pending = await pendingCustomerMessages(conv.id)
+  if (!pending) return
+  const target = await resolveTarget(conv).catch(() => null)
+  if (!target) return
+  const jobId = `resume-${pending.id}`
+  const base = { workspaceId: conv.workspaceId, agentId: conv.agentId, replay: true }
+
+  if (target.channel === "telegram") {
+    // Воркер ищет диалог по носителю. Носитель, отличный от записанного в
+    // диалоге (старые диалоги без носителя, бот отвязан), завёл бы новую
+    // пустую переписку — тогда не отвечаем вовсе.
+    const carrier = target.botId ? "bot" : "account"
+    if (conv.carrier !== carrier) return
+    const payload: TelegramInboundPayload = {
+      ...base,
+      ...(target.botId ? { botId: target.botId } : { accountId: target.accountId }),
+      chatId: target.chatId,
+      text: pending.text,
+      kind: "text",
+      contactName: conv.contactName ?? undefined,
+      username: conv.contactUsername ?? undefined,
+    }
+    await getQueue(QUEUE.telegramInbound).add("inbound", payload, { jobId })
+  } else if (target.channel === "instagram") {
+    const payload: InstagramInboundPayload = {
+      ...base,
+      accountId: target.accountId,
+      senderId: target.recipientId,
+      text: pending.text,
+      senderName: conv.contactName ?? undefined,
+    }
+    await getQueue(QUEUE.instagramInbound).add("inbound", payload, { jobId })
+  } else {
+    const payload: WhatsappInboundPayload = {
+      ...base,
+      accountId: target.accountId,
+      fromPhone: target.toPhone,
+      text: pending.text,
+      contactName: conv.contactName ?? undefined,
+    }
+    await getQueue(QUEUE.whatsappInbound).add("inbound", payload, { jobId })
+  }
 }
 
 export async function sendOperatorReply(
@@ -176,6 +262,9 @@ export async function resumeAgent(
     .update(schema.conversations)
     .set({ status: "active" })
     .where(eq(schema.conversations.id, conv.id))
+  // Ответ на ожидающее сообщение — дополнение: сбой очереди не должен
+  // отменять сам возврат, статус уже сменён.
+  await replayPending(conv).catch((e) => console.error("[operator] повтор не поставлен:", e))
   return { status: "active" }
 }
 

@@ -55,6 +55,8 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   // Сообщение всё равно сохраняем в транскрипт: владелец должен видеть, что
   // ему писали, пока агент стоял на паузе.
   if (agent.status === "paused") {
+    // Повтор из кабинета: сообщение уже в транскрипте, ответа на паузе нет.
+    if (d.replay) return { ok: true }
     const paused = await fillInstagramContact(
       await loadInstagramConversation(d.workspaceId, d.agentId, d.senderId, d.senderName),
       d.accountId,
@@ -108,6 +110,8 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   // A workflow handoff node parked this conversation with a human. Keep the
   // transcript and CRM flowing, but send no auto-reply.
   if (conv.status === "handoff") {
+    // Повтор, а владелец успел снова перехватить диалог — молчим.
+    if (d.replay) return { ok: true }
     await saveInstagramMessage(conv.id, "user", text, { dedupeKey: `${jobKey}:user` })
     await syncLeadIfNew(conv, text)
     // Расшифровку для оператора делала платная модель, а ответа, который
@@ -127,9 +131,12 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
     return { ok: true }
   }
 
-  await saveInstagramMessage(conv.id, "user", text, { dedupeKey: `${jobKey}:user` })
-  // Best-effort CRM sync (idempotent — fires only on first message).
-  await syncLeadIfNew(conv, text)
+  // Повтор из кабинета отвечает на сообщение, которое уже в транскрипте.
+  if (!d.replay) {
+    await saveInstagramMessage(conv.id, "user", text, { dedupeKey: `${jobKey}:user` })
+    // Best-effort CRM sync (idempotent — fires only on first message).
+    await syncLeadIfNew(conv, text)
+  }
 
   // Бан владельца — раньше квоты. У квоты есть свой ответ покупателю («лимит
   // исчерпан, ответит менеджер»), а забаненный воркспейс обязан молчать:
