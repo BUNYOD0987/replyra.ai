@@ -46,6 +46,8 @@ export async function processWhatsappInbound(job: Job): Promise<{ ok: true }> {
   // Сообщение всё равно сохраняем в транскрипт: владелец должен видеть, что
   // ему писали, пока агент стоял на паузе.
   if (agent.status === "paused") {
+    // Повтор из кабинета: сообщение уже в транскрипте, ответа на паузе нет.
+    if (d.replay) return { ok: true }
     const paused = await loadWhatsappConversation(
       d.workspaceId,
       d.agentId,
@@ -64,14 +66,19 @@ export async function processWhatsappInbound(job: Job): Promise<{ ok: true }> {
   // A workflow handoff node parked this conversation with a human. Keep the
   // transcript and CRM flowing, but send no auto-reply.
   if (conv.status === "handoff") {
+    // Повтор, а владелец успел снова перехватить диалог — молчим.
+    if (d.replay) return { ok: true }
     await saveWhatsappMessage(conv.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
     await syncLeadIfNew(conv, d.text)
     return { ok: true }
   }
 
-  await saveWhatsappMessage(conv.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
-  // Best-effort CRM sync (idempotent — fires only on first message).
-  await syncLeadIfNew(conv, d.text)
+  // Повтор из кабинета отвечает на сообщение, которое уже в транскрипте.
+  if (!d.replay) {
+    await saveWhatsappMessage(conv.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
+    // Best-effort CRM sync (idempotent — fires only on first message).
+    await syncLeadIfNew(conv, d.text)
+  }
 
   // Бан владельца — раньше квоты. У квоты есть свой ответ покупателю («лимит
   // исчерпан, ответит менеджер»), а забаненный воркспейс обязан молчать:

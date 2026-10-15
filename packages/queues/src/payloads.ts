@@ -79,6 +79,12 @@ export const telegramInboundPayload = z
      * не сохранялась нигде.
      */
     holdActive: z.boolean().optional(),
+    /**
+     * Повтор из кабинета: владелец нажал «Вернуть боту», а последнее сообщение
+     * клиента пришло во время перехвата и осталось без ответа. Сообщение уже в
+     * транскрипте — воркер не сохраняет его второй раз, только отвечает.
+     */
+    replay: z.boolean().optional(),
   })
   .refine(exactlyOneCarrier, carrierError)
 export type TelegramInboundPayload = z.infer<typeof telegramInboundPayload>
@@ -106,6 +112,8 @@ export const instagramInboundPayload = z.object({
     .optional(),
   // Человек ответил на историю бизнеса — текст ответа в `text`.
   storyReply: z.boolean().optional(),
+  // См. telegramInboundPayload.replay.
+  replay: z.boolean().optional(),
 })
 export type InstagramInboundPayload = z.infer<typeof instagramInboundPayload>
 
@@ -127,6 +135,8 @@ export const whatsappInboundPayload = z.object({
   fromPhone: z.string(),
   text: z.string(),
   contactName: z.string().optional(),
+  // См. telegramInboundPayload.replay.
+  replay: z.boolean().optional(),
 })
 export type WhatsappInboundPayload = z.infer<typeof whatsappInboundPayload>
 

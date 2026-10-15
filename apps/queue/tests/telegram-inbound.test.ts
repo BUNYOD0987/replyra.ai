@@ -529,3 +529,41 @@ test("обычный ответ без передачи владельца не 
   } as unknown as Job)
   expect(alertCalls).toHaveLength(0)
 })
+
+test("«Вернуть боту»: бот отвечает на ожидающее сообщение, не сохраняя его второй раз", async () => {
+  const job = {
+    id: "resume-m9",
+    data: {
+      botId: "b1",
+      workspaceId: "w1",
+      agentId: "a1",
+      chatId: "555",
+      text: "narxi qancha?",
+      replay: true,
+    },
+  } as unknown as Job
+
+  await processTelegramInbound(job)
+
+  // Только ответ бота — строка клиента уже в транскрипте.
+  expect(saveCalls).toHaveLength(1)
+  expect(saveCalls[0]?.[1]).toBe("assistant")
+  expect(replyCalls).toHaveLength(1)
+  expect(addCalls).toHaveLength(1)
+  expect(addCalls[0]?.data).toMatchObject({ chatId: "555", text: "javob" })
+  expect(usageInserts).toHaveLength(1)
+})
+
+test("повтор, а диалог снова перехвачен: ни записи, ни ответа, ни оповещения", async () => {
+  convStatus = "handoff"
+  const job = {
+    id: "resume-m10",
+    data: { botId: "b1", workspaceId: "w1", agentId: "a1", chatId: "555", text: "?", replay: true },
+  } as unknown as Job
+
+  await processTelegramInbound(job)
+
+  expect(saveCalls).toHaveLength(0)
+  expect(addCalls).toHaveLength(0)
+  expect(alertCalls).toHaveLength(0)
+})
