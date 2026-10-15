@@ -75,6 +75,11 @@ export function buildAgent(cfg: AgentConfig) {
     // каждом из шести мест, где зовут модель.
     onEnd: question
       ? async ({ steps }) => {
+          // Ход, в котором диалог передан человеку, — не пробел: клиент
+          // попросил менеджера или согласился передать вопрос, а «уточню у
+          // коллеги» в таком ответе — про передачу, а не про нехватку
+          // фактов. Иначе в пробелы попадало «да, передайте».
+          if (handedOffIn(steps)) return
           await recordGapIfUnanswered(
             cfg.workspaceId,
             question,

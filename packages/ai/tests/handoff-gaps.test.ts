@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { handedOffIn } from "../src/agents"
 import { NO_KNOWLEDGE_DIRECTIVE } from "../src/knowledge-context"
-import { admitsNoAnswer } from "../src/knowledge-gaps"
+import { admitsNoAnswer, isAcknowledgement, recordGapIfUnanswered } from "../src/knowledge-gaps"
 import { buildTools } from "../src/tools"
 import { HANDOFF_RULE, handoffInstruction } from "../src/tools/request-human"
 
@@ -83,5 +83,38 @@ describe("requestHuman", () => {
         { toolResults: [] },
       ]),
     ).toBe(true)
+  })
+})
+
+describe("ложные пробелы", () => {
+  test("подтверждение после «уточню у коллеги» — не вопрос", () => {
+    for (const ack of [
+      "Хорошо",
+      "ок, жду",
+      "Спасибо!",
+      "ha mayli",
+      "xo'p, rahmat",
+      "yo'q",
+      "ok thanks",
+    ]) {
+      expect(isAcknowledgement(ack)).toBe(true)
+    }
+  })
+
+  test("вопрос с подтверждением в начале остаётся вопросом", () => {
+    for (const q of [
+      "Да, а доставка в Самарканд есть?",
+      "narxi qancha?",
+      "ok, do you ship abroad?",
+    ]) {
+      expect(isAcknowledgement(q)).toBe(false)
+    }
+  })
+
+  test("на подтверждение пробел не пишется даже при фразе «уточню у коллеги»", async () => {
+    // До записи в базу не доходит: false возвращается раньше.
+    expect(
+      await recordGapIfUnanswered("w1", "хорошо, жду", "Мне нужно уточнить это у коллеги."),
+    ).toBe(false)
   })
 })
