@@ -131,8 +131,13 @@ fi
 
 echo
 echo "Герметичные наборы:"
+# packages/ai/tests/handoff-gaps через tools тянет @replyra/db, а клиент базы
+# падает при импорте без DATABASE_URL. В CI переменная задана, локально из
+# каталога пакета .env не виден — набор падал «Unhandled error between tests».
+# postgres() ленивый и без запроса не подключается, так что заглушки хватает;
+# случайный запрос из герметичного теста упадёт на закрытом порту, как и должен.
 for pkg in packages/shared packages/queues packages/db packages/ai apps/web; do
-  run_suite "$pkg" "$pkg"
+  DATABASE_URL="${DATABASE_URL:-postgres://hermetic@127.0.0.1:1/none}" run_suite "$pkg" "$pkg"
 done
 
 echo
