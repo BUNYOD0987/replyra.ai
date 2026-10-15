@@ -71,6 +71,85 @@ export function admitsNoAnswer(reply: string): boolean {
 }
 
 /**
+ * Слова, из которых состоит реплика-подтверждение: «хорошо», «ok», «ha
+ * mayli», «спасибо, жду». После «уточню у коллеги» клиент часто отвечает
+ * именно так, модель повторяет ту же фразу — и в пробелы попадало «хорошо»
+ * как вопрос, на который нет ответа. Вопроса в такой реплике нет.
+ */
+const ACK_WORDS = new Set([
+  // ru
+  "да",
+  "нет",
+  "ок",
+  "окей",
+  "хорошо",
+  "ладно",
+  "понятно",
+  "ясно",
+  "спасибо",
+  "благодарю",
+  "жду",
+  "буду",
+  "ждать",
+  "давайте",
+  "давай",
+  "можно",
+  "пожалуйста",
+  "конечно",
+  "угу",
+  "ага",
+  "супер",
+  "отлично",
+  "и",
+  "вам",
+  "тогда",
+  // uz
+  "ha",
+  "yoq",
+  "yo",
+  "q",
+  "xop",
+  "xo",
+  "p",
+  "mayli",
+  "rahmat",
+  "raxmat",
+  "kutaman",
+  "albatta",
+  "iltimos",
+  "tushunarli",
+  "boladi",
+  "bo",
+  "ladi",
+  "ҳа",
+  "йўқ",
+  "хоп",
+  "майли",
+  "раҳмат",
+  // en
+  "ok",
+  "okay",
+  "yes",
+  "no",
+  "thanks",
+  "thank",
+  "you",
+  "sure",
+  "fine",
+  "great",
+  "please",
+  "wait",
+  "will",
+  "i",
+  "k",
+])
+
+export function isAcknowledgement(message: string): boolean {
+  const words = normalizeQuery(message).split(" ").filter(Boolean)
+  return words.length > 0 && words.length <= 4 && words.every((w) => ACK_WORDS.has(w))
+}
+
+/**
  * Записать вопрос клиента в пробелы, если ответ агента — «уточню у коллеги».
  *
  * Best-effort: сбой записи не должен стоить клиенту ответа. Но и не молча:
@@ -82,7 +161,7 @@ export async function recordGapIfUnanswered(
   question: string,
   reply: string,
 ): Promise<boolean> {
-  if (!question.trim() || !admitsNoAnswer(reply)) return false
+  if (!question.trim() || isAcknowledgement(question) || !admitsNoAnswer(reply)) return false
   try {
     await recordGap(workspaceId, question)
     return true
