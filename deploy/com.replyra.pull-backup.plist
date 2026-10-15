@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Ежедневная копия базы Replyra на этот Mac (scripts/pull-backup.sh) в 09:00.
+  Если Mac был выключен, launchd запустит задачу при следующем включении.
+
+  Установка:
+    cp deploy/com.replyra.pull-backup.plist ~/Library/LaunchAgents/
+    launchctl load ~/Library/LaunchAgents/com.replyra.pull-backup.plist
+  Лог: ~/Backups/replyra/pull.log
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.replyra.pull-backup</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>-c</string>
+    <string>mkdir -p "$HOME/Backups/replyra" &amp;&amp; sh "$HOME/development/better-than-zowy-ai/scripts/pull-backup.sh" &gt;&gt; "$HOME/Backups/replyra/pull.log" 2&gt;&amp;1</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>9</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+</dict>
+</plist>
