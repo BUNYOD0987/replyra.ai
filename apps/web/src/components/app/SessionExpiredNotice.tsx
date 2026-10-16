@@ -45,11 +45,21 @@ export default function SessionExpiredNotice() {
     }
   }, [expired])
 
+  // Пока плашка видна, ошибки форм прячутся (globals.css): на 401 каждая
+  // писала своё «попробуйте ещё раз» рядом с «войдите снова», а повтор без
+  // сессии бесполезен. Сессия вернулась — ошибка формы снова видна, и тогда
+  // её совет уже верен.
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-session-expired", expired)
+    return () => document.documentElement.removeAttribute("data-session-expired")
+  }, [expired])
+
   if (!expired) return null
 
   return (
     <div
       role="alert"
+      data-session-notice
       className="sticky top-16 z-20 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-destructive/40 bg-background px-4 py-3 lg:px-8"
     >
       <LogIn className="size-5 shrink-0 text-destructive" aria-hidden />

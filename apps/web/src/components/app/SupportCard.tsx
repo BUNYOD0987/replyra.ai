@@ -98,7 +98,11 @@ export default function SupportCard() {
           {t("supportSend")}
         </button>
         {state === "sent" && <span className="text-sm text-success">{t("supportSent")}</span>}
-        {state === "error" && <span className="text-sm text-destructive">{t("supportError")}</span>}
+        {state === "error" && (
+          <span role="alert" className="text-sm text-destructive">
+            {t("supportError")}
+          </span>
+        )}
       </div>
 
       {history.length > 0 && (
