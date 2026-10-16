@@ -12,15 +12,16 @@ import { eq } from "drizzle-orm"
 /** Кто спрашивает — пользователь сессии или цель действия. */
 export type Who = { id: string; email?: string | null } | null | undefined
 
-const envList = (name: string, lower = false): string[] =>
-  (process.env[name] ?? "")
+// Имена переменных — буквально (process.env.X): по ним сверяется .env.example.
+const envList = (raw: string | undefined, lower = false): string[] =>
+  (raw ?? "")
     .split(",")
     .map((e) => (lower ? e.trim().toLowerCase() : e.trim()))
     .filter(Boolean)
 
 export function isDeveloperEmail(email: string | undefined | null): boolean {
   if (!email) return false
-  return envList("ADMIN_EMAILS", true).includes(email.toLowerCase())
+  return envList(process.env.ADMIN_EMAILS, true).includes(email.toLowerCase())
 }
 
 /**
@@ -33,7 +34,7 @@ export function isDeveloperEmail(email: string | undefined | null): boolean {
  */
 export function isDeveloper(who: Who): boolean {
   if (!who) return false
-  const ids = envList("ADMIN_USER_IDS")
+  const ids = envList(process.env.ADMIN_USER_IDS)
   if (ids.length > 0) return ids.includes(who.id)
   return isDeveloperEmail(who.email)
 }
