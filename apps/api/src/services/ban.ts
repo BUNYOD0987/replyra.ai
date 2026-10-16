@@ -1,6 +1,6 @@
 import { db, schema } from "@replyra/db"
 import { eq } from "drizzle-orm"
-import { isDeveloperEmail } from "../lib/admin"
+import { isDeveloper } from "../lib/admin"
 
 /** Цель платформенного действия — то немногое, что нужно для решения. */
 type Target = { id: string; email: string; bannedAt: Date | null }
@@ -13,7 +13,7 @@ type Target = { id: string; email: string; bannedAt: Date | null }
  * забаненный туда не попадёт.
  */
 export function isProtectedTarget(target: { id: string; email: string }, actorId: string): boolean {
-  return target.id === actorId || isDeveloperEmail(target.email)
+  return target.id === actorId || isDeveloper(target)
 }
 
 /**
@@ -22,7 +22,7 @@ export function isProtectedTarget(target: { id: string; email: string }, actorId
  * Вынесено из маршрутов отдельной функцией, потому что иначе эти правила не
  * проверить: гейт developer'а читает ADMIN_EMAILS в процессе API, и подделать
  * роль HTTP-запросом снаружи нельзя. Ровно поэтому admin-auth.test.ts гоняет
- * isDeveloperEmail в процессе, а не через сеть.
+ * isDeveloper в процессе, а не через сеть.
  *
  * Защита цели проверяется ПЕРВОЙ: «себя нельзя» важнее, чем «не забанен».
  */

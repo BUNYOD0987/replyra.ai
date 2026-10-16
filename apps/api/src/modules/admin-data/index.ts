@@ -9,7 +9,7 @@ import {
 } from "@replyra/shared"
 import { and, count, desc, eq, gte, inArray } from "drizzle-orm"
 import { Elysia, t } from "elysia"
-import { canHelpUsers, isDeveloperEmail, platformRole } from "../../lib/admin"
+import { canHelpUsers, isDeveloper, platformRole } from "../../lib/admin"
 import { workspaceBotStatus } from "../../lib/bot-status"
 import { deleteUserAccount } from "../../services/account"
 import { banUser, checkBanAction, recordPlatformAction, unbanUser } from "../../services/ban"
@@ -111,13 +111,13 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .use(authPlugin)
 
   /** Any signed-in user: their platform role. Drives the UI gate. */
-  .get("/me", async ({ user }) => ({ role: await platformRole(user.email) }), { auth: true })
+  .get("/me", async ({ user }) => ({ role: await platformRole(user) }), { auth: true })
 
   /** Global rollup across every workspace. Admin only. */
   .get(
     "/overview",
     async ({ user, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -167,7 +167,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .get(
     "/workspaces",
     async ({ user, set }) => {
-      if (!(await canHelpUsers(user.email))) {
+      if (!(await canHelpUsers(user))) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -245,7 +245,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .get(
     "/workspaces/:id/detail",
     async ({ user, params, set }) => {
-      if (!(await canHelpUsers(user.email))) {
+      if (!(await canHelpUsers(user))) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -341,7 +341,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .get(
     "/payments",
     async ({ user, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -369,7 +369,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .get(
     "/audit",
     async ({ user, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -395,7 +395,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .get(
     "/crm",
     async ({ user, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -460,7 +460,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .patch(
     "/workspaces/:id/plan",
     async ({ user, params, body, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -531,7 +531,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .get(
     "/support",
     async ({ user, set }) => {
-      if (!(await canHelpUsers(user.email))) {
+      if (!(await canHelpUsers(user))) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -557,7 +557,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .post(
     "/support/:id/read",
     async ({ user, params, set }) => {
-      if (!(await canHelpUsers(user.email))) {
+      if (!(await canHelpUsers(user))) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -574,7 +574,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .post(
     "/support/:id/reply",
     async ({ user, params, body, set }) => {
-      if (!(await canHelpUsers(user.email))) {
+      if (!(await canHelpUsers(user))) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -617,7 +617,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .get(
     "/errors",
     async ({ user, query, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -648,7 +648,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .get(
     "/queues-health",
     async ({ user, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -691,7 +691,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .get(
     "/queues/:name/jobs",
     async ({ user, params, query, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -732,7 +732,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .post(
     "/queues/:name/jobs/:id/retry",
     async ({ user, params, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -764,7 +764,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .post(
     "/users/:id/ban",
     async ({ user, params, body, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -794,7 +794,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .post(
     "/users/:id/unban",
     async ({ user, params, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -817,7 +817,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .delete(
     "/users/:id",
     async ({ user, params, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -847,7 +847,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .get(
     "/plan-requests",
     async ({ user, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -859,7 +859,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .post(
     "/plan-requests/:id/activate",
     async ({ user, params, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -876,7 +876,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .post(
     "/plan-requests/:id/cancel",
     async ({ user, params, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -894,7 +894,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .get(
     "/staff-telegram",
     async ({ user, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -907,7 +907,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .post(
     "/staff-telegram/link",
     async ({ user, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -919,7 +919,7 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .delete(
     "/staff-telegram",
     async ({ user, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
