@@ -670,3 +670,10 @@ body {
     mask-image: linear-gradient(to top, #000 60%, transparent);
   }
 }
+
+/* Сессия кончилась — плашка SessionExpiredNotice говорит «войдите снова», а
+   ошибки форм («не удалось — попробуйте ещё раз») на это время прячутся:
+   рядом с плашкой они советовали бесполезный повтор. */
+html[data-session-expired] [role="alert"]:not([data-session-notice]) {
+  display: none;
+}

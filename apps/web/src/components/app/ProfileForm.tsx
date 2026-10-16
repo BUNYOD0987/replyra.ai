@@ -64,7 +64,11 @@ export default function ProfileForm({ name, email }: { name: string; email: stri
             <Check className="h-3.5 w-3.5" /> {t("saved")}
           </span>
         )}
-        {state === "error" && <span className="text-xs text-destructive">{t("saveError")}</span>}
+        {state === "error" && (
+          <span role="alert" className="text-xs text-destructive">
+            {t("saveError")}
+          </span>
+        )}
         <button
           type="button"
           onClick={save}
