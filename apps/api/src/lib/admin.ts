@@ -1,46 +1,67 @@
 import { db, schema } from "@replyra/db"
-import { eq, sql } from "drizzle-orm"
+import { eq } from "drizzle-orm"
 
 /**
  * Двухуровневый гейт платформы.
  *
- * developer — email в ADMIN_EMAILS (env). Полный доступ; единственный, кто
- * управляет админами. admin — запись в platform_admins (БД). developer ⊇ admin.
+ * developer — аккаунт из ADMIN_USER_IDS (env), а пока он не задан — email из
+ * ADMIN_EMAILS. Полный доступ; единственный, кто управляет админами.
+ * admin — запись в platform_admins (БД). developer ⊇ admin.
  */
+
+/** Кто спрашивает — пользователь сессии или цель действия. */
+export type Who = { id: string; email?: string | null } | null | undefined
+
+const envList = (name: string, lower = false): string[] =>
+  (process.env[name] ?? "")
+    .split(",")
+    .map((e) => (lower ? e.trim().toLowerCase() : e.trim()))
+    .filter(Boolean)
+
 export function isDeveloperEmail(email: string | undefined | null): boolean {
   if (!email) return false
-  const devs = (process.env.ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean)
-  return devs.includes(email.toLowerCase())
+  return envList("ADMIN_EMAILS", true).includes(email.toLowerCase())
 }
 
 /**
- * Роль admin принадлежит аккаунту (platform_admins.user_id), а email здесь —
- * лишь способ найти этот аккаунт. Удалённый аккаунт уносит запись каскадом, и
- * новый аккаунт на тот же адрес — это другой id без роли.
+ * Роль developer принадлежит аккаунту, как и роль admin. Сверка по строке
+ * email отдавала полный доступ ЛЮБОМУ аккаунту на этот адрес: владелец удалил
+ * свой аккаунт, кто-то зарегистрировался на тот же email — и он developer
+ * (почта не подтверждается). С ADMIN_USER_IDS новый аккаунт на тот же адрес —
+ * другой id без роли. ADMIN_EMAILS остаётся запасным путём, пока id не задан,
+ * чтобы выкатка не заперла владельца снаружи.
  */
-export async function isSupportAdmin(email: string | undefined | null): Promise<boolean> {
-  if (!email) return false
+export function isDeveloper(who: Who): boolean {
+  if (!who) return false
+  const ids = envList("ADMIN_USER_IDS")
+  if (ids.length > 0) return ids.includes(who.id)
+  return isDeveloperEmail(who.email)
+}
+
+/**
+ * Роль admin принадлежит аккаунту (platform_admins.user_id). Удалённый аккаунт
+ * уносит запись каскадом, и новый аккаунт на тот же адрес — это другой id без
+ * роли.
+ */
+export async function isSupportAdmin(who: Who): Promise<boolean> {
+  if (!who) return false
   const [row] = await db
     .select({ userId: schema.platformAdmins.userId })
     .from(schema.platformAdmins)
-    .innerJoin(schema.user, eq(schema.user.id, schema.platformAdmins.userId))
-    .where(eq(sql`lower(${schema.user.email})`, email.toLowerCase()))
+    .where(eq(schema.platformAdmins.userId, who.id))
     .limit(1)
   return Boolean(row)
 }
 
 /** Может помогать пользователям: developer ИЛИ admin. */
-export async function canHelpUsers(email: string | undefined | null): Promise<boolean> {
-  return isDeveloperEmail(email) || (await isSupportAdmin(email))
+export async function canHelpUsers(who: Who): Promise<boolean> {
+  return isDeveloper(who) || (await isSupportAdmin(who))
 }
 
 export type PlatformRole = "developer" | "admin" | null
 
-export async function platformRole(email: string | undefined | null): Promise<PlatformRole> {
-  if (isDeveloperEmail(email)) return "developer"
-  if (await isSupportAdmin(email)) return "admin"
+export async function platformRole(who: Who): Promise<PlatformRole> {
+  if (isDeveloper(who)) return "developer"
+  if (await isSupportAdmin(who)) return "admin"
   return null
 }

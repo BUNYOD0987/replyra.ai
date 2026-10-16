@@ -1,5 +1,5 @@
 import { Elysia, t } from "elysia"
-import { isDeveloperEmail } from "../../lib/admin"
+import { isDeveloper } from "../../lib/admin"
 import { deleteUserAccount } from "../../services/account"
 import { authPlugin } from "../auth/plugin"
 
@@ -23,7 +23,7 @@ export const accountModule = new Elysia({ prefix: "/account", tags: ["account"] 
       // адрес в ADMIN_EMAILS, а не аккаунт: после удаления адрес освободился
       // бы, и полный доступ получил бы тот, кто первым на него зарегистрируется.
       // Консоль по той же причине не даёт удалить developer'а (checkBanAction).
-      if (isDeveloperEmail(user.email)) {
+      if (isDeveloper(user)) {
         set.status = 409
         return { error: "protected_user" as const }
       }

@@ -1,7 +1,7 @@
 import { db, schema } from "@replyra/db"
 import { desc, eq, sql } from "drizzle-orm"
 import { Elysia, t } from "elysia"
-import { isDeveloperEmail } from "../../lib/admin"
+import { isDeveloper } from "../../lib/admin"
 import { recordPlatformAction } from "../../services/ban"
 import { authPlugin } from "../auth/plugin"
 
@@ -11,7 +11,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
  * Управление support-админами. Только developer (ADMIN_EMAILS).
  *
  * platform_admins — источник истины для admin-уровня. Developer добавляет/убирает
- * записи; каждый маршрут пере-проверяет isDeveloperEmail и 403-ит остальных.
+ * записи; каждый маршрут пере-проверяет isDeveloper и 403-ит остальных.
  *
  * Снаружи API говорит адресами (консоль показывает и принимает email), а в базе
  * роль привязана к аккаунту: email здесь только чтобы найти его id.
@@ -31,7 +31,7 @@ export const adminsModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .get(
     "/admins",
     async ({ user, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -50,7 +50,7 @@ export const adminsModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .post(
     "/admins",
     async ({ user, body, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
@@ -84,7 +84,7 @@ export const adminsModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
   .delete(
     "/admins/:email",
     async ({ user, params, set }) => {
-      if (!isDeveloperEmail(user.email)) {
+      if (!isDeveloper(user)) {
         set.status = 403
         return { error: "forbidden" }
       }
