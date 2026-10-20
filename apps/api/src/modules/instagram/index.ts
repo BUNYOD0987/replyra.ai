@@ -71,14 +71,25 @@ export const instagramModule = new Elysia({
       const sig = request.headers.get("x-hub-signature-256") ?? ""
       const rawBody = await request.text()
       if (!verifyMetaSignature(rawBody, sig)) {
+        // Без этой строки неверный секрет неотличим от «Meta ничего не шлёт».
+        console.warn(`[instagram] webhook: подпись не сошлась (${sig ? "есть" : "нет"} заголовка)`)
         set.status = 401
         return { error: "bad_signature" }
       }
 
       const payload = JSON.parse(rawBody) as {
-        entry?: Array<{ messaging?: Array<MetaMessagingEvent> }>
+        entry?: Array<{
+          messaging?: Array<MetaMessagingEvent>
+          changes?: Array<{ field?: string }>
+        }>
       }
       const entries = payload.entry ?? []
+      // Только счётчики и поля, без текста и id: видно, доходят ли события вообще.
+      console.info(
+        `[instagram] webhook: ${entries.length} entry, ${entries.reduce((n, e) => n + (e.messaging?.length ?? 0), 0)} messaging, changes=${
+          entries.flatMap((e) => e.changes?.map((c) => c.field ?? "?") ?? []).join(",") || "-"
+        }`,
+      )
       for (const entry of entries) {
         const messages = entry.messaging ?? []
         for (const ev of messages) {
@@ -98,7 +109,12 @@ export const instagramModule = new Elysia({
           }
 
           const account = await getAccountByIgUserId(recipientId)
-          if (!account || !account.agentId) continue
+          if (!account || !account.agentId) {
+            console.warn(
+              `[instagram] webhook: ${account ? "у аккаунта нет агента" : "аккаунт получателя не подключён"}`,
+            )
+            continue
+          }
 
           const inbound: InstagramInboundPayload = {
             accountId: account.id,
