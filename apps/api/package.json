@@ -22,9 +22,9 @@
     "@replyra/db": "workspace:*",
     "@replyra/queues": "workspace:*",
     "@replyra/shared": "workspace:*",
-    "@sentry/bun": "^10.75.0",
+    "@sentry/bun": "^10.78.0",
     "ai": "catalog:",
-    "better-auth": "^1.7.5",
+    "better-auth": "^1.7.14",
     "bufferutil": "^4.1.0",
     "drizzle-orm": "catalog:",
     "elysia": "^1.4.30",
@@ -34,7 +34,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.2",
+    "@types/bun": "^1.4.4",
     "typescript": "catalog:"
   }
 }
