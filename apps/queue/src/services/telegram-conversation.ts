@@ -1,6 +1,7 @@
 import type { ModelMessage } from "@replyra/ai" // re-exported (queue has no direct `ai` dep)
 import { db, schema } from "@replyra/db"
 import { and, desc, eq } from "drizzle-orm"
+import type { TelegramCarrier } from "./telegram-carrier"
 
 /**
  * Найти или создать диалог (workspace, agent, telegram, chatId, носитель).
@@ -14,7 +15,7 @@ export async function loadTelegramConversation(
   agentId: string,
   chatId: string,
   contactName: string | undefined,
-  carrier: "bot" | "account",
+  carrier: TelegramCarrier,
 ) {
   const rows = await db
     .select()

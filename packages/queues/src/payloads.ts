@@ -23,10 +23,18 @@ const exactlyOneCarrier = (d: { botId?: string; accountId?: string }) =>
   Boolean(d.botId) !== Boolean(d.accountId)
 const carrierError = { message: "telegram payload needs exactly one of botId / accountId" }
 
+/**
+ * Бизнес-аккаунт (Telegram Business): тот же бот (`botId`), но сообщение
+ * пришло в чат владельца, а не боту, и ответ уходит от имени владельца —
+ * sendMessage с этим business_connection_id.
+ */
+const businessConnectionId = z.string().optional()
+
 export const telegramOutboundPayload = z
   .object({
     botId: z.string().optional(),
     accountId: z.string().optional(),
+    businessConnectionId,
     chatId: z.string(),
     conversationId: z.string(),
     text: z.string(),
@@ -38,6 +46,7 @@ export const telegramInboundPayload = z
   .object({
     botId: z.string().optional(),
     accountId: z.string().optional(),
+    businessConnectionId,
     workspaceId: z.string(),
     agentId: z.string(),
     chatId: z.string(),
@@ -161,6 +170,7 @@ export const workflowTarget = z.discriminatedUnion("channel", [
     channel: z.literal("telegram"),
     botId: z.string().optional(),
     accountId: z.string().optional(),
+    businessConnectionId,
     chatId: z.string(),
   }),
   z.object({ channel: z.literal("instagram"), accountId: z.string(), recipientId: z.string() }),

@@ -197,6 +197,13 @@
       "when": 1790793857740,
       "tag": "0027_account_owned_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1794068031278,
+      "tag": "0028_telegram_business",
+      "breakpoints": true
     }
   ]
 }

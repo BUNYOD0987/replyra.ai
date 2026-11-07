@@ -992,7 +992,19 @@
       "notifyOn": "Bildirishnomalar yoqilgan",
       "notifyOnHint": "Telegramingizga @{bot} orqali keladi.",
       "notifyOff": "Oʻchirish",
-      "notifyErr": "Havolani yaratib boʻlmadi. Qaytadan urinib koʻring."
+      "notifyErr": "Havolani yaratib boʻlmadi. Qaytadan urinib koʻring.",
+      "bizPitch": "Doʻkon akkauntida javob berish: mijozlar sizga Telegramda odatdagidek yozadi, agent esa sizning nomingizdan javob beradi.",
+      "bizEnable": "Ulash",
+      "bizNeedsPremium": "Doʻkon akkauntida Telegram Premium kerak.",
+      "bizStep1": "@BotFather’da: /mybots → @{bot} → Bot Settings → Business Mode → Turn on.",
+      "bizStep2": "Doʻkon akkauntidan: Sozlamalar → Telegram Business → Chat-botlar → @{bot} ni kiriting.",
+      "bizStep3": "«Xabarlarga javob berish»ni yoqing va qaysi chatlarda javob berishni tanlang.",
+      "bizPending": "Ulanishni kutyapmiz — sahifa oʻzi yangilanadi.",
+      "bizOn": "{owner} akkauntida javob beradi",
+      "bizOnHint": "Mijozga oʻzingiz yozsangiz, agent bu chatda 30 daqiqa jim turadi.",
+      "bizNoReply": "Javob berishga ruxsat yoʻq: Telegram Business sozlamalarida «Xabarlarga javob berish»ni yoqing.",
+      "bizOff": "{owner} akkaunti botni oʻchirdi. Telegram Business sozlamalarida qayta ulang.",
+      "bizErr": "Yoqib boʻlmadi. Qayta urinib koʻring."
     },
     "instagram": {
       "title": "Instagram Direct",

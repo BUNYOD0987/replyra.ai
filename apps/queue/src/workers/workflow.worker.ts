@@ -60,6 +60,7 @@ function outboundPayloadFor(d: WorkflowExecutePayload, text: string) {
       return {
         botId: t.botId,
         accountId: t.accountId,
+        ...(t.businessConnectionId ? { businessConnectionId: t.businessConnectionId } : {}),
         chatId: t.chatId,
         conversationId: d.conversationId,
         text,

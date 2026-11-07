@@ -32,6 +32,13 @@ import {
   listAccounts,
   startLogin,
 } from "../../services/telegram-account"
+import {
+  enableBusinessUpdates,
+  getBusinessConnection,
+  holdBusinessChat,
+  isBusinessChatHeld,
+  saveBusinessConnection,
+} from "../../services/telegram-business"
 import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
 
@@ -98,6 +105,53 @@ function readableMedia(msg: Message): Pick<TelegramInboundPayload, "mediaKind" |
     }
   }
   return null
+}
+
+/**
+ * Сообщение Telegram → задача входящего воркера. Одно правило для чатов бота и
+ * бизнес-аккаунта: голосовое и фото агент читает сам, подпись к прочему
+ * вложению — обычный вопрос, а вложение без слов — честная заглушка.
+ */
+function inboundFromMessage(
+  msg: Message,
+  base: Pick<TelegramInboundPayload, "botId" | "workspaceId" | "agentId">,
+): TelegramInboundPayload {
+  const common = {
+    ...base,
+    chatId: String(msg.chat.id),
+    contactName: msg.from?.first_name,
+    languageCode: msg.from?.language_code,
+    username: msg.from?.username,
+  }
+  if (msg.text !== undefined) return { ...common, text: msg.text, kind: "text" }
+
+  // Часть альбома — любая: фото, видео, документ. Воркер соберёт альбом
+  // по media_group_id и ответит на него один раз, а не на каждую часть.
+  const album = msg.media_group_id
+    ? { mediaGroupId: msg.media_group_id, messageId: msg.message_id }
+    : {}
+  // Голосовое и фото воркер превратит в текст — вместе с подписью, чтобы
+  // «сколько стоит вот это?» пришло к агенту вместе с тем, что на фото.
+  const readable = readableMedia(msg)
+  if (readable) {
+    return { ...common, text: msg.caption?.trim() ?? "", kind: "media", ...readable, ...album }
+  }
+
+  // Подпись к фото или документу — это обычный вопрос клиента: «сколько
+  // стоит вот это платье?» с фотографией. Раньше текст подписи молча
+  // выбрасывался (text: ""), в транскрипт попадал литерал «[photo]», в
+  // CRM уходил тот же мусор, а клиент получал «умею читать только
+  // текстовые сообщения» — на заданный по-русски вопрос.
+  //
+  // Остальные вложения (видео, документ, стикер) мы не понимаем и честно об этом скажем,
+  // если кроме него ничего нет. Но если человек написал словами — надо
+  // отвечать на слова.
+  const caption = msg.caption?.trim()
+  if (caption) {
+    // mediaKind — что было под подписью, для метки в переписке альбома.
+    return { ...common, text: caption, kind: "text", mediaKind: mediaKindOf(msg), ...album }
+  }
+  return { ...common, text: "", kind: "unsupported", mediaKind: mediaKindOf(msg), ...album }
 }
 
 export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram"] })
@@ -174,6 +228,24 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
       const ws = await requireUserWorkspace(user.id)
       await disableNotify(ws.id, params.id)
       set.status = 204
+    },
+    { auth: true, params: t.Object({ id: t.String() }) },
+  )
+  /* Подписать бота на бизнес-апдейты (боты, подключённые раньше, их не получают). */
+  .post(
+    "/bots/:id/business",
+    async ({ user, params, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      const res = await enableBusinessUpdates(ws.id, params.id)
+      if (res === "not_found") {
+        set.status = 404
+        return { error: "bot_not_found" }
+      }
+      if (res === "failed") {
+        set.status = 502
+        return { error: "setwebhook_failed" }
+      }
+      return { ok: true }
     },
     { auth: true, params: t.Object({ id: t.String() }) },
   )
@@ -371,99 +443,38 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
           jobId: `tg:${rec.id}:${updateId}`,
         })
 
-      bot.on("message:text", async (ctx) => {
-        await enqueue(
-          {
-            botId: rec.id,
-            workspaceId: rec.workspaceId,
-            agentId,
-            chatId: String(ctx.chat.id),
-            text: ctx.message.text,
-            contactName: ctx.from?.first_name,
-            languageCode: ctx.from?.language_code,
-            username: ctx.from?.username,
-            kind: "text",
-          },
-          ctx.update.update_id,
-        )
+      const base = { botId: rec.id, workspaceId: rec.workspaceId, agentId }
+
+      bot.on("message", async (ctx) => {
+        await enqueue(inboundFromMessage(ctx.message, base), ctx.update.update_id)
       })
 
-      // Catch-all for non-text messages. Registered AFTER the text handler,
-      // which never calls next() — so this only sees photo/voice/document/etc.
-      // Without it those updates match no handler, the webhook 200s, and the
-      // customer is left with silence.
-      bot.on("message", async (ctx) => {
-        // Часть альбома — любая: фото, видео, документ. Воркер соберёт альбом
-        // по media_group_id и ответит на него один раз, а не на каждую часть.
-        const album = ctx.message.media_group_id
-          ? { mediaGroupId: ctx.message.media_group_id, messageId: ctx.message.message_id }
-          : {}
-        // Голосовое и фото воркер превратит в текст — вместе с подписью, чтобы
-        // «сколько стоит вот это?» пришло к агенту вместе с тем, что на фото.
-        const readable = readableMedia(ctx.message)
-        if (readable) {
-          await enqueue(
-            {
-              botId: rec.id,
-              workspaceId: rec.workspaceId,
-              agentId,
-              chatId: String(ctx.chat.id),
-              text: ctx.message.caption?.trim() ?? "",
-              contactName: ctx.from?.first_name,
-              languageCode: ctx.from?.language_code,
-              username: ctx.from?.username,
-              kind: "media",
-              ...readable,
-              ...album,
-            },
-            ctx.update.update_id,
-          )
-          return
-        }
+      // Telegram Business: владелец подключил бота к своему аккаунту (или
+      // поменял права, или отключил). Запоминаем — по этой строке решаем,
+      // можно ли отвечать, и отличаем самого владельца от его клиентов.
+      bot.on("business_connection", async (ctx) => {
+        await saveBusinessConnection(rec, ctx.businessConnection)
+      })
 
-        // Подпись к фото или документу — это обычный вопрос клиента: «сколько
-        // стоит вот это платье?» с фотографией. Раньше текст подписи молча
-        // выбрасывался (text: ""), в транскрипт попадал литерал «[photo]», в
-        // CRM уходил тот же мусор, а клиент получал «умею читать только
-        // текстовые сообщения» — на заданный по-русски вопрос.
-        //
-        // Остальные вложения (видео, документ, стикер) мы не понимаем и честно об этом скажем,
-        // если кроме него ничего нет. Но если человек написал словами — надо
-        // отвечать на слова.
-        const caption = ctx.message.caption?.trim()
-        if (caption) {
-          await enqueue(
-            {
-              botId: rec.id,
-              workspaceId: rec.workspaceId,
-              agentId,
-              chatId: String(ctx.chat.id),
-              text: caption,
-              contactName: ctx.from?.first_name,
-              languageCode: ctx.from?.language_code,
-              username: ctx.from?.username,
-              kind: "text",
-              // Что было под подписью — для метки в переписке альбома.
-              mediaKind: mediaKindOf(ctx.message),
-              ...album,
-            },
-            ctx.update.update_id,
-          )
+      // Сообщение в чате бизнес-аккаунта: клиент написал магазину, а не боту.
+      bot.on("business_message", async (ctx) => {
+        const msg = ctx.businessMessage
+        const chatId = String(msg.chat.id)
+        const conn = await getBusinessConnection(msg.business_connection_id ?? "", rec.id)
+        if (!conn?.isEnabled) return
+        // Пишет сам владелец — он ведёт этот чат, бот уступает ему на время.
+        if (String(msg.from?.id) === conn.ownerUserId) {
+          await holdBusinessChat(conn.id, chatId)
           return
         }
+        // Без права отвечать (или пока владелец ведёт чат) сообщение всё равно
+        // сохраняется в переписку и CRM — только без автоответа.
+        const quiet = !conn.canReply || (await isBusinessChatHeld(conn.id, chatId))
         await enqueue(
           {
-            botId: rec.id,
-            workspaceId: rec.workspaceId,
-            agentId,
-            chatId: String(ctx.chat.id),
-            text: "",
-            contactName: ctx.from?.first_name,
-            languageCode: ctx.from?.language_code,
-            username: ctx.from?.username,
-            kind: "unsupported",
-            mediaKind: mediaKindOf(ctx.message),
-            ...album,
+            ...inboundFromMessage(msg, base),
+            businessConnectionId: conn.id,
+            ...(quiet ? { holdActive: true } : {}),
           },
           ctx.update.update_id,
         )

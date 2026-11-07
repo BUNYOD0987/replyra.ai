@@ -33,6 +33,7 @@ import {
   stashAlbumPart,
   takeAlbum,
 } from "../services/telegram-album"
+import { telegramCarrierOf } from "../services/telegram-carrier"
 import {
   loadHistory,
   loadTelegramConversation,
@@ -56,8 +57,14 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   const jobKey = `tg-in:${job.id}`
   // Which carrier answers — a @BotFather bot or the owner's personal account.
   // Validated as exactly-one upstream, so it is copied verbatim into every
-  // reply this job produces.
-  const carrier = { botId: d.botId, accountId: d.accountId }
+  // reply this job produces. Бизнес-чат — тот же бот, но ответ уходит от
+  // имени владельца, поэтому id подключения едет вместе с ним.
+  const carrier = {
+    botId: d.botId,
+    accountId: d.accountId,
+    ...(d.businessConnectionId ? { businessConnectionId: d.businessConnectionId } : {}),
+  }
+  const convCarrier = telegramCarrierOf(d)
 
   // Часть альбома откладываем и ставим одну задачу на весь альбом (см.
   // services/telegram-album). Задача альбома забирает все части и дальше идёт
@@ -81,7 +88,8 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   // Владелец нажал Start по ссылке «Получать уведомления» из кабинета. Это
   // служебная команда, а не вопрос покупателя: без ИИ и без транскрипта, и
   // до проверок агента — привязать уведомления можно и при агенте на паузе.
-  const startArg = d.kind !== "unsupported" && d.botId ? startPayload(d.text) : null
+  const startArg =
+    d.kind !== "unsupported" && d.botId && !d.businessConnectionId ? startPayload(d.text) : null
   if (d.botId && startArg?.startsWith("notify_")) {
     const secret = notifyLinkSecret()
     const ok =
@@ -131,13 +139,7 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   if (agent.status === "paused") {
     // Повтор из кабинета: сообщение уже в транскрипте, ответа на паузе нет.
     if (d.replay) return { ok: true }
-    await loadTelegramConversation(
-      d.workspaceId,
-      d.agentId,
-      d.chatId,
-      d.contactName,
-      d.botId ? "bot" : "account",
-    )
+    await loadTelegramConversation(d.workspaceId, d.agentId, d.chatId, d.contactName, convCarrier)
       .then((c) =>
         saveTelegramMessage(
           c.id,
@@ -187,14 +189,14 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   }
 
   // Носитель — из payload: ровно одно из botId/accountId задано (см. схему
-  // payload'а). Диалоги бота и личного номера теперь не склеиваются, и ответ
-  // оператора уходит туда, откуда пришёл вопрос.
+  // payload'а). Диалоги бота, бизнес-аккаунта и личного номера не склеиваются,
+  // и ответ оператора уходит туда, откуда пришёл вопрос.
   const conv = await loadTelegramConversation(
     d.workspaceId,
     d.agentId,
     d.chatId,
     d.contactName,
-    d.botId ? "bot" : "account",
+    convCarrier,
   )
 
   // A workflow handoff node parked this conversation with a human. Keep the
@@ -244,7 +246,7 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   // уведомлениям) и /start req_<заявка> (клиент пришёл из заявки на тариф).
   // Отвечаем сами, до ИИ: подтверждение заявки должно быть мгновенным и
   // точным — тариф, период и сумма из базы, а не пересказ модели.
-  const payload = d.kind !== "unsupported" ? startPayload(d.text) : null
+  const payload = d.kind !== "unsupported" && !d.businessConnectionId ? startPayload(d.text) : null
   if (payload && (await isSalesBot(d.botId))) {
     const link = parseSalesLink(payload)
     const reply =
@@ -354,8 +356,11 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
         .update(schema.conversations)
         .set({ leadNotifiedAt: new Date(), contactUsername: d.username ?? null })
         .where(eq(schema.conversations.id, conv.id))
+      // Карточка уходит владельцу в его чат с ботом — от имени бота, даже если
+      // клиент писал в бизнес-аккаунт: самому себе от себя Telegram не доставит.
       const card: TelegramOutboundPayload = {
-        ...carrier,
+        botId: d.botId,
+        accountId: d.accountId,
         chatId: botRow.notifyChatId as string,
         conversationId: conv.id,
         text: leadCard({

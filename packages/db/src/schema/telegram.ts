@@ -1,4 +1,4 @@
-import { index, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core"
+import { boolean, index, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core"
 import { agents } from "./agents"
 import { workspaces } from "./workspaces"
 
@@ -25,6 +25,41 @@ export const telegramBots = pgTable(
     status: text("status").default("active").notNull(),
   },
   (t) => [index("telegram_bots_workspace_idx").on(t.workspaceId)],
+)
+
+/* ── Channels: telegram business accounts ─────────── */
+
+/**
+ * Бот, подключённый к бизнес-аккаунту владельца (Telegram Business, нужен
+ * Premium): клиенты пишут в обычный аккаунт магазина, а отвечает этот бот от
+ * его имени. Официальный путь — в отличие от MTProto ниже, сессию аккаунта мы
+ * не храним и бана за «неофициальный клиент» не бывает.
+ *
+ * Строку присылает сам Telegram апдейтом `business_connection`, когда владелец
+ * добавляет бота в «Настройки → Telegram для бизнеса → Чат-боты», и ещё раз —
+ * когда меняет права или отключает. `id` — идентификатор подключения от
+ * Telegram, его же передаём в sendMessage(business_connection_id).
+ */
+export const telegramBusinessConnections = pgTable(
+  "telegram_business_connections",
+  {
+    id: text("id").primaryKey(),
+    botId: text("bot_id")
+      .notNull()
+      .references(() => telegramBots.id, { onDelete: "cascade" }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    /** Telegram user id владельца бизнес-аккаунта: его сообщения — не вопросы клиента. */
+    ownerUserId: text("owner_user_id").notNull(),
+    ownerUsername: text("owner_username"),
+    ownerName: text("owner_name"),
+    /** Владелец разрешил боту отвечать (rights.can_reply). Без него отвечать нечем. */
+    canReply: boolean("can_reply").default(false).notNull(),
+    isEnabled: boolean("is_enabled").default(true).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("telegram_business_connections_bot_idx").on(t.botId)],
 )
 
 /* ── Channels: telegram user accounts (MTProto) ────── */
@@ -88,5 +123,6 @@ export const telegramOutboundSends = pgTable("telegram_outbound_sends", {
 })
 
 export type TelegramBot = typeof telegramBots.$inferSelect
+export type TelegramBusinessConnection = typeof telegramBusinessConnections.$inferSelect
 export type TelegramAccount = typeof telegramAccounts.$inferSelect
 export type TelegramOutboundSend = typeof telegramOutboundSends.$inferSelect

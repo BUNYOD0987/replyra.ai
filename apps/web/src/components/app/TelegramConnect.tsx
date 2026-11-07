@@ -4,11 +4,28 @@ import ConfirmDialog from "@/components/app/admin/ConfirmDialog"
 import { Button } from "@/components/ui/button"
 import { Link } from "@/i18n/routing"
 import { api } from "@/lib/api"
-import { Bell, Check, Loader2, Send } from "lucide-react"
+import { Bell, Briefcase, Check, Loader2, Send, TriangleAlert } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
 
-type Bot = { id: string; botUsername: string | null; status: string; notifyEnabled?: boolean }
+type Business = {
+  ownerUsername: string | null
+  ownerName: string | null
+  canReply: boolean
+  isEnabled: boolean
+}
+type Bot = {
+  id: string
+  botUsername: string | null
+  status: string
+  notifyEnabled?: boolean
+  business?: Business[]
+}
+
+/** Как назвать бизнес-аккаунт владельцу: @username, иначе имя. */
+function ownerLabel(b: Business): string {
+  return b.ownerUsername ? `@${b.ownerUsername}` : (b.ownerName ?? "Telegram")
+}
 type Agent = { id: string; name: string }
 
 /** The API distinguishes these; showing one generic message for all of them
@@ -50,6 +67,10 @@ export default function TelegramConnect() {
   // Бот, которого владелец собирается отключить: одним нажатием клиенты
   // переставали получать ответы, поэтому сначала подтверждение.
   const [removeBot, setRemoveBot] = useState<Bot | null>(null)
+  // Бот, для которого владелец начал подключать бизнес-аккаунт: показываем
+  // шаги и ждём апдейта business_connection (страница перепроверяет список).
+  const [bizPending, setBizPending] = useState<string | null>(null)
+  const [bizBusy, setBizBusy] = useState<string | null>(null)
   const [removing, setRemoving] = useState(false)
   const [removeError, setRemoveError] = useState("")
 
@@ -114,6 +135,37 @@ export default function TelegramConnect() {
       if (pollRef.current) clearInterval(pollRef.current)
     }
   }, [notifyLink])
+
+  // Пока владелец проходит шаги в Telegram, раз в 3 с смотрим, пришло ли
+  // подключение. Без этого после настройки в телефоне карточка молчала бы.
+  useEffect(() => {
+    if (!bizPending) return
+    const started = Date.now()
+    const timer = setInterval(async () => {
+      const { data } = await api.telegram.bots.get().catch(() => ({ data: null }))
+      if (data) setBots(data as Bot[])
+      const found = (data as Bot[] | null)?.find((x) => x.id === bizPending)?.business?.length
+      if (found || Date.now() - started > 15 * 60_000) setBizPending(null)
+    }, 3000)
+    return () => clearInterval(timer)
+  }, [bizPending])
+
+  // Сначала подписываем бота на бизнес-апдейты, потом владелец подключает его
+  // в Telegram: в обратном порядке Telegram не прислал бы само подключение.
+  async function enableBusiness(id: string) {
+    setError("")
+    setBizBusy(id)
+    try {
+      const { error: reqError } = await api.telegram.bots({ id }).business.post()
+      if (reqError) {
+        setError(t("bizErr"))
+        return
+      }
+      setBizPending(id)
+    } finally {
+      setBizBusy(null)
+    }
+  }
 
   async function enableNotify(id: string) {
     setError("")
@@ -344,6 +396,73 @@ export default function TelegramConnect() {
                       {t("notifyEnable")}
                     </Button>
                   </>
+                )}
+              </div>
+
+              {/* Бизнес-аккаунт: агент отвечает в обычном аккаунте магазина. */}
+              <div className="flex flex-col gap-2 border-t pt-3">
+                {(b.business ?? []).map((c) => (
+                  <div key={ownerLabel(c)} className="flex items-start gap-3">
+                    {c.isEnabled && c.canReply ? (
+                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-online-soft text-link">
+                        <Check className="size-4" aria-hidden />
+                      </span>
+                    ) : (
+                      <TriangleAlert
+                        className="mt-1 size-4 shrink-0 text-destructive"
+                        aria-hidden
+                      />
+                    )}
+                    <span className="flex min-w-0 flex-col">
+                      {c.isEnabled && c.canReply ? (
+                        <>
+                          <span className="text-sm font-bold text-foreground">
+                            {t("bizOn", { owner: ownerLabel(c) })}
+                          </span>
+                          <span className="text-[13px] text-muted-foreground">
+                            {t("bizOnHint")}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-sm text-foreground/80">
+                          {c.isEnabled ? t("bizNoReply") : t("bizOff", { owner: ownerLabel(c) })}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                ))}
+                {!(b.business ?? []).some((c) => c.isEnabled) && (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <Briefcase className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                    <span className="min-w-0 flex-1 basis-56 text-sm text-foreground/80">
+                      {t("bizPitch")}
+                    </span>
+                    {bizPending !== b.id && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => enableBusiness(b.id)}
+                        disabled={bizBusy === b.id || b.status !== "active"}
+                      >
+                        {bizBusy === b.id && <Loader2 className="size-4 animate-spin" />}
+                        {t("bizEnable")}
+                      </Button>
+                    )}
+                  </div>
+                )}
+                {bizPending === b.id && (
+                  <div className="rounded-2xl bg-background px-4 py-3">
+                    <p className="text-[13px] text-muted-foreground">{t("bizNeedsPremium")}</p>
+                    <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-normal text-foreground/80">
+                      <li>{t("bizStep1", { bot: name })}</li>
+                      <li>{t("bizStep2", { bot: name })}</li>
+                      <li>{t("bizStep3")}</li>
+                    </ol>
+                    <p className="mt-2 flex items-center gap-2 text-[13px] text-muted-foreground">
+                      <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
+                      {t("bizPending")}
+                    </p>
+                  </div>
                 )}
               </div>
             </div>

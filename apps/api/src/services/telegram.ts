@@ -3,6 +3,7 @@ import type { TelegramBot } from "@replyra/db/schema"
 import { makeNotifyStartPayload, notifyLinkSecret } from "@replyra/queues"
 import { decryptSecret, encryptSecret, generateWebhookSecret } from "@replyra/shared"
 import { and, eq, ne } from "drizzle-orm"
+import { BOT_ALLOWED_UPDATES, listBusinessConnections } from "./telegram-business"
 
 const API_PUBLIC_URL = process.env.API_PUBLIC_URL ?? "http://localhost:3002"
 
@@ -100,7 +101,7 @@ export async function connectBot(
     body: JSON.stringify({
       url,
       secret_token: webhookSecret,
-      allowed_updates: ["message"],
+      allowed_updates: BOT_ALLOWED_UPDATES,
     }),
   })
     .then((r) => r.json())
@@ -146,6 +147,13 @@ export async function connectBot(
 export type TelegramBotPublic = Pick<TelegramBot, "id" | "botUsername" | "agentId" | "status"> & {
   /** Владелец получает уведомления в этом боте. Сам id чата наружу не отдаём. */
   notifyEnabled: boolean
+  /** Бизнес-аккаунты, к которым подключён бот (Telegram Business). */
+  business: {
+    ownerUsername: string | null
+    ownerName: string | null
+    canReply: boolean
+    isEnabled: boolean
+  }[]
 }
 
 export async function listBots(workspaceId: string): Promise<TelegramBotPublic[]> {
@@ -159,7 +167,19 @@ export async function listBots(workspaceId: string): Promise<TelegramBotPublic[]
     })
     .from(schema.telegramBots)
     .where(eq(schema.telegramBots.workspaceId, workspaceId))
-  return rows.map(({ notifyChatId, ...r }) => ({ ...r, notifyEnabled: Boolean(notifyChatId) }))
+  const conns = await listBusinessConnections(rows.map((r) => r.id))
+  return rows.map(({ notifyChatId, ...r }) => ({
+    ...r,
+    notifyEnabled: Boolean(notifyChatId),
+    business: conns
+      .filter((c) => c.botId === r.id)
+      .map((c) => ({
+        ownerUsername: c.ownerUsername,
+        ownerName: c.ownerName,
+        canReply: c.canReply,
+        isEnabled: c.isEnabled,
+      })),
+  }))
 }
 
 /**

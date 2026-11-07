@@ -65,7 +65,12 @@ export function makeOutboundProcessor(getWorker: () => Worker) {
       chunks,
       send: async (chunk) => {
         try {
-          await bot.api.sendMessage(d.chatId, chunk)
+          // Бизнес-чат: отвечаем от имени владельца аккаунта, а не от бота.
+          await bot.api.sendMessage(
+            d.chatId,
+            chunk,
+            d.businessConnectionId ? { business_connection_id: d.businessConnectionId } : undefined,
+          )
         } catch (e) {
           if (e instanceof GrammyError && e.error_code === 429) {
             const retryMs = (e.parameters?.retry_after ?? 1) * 1000
@@ -102,6 +107,15 @@ export function makeOutboundProcessor(getWorker: () => Worker) {
             return
           }
           if (e instanceof GrammyError && (e.error_code === 403 || e.error_code === 400)) {
+            // Владелец отключил бота в «Telegram для бизнеса» или снял право
+            // отвечать: апдейт об этом мог потеряться, а кабинет должен
+            // показать, что бизнес-чаты остались без ответа.
+            if (d.businessConnectionId && /BUSINESS/i.test(e.description)) {
+              await db
+                .update(schema.telegramBusinessConnections)
+                .set({ isEnabled: false, updatedAt: new Date() })
+                .where(eq(schema.telegramBusinessConnections.id, d.businessConnectionId))
+            }
             console.warn(
               `[queue] telegram: доставка невозможна (${e.error_code} ${e.description}). ` +
                 `conversation=${d.conversationId}`,

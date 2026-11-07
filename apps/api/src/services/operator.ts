@@ -12,6 +12,7 @@ import {
 import { and, desc, eq } from "drizzle-orm"
 import { persistMessage } from "./chat"
 import { textFromParts } from "./conversations"
+import { activeBusinessConnection } from "./telegram-business"
 
 /**
  * Operator takeover — the owner answering a customer by hand, from the inbox.
@@ -47,7 +48,13 @@ async function loadConversation(workspaceId: string, id: string): Promise<Conver
 }
 
 type Target =
-  | { channel: "telegram"; botId?: string; accountId?: string; chatId: string }
+  | {
+      channel: "telegram"
+      botId?: string
+      accountId?: string
+      businessConnectionId?: string
+      chatId: string
+    }
   | { channel: "instagram"; accountId: string; recipientId: string }
   | { channel: "whatsapp"; accountId: string; toPhone: string }
 
@@ -95,6 +102,13 @@ async function resolveTarget(conv: Conversation): Promise<Target> {
           )
           .limit(1)
     if (!bot && !account) throw new OperatorError("channel_not_reachable")
+    // Клиент писал в бизнес-аккаунт — оператор отвечает оттуда же, от имени
+    // владельца. Бот без действующего подключения туда не дотянется.
+    if (conv.carrier === "business") {
+      const conn = bot ? await activeBusinessConnection(bot.id) : null
+      if (!bot || !conn) throw new OperatorError("channel_not_reachable")
+      return { channel: "telegram", botId: bot.id, businessConnectionId: conn.id, chatId }
+    }
     return { channel: "telegram", ...(bot ? { botId: bot.id } : { accountId: account.id }), chatId }
   }
 
@@ -200,11 +214,12 @@ async function replayPending(conv: Conversation): Promise<void> {
     // Воркер ищет диалог по носителю. Носитель, отличный от записанного в
     // диалоге (старые диалоги без носителя, бот отвязан), завёл бы новую
     // пустую переписку — тогда не отвечаем вовсе.
-    const carrier = target.botId ? "bot" : "account"
+    const carrier = target.businessConnectionId ? "business" : target.botId ? "bot" : "account"
     if (conv.carrier !== carrier) return
     const payload: TelegramInboundPayload = {
       ...base,
       ...(target.botId ? { botId: target.botId } : { accountId: target.accountId }),
+      ...(target.businessConnectionId ? { businessConnectionId: target.businessConnectionId } : {}),
       chatId: target.chatId,
       text: pending.text,
       kind: "text",

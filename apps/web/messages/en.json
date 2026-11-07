@@ -992,7 +992,19 @@
       "notifyOn": "Notifications are on",
       "notifyOnHint": "They arrive in your Telegram from @{bot}.",
       "notifyOff": "Turn off",
-      "notifyErr": "Couldn’t create the link. Please try again."
+      "notifyErr": "Couldn’t create the link. Please try again.",
+      "bizPitch": "Reply from your shop account: customers write to you in Telegram as usual, and the agent answers on your behalf.",
+      "bizEnable": "Connect",
+      "bizNeedsPremium": "Your shop account needs Telegram Premium.",
+      "bizStep1": "In @BotFather: /mybots → @{bot} → Bot Settings → Business Mode → Turn on.",
+      "bizStep2": "From the shop account: Settings → Telegram Business → Chatbots → enter @{bot}.",
+      "bizStep3": "Turn on “Reply to messages” and choose which chats to answer.",
+      "bizPending": "Waiting for the connection — this page updates by itself.",
+      "bizOn": "Replies in the {owner} account",
+      "bizOnHint": "If you write to a customer yourself, the agent stays quiet in that chat for 30 minutes.",
+      "bizNoReply": "No permission to reply: turn on “Reply to messages” in Telegram Business settings.",
+      "bizOff": "The {owner} account disconnected the bot. Connect it again in Telegram Business settings.",
+      "bizErr": "Could not turn it on. Please try again."
     },
     "instagram": {
       "title": "Instagram Direct",
