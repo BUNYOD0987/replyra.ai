@@ -71,3 +71,10 @@ skills-lock.json
 
 # Личные рабочие заметки и планы — не для репозитория
 .private-notes/
+
+# Служебные файлы инструментов и рабочие черновики — не для репозитория
+apps/web/AGENTS.md
+apps/web/CLAUDE.md
+.superpowers/
+.zcode/
+docs/concepts/
