@@ -1416,7 +1416,7 @@
       "ctaStart": "Bepul boshlash",
       "ctaDemo": "Qanday javob berishini koʻrish",
       "trust1": "Oʻzbek tili — ona tilidek",
-      "trust2": "15 daqiqada ishga tushadi",
+      "trust2": "Ariza kuni ishga tushadi",
       "trust3": "Istalgan vaqtda bekor qilish"
     },
     "chat": {
@@ -1507,7 +1507,7 @@
       "periodYear": "Yillik",
       "periodLabel": "Toʻlov davri",
       "entTitle": "Enterprise — narx kelishuv asosida",
-      "entDesc": "Cheklanmagan agentlar va xabarlar, Oʻzbekistonda oʻz serveringiz, white-label, shaxsiy integratsiya, 24/7 qoʻllab-quvvatlash.",
+      "entDesc": "Cheklanmagan agentlar va xabarlar, shaxsiy integratsiya. Oʻzbekistonda server — shartnoma boʻyicha.",
       "entCta": "Loyihani muhokama qilish"
     },
     "faq": {

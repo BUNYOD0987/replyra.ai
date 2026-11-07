@@ -58,7 +58,7 @@ const body = (open: boolean) => `# Replyra.AI
 - Channels available today: Telegram (bot or the owner's personal number) and the website chat widget. Instagram Direct and WhatsApp Business are built but not yet live — they open once Meta approves access.
 - Setup: no-code builder; knowledge base from uploaded documents or URLs; ~15 minutes from first sign-in to a working agent.
 ${open ? ACCESS_OPEN : ACCESS_BY_REQUEST}
-- Pricing (UZS/month): ${PRICING}; Enterprise — custom (optional dedicated server in Uzbekistan, white-label).
+- Pricing (UZS/month): ${PRICING}; Enterprise — custom (dedicated server in Uzbekistan by contract).
 - Payments: online card payment is not available. Paid plans are switched on manually — the customer asks in the official Telegram channel and the plan is activated the same day.
 
 ## Pages
