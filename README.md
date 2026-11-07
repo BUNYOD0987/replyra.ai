@@ -58,7 +58,7 @@ Turborepo monorepo, Bun runtime, Biome for lint and format.
 | `packages/shared` | Types and helpers shared across apps |
 | `packages/config` | Shared tooling config |
 | `deploy/` | Deployment and database-restore scripts |
-| `docs/plans/` | Decision history, phase by phase |
+| `docs/` | Admin guide and Meta app review notes |
 
 ## Running it
 
@@ -81,6 +81,5 @@ Production secrets are kept out of the repo — see `.env.deploy` in `.gitignore
 
 ## Where to look first
 
-`STATUS.md` is the entry point when picking the work back up: it is the current truth
-about what is deployed and what is half-built. `PLAN_V2.md` is the master plan but has
-drifted in places; `STATUS.md` wins. Per-phase reasoning lives in `docs/plans/`.
+`docs/ADMIN-GUIDE.md` covers day-to-day operation: plans, access, the developer console.
+`.env.example` lists every setting the apps read.

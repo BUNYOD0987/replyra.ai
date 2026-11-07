@@ -68,3 +68,6 @@ skills-lock.json
 .neon
 .claude/
 .nodeterm/
+
+# Личные рабочие заметки и планы — не для репозитория
+.private-notes/
