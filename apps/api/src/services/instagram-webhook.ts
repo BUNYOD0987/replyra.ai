@@ -94,3 +94,44 @@ export function parseInstagramMessage(ev: MetaMessagingEvent): ParsedInstagramMe
     ...(m.reply_to?.story ? { storyReply: true } : {}),
   }
 }
+
+/** Изменение из `entry.changes` вебхука Instagram (поле comments). */
+export type MetaCommentChange = {
+  field?: string
+  value?: {
+    id?: string
+    text?: string
+    parent_id?: string
+    from?: { id?: string; username?: string }
+    media?: { id?: string }
+  }
+}
+
+export type ParsedInstagramComment = {
+  commentId: string
+  senderId: string
+  senderName?: string
+  text: string
+}
+
+/**
+ * Комментарий под постом → вопрос агенту. Свои комментарии аккаунта (в том
+ * числе наши же ответы) — null: иначе агент отвечал бы сам себе по кругу.
+ */
+export function parseInstagramComment(
+  change: MetaCommentChange,
+  accountIgUserId: string,
+): ParsedInstagramComment | null {
+  if (change.field !== "comments") return null
+  const v = change.value
+  const text = v?.text?.trim()
+  const senderId = v?.from?.id
+  if (!v?.id || !senderId || !text) return null
+  if (senderId === accountIgUserId) return null
+  return {
+    commentId: v.id,
+    senderId,
+    ...(v.from?.username ? { senderName: v.from.username } : {}),
+    text,
+  }
+}

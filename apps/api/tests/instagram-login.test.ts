@@ -44,7 +44,7 @@ test("адрес входа: Instagram, два разрешения, state", () 
   expect(u.searchParams.get("client_id")).toBe("1303000384972405")
   expect(u.searchParams.get("response_type")).toBe("code")
   expect(u.searchParams.get("scope")).toBe(
-    "instagram_business_basic,instagram_business_manage_messages",
+    "instagram_business_basic,instagram_business_manage_messages,instagram_business_manage_comments",
   )
   expect(u.searchParams.get("state")).toBe("st1")
 })
@@ -110,7 +110,7 @@ test("подписка на сообщения: только messages, токе�
     "long",
     fakeFetch({ "https://graph.instagram.com/v25.0/me/subscribed_apps": { success: true } }, calls),
   )
-  expect(calls[0].url).toContain("subscribed_fields=messages")
+  expect(calls[0].url).toContain("subscribed_fields=messages,comments")
   expect(calls[0].init?.method).toBe("POST")
   await expect(subscribeInstagramMessages("long", fakeFetch({}, []))).rejects.toMatchObject({
     code: "subscribe_failed",

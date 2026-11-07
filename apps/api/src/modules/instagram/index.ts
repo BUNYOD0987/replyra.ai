@@ -15,7 +15,12 @@ import {
   revokeAccountsByIgUserId,
 } from "../../services/instagram"
 import { igLoginEnabled } from "../../services/instagram-login"
-import { type MetaMessagingEvent, parseInstagramMessage } from "../../services/instagram-webhook"
+import {
+  type MetaCommentChange,
+  type MetaMessagingEvent,
+  parseInstagramComment,
+  parseInstagramMessage,
+} from "../../services/instagram-webhook"
 import { verifyMetaSignature } from "../../services/meta"
 import { deletionConfirmationCode, parseSignedRequest } from "../../services/meta-signed-request"
 import { consumeOAuthState, createOAuthState } from "../../services/oauth-state"
@@ -79,8 +84,9 @@ export const instagramModule = new Elysia({
 
       const payload = JSON.parse(rawBody) as {
         entry?: Array<{
+          id?: string
           messaging?: Array<MetaMessagingEvent>
-          changes?: Array<{ field?: string }>
+          changes?: Array<MetaCommentChange>
         }>
       }
       const entries = payload.entry ?? []
@@ -91,6 +97,28 @@ export const instagramModule = new Elysia({
         }`,
       )
       for (const entry of entries) {
+        // Комментарии под постами: entry.id — сам аккаунт, которому пишут.
+        for (const change of entry.changes ?? []) {
+          if (!entry.id) continue
+          const comment = parseInstagramComment(change, entry.id)
+          if (!comment) continue
+          const account = await getAccountByIgUserId(entry.id)
+          if (!account?.agentId) continue
+          const inbound: InstagramInboundPayload = {
+            accountId: account.id,
+            workspaceId: account.workspaceId,
+            agentId: account.agentId,
+            senderId: comment.senderId,
+            senderName: comment.senderName,
+            text: comment.text,
+            commentId: comment.commentId,
+          }
+          // Повторная доставка того же комментария не даст второго ответа.
+          await getQueue(QUEUE.instagramInbound).add("inbound", inbound, {
+            jobId: `ig:${account.id}:c:${comment.commentId}`,
+          })
+        }
+
         const messages = entry.messaging ?? []
         for (const ev of messages) {
           const recipientId = ev.recipient?.id

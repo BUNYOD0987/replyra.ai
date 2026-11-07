@@ -121,6 +121,8 @@ export const instagramInboundPayload = z.object({
     .optional(),
   // Человек ответил на историю бизнеса — текст ответа в `text`.
   storyReply: z.boolean().optional(),
+  // Комментарий под постом, а не директ: ответ уходит туда же, под комментарий.
+  commentId: z.string().optional(),
   // См. telegramInboundPayload.replay.
   replay: z.boolean().optional(),
 })
@@ -129,6 +131,8 @@ export type InstagramInboundPayload = z.infer<typeof instagramInboundPayload>
 export const instagramOutboundPayload = z.object({
   accountId: z.string(),
   recipientId: z.string(),
+  // Ответить под этим комментарием (публично), а не в директ.
+  commentId: z.string().optional(),
   conversationId: z.string(),
   text: z.string(),
 })
@@ -173,7 +177,12 @@ export const workflowTarget = z.discriminatedUnion("channel", [
     businessConnectionId,
     chatId: z.string(),
   }),
-  z.object({ channel: z.literal("instagram"), accountId: z.string(), recipientId: z.string() }),
+  z.object({
+    channel: z.literal("instagram"),
+    accountId: z.string(),
+    recipientId: z.string(),
+    commentId: z.string().optional(),
+  }),
   z.object({ channel: z.literal("whatsapp"), accountId: z.string(), toPhone: z.string() }),
 ])
 export type WorkflowTarget = z.infer<typeof workflowTarget>

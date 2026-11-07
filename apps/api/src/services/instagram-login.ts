@@ -21,7 +21,11 @@ const IG_TOKEN = "https://api.instagram.com/oauth/access_token"
 const IG_LONG_LIVED = "https://graph.instagram.com/access_token"
 
 /** Только то, что нужно для директа: меньше разрешений — проще проверка Meta. */
-export const IG_LOGIN_SCOPES = ["instagram_business_basic", "instagram_business_manage_messages"]
+export const IG_LOGIN_SCOPES = [
+  "instagram_business_basic",
+  "instagram_business_manage_messages",
+  "instagram_business_manage_comments",
+]
 
 export const igLoginConfig = () => ({
   appId: process.env.INSTAGRAM_APP_ID ?? "",
@@ -122,7 +126,7 @@ export async function connectWithInstagramCode(
 
 /** Подписать аккаунт на входящие сообщения — без этого вебхуки не придут. */
 export async function subscribeInstagramMessages(accessToken: string, f: Fetch = fetch) {
-  const res = await f(`${IG_GRAPH}/me/subscribed_apps?subscribed_fields=messages`, {
+  const res = await f(`${IG_GRAPH}/me/subscribed_apps?subscribed_fields=messages,comments`, {
     method: "POST",
     headers: { authorization: `Bearer ${accessToken}` },
   })

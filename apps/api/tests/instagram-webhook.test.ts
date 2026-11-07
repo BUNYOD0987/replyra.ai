@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { parseInstagramMessage } from "../src/services/instagram-webhook"
+import { parseInstagramComment, parseInstagramMessage } from "../src/services/instagram-webhook"
 
 // Формы событий — из справочника вебхуков Instagram (поле messages):
 // attachments[].type + payload { url, title, sticker_id, reel_video_id, ig_post_media_id }.
@@ -92,4 +92,28 @@ test("only https links on the Meta CDN are passed on to the worker", () => {
     ev(att("image", { url: "https://scontent.cdninstagram.com/a.jpg" })),
   )
   expect(cdn?.attachment?.url).toBe("https://scontent.cdninstagram.com/a.jpg")
+})
+
+// Поле comments: entry.id — сам аккаунт, value.from — тот, кто прокомментировал.
+const comment = (value: Record<string, unknown>) => ({
+  field: "comments",
+  value: { id: "c-1", text: "Narxi qancha?", from: { id: "user-9", username: "aziza" }, ...value },
+})
+
+test("a customer's comment becomes a question with its comment id", () => {
+  expect(parseInstagramComment(comment({}), "biz-1")).toEqual({
+    commentId: "c-1",
+    senderId: "user-9",
+    senderName: "aziza",
+    text: "Narxi qancha?",
+  })
+})
+
+test("the account's own comments and replies are skipped — no talking to itself", () => {
+  expect(parseInstagramComment(comment({ from: { id: "biz-1" } }), "biz-1")).toBeNull()
+})
+
+test("other fields and empty comments are not questions", () => {
+  expect(parseInstagramComment({ ...comment({}), field: "mentions" }, "biz-1")).toBeNull()
+  expect(parseInstagramComment(comment({ text: "   " }), "biz-1")).toBeNull()
 })

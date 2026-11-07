@@ -41,28 +41,38 @@ export function makeInstagramOutboundProcessor(getWorker: () => Worker) {
         // Вход через Facebook: POST graph.facebook.com/{ig-user-id}/messages
         // с Page-токеном. Вход через Instagram (страницы нет): тот же Send API
         // на graph.instagram.com, токен пользователя — в заголовке.
-        const res = rec.pageId
-          ? await fetch(`${GRAPH}/${rec.igUserId}/messages`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                recipient: { id: d.recipientId },
-                message: { text: chunk },
-                messaging_type: "RESPONSE",
-                access_token: accessToken,
-              }),
-            })
-          : await fetch(`${IG_GRAPH}/me/messages`, {
+        // Ответ на комментарий — публично, под ним же: POST /{comment-id}/replies.
+        const res = d.commentId
+          ? await fetch(`${rec.pageId ? GRAPH : IG_GRAPH}/${d.commentId}/replies`, {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${accessToken}`,
               },
-              body: JSON.stringify({
-                recipient: { id: d.recipientId },
-                message: { text: chunk },
-              }),
+              body: JSON.stringify({ message: chunk }),
             })
+          : rec.pageId
+            ? await fetch(`${GRAPH}/${rec.igUserId}/messages`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  recipient: { id: d.recipientId },
+                  message: { text: chunk },
+                  messaging_type: "RESPONSE",
+                  access_token: accessToken,
+                }),
+              })
+            : await fetch(`${IG_GRAPH}/me/messages`, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify({
+                  recipient: { id: d.recipientId },
+                  message: { text: chunk },
+                }),
+              })
 
         if (res.status === 429) {
           // Honor Meta's retry-after hint (seconds OR http-date); short backoff otherwise.

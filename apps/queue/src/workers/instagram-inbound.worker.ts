@@ -101,6 +101,10 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
     }
   }
 
+  // Комментарий под постом — отвечаем под ним же, а не в директ: человек мог
+  // никогда не писать в директ и ответа там просто не увидит.
+  const replyTo = d.commentId ? { commentId: d.commentId } : {}
+
   const conv = await fillInstagramContact(
     await loadInstagramConversation(d.workspaceId, d.agentId, d.senderId, d.senderName),
     d.accountId,
@@ -167,6 +171,7 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
     const out: InstagramOutboundPayload = {
       accountId: d.accountId,
       recipientId: d.senderId,
+      ...replyTo,
       conversationId: conv.id,
       text: saved.text,
     }
@@ -184,7 +189,7 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
       workspaceId: d.workspaceId,
       agentId: d.agentId,
       conversationId: conv.id,
-      target: { channel: "instagram", accountId: d.accountId, recipientId: d.senderId },
+      target: { channel: "instagram", accountId: d.accountId, recipientId: d.senderId, ...replyTo },
       text,
       vars: {},
       stepBase: 0,
@@ -276,6 +281,7 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   const out: InstagramOutboundPayload = {
     accountId: d.accountId,
     recipientId: d.senderId,
+    ...replyTo,
     conversationId: conv.id,
     text: saved.text,
   }
