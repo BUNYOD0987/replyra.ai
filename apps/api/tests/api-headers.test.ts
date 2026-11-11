@@ -40,6 +40,20 @@ describe("CORS", () => {
     expect(acac(res)).toBe("true")
   })
 
+  test("preflight помнится долго — иначе каждое сохранение идёт двумя запросами", async () => {
+    // Плагин по умолчанию ставит 5 секунд: браузер заново слал OPTIONS почти
+    // перед каждым POST из кабинета — лишний круг до сервера.
+    const res = await fetch(`${API_URL}/agents`, {
+      method: "OPTIONS",
+      headers: {
+        origin: WEB,
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type",
+      },
+    })
+    expect(Number(res.headers.get("access-control-max-age"))).toBeGreaterThanOrEqual(600)
+  })
+
   test("чужой сайт на приватном маршруте: ни origin, ни credentials", async () => {
     const res = await fetch(`${API_URL}/agents`, { headers: { origin: EVIL } })
     expect(acao(res)).toBeNull()
