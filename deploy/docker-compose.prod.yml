@@ -108,6 +108,47 @@ services:
       api:
         condition: service_started # гарантирует, что образ уже собран
 
+  web:
+    # Сайт и кабинет (Next.js) — рядом с API, а не на Vercel: запрос из
+    # Ташкента идёт сюда напрямую, без крюка Гонконг → Франкфурт.
+    image: replyra-web
+    build:
+      context: ..
+      dockerfile: Dockerfile.web
+      # Адреса вшиваются в клиентский JS при сборке. Берутся из .env.prod:
+      # те же, под которыми API знает себя и сайт (CORS, куки, ссылки).
+      args:
+        NEXT_PUBLIC_API_URL: ${API_URL:?API_URL must be set in .env.prod}
+        NEXT_PUBLIC_SITE_URL: ${WEB_URL:?WEB_URL must be set in .env.prod}
+    restart: unless-stopped
+    logging: *logging
+    # Не env_file: сайту незачем держать в памяти пароль базы и ключ
+    # шифрования. Только то, что он читает сам.
+    environment:
+      NEXT_PUBLIC_API_URL: ${API_URL}
+      NEXT_PUBLIC_SITE_URL: ${WEB_URL}
+      # Серверный рендер ходит в API по внутренней сети Docker — миллисекунды
+      # вместо круга через интернет и TLS. Браузер по-прежнему ходит на
+      # публичный адрес (NEXT_PUBLIC_API_URL).
+      API_ORIGIN: http://replyra-api:3002
+      # Общий секрет с API: по нему API верит адресу посетителя, который
+      # сайт передаёт при серверном рендере (лимиты входа считаются по IP).
+      WEB_FORWARD_SECRET: ${WEB_FORWARD_SECRET:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    # Потолок памяти: сервер общий, и потёкший рендер должен перезапуститься
+    # сам, а не выдавить в swap базу и соседей.
+    mem_limit: 768m
+    expose:
+      - "3000"
+    # Только edge: там Caddy и API. В backend (Postgres, Redis) сайту ходить
+    # незачем — данные он получает через API.
+    networks:
+      edge:
+        aliases: [replyra-web]
+    depends_on:
+      api:
+        condition: service_started
+
   redis:
     image: redis:7-alpine
     restart: unless-stopped

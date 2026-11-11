@@ -18,7 +18,16 @@ const nextConfig: NextConfig = {
   // легко забыть. Причина, по которой его поставили (ложные срабатывания типов
   // Eden Treaty из @replyra/api), больше не воспроизводится: `tsc --noEmit` по
   // apps/web проходит чисто.
-  typescript: { ignoreBuildErrors: false },
+  //
+  // NEXT_SKIP_TYPECHECK=1 ставит только Dockerfile.web: образ собирается на
+  // боевом сервере (2 ядра, 3,7 ГБ на всех), а типы к этому моменту уже
+  // проверены дважды — в ship.sh и в CI, без зелёного CI деплой не стартует.
+  // Третий прогон tsc там стоил бы гигабайта памяти у соседей.
+  typescript: { ignoreBuildErrors: process.env.NEXT_SKIP_TYPECHECK === "1" },
+  // Свой сервер (Dockerfile.web): самодостаточная сборка .next/standalone —
+  // server.js и только те node_modules, что реально нужны в рантайме. На
+  // Vercel переменной нет, и сборка там остаётся прежней.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   // Monorepo root (where the root bun.lock lives) — tells Next.js where the
   // workspace root is so file tracing & lockfile detection are unambiguous.
   outputFileTracingRoot: path.join(__dirname, "../.."),

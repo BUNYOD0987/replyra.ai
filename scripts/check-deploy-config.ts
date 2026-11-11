@@ -87,6 +87,34 @@ if (!block.startsWith("{$API_DOMAIN") || !upstream) {
   }
 }
 
+// 2б. Сайт (web): Caddy ходит в него по уникальному имени, а сам он не видит
+// базу и Redis — данные только через API.
+const web = compose.services.web
+if (web) {
+  const webNets = web.networks
+  const webUpstream = caddyfile.match(/^\s*reverse_proxy\s+(replyra-web):(\d+)/m)
+  const caddyNets = netNames(compose.services.caddy?.networks)
+  const aliased =
+    webNets && !Array.isArray(webNets)
+      ? caddyNets.some((n) => n !== "default" && webNets[n]?.aliases?.includes("replyra-web"))
+      : false
+  if (!webUpstream || !aliased) {
+    problems.push(
+      "web: Caddyfile должен ходить в replyra-web — алиас сервиса web в сети, общей с caddy (кроме default)",
+    )
+  }
+  if (netNames(webNets).includes("backend")) {
+    problems.push("web подключён к backend — сайту незачем видеть Postgres и Redis напрямую")
+  }
+  // Сайт читает x-real-ip первым (api-forward.ts) и по нему считаются лимиты
+  // входа. Без перезаписи в Caddy этот заголовок целиком в руках клиента.
+  if (!/^\s*header_up\s+X-Real-IP\s+\{remote_host\}/m.test(caddyfile)) {
+    problems.push(
+      "web: в Caddyfile нет `header_up X-Real-IP {remote_host}` — посетитель сможет подделать свой адрес",
+    )
+  }
+}
+
 // 3. Redis с паролем, и healthcheck это видит.
 const redis = compose.services.redis
 if (!asText(redis?.command).includes("--requirepass")) {

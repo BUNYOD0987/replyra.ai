@@ -94,11 +94,13 @@ jobs:
             echo "CI runs bun $(bun --version), packageManager says ${want}"
             exit 1
           }
-          grep -Eq "^FROM oven/bun:${want}( |$)" Dockerfile.api || {
-            echo "Dockerfile.api must use FROM oven/bun:${want} (packageManager in package.json)"
-            grep -n '^FROM' Dockerfile.api
-            exit 1
-          }
+          for f in Dockerfile.api Dockerfile.web; do
+            grep -Eq "^FROM oven/bun:${want}( |$)" "$f" || {
+              echo "$f must use FROM oven/bun:${want} (packageManager in package.json)"
+              grep -n '^FROM' "$f"
+              exit 1
+            }
+          done
 
       - name: Install dependencies
         run: bun install --frozen-lockfile

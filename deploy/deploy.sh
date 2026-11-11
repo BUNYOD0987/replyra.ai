@@ -128,6 +128,13 @@ sleep 5
   bun -e \"fetch('http://localhost:3002/health').then(r=>r.text()).then(t=>{console.log('health:',t)})\""
 "${SSH[@]}" "cd $DIR && $COMPOSE exec -T caddy wget -qO- http://replyra-api:3002/health" \
   | sed 's/^/caddy→api: /'
+# Сайт: Next стартует на пару секунд дольше API, поэтому с повторами. Блог —
+# не случайная страница: статьи читаются с диска образа, и если трассировка
+# файлов Next их потеряет, сломается именно она. wget выходит с ошибкой на
+# любой ответ кроме 2xx, так что «ok» — это настоящая страница, а не 500.
+"${SSH[@]}" "cd $DIR && for i in 1 2 3 4 5 6 7 8 9 10; do \
+  $COMPOSE exec -T caddy wget -q -O /dev/null http://replyra-web:3000/ru/blog && { echo 'caddy→web: /ru/blog ok'; exit 0; }; \
+  sleep 3; done; echo 'caddy→web: сайт не отвечает' >&2; exit 1"
 
 # 6. Уборка. Кэш сборки BuildKit рос на 10–14 ГБ в месяц (29 ГБ к 30.09), а
 # каждая сборка оставляет прежний образ replyra-app без тега. Кэш старше недели

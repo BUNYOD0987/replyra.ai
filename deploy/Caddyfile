@@ -37,6 +37,57 @@
 	reverse_proxy replyra-api:3002
 }
 
+# Сайт и кабинет Replyra (Next.js, контейнер web из этого же compose).
+#
+# Общая часть — в сниппете, адресов два (ниже).
+#
+# Заголовки безопасности (HSTS, X-Frame-Options, CSP с nonce) ставит сам Next
+# — здесь только убираем имя сервера.
+(replyra_web) {
+	header {
+		-Server
+	}
+	encode zstd gzip
+	# flush_interval -1: Next отдаёт страницу кусками — сначала каркас и
+	# заглушку раздела, потом данные. Без немедленной отправки Caddy копил бы
+	# куски, и человек видел бы пустой экран до конца рендера.
+	# Имя уникальное по той же причине, что у API: в общей сети deploy_default
+	# у соседей могут быть свои «web».
+	reverse_proxy replyra-web:3000 {
+		flush_interval -1
+		# Адрес посетителя для лимитов входа (apps/web/src/lib/api-forward.ts
+		# читает x-real-ip первым). Перезаписываем всегда: иначе клиент прислал
+		# бы свой X-Real-IP и на каждый запрос назывался бы новым адресом.
+		header_up X-Real-IP {remote_host}
+		# Деплой пересоздаёт контейнер сайта — пара секунд, когда порт закрыт.
+		# Вместо 502 Caddy ждёт и повторяет подключение: человек видит паузу,
+		# а не ошибку.
+		lb_try_duration 20s
+		lb_try_interval 250ms
+	}
+}
+
+# Проверочный адрес: тот же сайт, пока домен смотрит на Vercel, и запасной
+# вход после — работает без DNS домена.
+web.62-238-56-253.sslip.io {
+	import replyra_web
+}
+
+# Боевой домен. Переключение с Vercel — одна DNS-запись: replyra.flexart.app
+# → A 62.238.56.253 (откат — вернуть CNAME на Vercel, проект там рабочий).
+#
+# on_demand: сертификат Caddy берёт при первом подключении по этому имени, а
+# не при старте. Пока запись смотрит на Vercel, выпустить его нельзя — проверка
+# Let's Encrypt приходит туда, — и обычный режим часами копил бы отказы и
+# упёрся бы в лимит как раз к моменту переключения. Имя задано явно, чужой
+# домен сюда сертификат не получит.
+replyra.flexart.app {
+	tls {
+		on_demand
+	}
+	import replyra_web
+}
+
 # Vendlingo API — append to the shared Caddyfile of the Replyra stack (container deploy-caddy-1).
 # One Caddy owns :80/:443 on this box, so every project's site block lives in its Caddyfile;
 # vendlingo-api joins that Caddy's docker network (CADDY_NETWORK in /opt/vendlingo/.env), which is
