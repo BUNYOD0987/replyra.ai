@@ -72,7 +72,7 @@ export default async function BlogPost({
     ]),
   ]
   return (
-    <article className="max-w-[68ch]">
+    <article className="mx-auto max-w-[72ch]">
       <JsonLd data={jsonLd} />
       {/* py-3 при -my-3: цель касания 44 px без сдвига вёрстки. */}
       <Link

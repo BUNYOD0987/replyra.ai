@@ -392,6 +392,13 @@ body {
   margin: 0 0 1.1em;
   padding-left: 1.4em;
 }
+/* Сброс Tailwind убирает маркеры — без них шаги в статье читались сплошным текстом. */
+.prose-landing ul {
+  list-style: disc;
+}
+.prose-landing ol {
+  list-style: decimal;
+}
 .prose-landing li {
   margin-bottom: 0.4em;
 }

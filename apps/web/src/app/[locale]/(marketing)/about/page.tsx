@@ -1,3 +1,4 @@
+import ChatBubble from "@/components/chat/ChatBubble"
 import StartLink from "@/components/landing/messenger/StartLink"
 import { Button } from "@/components/ui/button"
 import { buildPageMetadata } from "@/lib/seo"
@@ -5,7 +6,6 @@ import { signupsOpen } from "@/lib/signups"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
-import Image from "next/image"
 import { use } from "react"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -18,6 +18,28 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t("metaDescription"),
   })
 }
+
+/** Сценки «один агент — три языка»: текст каждой на своём языке, не переводится. */
+const LANG_SCENES = [
+  {
+    lang: "uz",
+    label: "Oʻzbekcha",
+    q: "Yetkazib berish qancha turadi?",
+    a: "Toshkent boʻylab 25 000 soʻm, 1–2 ish kuni. 500 000 soʻmdan — bepul.",
+  },
+  {
+    lang: "ru",
+    label: "Русский",
+    q: "А вернуть можно, если не подойдёт?",
+    a: "Да, в течение 10 дней при наличии чека, если вещь не носили.",
+  },
+  {
+    lang: "en",
+    label: "English",
+    q: "Do you ship to Samarkand?",
+    a: "Yes — via BTS, 3–5 days, from 35,000 UZS.",
+  },
+] as const
 
 export default function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = use(params)
@@ -46,15 +68,33 @@ export default function AboutPage({ params }: { params: Promise<{ locale: string
         <p className="mt-4 text-[1.12rem] leading-relaxed text-muted-foreground">{t("p2")}</p>
       </div>
 
+      {/* Вместо стоковой фотографии — то, чем продукт и отличается: один агент
+          отвечает на трёх языках. Реплики — примеры, каждая на своём языке
+          независимо от языка страницы. */}
       <div className="mt-16">
-        <div className="relative aspect-[21/9] overflow-hidden rounded-[22px]">
-          <Image
-            src="/landing/retail.jpg"
-            alt=""
-            fill
-            sizes="(max-width:1240px) 100vw, 1160px"
-            className="object-cover"
-          />
+        <h2 className="text-[clamp(1.5rem,2.2vw,1.9rem)] font-extrabold tracking-[-0.02em]">
+          {t("langsTitle")}
+        </h2>
+        <p className="mt-2 max-w-[38em] text-[1rem] text-muted-foreground">{t("langsSub")}</p>
+        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {LANG_SCENES.map((s) => (
+            <div
+              key={s.lang}
+              className={`flex flex-col gap-5 rounded-[20px] border bg-card p-6 ${
+                s.lang === "uz" ? "border-online/25 bg-online-soft/30" : "border-border"
+              }`}
+            >
+              <span className="text-[13px] font-bold text-muted-foreground">{s.label}</span>
+              <div className="mt-auto flex flex-col gap-2">
+                <ChatBubble from="customer" size="sm" lang={s.lang}>
+                  {s.q}
+                </ChatBubble>
+                <ChatBubble from="agent" size="sm" lang={s.lang}>
+                  {s.a}
+                </ChatBubble>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 

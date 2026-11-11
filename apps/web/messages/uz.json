@@ -752,8 +752,8 @@
     "f1k": "oʻzbek, rus va ingliz tillari boshidanoq",
     "f2v": "24/7",
     "f2k": "agent dam olish kunlari va bayramlarsiz javob beradi",
-    "f3v": "15 daqiqa",
-    "f3k": "kabinetga birinchi kirishdan ishlaydigan agentgacha",
+    "f3v": "1 kun",
+    "f3k": "arizadan ishlaydigan agentgacha",
     "valuesTitle": "Biz nimaga ishonamiz",
     "v1t": "Avval til",
     "v1d": "Tabiiy oʻzbek tili — ingliz tilidan tarjima emas. Agent mijozlaringiz gapiradigandek gapiradi.",
@@ -762,7 +762,9 @@
     "v3t": "Maʼlumotlar nazoratda",
     "v3d": "Yozishmalar Finlyandiyadagi serverlarimizda saqlanadi, jamoada ularga faqat qoʻllab-quvvatlash yoki ishlab chiqish uchun zarur boʻlganlar kira oladi. Oʻzbekistondagi server kerak boʻlsa — Enterpriseʼda joylaymiz.",
     "ctaTitle": "Bu sizda qanday ishlashini koʻring",
-    "ctaButton": "Bepul boshlash"
+    "ctaButton": "Bepul boshlash",
+    "langsTitle": "Bitta agent — uch til",
+    "langsSub": "Mijoz oʻz tilida yozadi — agent shu tilda, sizning narxlaringiz boʻyicha javob beradi."
   },
   "contacts": {
     "metaDescription": "Replyra jamoasining Telegram manzili. Tez javob beramiz — bizga oʻz agentimiz yordam beradi.",
@@ -772,7 +774,13 @@
     "emailDesc": "Mahsulot, hamkorlik va matbuot masalalari boʻyicha",
     "tgLabel": "Telegram",
     "tgDesc": "Javob olishning eng tezkor usuli",
-    "note": "Yuridik rekvizitlar kompaniya roʻyxatdan oʻtishi yakunlangach shu yerda paydo boʻladi."
+    "note": "Yuridik rekvizitlar kompaniya roʻyxatdan oʻtishi yakunlangach shu yerda paydo boʻladi.",
+    "demoLabel": "Demo",
+    "demoValue": "Jonli demo-chat",
+    "demoDesc": "Agentga savolni shu saytning oʻzida bering — roʻyxatdan oʻtmasdan",
+    "accessLabel": "Ulanish",
+    "accessValue": "Ariza kuni",
+    "accessDesc": "Botga yozing — kirish ochamiz va birinchi agentni ishga tushirishga yordam beramiz"
   },
   "blogUi": {
     "metaDescription": "Oʻzbekistonda AI agentlar, qoʻllab-quvvatlashni avtomatlashtirish va savdo haqida maqolalar.",

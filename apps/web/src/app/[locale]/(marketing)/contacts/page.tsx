@@ -1,5 +1,6 @@
 import JsonLd from "@/components/seo/JsonLd"
-import { CONTACTS } from "@/lib/contacts"
+import { Link } from "@/i18n/routing"
+import { CONTACTS, TELEGRAM_URL } from "@/lib/contacts"
 import { buildPageMetadata, contactPageJsonLd, orgJsonLd } from "@/lib/seo"
 import { useTranslations } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
@@ -15,6 +16,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t("metaDescription"),
   })
 }
+
+const CARD =
+  "block rounded-[20px] border border-border bg-card p-8 transition-colors hover:border-foreground/30"
 
 export default function ContactsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = use(params)
@@ -50,21 +54,34 @@ export default function ContactsPage({ params }: { params: Promise<{ locale: str
         </h1>
         <p className="mt-5 text-[1.12rem] text-muted-foreground">{t("sub")}</p>
       </div>
-      <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2">
-        {channels.map((c, i) => (
-          <div key={c.label}>
-            <a
-              href={c.href}
-              className="block rounded-[20px] border border-border bg-card p-8 transition-colors hover:border-foreground/30"
-            >
-              <div className="text-[13px] font-bold text-muted-foreground">{c.label}</div>
-              <div className="mt-3 text-[1.5rem] font-extrabold tracking-[-0.02em] text-foreground">
-                {c.value}
-              </div>
-              <p className="mt-2 text-[0.95rem] text-muted-foreground">{c.desc}</p>
-            </a>
-          </div>
+      <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-3">
+        {channels.map((c) => (
+          <a
+            key={c.label}
+            href={c.href}
+            className="block rounded-[20px] border border-online/25 bg-online-soft/30 p-8 transition-colors hover:border-online/60"
+          >
+            <div className="text-[13px] font-bold text-muted-foreground">{c.label}</div>
+            <div className="mt-3 text-[1.5rem] font-extrabold tracking-[-0.02em] text-foreground">
+              {c.value}
+            </div>
+            <p className="mt-2 text-[0.95rem] text-muted-foreground">{c.desc}</p>
+          </a>
         ))}
+        <Link href="/#demo" className={CARD}>
+          <div className="text-[13px] font-bold text-muted-foreground">{t("demoLabel")}</div>
+          <div className="mt-3 text-[1.5rem] font-extrabold tracking-[-0.02em] text-foreground">
+            {t("demoValue")}
+          </div>
+          <p className="mt-2 text-[0.95rem] text-muted-foreground">{t("demoDesc")}</p>
+        </Link>
+        <a href={TELEGRAM_URL} className={CARD}>
+          <div className="text-[13px] font-bold text-muted-foreground">{t("accessLabel")}</div>
+          <div className="mt-3 text-[1.5rem] font-extrabold tracking-[-0.02em] text-foreground">
+            {t("accessValue")}
+          </div>
+          <p className="mt-2 text-[0.95rem] text-muted-foreground">{t("accessDesc")}</p>
+        </a>
       </div>
       <div className="mt-10">
         <p className="text-[0.9rem] text-muted-foreground">{t("note")}</p>

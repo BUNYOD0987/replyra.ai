@@ -752,8 +752,8 @@
     "f1k": "Uzbek, Russian and English out of the box",
     "f2v": "24/7",
     "f2k": "the agent answers on weekends and holidays too",
-    "f3v": "15 minutes",
-    "f3k": "from first sign-in to a working agent",
+    "f3v": "1 day",
+    "f3k": "from request to a working agent",
     "valuesTitle": "What we believe",
     "v1t": "Language first",
     "v1d": "Natural Uzbek, not a translation from English. The agent speaks the way your customers do.",
@@ -762,7 +762,9 @@
     "v3t": "Data under your control",
     "v3d": "Conversations are stored on our servers in Finland, and inside our team only people who need it for support or development can access them. Need a server in Uzbekistan? We deploy one on Enterprise.",
     "ctaTitle": "See how it works for your business",
-    "ctaButton": "Start for free"
+    "ctaButton": "Start for free",
+    "langsTitle": "One agent, three languages",
+    "langsSub": "Customers write in their own language — the agent answers in it, from your price list."
   },
   "contacts": {
     "metaDescription": "Telegram for the Replyra team. We reply fast — our own agent helps us do it.",
@@ -772,7 +774,13 @@
     "emailDesc": "For product, partnership and press inquiries",
     "tgLabel": "Telegram",
     "tgDesc": "The fastest way to get an answer",
-    "note": "Legal details will appear here once company registration is complete."
+    "note": "Legal details will appear here once company registration is complete.",
+    "demoLabel": "Demo",
+    "demoValue": "Live demo chat",
+    "demoDesc": "Ask the agent a question right on the site — no sign-up",
+    "accessLabel": "Getting started",
+    "accessValue": "The day you apply",
+    "accessDesc": "Message the bot — we open access and help you launch your first agent"
   },
   "blogUi": {
     "metaDescription": "Articles on AI agents, support automation and sales in Uzbekistan.",
