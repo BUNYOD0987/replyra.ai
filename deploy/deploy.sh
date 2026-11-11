@@ -38,18 +38,21 @@ bun run scripts/check-deploy-config.ts
 "${SSH[@]}" 'command -v docker >/dev/null || curl -fsSL https://get.docker.com | sh'
 "${SSH[@]}" "mkdir -p $DIR $DIR/backups"
 
-# Redis в compose запускается с паролем, и без REDIS_PASSWORD compose не
-# стартует вовсе. Проверяем ДО rsync: иначе на сервере уже лежал бы новый
-# compose, а собрать его было бы нечем — полуобновлённое состояние.
-if [ -f .env.deploy ]; then
-  grep -qE '^REDIS_PASSWORD=.+' .env.deploy
-else
-  "${SSH[@]}" "grep -qE '^REDIS_PASSWORD=.+' $DIR/.env.prod"
-fi || {
-  echo "нет REDIS_PASSWORD в .env.deploy (или в $DIR/.env.prod на сервере)." >&2
-  echo "сгенерируйте его (openssl rand -hex 24), допишите строкой REDIS_PASSWORD=значение и повторите." >&2
-  exit 1
-}
+# Переменные, без которых compose не стартует вовсе (в файле они стоят как
+# \${ИМЯ:?…}): пароль Redis, адреса для сборки сайта, секрет адреса посетителя.
+# Проверяем ДО rsync: иначе на сервере уже лежал бы новый compose, а собрать
+# его было бы нечем — полуобновлённое состояние.
+for v in REDIS_PASSWORD API_URL WEB_URL WEB_FORWARD_SECRET; do
+  if [ -f .env.deploy ]; then
+    grep -qE "^$v=.+" .env.deploy
+  else
+    "${SSH[@]}" "grep -qE '^$v=.+' $DIR/.env.prod"
+  fi || {
+    echo "нет $v в .env.deploy (или в $DIR/.env.prod на сервере)." >&2
+    echo "секреты генерируются так: openssl rand -hex 24 — допишите строкой $v=значение и повторите." >&2
+    exit 1
+  }
+done
 
 # 2. Код. Исключаем всё локальное и ЛЮБЫЕ env-файлы — секреты едут шагом 3.
 #
@@ -94,6 +97,21 @@ COMPOSE="docker compose --env-file .env.prod -f deploy/docker-compose.prod.yml"
 # не появится, и первый же inbound-джоб упадёт на «relation does not exist».
 # Без --no-deps: `run api` сам поднимет postgres (и redis) и дождётся их
 # healthcheck перед миграцией — migrate.ts создаст vector+pg_trgm+схему.
+# replyra-web:good — последний образ сайта, прошедший смоук; им неудачный релиз
+# и возвращают (команду печатает смоук ниже). Тег ставится ПОСЛЕ смоука, а не
+# здесь: помеченный перед сборкой, он после сорванного прогона указывал бы на
+# образ, который ни разу не работал. Эта строка — только для самого первого
+# запуска, когда тега ещё нет, а работающий образ заведомо исправен. У API
+# такого тега нет намеренно: после миграций прежний код может не сойтись с
+# новой схемой, его чинят вперёд.
+"${SSH[@]}" "docker image inspect replyra-web:good >/dev/null 2>&1 || docker tag replyra-web replyra-web:good 2>/dev/null || true"
+# Сборка сайта упала, а правку API нужно выкатить срочно — обойти вручную:
+#   $COMPOSE build api \
+#     && $COMPOSE run --rm api sh -c 'cd /app && bun run db:migrate' \
+#     && $COMPOSE up -d api worker
+# Образ сайта при этом остаётся прежним и продолжает работать. Дамп перед
+# миграцией обход не делает — если в правке есть миграция, сначала снять его
+# командой ниже.
 "${SSH[@]}" "cd $DIR && $COMPOSE build"
 # Дамп ДО миграций. Ночной бэкап может быть почти суточной давности, а
 # миграция с переносом данных (как 0027: роли по email → по user_id) без
@@ -134,13 +152,21 @@ sleep 5
 # любой ответ кроме 2xx, так что «ok» — это настоящая страница, а не 500.
 "${SSH[@]}" "cd $DIR && for i in 1 2 3 4 5 6 7 8 9 10; do \
   $COMPOSE exec -T caddy wget -q -O /dev/null http://replyra-web:3000/ru/blog && { echo 'caddy→web: /ru/blog ok'; exit 0; }; \
-  sleep 3; done; echo 'caddy→web: сайт не отвечает' >&2; exit 1"
+  sleep 3; done; exit 1" || {
+  echo "caddy→web: сайт не отвечает. API и воркер уже новые, сайт — нет." >&2
+  echo "Вернуть прежний сайт (на сервере):" >&2
+  echo "  docker tag replyra-web:good replyra-web && cd $DIR && $COMPOSE up -d --no-build web" >&2
+  exit 1
+}
+"${SSH[@]}" "docker tag replyra-web replyra-web:good"
 
 # 6. Уборка. Кэш сборки BuildKit рос на 10–14 ГБ в месяц (29 ГБ к 30.09), а
 # каждая сборка оставляет прежний образ replyra-app без тега. Кэш старше недели
 # (по последнему использованию) и образы без тега не нужны ни одному
 # контейнеру. Кэш общий на весь сервер — соседи просто соберутся чуть дольше.
 # Сбой уборки не делает удачный деплой неудачным.
-"${SSH[@]}" "docker builder prune -f --filter until=168h && docker image prune -f" \
+# Второй проход — по объёму: неделя плотных релизов сайта (каждая сборка Next
+# — сотни мегабайт слоёв) успевала бы вырасти раньше, чем сработает возраст.
+"${SSH[@]}" "docker builder prune -f --filter until=168h && docker builder prune -f --max-used-space 10GB && docker image prune -f" \
   | tail -n 2 || echo "предупреждение: уборка docker не прошла, деплой при этом цел" >&2
 echo "OK: деплой прошёл. Снаружи: https://api.replyra.flexart.app/health"

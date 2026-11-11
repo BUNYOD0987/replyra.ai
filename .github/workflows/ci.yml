@@ -101,6 +101,15 @@ jobs:
               exit 1
             }
           done
+          # The site image takes Node twice (build and runtime). Both lines
+          # must name the same exact version: a floating tag would change the
+          # production runtime without a commit.
+          nodes=$(grep -oE '(FROM |--from=)node:[^ ]+' Dockerfile.web | sed -E 's/^(FROM |--from=)//' | sort -u)
+          [ "$(echo "$nodes" | wc -l)" -eq 1 ] && echo "$nodes" | grep -Eqx 'node:[0-9]+\.[0-9]+\.[0-9]+-slim' || {
+            echo "Dockerfile.web must pin one exact Node version (node:X.Y.Z-slim) in both lines, found:"
+            echo "$nodes"
+            exit 1
+          }
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -199,3 +208,22 @@ jobs:
 
       - name: Build
         run: bunx turbo build
+
+      # The step above builds the site the way Vercel does. The production
+      # image (Dockerfile.web) builds it in standalone mode instead, and that
+      # mode used to run for the first time on the prod server. Build it here
+      # too, and check that file tracing kept what the site reads from disk at
+      # runtime: blog posts, legal documents and the fonts for OG images.
+      - name: Build (standalone, as in the site image)
+        working-directory: apps/web
+        env:
+          NEXT_OUTPUT: standalone
+          NEXT_SKIP_TYPECHECK: "1"
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          node node_modules/next/dist/bin/next build
+          out=.next/standalone/apps/web
+          test -f "$out/server.js"
+          for d in content/blog content/legal src/lib/og; do
+            [ -n "$(ls -A "$out/$d" 2>/dev/null)" ] || { echo "standalone build lost $d"; exit 1; }
+          done

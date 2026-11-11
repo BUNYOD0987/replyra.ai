@@ -6,7 +6,7 @@ import { pruneOldErrors } from "../services/prune"
 
 /** Имя задачи чистки. Одно место, чтобы планировщик и обработчик не разъехались. */
 export const PRUNE_ERRORS_TASK = "prune-errors"
-/** Подогрев веба на Vercel — см. services/keep-warm. */
+/** Самопроверка сайта (бывший подогрев Vercel) — см. services/keep-warm. */
 export const WARM_WEB_TASK = "warm-web"
 /** Продление токенов входа через Instagram — см. services/instagram-tokens. */
 export const REFRESH_IG_TOKENS_TASK = "refresh-ig-tokens"

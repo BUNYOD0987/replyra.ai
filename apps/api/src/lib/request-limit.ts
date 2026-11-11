@@ -1,4 +1,5 @@
 import { producerConnection } from "@replyra/queues"
+import { clientIpOf, isInternalWebCall } from "./client-ip"
 
 /**
  * Глобальный потолок запросов на один адрес.
@@ -33,6 +34,19 @@ export function peerIpOf(request: Request): string {
 }
 
 /**
+ * Redis переподключается — счётчики пропускаем сразу.
+ *
+ * Без этого команда вставала в очередь клиента и ждала, пока он исчерпает
+ * попытки: 10 с на первый счётчик и ещё до 42 с на второй, раз они идут друг
+ * за другом. «Redis недоступен → пропускаем» должно значить «сразу», а не
+ * «после таймаута браузера». Только `reconnecting`: до первой команды статус
+ * `wait`, и проверка на «не ready» не дала бы соединению открыться никогда.
+ */
+function redisIsDown(): boolean {
+  return producerConnection.status === "reconnecting"
+}
+
+/**
  * Второй потолок — на РЕАЛЬНОГО собеседника, поверх потолка на заявленный
  * адрес.
  *
@@ -46,6 +60,7 @@ export function peerIpOf(request: Request): string {
 export const PEER_LIMIT_PER_MINUTE = 5_000
 
 export async function allowPeer(ip: string): Promise<boolean> {
+  if (redisIsDown()) return true
   try {
     const minute = Math.floor(Date.now() / 60_000)
     const key = `peer:${minute}:${ip}`
@@ -55,6 +70,34 @@ export async function allowPeer(ip: string): Promise<boolean> {
   } catch {
     return true
   }
+}
+
+/**
+ * Укладывается ли запрос в оба потолка.
+ *
+ * Сначала личный потолок посетителя, и только прошедшие его идут в счёт
+ * собеседника. Раньше оба счётчика росли разом, и запросы, уже отбитые личным
+ * потолком, продолжали наполнять общий: один адрес, который частил в кабинет,
+ * за минуту выбирал общие 5000 — и кабинет переставал открываться у всех.
+ *
+ * Сайт на том же сервере ходит в API по внутренней сети, мимо Caddy. Адреса
+ * собеседника у таких запросов нет вовсе, все они легли бы в одну корзину
+ * `unknown`. Для них потолок собеседника не считаем: кто это, известно точно
+ * (isInternalWebCall), а каждого посетителя за ним по-прежнему держит личный
+ * потолок — адрес посетителя сайт передаёт под секретом.
+ */
+export async function withinRequestLimits(
+  request: Request,
+  deps: {
+    allowRequest: (ip: string) => Promise<boolean>
+    allowPeer: (ip: string) => Promise<boolean>
+    secret?: string
+  } = { allowRequest, allowPeer },
+): Promise<boolean> {
+  const secret = deps.secret ?? process.env.WEB_FORWARD_SECRET
+  if (!(await deps.allowRequest(clientIpOf(request, secret)))) return false
+  if (isInternalWebCall(request, secret)) return true
+  return deps.allowPeer(peerIpOf(request))
 }
 
 /**
@@ -95,6 +138,7 @@ export function isExemptFromRequestLimit(path: string): boolean {
  * хуже, чем на время остаться без потолка.
  */
 export async function allowRequest(ip: string): Promise<boolean> {
+  if (redisIsDown()) return true
   try {
     const minute = Math.floor(Date.now() / 60_000)
     const key = `req:${minute}:${ip}`

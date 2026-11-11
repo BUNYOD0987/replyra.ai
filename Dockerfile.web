@@ -35,16 +35,31 @@ RUN bun install --frozen-lockfile
 FROM deps AS build
 # Next собирается на Node, как в CI и на Vercel: у `next` шебанг node, и без
 # него сборка молча ушла бы на рантайм Bun, на котором её никто не проверял.
-COPY --from=node:24-slim /usr/local/bin/node /usr/local/bin/node
+# Версия Node закреплена до патча в обеих строках (здесь и в рантайме):
+# плавающий тег сменил бы её без коммита, при первой же сборке без кэша.
+COPY --from=node:24.22.2-slim /usr/local/bin/node /usr/local/bin/node
 
-COPY . .
+# Только то, из чего собирается сайт, а не весь репозиторий: правка API или
+# воркера не трогает этот слой, образ остаётся прежним, и деплой не пересобирает
+# и не перезапускает сайт. Из общих пакетов сайт берёт в рантайме только
+# shared; config — это tsconfig, от которого наследуется apps/web. Типы API
+# (`import type { App }`) стираются до сборки, а tsc здесь не запускается.
+COPY packages/config packages/config
+COPY packages/shared packages/shared
+COPY apps/web apps/web
 
 # NEXT_PUBLIC_* вшиваются в клиентский JS при сборке — рантайм-переменной их
-# не поменять. Значения даёт compose из .env.prod (API_URL и WEB_URL).
+# не поменять. Значения даёт compose из .env.prod (API_URL и WEB_URL). Два
+# флага ниже по умолчанию пусты; включаются там же, в .env.deploy, и требуют
+# пересборки образа.
 ARG NEXT_PUBLIC_API_URL
 ARG NEXT_PUBLIC_SITE_URL
+ARG NEXT_PUBLIC_META_CHANNELS_READY
+ARG NEXT_PUBLIC_VOICE_READY
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
     NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
+    NEXT_PUBLIC_META_CHANNELS_READY=$NEXT_PUBLIC_META_CHANNELS_READY \
+    NEXT_PUBLIC_VOICE_READY=$NEXT_PUBLIC_VOICE_READY \
     NEXT_OUTPUT=standalone \
     NEXT_SKIP_TYPECHECK=1 \
     NEXT_TELEMETRY_DISABLED=1 \
@@ -58,7 +73,7 @@ RUN test -n "$NEXT_PUBLIC_API_URL" && test -n "$NEXT_PUBLIC_SITE_URL" \
 RUN cd apps/web && node node_modules/next/dist/bin/next build
 
 # ── 3. Рантайм ──
-FROM node:24-slim AS runner
+FROM node:24.22.2-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3000 \

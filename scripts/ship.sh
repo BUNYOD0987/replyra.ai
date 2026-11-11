@@ -85,6 +85,13 @@ API_HEALTH_URL="$(grep -E '^API_PUBLIC_URL=' .env.deploy 2>/dev/null | head -1 |
 echo "▶ Внешний health… (${API_HEALTH_URL:-https://62-238-56-253.sslip.io})"
 curl -fsS --max-time 20 "${API_HEALTH_URL:-https://62-238-56-253.sslip.io}/health"
 echo
+# Сайт — тем же путём: домен, TLS, Caddy, контейнер. Смоук внутри deploy.sh
+# видит только контейнер и не заметил бы, например, сломанный сертификат.
+WEB_HEALTH_URL="$(grep -E '^WEB_URL=' .env.deploy 2>/dev/null | head -1 | cut -d= -f2- | tr -d '"' || true)"
+if [ -n "$WEB_HEALTH_URL" ]; then
+  echo "▶ Сайт снаружи… ($WEB_HEALTH_URL)"
+  curl -fsS --max-time 30 -o /dev/null -w "сайт: HTTP %{http_code} за %{time_total} с\n" "$WEB_HEALTH_URL/ru"
+fi
 
 git push origin main
 echo "✅ Релиз готов: API, воркер и сайт на сервере обновлены; запасная копия сайта на Vercel пересобирается (~2 мин)."

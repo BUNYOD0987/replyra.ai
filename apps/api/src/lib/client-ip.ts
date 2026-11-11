@@ -42,6 +42,24 @@ export function hasValidForwardSecret(
 }
 
 /**
+ * Запрос пришёл от нашего сервера сайта по внутренней сети Docker, а не
+ * снаружи.
+ *
+ * Снаружи в API можно попасть только через Caddy (порт контейнера наружу не
+ * опубликован), а Caddy на каждый запрос пишет x-forwarded-for — убрать его
+ * клиент не может. Значит, запрос без этого заголовка родился внутри сети, а
+ * верный секрет говорит, что это именно сайт, а не кто-то ещё из контейнеров.
+ * Одного секрета мало: утёкший секрет можно прислать и снаружи, но тогда
+ * x-forwarded-for будет на месте.
+ */
+export function isInternalWebCall(
+  request: Request,
+  secret = process.env.WEB_FORWARD_SECRET,
+): boolean {
+  return !request.headers.get("x-forwarded-for") && hasValidForwardSecret(request, secret)
+}
+
+/**
  * Адрес клиента.
  *
  * 1. Адрес, заявленный сервером сайта, — если секрет верен и это правда IP.

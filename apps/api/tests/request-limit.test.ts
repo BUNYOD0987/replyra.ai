@@ -5,6 +5,7 @@ import {
   WEBHOOK_MISS_LIMIT_PER_MINUTE,
   isExemptFromRequestLimit,
   peerIpOf,
+  withinRequestLimits,
 } from "../src/lib/request-limit"
 import { API_URL } from "./helpers"
 
@@ -80,6 +81,101 @@ describe("адрес реального собеседника", () => {
 
   test("потолок собеседника заведомо щедрее личного: за ним все, кто идёт через Vercel", () => {
     expect(PEER_LIMIT_PER_MINUTE).toBeGreaterThan(REQUEST_LIMIT_PER_MINUTE)
+  })
+})
+
+/**
+ * Оба потолка вместе. Сайт живёт на том же сервере и ходит в API по
+ * внутренней сети, мимо Caddy: адреса собеседника у этих запросов нет, и без
+ * исключения все посетители кабинета делили бы одну корзину `unknown`.
+ */
+describe("решение по двум потолкам", () => {
+  const SECRET = "s3cret-s3cret-s3cret-s3cret"
+  const req = (h: Record<string, string>) => new Request("https://x/agents", { headers: h })
+  /** Счётчики-заглушки: запоминают, кого спросили, и отвечают заданным. */
+  const counters = (client = true, peer = true) => {
+    const asked = { client: [] as string[], peer: [] as string[] }
+    return {
+      asked,
+      deps: {
+        secret: SECRET,
+        allowRequest: async (ip: string) => {
+          asked.client.push(ip)
+          return client
+        },
+        allowPeer: async (ip: string) => {
+          asked.peer.push(ip)
+          return peer
+        },
+      },
+    }
+  }
+
+  test("отбитый личным потолком запрос общую корзину не наполняет", async () => {
+    // Иначе один адрес, который частит в кабинет, выбирал бы общие 5000 в
+    // минуту уже отклонёнными запросами — и кабинет закрывался бы у всех.
+    const c = counters(false)
+    const ok = await withinRequestLimits(req({ "x-forwarded-for": "198.51.100.4" }), c.deps)
+    expect(ok).toBe(false)
+    expect(c.asked.peer).toEqual([])
+  })
+
+  test("свой сайт по внутренней сети: считается посетитель, а не общий собеседник", async () => {
+    const c = counters()
+    const ok = await withinRequestLimits(
+      req({ "x-replyra-forward-secret": SECRET, "x-replyra-client-ip": "203.0.113.7" }),
+      c.deps,
+    )
+    expect(ok).toBe(true)
+    expect(c.asked.client).toEqual(["203.0.113.7"])
+    expect(c.asked.peer).toEqual([])
+  })
+
+  test("и личный потолок посетителя за сайтом по-прежнему действует", async () => {
+    const c = counters(false)
+    const ok = await withinRequestLimits(
+      req({ "x-replyra-forward-secret": SECRET, "x-replyra-client-ip": "203.0.113.7" }),
+      c.deps,
+    )
+    expect(ok).toBe(false)
+  })
+
+  test("верный секрет СНАРУЖИ от потолка собеседника не освобождает", async () => {
+    // Утёкший секрет присылают через Caddy, а он всегда пишет x-forwarded-for.
+    const c = counters()
+    await withinRequestLimits(
+      req({
+        "x-replyra-forward-secret": SECRET,
+        "x-replyra-client-ip": "203.0.113.7",
+        "x-forwarded-for": "198.51.100.4",
+      }),
+      c.deps,
+    )
+    expect(c.asked.peer).toEqual(["198.51.100.4"])
+  })
+
+  test("без секрета внутренний запрос остаётся под общим потолком", async () => {
+    const c = counters()
+    await withinRequestLimits(req({ "x-replyra-client-ip": "203.0.113.7" }), c.deps)
+    expect(c.asked.peer).toEqual(["unknown"])
+    // И заявленному адресу без секрета не верим.
+    expect(c.asked.client).toEqual(["unknown"])
+  })
+
+  test("неверный секрет — то же, что его отсутствие", async () => {
+    const c = counters()
+    await withinRequestLimits(
+      req({ "x-replyra-forward-secret": "wrong", "x-replyra-client-ip": "203.0.113.7" }),
+      c.deps,
+    )
+    expect(c.asked.peer).toEqual(["unknown"])
+  })
+
+  test("переполненная корзина собеседника запрос отбивает", async () => {
+    const c = counters(true, false)
+    expect(await withinRequestLimits(req({ "x-forwarded-for": "198.51.100.4" }), c.deps)).toBe(
+      false,
+    )
   })
 })
 

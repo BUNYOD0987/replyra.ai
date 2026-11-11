@@ -106,6 +106,14 @@ if (web) {
   if (netNames(webNets).includes("backend")) {
     problems.push("web подключён к backend — сайту незачем видеть Postgres и Redis напрямую")
   }
+  // Оптимизатор картинок Next наружу закрыт: сайту он не нужен, а чужому это
+  // способ грузить наши два ядра перекодированием.
+  if (
+    !/^\s*respond\s+@next_image\s+404/m.test(caddyfile) ||
+    !/^\s*@next_image\s+path\s+\/_next\/image\*/m.test(caddyfile)
+  ) {
+    problems.push("web: в Caddyfile нет блока, закрывающего /_next/image (respond @next_image 404)")
+  }
   // Сайт читает x-real-ip первым (api-forward.ts) и по нему считаются лимиты
   // входа. Без перезаписи в Caddy этот заголовок целиком в руках клиента.
   if (!/^\s*header_up\s+X-Real-IP\s+\{remote_host\}/m.test(caddyfile)) {

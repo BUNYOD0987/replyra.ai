@@ -54,8 +54,8 @@ export function buildCsp({
     // связке с внешними ресурсами — их закрывают остальные директивы.
     "style-src": ["'self'", "'unsafe-inline'"],
     // data: — inline-SVG иконки; blob: — превью загружаемых файлов в базе
-    // знаний; unsplash — remotePatterns из next.config.ts.
-    "img-src": ["'self'", "data:", "blob:", "https://images.unsplash.com"],
+    // знаний.
+    "img-src": ["'self'", "data:", "blob:"],
     "font-src": ["'self'", "data:"],
     // Сегодня API отвечает с нашего же origin через rewrite /backend/*, и
     // 'self' его покрывает. Но next.config.ts прямо предусматривает переезд:

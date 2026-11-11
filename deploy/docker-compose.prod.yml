@@ -120,6 +120,9 @@ services:
       args:
         NEXT_PUBLIC_API_URL: ${API_URL:?API_URL must be set in .env.prod}
         NEXT_PUBLIC_SITE_URL: ${WEB_URL:?WEB_URL must be set in .env.prod}
+        # Флаги разделов кабинета. Пусто = выключено; включаются в .env.deploy.
+        NEXT_PUBLIC_META_CHANNELS_READY: ${NEXT_PUBLIC_META_CHANNELS_READY:-}
+        NEXT_PUBLIC_VOICE_READY: ${NEXT_PUBLIC_VOICE_READY:-}
     restart: unless-stopped
     logging: *logging
     # Не env_file: сайту незачем держать в памяти пароль базы и ключ
@@ -133,11 +136,17 @@ services:
       API_ORIGIN: http://replyra-api:3002
       # Общий секрет с API: по нему API верит адресу посетителя, который
       # сайт передаёт при серверном рендере (лимиты входа считаются по IP).
-      WEB_FORWARD_SECRET: ${WEB_FORWARD_SECRET:-}
+      # Обязателен: без него сайт адрес посетителя не передаёт, и все
+      # посетители делят одну корзину лимита входа — молча, при зелёном деплое.
+      WEB_FORWARD_SECRET: ${WEB_FORWARD_SECRET:?WEB_FORWARD_SECRET must be set in .env.prod}
       SENTRY_DSN: ${SENTRY_DSN:-}
     # Потолок памяти: сервер общий, и потёкший рендер должен перезапуститься
     # сам, а не выдавить в swap базу и соседей.
     mem_limit: 768m
+    # Столько же вместе со swap — то есть swap контейнеру не положен. Без этой
+    # строки потёкший процесс сначала ушёл бы в swap ещё на столько же и
+    # молотил диск рядом с базой, прежде чем ядро его перезапустит.
+    memswap_limit: 768m
     expose:
       - "3000"
     # Только edge: там Caddy и API. В backend (Postgres, Redis) сайту ходить
