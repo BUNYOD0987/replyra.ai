@@ -26,15 +26,3 @@ const GREETING: Record<Lang, string> = {
 export function qrGreeting(lang: Lang): string {
   return GREETING[lang]
 }
-
-/**
- * Правило для диалогов с таблички. Исключение из HANDOFF_RULE: там передача
- * человеку только по просьбе клиента, здесь жалоба уходит владельцу сразу —
- * гость ждёт у стойки, и спрашивать «передать ли менеджеру?» незачем.
- */
-export const QR_COMPLAINT_RULE = [
-  "This customer scanned the QR placard inside the business and is probably still there.",
-  "If the message is a complaint or negative feedback (bad service, rude staff, wrong order, a defective product, a long wait, dirt, an overcharge), do not argue, do not explain it away and do not promise refunds, discounts, replacements or compensation — you cannot grant them.",
-  "For a complaint call requestHuman right away, without asking for consent first, then apologise in one sentence and say the owner has been told and will reply in this chat.",
-  "Ordinary questions (prices, opening hours, delivery, availability) and praise you answer yourself as usual.",
-].join(" ")

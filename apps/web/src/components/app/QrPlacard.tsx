@@ -9,6 +9,16 @@ import qrcode from "qrcode-generator"
 import { useEffect, useMemo, useState } from "react"
 
 type Bot = { id: string; botUsername: string | null; status: string }
+type Widget = { id: string; publicKey: string; title: string; status: string }
+
+/**
+ * Куда ведёт код. Бот — гость попадает в Telegram; страница чата — в браузер,
+ * без Telegram и без бота (тот же виджет, что на сайте заведения, на весь
+ * экран). У каждого заведения цель своя — из его кабинета.
+ */
+type Target =
+  | { kind: "bot"; id: string; label: string; url: string; username: string }
+  | { kind: "page"; id: string; label: string; url: string; title: string }
 
 /** Параметр deep-link таблички — тот же, что ждёт воркер (qr-placard.ts). */
 const QR_START_PAYLOAD = "qr"
@@ -55,24 +65,46 @@ function QrSvg({ value, className }: { value: string; className?: string }) {
  * Текст на табличке — сразу на узбекском и русском и не зависит от языка
  * кабинета: её читает гость, а не владелец.
  */
-export default function QrPlacard({ initialBotId }: { initialBotId?: string }) {
+export default function QrPlacard({ initialTargetId }: { initialTargetId?: string }) {
   const t = useTranslations("qrPlacard")
   const tc = useTranslations("common")
-  const [bots, setBots] = useState<Bot[]>([])
-  const [botId, setBotId] = useState(initialBotId ?? "")
+  const [targets, setTargets] = useState<Target[]>([])
+  const [targetId, setTargetId] = useState(initialTargetId ?? "")
   const [name, setName] = useState("")
   const [loadState, setLoadState] = useState<"loading" | "ready" | "failed">("loading")
 
   function load() {
     setLoadState("loading")
-    api.telegram.bots
-      .get()
-      .then(({ data }) => {
-        if (!data) return setLoadState("failed")
-        // Табличка ведёт в бота по username — без него ссылку не собрать.
-        const usable = (data as Bot[]).filter((b) => b.botUsername)
-        setBots(usable)
-        setBotId((cur) => (usable.some((b) => b.id === cur) ? cur : (usable[0]?.id ?? "")))
+    Promise.all([api.telegram.bots.get(), api.widgets.get()])
+      .then(([b, w]) => {
+        if (!b.data || !w.data) return setLoadState("failed")
+        const list: Target[] = [
+          // Табличка ведёт в бота по username — без него ссылку не собрать.
+          ...(b.data as Bot[]).flatMap((x) =>
+            x.botUsername
+              ? [
+                  {
+                    kind: "bot" as const,
+                    id: x.id,
+                    label: `Telegram · @${x.botUsername}`,
+                    url: `https://t.me/${x.botUsername}?start=${QR_START_PAYLOAD}`,
+                    username: x.botUsername,
+                  },
+                ]
+              : [],
+          ),
+          ...(w.data.widgets as Widget[])
+            .filter((x) => x.status === "active")
+            .map((x) => ({
+              kind: "page" as const,
+              id: x.id,
+              label: `${t("optPage")}${x.title ? ` · ${x.title}` : ""}`,
+              url: `${window.location.origin}/c/${x.publicKey}?s=${QR_START_PAYLOAD}`,
+              title: x.title,
+            })),
+        ]
+        setTargets(list)
+        setTargetId((cur) => (list.some((x) => x.id === cur) ? cur : (list[0]?.id ?? "")))
         setLoadState("ready")
       })
       .catch(() => setLoadState("failed"))
@@ -83,7 +115,7 @@ export default function QrPlacard({ initialBotId }: { initialBotId?: string }) {
     load()
   }, [])
 
-  const bot = bots.find((b) => b.id === botId)
+  const target = targets.find((x) => x.id === targetId)
 
   if (loadState === "failed") {
     return (
@@ -99,7 +131,7 @@ export default function QrPlacard({ initialBotId }: { initialBotId?: string }) {
     )
   }
   if (loadState === "loading") return null
-  if (!bot?.botUsername) {
+  if (!target) {
     return (
       <p className="flex flex-wrap items-center gap-1.5 rounded-2xl border bg-card px-5 py-4 text-sm text-muted-foreground">
         {t("noBots")}
@@ -110,8 +142,8 @@ export default function QrPlacard({ initialBotId }: { initialBotId?: string }) {
     )
   }
 
-  const username = bot.botUsername
-  const url = `https://t.me/${username}?start=${QR_START_PAYLOAD}`
+  const url = target.url
+  const heading = name.trim() || (target.kind === "bot" ? `@${target.username}` : target.title)
   const field =
     "h-12 w-full rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25"
 
@@ -128,17 +160,17 @@ export default function QrPlacard({ initialBotId }: { initialBotId?: string }) {
             className={field}
           />
         </label>
-        {bots.length > 1 && (
+        {targets.length > 1 && (
           <label className="flex flex-col gap-2">
-            <span className="text-sm font-bold text-foreground">{t("botLabel")}</span>
+            <span className="text-sm font-bold text-foreground">{t("targetLabel")}</span>
             <select
-              value={botId}
-              onChange={(e) => setBotId(e.target.value)}
+              value={targetId}
+              onChange={(e) => setTargetId(e.target.value)}
               className={`${field} cursor-pointer`}
             >
-              {bots.map((b) => (
-                <option key={b.id} value={b.id}>
-                  @{b.botUsername}
+              {targets.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.label}
                 </option>
               ))}
             </select>
@@ -149,7 +181,7 @@ export default function QrPlacard({ initialBotId }: { initialBotId?: string }) {
           {t("print")}
         </Button>
         <ol className="list-decimal space-y-2 pl-5 text-sm leading-normal text-foreground/80">
-          <li>{t("how1")}</li>
+          <li>{target.kind === "bot" ? t("how1") : t("how1Page")}</li>
           <li>{t("how2")}</li>
           <li>{t("how3")}</li>
         </ol>
@@ -160,7 +192,7 @@ export default function QrPlacard({ initialBotId }: { initialBotId?: string }) {
       <div className="flex justify-center print:block">
         <div className="qr-sheet [container-type:inline-size] flex aspect-[148/210] w-full max-w-[26rem] flex-col items-center rounded-[18px] bg-white px-[7%] py-[8%] text-center text-black shadow-[0_18px_60px_-20px_rgba(0,0,0,0.55)]">
           <div className="text-[7.6cqw] leading-tight font-extrabold tracking-[-0.02em]">
-            {name.trim() || `@${username}`}
+            {heading}
           </div>
           <div className="mt-[6%] w-[78%] rounded-[14px] border-[3px] border-black p-[3%]">
             <QrSvg value={url} className="block h-auto w-full" />
@@ -173,7 +205,9 @@ export default function QrPlacard({ initialBotId }: { initialBotId?: string }) {
               Savol, taklif yoki shikoyat?
             </div>
             <div lang="uz" className="text-[4.5cqw] leading-snug">
-              Skanerlang — Telegramda darhol javob beramiz
+              {target.kind === "bot"
+                ? "Skanerlang — Telegramda darhol javob beramiz"
+                : "Skanerlang — shu zahoti javob beramiz"}
             </div>
           </div>
           <div className="mt-[4%] flex flex-col gap-[0.35em]">
@@ -184,12 +218,18 @@ export default function QrPlacard({ initialBotId }: { initialBotId?: string }) {
               Вопрос, отзыв или жалоба?
             </div>
             <div lang="ru" className="text-[4.5cqw] leading-snug">
-              Отсканируйте — сразу ответим в Telegram
+              {target.kind === "bot"
+                ? "Отсканируйте — сразу ответим в Telegram"
+                : "Отсканируйте — ответим сразу"}
             </div>
           </div>
-          <div className="mt-auto pt-[5%] font-mono text-[3.8cqw] text-black/60">
-            t.me/{username}
-          </div>
+          {/* Адрес бота — подсказка тем, у кого код не считался. У страницы
+              чата адрес длинный и на нашем домене — на табличке он лишний. */}
+          {target.kind === "bot" && (
+            <div className="mt-auto pt-[5%] font-mono text-[3.8cqw] text-black/60">
+              t.me/{target.username}
+            </div>
+          )}
         </div>
       </div>
     </div>

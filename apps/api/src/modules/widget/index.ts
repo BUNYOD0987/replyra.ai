@@ -1,5 +1,6 @@
 import {
   NO_KNOWLEDGE_DIRECTIVE,
+  QR_COMPLAINT_RULE,
   buildAgent,
   buildKnowledgeContext,
   composeSystemPrompt,
@@ -16,6 +17,7 @@ import { activateAgentOnChannelConnect, getAgent } from "../../services/agents"
 import { persistMessage } from "../../services/chat"
 import { syncLeadIfNew } from "../../services/crm-sync"
 import { reportHandledError } from "../../services/ops"
+import { alertOwnerOfWebHandoff } from "../../services/owner-alert"
 import { checkChannelLimit } from "../../services/plan-limits"
 import { checkQuota, getWorkspaceModel } from "../../services/quota"
 import {
@@ -341,9 +343,19 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
               agentId: w.agentId,
               channel: "widget",
               externalChatId: body.sessionId,
+              ...(body.source === "qr" ? { source: "qr" } : {}),
             })
             .returning()
         )[0]
+      // Гость пришёл с QR-таблички (страница чата /c/<ключ>?s=qr): жалобу агент
+      // сразу передаёт владельцу — см. QR_COMPLAINT_RULE.
+      const fromQr = conversation.source === "qr" || body.source === "qr"
+      if (fromQr && conversation.source !== "qr") {
+        await db
+          .update(schema.conversations)
+          .set({ source: "qr" })
+          .where(eq(schema.conversations.id, conversation.id))
+      }
 
       // Сообщение посетителя сохраняется ДО проверок паузы и квоты — как в
       // Telegram. Раньше обе проверки стояли выше, и «Здравствуйте, хочу две
@@ -429,7 +441,12 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
           ownPrompt: agent.systemPrompt,
           name: agent.name,
           language: agent.language,
-          extraRules: "Faqat bilimlar bazasidagi maʼlumotga tayaning.",
+          extraRules: [
+            "Faqat bilimlar bazasidagi maʼlumotga tayaning.",
+            fromQr ? QR_COMPLAINT_RULE : "",
+          ]
+            .filter(Boolean)
+            .join(" "),
           customerMessage: text,
         }),
         temperature: agent.temperature / 100,
@@ -489,6 +506,23 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
               .values({ workspaceId: w.workspaceId, kind: "message", qty: 1 })
               .catch(() => {})
           }
+          // Агент передал диалог человеку (requestHuman) — в начале хода статус
+          // был другим, иначе мы вышли бы выше. Владелец узнаёт в Telegram:
+          // написать посетителю из кабинета нельзя, остаётся его контакт.
+          const [after] = await db
+            .select({ status: schema.conversations.status })
+            .from(schema.conversations)
+            .where(eq(schema.conversations.id, conversation.id))
+            .limit(1)
+            .catch(() => [])
+          if (after?.status === "handoff") {
+            await alertOwnerOfWebHandoff({
+              workspaceId: w.workspaceId,
+              conversationId: conversation.id,
+              text,
+              fromQr,
+            })
+          }
           controller.close()
         },
       })
@@ -511,6 +545,8 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
       body: t.Object({
         sessionId: t.String({ minLength: 4, maxLength: 64 }),
         text: t.String({ minLength: 1, maxLength: 2000 }),
+        // "qr" — посетитель пришёл с QR-таблички в заведении.
+        source: t.Optional(t.Literal("qr")),
       }),
     },
   )

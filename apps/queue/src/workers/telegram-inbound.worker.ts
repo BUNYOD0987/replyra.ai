@@ -1,5 +1,6 @@
 import {
   NO_KNOWLEDGE_DIRECTIVE,
+  QR_COMPLAINT_RULE,
   buildKnowledgeContext,
   composeSystemPrompt,
   generateAgentReply,
@@ -22,7 +23,7 @@ import { isStartCommand, resolveLang, startGreeting } from "../services/greeting
 import { leadCard, shouldNotifyOwner } from "../services/lead-notify"
 import { MEDIA_REPLY_RULE, type MediaFailure, mediaFailureReply } from "../services/media-replies"
 import { alertOwner, cabinetLink, notifyLinkReply } from "../services/owner-alerts"
-import { QR_COMPLAINT_RULE, isQrStart, qrGreeting } from "../services/qr-placard"
+import { isQrStart, qrGreeting } from "../services/qr-placard"
 import { getWorkspaceModel, isWithinQuota } from "../services/quota"
 import { handleSalesLink, isSalesBot, parseSalesLink, startPayload } from "../services/sales-link"
 import {

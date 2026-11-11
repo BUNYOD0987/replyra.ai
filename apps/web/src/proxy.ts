@@ -84,5 +84,7 @@ export function proxy(req: NextRequest) {
 export const config = {
   // "backend" исключён: это прокси-префикс к API (rewrite в next.config.ts) —
   // иначе intl-middleware редиректил бы /backend/* на /ru/backend/*.
-  matcher: ["/((?!api|backend|_next|_vercel|.*\\..*).*)"],
+  // "c/" — страница чата для QR-таблички (app/c/[key]/route.ts): у неё нет
+  // языка в адресе и своя, более строгая CSP.
+  matcher: ["/((?!api|backend|c/|_next|_vercel|.*\\..*).*)"],
 }

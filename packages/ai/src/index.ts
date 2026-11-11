@@ -14,6 +14,7 @@ export {
   languageRules,
   detectReplyLanguage,
 } from "./default-prompt"
+export { QR_COMPLAINT_RULE } from "./qr-rule"
 // Re-export so consumers without a direct `ai` dep (e.g. apps/queue) can type
 // model messages via @replyra/ai.
 export type { ModelMessage } from "ai"

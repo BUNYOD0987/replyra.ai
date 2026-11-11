@@ -1127,7 +1127,9 @@
         "gold": "Gold"
       },
       "previewTitle": "How the widget looks on your site",
-      "previewCustomer": "How much is delivery?"
+      "previewCustomer": "How much is delivery?",
+      "qrPitch": "Chat page and QR placard: a guest scans the code and writes to the agent in the browser, no Telegram.",
+      "qrOpen": "Open the placard"
     },
     "amocrm": {
       "title": "amoCRM",
@@ -1581,13 +1583,15 @@
     "sub": "Put it on the counter — a guest scans the code and writes to your agent",
     "nameLabel": "Name on the placard",
     "namePh": "For example: Barakat Market",
-    "botLabel": "Bot",
     "print": "Print or save as PDF",
     "how1": "A guest points the camera at the code — your bot opens in Telegram.",
     "how2": "The agent answers questions about prices, hours and delivery by itself.",
     "how3": "The agent does not discuss a complaint: it passes it to you at once, and you reply to the guest in the same chat.",
     "printHint": "In the print dialog choose A5 and “Save as PDF” if you print at a print shop.",
-    "noBots": "The placard leads to your Telegram bot, and it is not connected yet.",
-    "noBotsCta": "Connect a bot"
+    "noBots": "The placard leads to a Telegram bot or to a chat page. Connect a bot or create a widget — the chat page appears by itself.",
+    "noBotsCta": "Open integrations",
+    "targetLabel": "Where the code leads",
+    "optPage": "Chat page",
+    "how1Page": "A guest points the camera at the code — a chat with your agent opens in the browser. No Telegram needed."
   }
 }

@@ -88,3 +88,24 @@ test.each([
 ])("%p — не домен", (entry) => {
   expect(parseAllowedOrigins(entry).invalid).toEqual([entry])
 })
+
+/**
+ * Страница чата /c/<ключ> живёт на нашем сайте (WEB_URL) — на неё ведёт
+ * QR-табличка. Список владельца ограничивает чужие сайты и не должен закрывать
+ * ему собственную страницу чата.
+ */
+test("our own site is always allowed — the chat page lives there", () => {
+  const prev = process.env.WEB_URL
+  process.env.WEB_URL = "https://replyra.example"
+  try {
+    expect(originAllowed(w("shop.uz"), "https://replyra.example")).toBe(true)
+    // Чужой сайт список по-прежнему режет, и похожий хост — тоже.
+    expect(originAllowed(w("shop.uz"), "https://evil.uz")).toBe(false)
+    expect(originAllowed(w("shop.uz"), "https://replyra.example.attacker.com")).toBe(false)
+    // Список из одного мусора закрыт для чужих, но не для нашей страницы.
+    expect(originAllowed(w("мой магазин"), "https://replyra.example")).toBe(true)
+    expect(originAllowed(w("мой магазин"), "https://shop.uz")).toBe(false)
+  } finally {
+    process.env.WEB_URL = prev
+  }
+})

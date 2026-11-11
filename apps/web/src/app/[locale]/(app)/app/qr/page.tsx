@@ -15,16 +15,16 @@ export default async function QrPlacardPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>
-  searchParams: Promise<{ bot?: string }>
+  searchParams: Promise<{ bot?: string; widget?: string }>
 }) {
   const { locale } = await params
-  const { bot } = await searchParams
+  const { bot, widget } = await searchParams
   setRequestLocale(locale)
   const t = await getTranslations("qrPlacard")
   return (
     <div>
       <PageHeader title={t("title")} subtitle={t("sub")} className="print:hidden" />
-      <QrPlacard initialBotId={bot} />
+      <QrPlacard initialTargetId={bot ?? widget} />
     </div>
   )
 }

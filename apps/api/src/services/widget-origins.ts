@@ -98,13 +98,22 @@ export function parseAllowedOrigins(raw: string): ParsedOrigins {
  * «пустым», и «мой магазин пекарня» в поле открывало виджет всему интернету:
  * предупреждение в кабинете при этом пропадало, ведь поле не пустое.
  */
+/** Хост нашего сайта — на нём размещена страница чата. */
+function ownSiteHost(): string | null {
+  return toHost(process.env.WEB_URL ?? "")
+}
+
 export function originAllowed(
   widget: Pick<Widget, "allowedOrigins">,
   origin: string | null,
 ): boolean {
   const { entries, hosts } = parseAllowedOrigins(widget.allowedOrigins)
   if (entries.length === 0) return true
-  if (hosts.length === 0 || !origin) return false
-  const actual = toHost(origin)
+  const actual = origin ? toHost(origin) : null
+  // Страница чата /c/<ключ> живёт на нашем же сайте (WEB_URL): QR-табличка
+  // ведёт туда. Список владельца — про ЧУЖИЕ сайты, куда он вставил виджет, и
+  // закрывать им собственную страницу чата незачем.
+  if (actual !== null && actual === ownSiteHost()) return true
+  if (hosts.length === 0) return false
   return actual !== null && hosts.includes(actual)
 }

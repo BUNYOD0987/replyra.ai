@@ -1127,7 +1127,9 @@
         "gold": "Tilla rang"
       },
       "previewTitle": "Vidjet saytda shunday koʻrinadi",
-      "previewCustomer": "Yetkazib berish qancha turadi?"
+      "previewCustomer": "Yetkazib berish qancha turadi?",
+      "qrPitch": "Chat sahifasi va QR-tablichka: mehmon kodni skanerlaydi va agentga brauzerda yozadi, Telegramsiz.",
+      "qrOpen": "Tablichkani ochish"
     },
     "amocrm": {
       "title": "amoCRM",
@@ -1581,13 +1583,15 @@
     "sub": "Peshtaxtaga qoʻying — mehmon kodni skanerlaydi va agentingizga yozadi",
     "nameLabel": "Tablichkadagi nom",
     "namePh": "Masalan: Barakat Market",
-    "botLabel": "Bot",
     "print": "Chop etish yoki PDF saqlash",
     "how1": "Mehmon kamerani kodga qaratadi — Telegramda botingiz ochiladi.",
     "how2": "Narx, ish vaqti va yetkazib berish haqidagi savollarga agent oʻzi javob beradi.",
     "how3": "Shikoyatni agent muhokama qilmaydi: darhol sizga uzatadi, siz esa mehmonga shu chatda javob berasiz.",
     "printHint": "Bosmaxonada chop etsangiz, chop etish oynasida A5 formatini va «PDF sifatida saqlash»ni tanlang.",
-    "noBots": "Tablichka Telegram-botingizga olib boradi, u esa hali ulanmagan.",
-    "noBotsCta": "Botni ulash"
+    "noBots": "Tablichka Telegram-botga yoki chat sahifasiga olib boradi. Botni ulang yoki vidjet yarating — chat sahifasi oʻzi paydo boʻladi.",
+    "noBotsCta": "Integratsiyalarni ochish",
+    "targetLabel": "Kod qayerga olib boradi",
+    "optPage": "Chat sahifasi",
+    "how1Page": "Mehmon kamerani kodga qaratadi — brauzerda agentingiz bilan chat ochiladi. Telegram kerak emas."
   }
 }

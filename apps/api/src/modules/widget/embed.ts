@@ -15,6 +15,11 @@ export function widgetScript(apiUrl: string): string {
   var s = document.currentScript
   var key = s && s.getAttribute("data-key")
   if (!key) return console.error("[replyra] data-key is missing on the script tag")
+  // Страница чата (/c/<ключ> на нашем сайте): окно сразу открыто и занимает
+  // весь экран, кнопки-пузыря и крестика нет — закрывать тут нечего.
+  var PAGE = s.getAttribute("data-mode") === "page"
+  // "qr" — посетитель пришёл с QR-таблички в заведении.
+  var SRC = s.getAttribute("data-source") === "qr" ? "qr" : null
   var API = ${JSON.stringify(apiUrl)}
   var BASE = API + "/widget/" + encodeURIComponent(key)
 
@@ -133,6 +138,11 @@ export function widgetScript(apiUrl: string): string {
       ".ft button{border:0;border-radius:10px;padding:0 14px;background:" + cfg.accent + ";color:" + fg + ";cursor:pointer;font:inherit}",
       ".ft button:disabled{opacity:.5;cursor:default}",
       ".sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}",
+      // 100dvh, а не 100vh: на телефоне адресная строка браузера иначе
+      // прятала бы поле ввода под нижний край.
+      ".pg .btn,.pg .hd button{display:none}",
+      ".pg .panel{inset:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0;box-shadow:none}",
+      ".pg .hd{padding:16px 18px;font-size:16px}.pg .log{padding:16px}.pg .m{font-size:15px}",
       "@media (prefers-color-scheme:dark){.panel{background:#161616;color:#eee}.log{background:#101010}",
       ".a{background:#1e1e1e;border-color:#2a2a2a}.ft{background:#161616;border-color:#262626}",
       ".ft input{background:#1e1e1e;border-color:#2f2f2f;color:#eee}}",
@@ -206,6 +216,7 @@ export function widgetScript(apiUrl: string): string {
   // Закрыли окно — фокус возвращается на кнопку, с которой его открыли, а не
   // теряется в начале чужой страницы. Esc закрывает, как любой диалог.
   function closePanel() {
+    if (PAGE) return
     setOpen(false)
     btn.focus()
   }
@@ -238,6 +249,11 @@ export function widgetScript(apiUrl: string): string {
       wrap.querySelector(".ttl").textContent = cfg.title
       host.style.display = ""
       input.placeholder = c.inputPlaceholder || "..."
+      if (PAGE) {
+        wrap.className = "pg"
+        setOpen(true)
+        document.title = cfg.title
+      }
       var greet = c.greeting ? add("a", c.greeting) : null
       if (!historyReq) return
       historyReq.then(function (h) {
@@ -275,7 +291,7 @@ export function widgetScript(apiUrl: string): string {
     fetch(BASE + "/message", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sessionId: sid, text: text }),
+      body: JSON.stringify(SRC ? { sessionId: sid, text: text, source: SRC } : { sessionId: sid, text: text }),
     })
       .then(function (res) {
         // Сервер сохранил сообщение (2xx, в том числе 202 при операторе, а

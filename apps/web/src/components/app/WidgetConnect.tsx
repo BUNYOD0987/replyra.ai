@@ -7,7 +7,7 @@ import { Link } from "@/i18n/routing"
 import { api } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { widgetGreeting } from "@replyra/shared/widget-greeting"
-import { Check, Copy, Globe, Loader2, Plus, Trash2, TriangleAlert } from "lucide-react"
+import { Check, Copy, Globe, Loader2, Plus, QrCode, Trash2, TriangleAlert } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
 
@@ -255,6 +255,17 @@ export default function WidgetConnect() {
                     <Copy /> {t("copy")}
                   </>
                 )}
+              </Button>
+            </div>
+
+            {/* Тот же чат — отдельной страницей: на неё ведёт QR-табличка. */}
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t pt-4">
+              <QrCode className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <span className="min-w-0 flex-1 basis-56 text-sm text-foreground/80">
+                {t("qrPitch")}
+              </span>
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/app/qr?widget=${w.id}`}>{t("qrOpen")}</Link>
               </Button>
             </div>
 
