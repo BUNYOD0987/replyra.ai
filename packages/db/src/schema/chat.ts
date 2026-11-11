@@ -42,6 +42,12 @@ export const conversations = pgTable(
      * ровно один раз на разговор.
      */
     leadNotifiedAt: timestamp("lead_notified_at", { withTimezone: true }),
+    /**
+     * Откуда человек пришёл в диалог, если это известно: "qr" — отсканировал
+     * QR-табличку в заведении (deep-link /start qr). Такой гость стоит у
+     * стойки: жалобу агент сразу передаёт владельцу, а не обсуждает сам.
+     */
+    source: text("source"),
     status: text("status").default("active").notNull(),
     // Bitrix24 lead id once the conversation has been synced to CRM. Doubles as
     // an idempotency guard: sync only fires when this is null.

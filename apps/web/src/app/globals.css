@@ -684,3 +684,29 @@ body {
 html[data-session-expired] [role="alert"]:not([data-session-notice]) {
   display: none;
 }
+
+/* QR-табличка (кабинет → /app/qr): на печати остаётся один лист A5, без
+   шапки и меню кабинета. visibility, а не display: вложенный в оболочку лист
+   иначе исчез бы вместе с родителями. */
+@media print {
+  @page {
+    size: A5 portrait;
+    margin: 0;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .qr-sheet,
+  .qr-sheet * {
+    visibility: visible;
+  }
+  .qr-sheet {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

@@ -1012,7 +1012,9 @@
       "bizOnHint": "Mijozga oʻzingiz yozsangiz, agent bu chatda 30 daqiqa jim turadi.",
       "bizNoReply": "Javob berishga ruxsat yoʻq: Telegram Business sozlamalarida «Xabarlarga javob berish»ni yoqing.",
       "bizOff": "{owner} akkaunti botni oʻchirdi. Telegram Business sozlamalarida qayta ulang.",
-      "bizErr": "Yoqib boʻlmadi. Qayta urinib koʻring."
+      "bizErr": "Yoqib boʻlmadi. Qayta urinib koʻring.",
+      "qrPitch": "Peshtaxta uchun QR-tablichka: mehmon kodni skanerlaydi va sizga yozadi — savol, taklif yoki shikoyat.",
+      "qrOpen": "Tablichkani ochish"
     },
     "instagram": {
       "title": "Instagram Direct",
@@ -1573,5 +1575,19 @@
       "terms": "Shartlar.docx",
       "catalog": "Katalog.pdf"
     }
+  },
+  "qrPlacard": {
+    "title": "QR-tablichka",
+    "sub": "Peshtaxtaga qoʻying — mehmon kodni skanerlaydi va agentingizga yozadi",
+    "nameLabel": "Tablichkadagi nom",
+    "namePh": "Masalan: Barakat Market",
+    "botLabel": "Bot",
+    "print": "Chop etish yoki PDF saqlash",
+    "how1": "Mehmon kamerani kodga qaratadi — Telegramda botingiz ochiladi.",
+    "how2": "Narx, ish vaqti va yetkazib berish haqidagi savollarga agent oʻzi javob beradi.",
+    "how3": "Shikoyatni agent muhokama qilmaydi: darhol sizga uzatadi, siz esa mehmonga shu chatda javob berasiz.",
+    "printHint": "Bosmaxonada chop etsangiz, chop etish oynasida A5 formatini va «PDF sifatida saqlash»ni tanlang.",
+    "noBots": "Tablichka Telegram-botingizga olib boradi, u esa hali ulanmagan.",
+    "noBotsCta": "Botni ulash"
   }
 }

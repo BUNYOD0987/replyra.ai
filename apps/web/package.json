@@ -31,6 +31,7 @@
     "next-intl": "^4.14.5",
     "next-mdx-remote": "^6",
     "postgres": "^3.4.9",
+    "qrcode-generator": "2.0.4",
     "radix-ui": "^1.6.7",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",

@@ -37,6 +37,7 @@ export const APP_CLIENT_NAMESPACES = [
   "knowledge",
   "meta",
   "promptStudio",
+  "qrPlacard",
   "settingsB",
   "sidebar",
   "topbar",

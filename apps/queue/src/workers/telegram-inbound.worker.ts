@@ -22,6 +22,7 @@ import { isStartCommand, resolveLang, startGreeting } from "../services/greeting
 import { leadCard, shouldNotifyOwner } from "../services/lead-notify"
 import { MEDIA_REPLY_RULE, type MediaFailure, mediaFailureReply } from "../services/media-replies"
 import { alertOwner, cabinetLink, notifyLinkReply } from "../services/owner-alerts"
+import { QR_COMPLAINT_RULE, isQrStart, qrGreeting } from "../services/qr-placard"
 import { getWorkspaceModel, isWithinQuota } from "../services/quota"
 import { handleSalesLink, isSalesBot, parseSalesLink, startPayload } from "../services/sales-link"
 import {
@@ -247,6 +248,34 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   // Отвечаем сами, до ИИ: подтверждение заявки должно быть мгновенным и
   // точным — тариф, период и сумма из базы, а не пересказ модели.
   const payload = d.kind !== "unsupported" && !d.businessConnectionId ? startPayload(d.text) : null
+
+  // Гость отсканировал QR-табличку в заведении. Отвечаем готовым приветствием
+  // (как на голый /start — мгновенно и без токенов) и помечаем диалог: дальше
+  // жалобу агент сразу передаёт владельцу (QR_COMPLAINT_RULE).
+  if (isQrStart(payload)) {
+    if (!d.replay) {
+      await saveTelegramMessage(conv.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
+    }
+    if (conv.source !== "qr") {
+      await db
+        .update(schema.conversations)
+        .set({ source: "qr" })
+        .where(eq(schema.conversations.id, conv.id))
+    }
+    const greeting = qrGreeting(resolveLang(d.languageCode, agent.language))
+    await saveTelegramMessage(conv.id, "assistant", greeting, {
+      dedupeKey: `${jobKey}:assistant`,
+    })
+    const hello: TelegramOutboundPayload = {
+      ...carrier,
+      chatId: d.chatId,
+      conversationId: conv.id,
+      text: greeting,
+    }
+    await getQueue(QUEUE.telegramOutbound).add("outbound", hello, { jobId: `in-${job.id}` })
+    return { ok: true }
+  }
+
   if (payload && (await isSalesBot(d.botId))) {
     const link = parseSalesLink(payload)
     const reply =
@@ -478,7 +507,10 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
         name: agent.name,
         language: agent.language,
         customerMessage: languageHint ?? d.text,
-        extraRules: languageHint ? MEDIA_REPLY_RULE : undefined,
+        extraRules:
+          [conv.source === "qr" ? QR_COMPLAINT_RULE : "", languageHint ? MEDIA_REPLY_RULE : ""]
+            .filter(Boolean)
+            .join(" ") || undefined,
       }),
       temperature: agent.temperature / 100,
       workspaceId: d.workspaceId,

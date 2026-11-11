@@ -14,6 +14,7 @@ const selectResults: unknown[][] = [
 let selectCall = 0
 const usageInserts: Record<string, unknown>[] = []
 const usageConflicts: unknown[] = []
+const updateSets: Record<string, unknown>[] = []
 
 mock.module("@replyra/db", () => ({
   db: {
@@ -41,6 +42,13 @@ mock.module("@replyra/db", () => ({
         },
       }),
     }),
+    update: (_t: unknown) => ({
+      set: (v: Record<string, unknown>) => ({
+        where: async (_w: unknown) => {
+          updateSets.push(v)
+        },
+      }),
+    }),
   },
   schema,
 }))
@@ -51,8 +59,10 @@ const saveCalls: unknown[][] = []
 let storedAssistantText: string | null = null
 // "handoff" parks the conversation with a human — no auto-reply of any kind.
 let convStatus = "active"
+// "qr" — гость пришёл с QR-таблички в заведении.
+let convSource: string | null = null
 mock.module("../src/services/telegram-conversation", () => ({
-  loadTelegramConversation: async () => ({ id: "conv1", status: convStatus }),
+  loadTelegramConversation: async () => ({ id: "conv1", status: convStatus, source: convSource }),
   loadHistory: async () => [{ role: "user", content: "salom" }],
   saveTelegramMessage: async (...args: unknown[]) => {
     saveCalls.push(args)
@@ -141,6 +151,8 @@ beforeEach(() => {
   selectResults[1] = [{ id: "kb1" }]
   storedAssistantText = null
   convStatus = "active"
+  convSource = null
+  updateSets.length = 0
   enabledWorkflow = null
   saveCalls.length = 0
   addCalls.length = 0
@@ -566,4 +578,66 @@ test("повтор, а диалог снова перехвачен: ни зап
   expect(saveCalls).toHaveLength(0)
   expect(addCalls).toHaveLength(0)
   expect(alertCalls).toHaveLength(0)
+})
+
+test("QR placard: /start qr gets a ready greeting, marks the conversation, calls no model", async () => {
+  // Гость отсканировал табличку на стойке: Telegram шлёт «/start qr».
+  const job = {
+    id: "job-qr1",
+    data: {
+      botId: "b1",
+      workspaceId: "w1",
+      agentId: "a1",
+      chatId: "555",
+      text: "/start qr",
+      languageCode: "ru",
+    },
+  } as unknown as Job
+
+  expect(await processTelegramInbound(job)).toEqual({ ok: true })
+
+  expect(updateSets).toEqual([{ source: "qr" }])
+  expect(replyCalls).toHaveLength(0)
+  expect(usageInserts).toHaveLength(0)
+  expect(addCalls).toHaveLength(1)
+  const text = (addCalls[0]?.data as { text: string }).text
+  expect(text).toContain("жалобу")
+  expect(addCalls[0]?.opts).toEqual({ jobId: "in-job-qr1" })
+})
+
+test("QR placard: a scan of an already marked conversation does not rewrite the mark", async () => {
+  convSource = "qr"
+  const job = {
+    id: "job-qr2",
+    data: { botId: "b1", workspaceId: "w1", agentId: "a1", chatId: "555", text: "/start qr" },
+  } as unknown as Job
+  await processTelegramInbound(job)
+  expect(updateSets).toHaveLength(0)
+  expect(addCalls).toHaveLength(1)
+})
+
+test("QR placard: a guest's message goes to the model with the complaint rule", async () => {
+  convSource = "qr"
+  const job = {
+    id: "job-qr3",
+    data: {
+      botId: "b1",
+      workspaceId: "w1",
+      agentId: "a1",
+      chatId: "555",
+      text: "Официант нагрубил",
+    },
+  } as unknown as Job
+  await processTelegramInbound(job)
+  expect(replyCalls).toHaveLength(1)
+  expect(replyCalls[0]?.cfg.systemPrompt).toContain("scanned the QR placard")
+})
+
+test("an ordinary conversation gets no QR rule", async () => {
+  const job = {
+    id: "job-qr4",
+    data: { botId: "b1", workspaceId: "w1", agentId: "a1", chatId: "555", text: "salom" },
+  } as unknown as Job
+  await processTelegramInbound(job)
+  expect(replyCalls[0]?.cfg.systemPrompt).not.toContain("QR placard")
 })

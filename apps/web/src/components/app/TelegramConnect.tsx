@@ -4,7 +4,7 @@ import ConfirmDialog from "@/components/app/admin/ConfirmDialog"
 import { Button } from "@/components/ui/button"
 import { Link } from "@/i18n/routing"
 import { api } from "@/lib/api"
-import { Bell, Briefcase, Check, Loader2, Send, TriangleAlert } from "lucide-react"
+import { Bell, Briefcase, Check, Loader2, QrCode, Send, TriangleAlert } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
 
@@ -397,6 +397,17 @@ export default function TelegramConnect() {
                     </Button>
                   </>
                 )}
+              </div>
+
+              {/* QR-табличка: гость в зале сканирует код и попадает в этого бота. */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t pt-3">
+                <QrCode className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <span className="min-w-0 flex-1 basis-56 text-sm text-foreground/80">
+                  {t("qrPitch")}
+                </span>
+                <Button asChild variant="outline" size="sm">
+                  <Link href={`/app/qr?bot=${b.id}`}>{t("qrOpen")}</Link>
+                </Button>
               </div>
 
               {/* Бизнес-аккаунт: агент отвечает в обычном аккаунте магазина. */}
