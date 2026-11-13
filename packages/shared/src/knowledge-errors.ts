@@ -17,6 +17,10 @@ export const PERMANENT_INGEST_ERRORS = [
   "unsupported_format",
   "legacy_office",
   "no_text_extracted",
+  // Google Таблица закрыта для чтения по ссылке или ссылка не на таблицу:
+  // повтор не поможет, пока владелец не откроет доступ или не вставит другую.
+  "sheet_not_public",
+  "sheet_link_invalid",
 ] as const
 
 export function isPermanentIngestError(code: string | undefined | null): boolean {

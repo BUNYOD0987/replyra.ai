@@ -1,8 +1,9 @@
-import { assertPublicUrl } from "@replyra/shared"
+import { assertPublicUrl, isGoogleSheetLink } from "@replyra/shared"
 import { Elysia, t } from "elysia"
 import {
   MAX_UPLOAD_BYTES,
   createFileSource,
+  createSheetSource,
   createSiteSource,
   createTextSource,
   createUrlSource,
@@ -68,6 +69,23 @@ export const knowledgeModule = new Elysia({
       return createUrlSource(ws.id, body.url)
     },
     { auth: true, body: t.Object({ url: t.String() }) },
+  )
+  // Google Таблица по ссылке. Принимаем только настоящий адрес таблицы на
+  // docs.google.com: с сервера уйдёт запрос на выгрузку, и чужой хост, лишь
+  // похожий на Google, сюда попасть не должен.
+  .post(
+    "/sources/sheet",
+    async ({ user, body, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      const url = body.url.trim()
+      if (!isGoogleSheetLink(url)) {
+        set.status = 400
+        return { error: "invalid_sheet_url" }
+      }
+      set.status = 201
+      return createSheetSource(ws.id, url)
+    },
+    { auth: true, body: t.Object({ url: t.String({ maxLength: 2000 }) }) },
   )
   .post(
     "/sources/site",

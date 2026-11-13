@@ -43,6 +43,27 @@ export async function createTextSource(workspaceId: string, name: string, text: 
   return src
 }
 
+/**
+ * Google Таблица по ссылке: прайс и остатки, которые владелец правит сам.
+ * Воркер выгружает лист как CSV и перечитывает его раз в полчаса
+ * (apps/queue: services/ingest, services/sheet-refresh). В описании хранится
+ * исходная ссылка — адрес выгрузки воркер собирает из неё сам.
+ */
+export async function createSheetSource(workspaceId: string, url: string) {
+  const [src] = await db
+    .insert(schema.knowledgeSources)
+    .values({
+      workspaceId,
+      type: "sheet",
+      name: url,
+      status: "pending",
+      metaJson: JSON.stringify({ url }),
+    })
+    .returning()
+  await enqueue(src.id, workspaceId)
+  return src
+}
+
 export async function createUrlSource(workspaceId: string, url: string) {
   const [src] = await db
     .insert(schema.knowledgeSources)

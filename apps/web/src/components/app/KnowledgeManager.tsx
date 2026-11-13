@@ -24,6 +24,7 @@ import {
   Loader2,
   MoreVertical,
   RefreshCw,
+  Sheet,
   Upload,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -39,7 +40,7 @@ type Source = {
   createdAt: string | Date
 }
 type Chunk = { chunkIndex: number; content: string }
-type Tab = "file" | "text" | "url" | "site"
+type Tab = "file" | "text" | "url" | "site" | "sheet"
 
 /** События страницы: «Добавить ответ» у пробела и «Загрузить файл» в шапке. */
 export const KNOWLEDGE_ANSWER = "knowledge:answer"
@@ -52,6 +53,7 @@ const TYPE_ICON: Record<string, typeof FileText> = {
   text: AlignLeft,
   url: Link2,
   site: Globe,
+  sheet: Sheet,
 }
 
 /**
@@ -73,6 +75,17 @@ const FILE_ACCEPT = [
   "text/markdown",
 ].join(",")
 const MAX_FILE_BYTES = 10 * 1024 * 1024
+
+/** Когда Google Таблицу сверяли в последний раз — из metaJson источника. */
+function syncedAt(src: Source): Date | null {
+  try {
+    const raw = (JSON.parse(src.metaJson ?? "{}") as { syncedAt?: string }).syncedAt
+    const at = raw ? new Date(raw) : null
+    return at && !Number.isNaN(at.getTime()) ? at : null
+  } catch {
+    return null
+  }
+}
 
 /** Код отказа воркера из metaJson источника; undefined — причины нет. */
 function errorCode(src: Source): string | undefined {
@@ -190,6 +203,7 @@ export default function KnowledgeManager({
   function failed(error: unknown): string {
     const code = (error as { value?: { error?: string } } | undefined)?.value?.error
     if (code === "invalid_url") return t("errInvalidUrl")
+    if (code === "invalid_sheet_url") return t("errSheetLink")
     if (code === "invalid_name") return t("errInvalidName")
     if (code === "file_too_large") return t("errFileTooLarge")
     if (code === "empty_file") return t("errEmptyFile")
@@ -278,6 +292,15 @@ export default function KnowledgeManager({
     )
   }
 
+  /** Google Таблица по ссылке: агент читает лист и перечитывает его сам. */
+  function addSheet() {
+    if (!url.trim()) return
+    void run(
+      () => api.knowledge.sources.sheet.post({ url: normalizeUrl(url) }),
+      () => setUrl(""),
+    )
+  }
+
   function addFile(file: File) {
     // Проверяем формат до отправки: иначе файл уезжал на сервер, стоял
     // «В обработке» и только потом краснел — без понятной причины.
@@ -321,6 +344,8 @@ export default function KnowledgeManager({
       legacy_office: t("errLegacy"),
       file_unreadable: t("errUnreadable"),
       file_too_complex: t("errTooComplex"),
+      sheet_not_public: t("errSheetNotPublic"),
+      sheet_link_invalid: t("errSheetLink"),
     }
     // Незнакомый код (сбой сети, модели) — владельцу он ничего не скажет.
     return known[code] ?? t("errProcessing")
@@ -368,10 +393,16 @@ export default function KnowledgeManager({
     { key: "text", label: t("tabText") },
     { key: "url", label: t("tabUrl") },
     { key: "site", label: t("tabSite") },
+    { key: "sheet", label: t("tabSheet") },
   ]
   const typeLabel = (type: string) =>
-    ({ file: t("tabFile"), text: t("tabText"), url: t("tabUrl"), site: t("typeSite") })[type] ??
-    type
+    ({
+      file: t("tabFile"),
+      text: t("tabText"),
+      url: t("tabUrl"),
+      site: t("typeSite"),
+      sheet: t("tabSheet"),
+    })[type] ?? type
 
   return (
     <div className="flex flex-col gap-5">
@@ -511,6 +542,31 @@ export default function KnowledgeManager({
           </div>
         )}
 
+        {tab === "sheet" && (
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5 sm:flex-row">
+              <Input
+                id="knowledge-sheet"
+                type="url"
+                inputMode="url"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder={t("sheetPlaceholder")}
+                aria-label={t("sheetPlaceholder")}
+                className="flex-1"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") addSheet()
+                }}
+              />
+              <Button className="h-12" onClick={addSheet} disabled={busy || !url.trim()}>
+                {busy && <Loader2 className="size-4 animate-spin" />}
+                {t("addSheet")}
+              </Button>
+            </div>
+            <p className="text-[13px] text-muted-foreground">{t("sheetHint")}</p>
+          </div>
+        )}
+
         <input
           ref={fileRef}
           type="file"
@@ -564,6 +620,9 @@ export default function KnowledgeManager({
           {sources.map((s) => {
             const Icon = TYPE_ICON[s.type] ?? FileText
             const reason = s.status === "error" ? errorReason(s) : ""
+            // У готовой таблицы на месте причины — когда её сверяли: владелец
+            // правит цены в Google и должен видеть, что агент их уже прочитал.
+            const synced = s.type === "sheet" && s.status === "ready" ? syncedAt(s) : null
             return (
               <li
                 key={s.id}
@@ -581,6 +640,13 @@ export default function KnowledgeManager({
                 </span>
                 <span className="order-4 min-w-0 text-[13px] leading-snug text-destructive md:order-none">
                   {reason}
+                  {synced && (
+                    <span className="text-muted-foreground">
+                      {t("sheetSynced", {
+                        time: synced.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+                      })}
+                    </span>
+                  )}
                 </span>
                 <span className="row-span-2 flex justify-end md:row-span-1">
                   {/* Битый или пустой файл повтор не исправит — кнопка только

@@ -1,4 +1,4 @@
-import { safeFetch } from "@replyra/shared"
+import { googleSheetCsvUrl, safeFetch } from "@replyra/shared"
 import { extractText, getDocumentProxy } from "unpdf"
 import { crawlSite, htmlToText } from "./crawl"
 import {
@@ -73,6 +73,9 @@ export async function extractSourceText(
     return htmlToText(html)
   }
 
+  // Google Таблица по ссылке: прайс и остатки, которые владелец правит сам.
+  if (type === "sheet") return sheetToText(meta.url ?? "")
+
   // A whole website from one link — the fastest path a customer has from
   // signing up to a bot that knows their business.
   if (type === "site") {
@@ -87,6 +90,37 @@ export async function extractSourceText(
   }
 
   return ""
+}
+
+/**
+ * Лист Google Таблицы → строки «Колонка: значение».
+ *
+ * Адрес выгрузки собирается из ссылки заново (googleSheetCsvUrl): наружу уходит
+ * только id таблицы и номер листа. Доступ — «Все, у кого есть ссылка», без
+ * входа в Google.
+ *
+ * Закрытую таблицу Google не отдаёт ошибкой: он перенаправляет на страницу
+ * входа и отвечает 200 с HTML. Поэтому смотрим на тип ответа — иначе в базу
+ * знаний попала бы форма входа со статусом «Готов».
+ */
+async function sheetToText(link: string): Promise<string> {
+  const exportUrl = googleSheetCsvUrl(link)
+  if (!exportUrl) throw new Error("sheet_link_invalid")
+
+  let buf: Uint8Array
+  try {
+    buf = await safeFetch(exportUrl)
+  } catch (e) {
+    // 401/403/404 — доступ закрыт или таблицу удалили: повтор не поможет, пока
+    // владелец не откроет её. Остальное (сеть, 5xx) — как есть, стоит повторить.
+    if (/^fetch_failed_(401|403|404)$/.test((e as Error).message)) {
+      throw new Error("sheet_not_public")
+    }
+    throw e
+  }
+  const contentType = (buf as Uint8Array & { contentType?: string }).contentType ?? ""
+  if (!/csv/i.test(contentType)) throw new Error("sheet_not_public")
+  return csvToText(new TextDecoder().decode(buf))
 }
 
 /**

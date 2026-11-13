@@ -8,6 +8,7 @@ import { describePlatformError } from "@replyra/shared"
 import * as Sentry from "@sentry/node"
 import { Worker } from "bullmq"
 import { connection } from "./redis"
+import { SHEET_REFRESH_EVERY_MS } from "./services/sheet-refresh"
 import { pauseUserbotIntake, startUserbots, stopUserbots } from "./services/telegram-userbot"
 import { processIngestion } from "./workers/ingestion.worker"
 import { processInstagramInbound } from "./workers/instagram-inbound.worker"
@@ -15,6 +16,7 @@ import { makeInstagramOutboundProcessor } from "./workers/instagram-outbound.wor
 import {
   PRUNE_ERRORS_TASK,
   REFRESH_IG_TOKENS_TASK,
+  REFRESH_SHEETS_TASK,
   WARM_WEB_TASK,
   processMaintenance,
 } from "./workers/maintenance.worker"
@@ -226,6 +228,24 @@ void getQueue(QUEUE.maintenance)
     },
   )
   .catch((e) => console.error("[queue] не удалось поставить продление токенов Instagram:", e))
+
+/**
+ * Перечитывание Google Таблиц из базы знаний: раз в полчаса. Владелец правит
+ * цены и остатки прямо в таблице — агент узнаёт о них без кнопки «Обновить».
+ * Неизменившаяся таблица стоит одного запроса к Google и ничего больше.
+ */
+void getQueue(QUEUE.maintenance)
+  .add(
+    REFRESH_SHEETS_TASK,
+    { task: REFRESH_SHEETS_TASK, at: 0 },
+    {
+      jobId: `repeat:${REFRESH_SHEETS_TASK}`,
+      repeat: { every: SHEET_REFRESH_EVERY_MS },
+      removeOnComplete: true,
+      removeOnFail: true,
+    },
+  )
+  .catch((e) => console.error("[queue] не удалось поставить сверку Google Таблиц в расписание:", e))
 
 // Personal Telegram accounts have no webhook — they need a live MTProto
 // connection per account, so they are held open by this process rather than

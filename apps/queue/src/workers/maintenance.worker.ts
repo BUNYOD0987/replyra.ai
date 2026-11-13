@@ -3,6 +3,7 @@ import type { Job } from "bullmq"
 import { refreshInstagramTokens } from "../services/instagram-tokens"
 import { keepWarm } from "../services/keep-warm"
 import { pruneOldErrors } from "../services/prune"
+import { refreshSheetSources } from "../services/sheet-refresh"
 
 /** Имя задачи чистки. Одно место, чтобы планировщик и обработчик не разъехались. */
 export const PRUNE_ERRORS_TASK = "prune-errors"
@@ -10,6 +11,8 @@ export const PRUNE_ERRORS_TASK = "prune-errors"
 export const WARM_WEB_TASK = "warm-web"
 /** Продление токенов входа через Instagram — см. services/instagram-tokens. */
 export const REFRESH_IG_TOKENS_TASK = "refresh-ig-tokens"
+/** Перечитывание Google Таблиц из базы знаний — см. services/sheet-refresh. */
+export const REFRESH_SHEETS_TASK = "refresh-sheets"
 
 /**
  * Обслуживание. Раньше был только эхо-ответ для e2e-теста; теперь сюда же
@@ -29,6 +32,11 @@ export async function processMaintenance(job: Job): Promise<{ ok: true; task: st
     if (r.refreshed || r.failed) {
       console.log(`[queue] токены Instagram: продлено ${r.refreshed}, не продлено ${r.failed}`)
     }
+  }
+
+  if (data.task === REFRESH_SHEETS_TASK) {
+    const n = await refreshSheetSources()
+    if (n > 0) console.log(`[queue] Google Таблицы: поставлено на сверку — ${n}`)
   }
 
   if (data.task === PRUNE_ERRORS_TASK) {
