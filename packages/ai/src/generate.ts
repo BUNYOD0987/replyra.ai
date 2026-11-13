@@ -1,5 +1,5 @@
 import { type ModelMessage, generateText } from "ai"
-import { type AgentConfig, buildAgent, handedOffIn } from "./agents"
+import { type AgentConfig, buildAgent, handedOffIn, orderCreatedIn } from "./agents"
 import { BLOCKED_REPLY, hasProfanity } from "./conduct"
 import { DEFAULT_MODEL, FALLBACK_MODEL } from "./models"
 import { handOverConversation } from "./tools/request-human"
@@ -28,6 +28,8 @@ export async function generateAgentReply(
   /** Ответ модели не прошёл последнюю проверку (мат) и заменён нейтральной
    *  фразой, а диалог передан человеку — `handedOff` при этом тоже поднят. */
   blocked: boolean
+  /** Агент сохранил заказ (createOrder) — канал оповещает владельца. */
+  orderId: string | null
 }> {
   const run = (model: string | null | undefined) =>
     buildAgent({ ...cfg, model }).generate({
@@ -78,6 +80,7 @@ export async function generateAgentReply(
     },
     handedOff: handedOffIn(result.steps) || parked,
     blocked,
+    orderId: orderCreatedIn(result.steps),
   }
 }
 

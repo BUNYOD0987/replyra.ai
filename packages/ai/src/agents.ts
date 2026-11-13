@@ -3,6 +3,7 @@ import { CONDUCT_RULE } from "./conduct"
 import { recordGapIfUnanswered } from "./knowledge-gaps"
 import { modelCallSettings } from "./models"
 import { buildTools } from "./tools"
+import { ORDER_RULE } from "./tools/create-order"
 import { HANDOFF_RULE } from "./tools/request-human"
 
 export type AgentConfig = {
@@ -48,7 +49,7 @@ const PLAIN_TEXT_RULE =
  */
 export function agentInstructions(
   cfg: Pick<AgentConfig, "systemPrompt" | "knowledgeContext">,
-  opts: { canHandOff: boolean },
+  opts: { canHandOff: boolean; canTakeOrders?: boolean },
 ): string {
   return [
     cfg.systemPrompt,
@@ -57,6 +58,8 @@ export function agentInstructions(
     // Правило передачи — только вместе с инструментом: без него модель обещала
     // бы клиенту человека, которого позвать нечем.
     opts.canHandOff ? HANDOFF_RULE : null,
+    // То же с заказом: без инструмента модель «оформляла» бы заказы словами.
+    opts.canTakeOrders ? ORDER_RULE : null,
     cfg.knowledgeContext || null,
   ]
     .filter(Boolean)
@@ -75,7 +78,10 @@ export function buildAgent(cfg: AgentConfig) {
     conversationId: cfg.conversationId,
     channel: cfg.channel,
   })
-  const instructions = agentInstructions(cfg, { canHandOff: Boolean(tools.requestHuman) })
+  const instructions = agentInstructions(cfg, {
+    canHandOff: Boolean(tools.requestHuman),
+    canTakeOrders: Boolean(tools.createOrder),
+  })
   const question = cfg.question
   return new ToolLoopAgent({
     // Модель вместе с её настройкой «размышлений» — см. modelCallSettings.
@@ -115,6 +121,20 @@ export function handedOffIn(
         (r.output as { handedOver?: boolean } | undefined)?.handedOver === true,
     ),
   )
+}
+
+/** Id заказа, который агент сохранил в этом ходе (вызвал createOrder), или null. */
+export function orderCreatedIn(
+  steps: ReadonlyArray<{ toolResults: ReadonlyArray<{ toolName: string; output?: unknown }> }>,
+): string | null {
+  for (const s of steps) {
+    for (const r of s.toolResults) {
+      if (r.toolName !== "createOrder") continue
+      const out = r.output as { created?: boolean; orderId?: string } | undefined
+      if (out?.created === true && out.orderId) return out.orderId
+    }
+  }
+  return null
 }
 
 export type AgentUIMessage = InferAgentUIMessage<ReturnType<typeof buildAgent>>

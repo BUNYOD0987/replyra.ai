@@ -58,9 +58,10 @@ describe("admitsNoAnswer", () => {
 describe("requestHuman", () => {
   test("инструмент есть только у агента, который знает свой диалог", () => {
     expect(Object.keys(buildTools({ workspaceId: "ws", ragEnabled: false }))).toEqual([])
+    // Рядом теперь живёт createOrder — полный набор проверяет create-order.test.ts.
     expect(
       Object.keys(buildTools({ workspaceId: "ws", ragEnabled: false, conversationId: "c1" })),
-    ).toEqual(["requestHuman"])
+    ).toContain("requestHuman")
   })
 
   test("на сайте просит контакт: ответить в чат виджета менеджер не может", () => {

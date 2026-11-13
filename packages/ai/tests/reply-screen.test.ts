@@ -7,13 +7,15 @@ import * as handoffActual from "../src/tools/request-human"
 // Остальные экспорты модуля настоящие — реестр mock.module один на процесс,
 // и голый мок сломал бы соседние файлы набора.
 let modelText = ""
+// Что модель «вызвала» в этом ходе: результаты инструментов по шагам.
+let modelSteps: Array<{ toolResults: Array<{ toolName: string; output: unknown }> }> = []
 mock.module("../src/agents", () => ({
   ...agentsActual,
   buildAgent: () => ({
     generate: async () => ({
       text: modelText,
       usage: { inputTokens: 10, outputTokens: 5 },
-      steps: [],
+      steps: modelSteps,
     }),
   }),
 }))
@@ -36,6 +38,7 @@ const ask = [{ role: "user" as const, content: "salom" }]
 
 beforeEach(() => {
   modelText = ""
+  modelSteps = []
   parked.length = 0
   parkFails = false
 })
@@ -92,4 +95,21 @@ test("нейтральная фраза понятна на всех трёх я
   expect(BLOCKED_REPLY).toContain("operatorimiz")
   expect(BLOCKED_REPLY).toContain("Оператор свяжется")
   expect(BLOCKED_REPLY).toContain("An operator will contact you")
+})
+
+test("агент сохранил заказ — канал получает его id и оповестит владельца", async () => {
+  modelText = "Заказ принят, менеджер свяжется с вами."
+  modelSteps = [
+    { toolResults: [{ toolName: "createOrder", output: { created: true, orderId: "o42" } }] },
+  ]
+  const reply = await generateAgentReply({ ...cfg, conversationId: "c1" }, ask)
+  expect(reply.orderId).toBe("o42")
+  // Заказ — не передача диалога: агент продолжает отвечать в этом чате.
+  expect(reply.handedOff).toBe(false)
+})
+
+test("обычный ответ заказа не несёт", async () => {
+  modelText = "Доставка стоит 25 000 сум."
+  const reply = await generateAgentReply({ ...cfg, conversationId: "c1" }, ask)
+  expect(reply.orderId).toBeNull()
 })

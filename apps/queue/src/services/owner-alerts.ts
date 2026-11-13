@@ -1,5 +1,6 @@
 import { db, schema } from "@replyra/db"
 import { QUEUE, type TelegramOutboundPayload, getQueue } from "@replyra/queues"
+import { orderCard } from "@replyra/shared"
 import { and, eq, isNotNull } from "drizzle-orm"
 import { connection } from "../redis"
 
@@ -118,6 +119,58 @@ export async function alertOwner(args: {
     return true
   } catch (e) {
     console.error("[queue] оповещение владельцу не ушло:", e instanceof Error ? e.message : e)
+    return false
+  }
+}
+
+/**
+ * Карточка нового заказа — владельцу, в чат, привязанный кнопкой «Получать
+ * уведомления». Заказ читается из базы по id: в карточку попадает то, что
+ * сохранено, а не то, что пересказала модель.
+ *
+ * Свой ключ дедупликации — по заказу, а не по диалогу: общий десятиминутный
+ * интервал для «клиент ждёт» проглотил бы заказ, пришедший следом за обычным
+ * оповещением. Повтор задачи второй карточки не даст.
+ */
+export async function alertOwnerAboutOrder(args: {
+  workspaceId: string
+  orderId: string
+  conversationId: string
+  botId?: string | null
+  /** Владелец, оформляющий заказ у собственного бота, себя не оповещает. */
+  senderChatId?: string
+}): Promise<boolean> {
+  try {
+    const bot = await notifyBot(args.workspaceId, args.botId)
+    if (!bot || bot.chatId === args.senderChatId) return false
+    const [order] = await db
+      .select()
+      .from(schema.orders)
+      .where(
+        and(eq(schema.orders.id, args.orderId), eq(schema.orders.workspaceId, args.workspaceId)),
+      )
+      .limit(1)
+    if (!order) return false
+    const fresh = await connection.set(
+      `owner-alert:order:${order.id}`,
+      "1",
+      "EX",
+      24 * 60 * 60,
+      "NX",
+    )
+    if (fresh !== "OK") return false
+    const card: TelegramOutboundPayload = {
+      botId: bot.id,
+      chatId: bot.chatId,
+      conversationId: args.conversationId,
+      text: orderCard(order, process.env.WEB_URL ?? ""),
+    }
+    await getQueue(QUEUE.telegramOutbound).add("owner-alert", card, {
+      jobId: `owner-order-${order.id}`,
+    })
+    return true
+  } catch (e) {
+    console.error("[queue] карточка заказа владельцу не ушла:", e instanceof Error ? e.message : e)
     return false
   }
 }

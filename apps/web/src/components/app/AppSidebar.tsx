@@ -31,6 +31,7 @@ import {
   Plug,
   Settings,
   ShieldCheck,
+  ShoppingBag,
   Users,
   Wallet,
   Workflow,
@@ -48,6 +49,8 @@ const NAV: NavItem[] = [
   // Was labelled "Prompt Studio" while pointing at the dialog list — the
   // actual prompt studio is the agent playground, reached from an agent.
   { href: "/app/conversations", icon: MessageSquareText, labelKey: "conversations" },
+  // Заказы, которые агент собрал в чатах, — рядом с диалогами, откуда они берутся.
+  { href: "/app/orders", icon: ShoppingBag, labelKey: "orders" },
   { href: "/app/knowledge", icon: BookOpen, labelKey: "knowledge" },
   { href: "/app/workflow", icon: Workflow, labelKey: "workflow" },
   // «Звонки» — за флагом, как IG/WA на странице интеграций. Голосовой

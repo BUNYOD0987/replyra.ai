@@ -92,7 +92,10 @@ export const PLANS: Record<PlanId, Plan> = {
     // конкуренты продают «ботов» за ~70–150k. Модель та же, что на Start:
     // лесенка моделей остаётся апселлом Pro/Business.
     priceUZS: 149_000,
-    messageQuota: 2_000,
+    // 13.11.2026: 2 000 → 3 000, чтобы диалог из шести ответов стоил меньше
+    // 300 сум — столько берёт за клиента Zowy. Наш расход на ИИ при полной
+    // загрузке ~$1,4 из ~$11,5 выручки (замер 13.11, Flash-Lite $0,00047/ответ).
+    messageQuota: 3_000,
     agentLimit: 2,
     channelLimit: 2,
     allowedChannels: "telegram",
@@ -103,21 +106,21 @@ export const PLANS: Record<PlanId, Plan> = {
         "Startʼdagi hammasi",
         "2 ta agent",
         "2 kanal",
-        "2 000 xabar/oy",
+        "3 000 xabar/oy",
         "AI-model: Gemini 3.1 Flash-Lite",
       ],
       ru: [
         "Всё из Start",
         "2 агента",
         "2 канала",
-        "2 000 сообщений/мес",
+        "3 000 сообщений/мес",
         "ИИ-модель: Gemini 3.1 Flash-Lite",
       ],
       en: [
         "Everything in Start",
         "2 agents",
         "2 channels",
-        "2,000 messages/mo",
+        "3,000 messages/mo",
         "AI model: Gemini 3.1 Flash-Lite",
       ],
     },
@@ -126,7 +129,10 @@ export const PLANS: Record<PlanId, Plan> = {
     id: "pro",
     name: { uz: "Pro", ru: "Pro", en: "Pro" },
     priceUZS: 790_000,
-    messageQuota: 5_000,
+    // 13.11.2026: 5 000 → 16 000 по той же причине, что и у Lite. Расход на ИИ
+    // при полной загрузке ~$16 из ~$61 выручки ($0,0010/ответ после отключения
+    // лишних «размышлений» модели).
+    messageQuota: 16_000,
     agentLimit: 8,
     channelLimit: 3,
     allowedChannels: "all",
@@ -144,7 +150,7 @@ export const PLANS: Record<PlanId, Plan> = {
         "Liteʼdagi hammasi",
         "8 ta agent",
         "3 kanal",
-        "5 000 xabar/oy",
+        "16 000 xabar/oy",
         "Aqlliroq AI: Gemini 3 Flash",
         "Tahlil va hisobotlar",
       ],
@@ -152,7 +158,7 @@ export const PLANS: Record<PlanId, Plan> = {
         "Всё из Lite",
         "8 агентов",
         "3 канала",
-        "5 000 сообщений/мес",
+        "16 000 сообщений/мес",
         "ИИ умнее: Gemini 3 Flash",
         "Аналитика и отчёты",
       ],
@@ -160,7 +166,7 @@ export const PLANS: Record<PlanId, Plan> = {
         "Everything in Lite",
         "8 agents",
         "3 channels",
-        "5,000 messages/mo",
+        "16,000 messages/mo",
         "Smarter AI: Gemini 3 Flash",
         "Analytics & reports",
       ],
@@ -170,7 +176,10 @@ export const PLANS: Record<PlanId, Plan> = {
     id: "business",
     name: { uz: "Business", ru: "Business", en: "Business" },
     priceUZS: 2_490_000,
-    messageQuota: 15_000,
+    // 13.11.2026: 15 000 → 50 000. Расход на ИИ при полной загрузке ~$75 из
+    // ~$193 выручки ($0,0015/ответ на gemini-3.8-flash); с большими базами
+    // знаний выйдет дороже — следить по первым клиентам.
+    messageQuota: 50_000,
     agentLimit: 20,
     channelLimit: 0,
     allowedChannels: "all",
@@ -187,7 +196,7 @@ export const PLANS: Record<PlanId, Plan> = {
         "Proʼdagi hammasi",
         "20 ta agent",
         "Kanallar cheklanmagan (Telegram, sayt)",
-        "15 000 xabar/oy",
+        "50 000 xabar/oy",
         "Eng kuchli AI: Gemini 3.8 Flash",
         "Ustuvor qoʻllab-quvvatlash",
       ],
@@ -195,7 +204,7 @@ export const PLANS: Record<PlanId, Plan> = {
         "Всё из Pro",
         "20 агентов",
         "Без лимита каналов (Telegram, сайт)",
-        "15 000 сообщений/мес",
+        "50 000 сообщений/мес",
         "Максимум ИИ: Gemini 3.8 Flash",
         "Приоритетная поддержка",
       ],
@@ -203,7 +212,7 @@ export const PLANS: Record<PlanId, Plan> = {
         "Everything in Pro",
         "20 agents",
         "Unlimited channels (Telegram, website)",
-        "15,000 messages/mo",
+        "50,000 messages/mo",
         "Top AI: Gemini 3.8 Flash",
         "Priority support",
       ],

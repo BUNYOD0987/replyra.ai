@@ -25,7 +25,12 @@ import { syncLeadIfNew } from "../services/crm-sync"
 import { isStartCommand, resolveLang, startGreeting } from "../services/greeting"
 import { leadCard, shouldNotifyOwner } from "../services/lead-notify"
 import { MEDIA_REPLY_RULE, type MediaFailure, mediaFailureReply } from "../services/media-replies"
-import { alertOwner, cabinetLink, notifyLinkReply } from "../services/owner-alerts"
+import {
+  alertOwner,
+  alertOwnerAboutOrder,
+  cabinetLink,
+  notifyLinkReply,
+} from "../services/owner-alerts"
 import { isQrStart, qrGreeting } from "../services/qr-placard"
 import { getWorkspaceModel, isWithinQuota } from "../services/quota"
 import { takeReplySlot } from "../services/reply-cap"
@@ -682,6 +687,16 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   await getQueue(QUEUE.telegramOutbound).add("outbound", out, {
     jobId: `in-${job.id}`,
   })
+  // Агент сохранил заказ — владельцу уходит карточка: кто, что и куда везти.
+  if (reply.orderId) {
+    await alertOwnerAboutOrder({
+      workspaceId: d.workspaceId,
+      orderId: reply.orderId,
+      conversationId: conv.id,
+      botId: d.botId ?? null,
+      senderChatId: d.chatId,
+    })
+  }
   // Агент передал диалог человеку по просьбе клиента — владелец узнаёт сразу,
   // как и от узла «Оператору» в сценарии.
   if (reply.handedOff) {

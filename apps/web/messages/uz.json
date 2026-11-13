@@ -205,6 +205,7 @@
     "agents": "AI Agentlar",
     "promptStudio": "Sinov chati",
     "knowledge": "Bilimlar bazasi",
+    "orders": "Buyurtmalar",
     "workflow": "Stsenariylar",
     "crm": "CRM",
     "integrations": "Integratsiyalar",
@@ -1608,5 +1609,32 @@
     "targetLabel": "Kod qayerga olib boradi",
     "optPage": "Chat sahifasi",
     "how1Page": "Mehmon kamerani kodga qaratadi — brauzerda agentingiz bilan chat ochiladi. Telegram kerak emas."
+  },
+  "orders": {
+    "title": "Buyurtmalar",
+    "sub": "Agent chatlarda yigʻgan buyurtma va arizalar: kimga qoʻngʻiroq qilish va nima yetkazish kerak",
+    "loading": "Buyurtmalar yuklanmoqda…",
+    "errLoad": "Buyurtmalarni yuklab boʻlmadi. Sahifani yangilang.",
+    "errStatus": "Holatni saqlab boʻlmadi. Qayta urinib koʻring.",
+    "emptyTitle": "Hozircha buyurtmalar yoʻq",
+    "emptyHint": "Mijoz agentga biror narsa sotib olmoqchi yoki yozilmoqchi ekanini yozganda, agent nima kerakligini, telefon va manzilni aniqlaydi — buyurtma shu yerda paydo boʻladi, sizga esa Telegramga bildirishnoma keladi.",
+    "noName": "Ismsiz",
+    "address": "Manzil",
+    "comment": "Izoh",
+    "openDialog": "Suhbatni ochish",
+    "statusLabel": "Buyurtma holati",
+    "status": {
+      "new": "Yangi",
+      "confirmed": "Tasdiqlangan",
+      "done": "Bajarilgan",
+      "cancelled": "Bekor qilingan"
+    },
+    "channel": {
+      "telegram": "Telegram",
+      "instagram": "Instagram",
+      "whatsapp": "WhatsApp",
+      "widget": "Saytdagi chat",
+      "web": "Saytdagi chat"
+    }
   }
 }

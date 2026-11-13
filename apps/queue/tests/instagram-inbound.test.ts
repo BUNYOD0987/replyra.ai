@@ -66,7 +66,19 @@ mock.module("@replyra/ai", () => ({
   buildKnowledgeContext: async () => "KNOWLEDGE",
   generateAgentReply: async (cfg: { systemPrompt: string }) => {
     replyCalls.push(cfg)
-    return { text: "javob", usage: { inputTokens: 100, outputTokens: 50 } }
+    return { text: "javob", usage: { inputTokens: 100, outputTokens: 50 }, orderId: replyOrderId }
+  },
+}))
+
+// Карточка заказа владельцу: сама отправка проверяется в сервисе, здесь — зовут ли её.
+let replyOrderId: string | null = null
+const orderAlertCalls: Array<Record<string, unknown>> = []
+const alertsActual = await import("../src/services/owner-alerts")
+mock.module("../src/services/owner-alerts", () => ({
+  ...alertsActual,
+  alertOwnerAboutOrder: async (args: Record<string, unknown>) => {
+    orderAlertCalls.push(args)
+    return true
   },
 }))
 
@@ -351,4 +363,20 @@ test("paused agent: the DM lands in the transcript, but no model, no reply, no q
   expect(replyCalls).toHaveLength(0)
   expect(addCalls).toHaveLength(0)
   expect(usageInserts).toHaveLength(0)
+})
+
+test("агент сохранил заказ: владельцу уходит карточка заказа", async () => {
+  replyOrderId = "order-9"
+  orderAlertCalls.length = 0
+  try {
+    await processInstagramInbound(job("j-order", { text: "2 ta ko'ylak kerak, tel +998901234567" }))
+    expect(orderAlertCalls).toHaveLength(1)
+    expect(orderAlertCalls[0]).toMatchObject({
+      workspaceId: "w1",
+      orderId: "order-9",
+      conversationId: "conv1",
+    })
+  } finally {
+    replyOrderId = null
+  }
 })

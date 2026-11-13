@@ -1,4 +1,5 @@
 import type { ToolSet } from "ai"
+import { createOrder } from "./create-order"
 import { requestHuman } from "./request-human"
 import { searchKnowledge } from "./search-knowledge"
 
@@ -21,6 +22,13 @@ export function buildTools(cfg: ToolConfig): ToolSet {
   if (cfg.ragEnabled) tools.searchKnowledge = searchKnowledge(cfg.workspaceId)
   if (cfg.conversationId) {
     tools.requestHuman = requestHuman({
+      workspaceId: cfg.workspaceId,
+      conversationId: cfg.conversationId,
+      channel: cfg.channel,
+    })
+    // Заказ привязан к диалогу так же, как передача человеку: без диалога
+    // владельцу не к чему было бы вернуться.
+    tools.createOrder = createOrder({
       workspaceId: cfg.workspaceId,
       conversationId: cfg.conversationId,
       channel: cfg.channel,

@@ -101,6 +101,8 @@ const replyCalls: Array<{ cfg: ReplyCfg; history: unknown }> = []
 let replyHandedOff = false
 // Что «ответила» модель.
 let replyText = "javob"
+// Id заказа, который агент сохранил в этом ходе (createOrder), или null.
+let replyOrderId: string | null = null
 mock.module("@replyra/ai", () => ({
   ...aiActual,
   generateAgentReply: async (cfg: ReplyCfg, history: unknown) => {
@@ -110,16 +112,22 @@ mock.module("@replyra/ai", () => ({
       usage: { inputTokens: 100, outputTokens: 50 },
       handedOff: replyHandedOff,
       blocked: false,
+      orderId: replyOrderId,
     }
   },
 }))
 
 // Оповещение владельца уходит в его Telegram-бот; здесь — был ли вызов.
 const alertCalls: Array<Record<string, unknown>> = []
+const orderAlertCalls: Array<Record<string, unknown>> = []
 mock.module("../src/services/owner-alerts", () => ({
   ...alertsActual,
   alertOwner: async (args: Record<string, unknown>) => {
     alertCalls.push(args)
+    return true
+  },
+  alertOwnerAboutOrder: async (args: Record<string, unknown>) => {
+    orderAlertCalls.push(args)
     return true
   },
 }))
@@ -195,6 +203,8 @@ beforeEach(() => {
   replyCalls.length = 0
   replyHandedOff = false
   replyText = "javob"
+  replyOrderId = null
+  orderAlertCalls.length = 0
   replyCap = { allowed: true, bucket: 100 }
   capCalls.length = 0
   stashCalls.length = 0
@@ -882,4 +892,29 @@ test("владелец начал отвечать сам, пока агент �
   expect(saveCalls.filter((c) => c[1] === "user")).toHaveLength(1)
   expect(replyCalls).toHaveLength(0)
   expect(addCalls.filter((c) => c.name === "outbound")).toHaveLength(0)
+})
+
+/* ── Заказ из чата ───────────────────────────────────────────── */
+
+test("агент сохранил заказ: клиент получает ответ, владелец — карточку заказа", async () => {
+  replyOrderId = "order-77"
+  await processTelegramInbound(botJob("job-o1", "хочу 2 платья, тел +998901234567"))
+
+  expect(addCalls.filter((c) => c.name === "outbound")).toHaveLength(1)
+  expect(orderAlertCalls).toEqual([
+    {
+      workspaceId: "w1",
+      orderId: "order-77",
+      conversationId: "conv1",
+      botId: "b1",
+      senderChatId: "555",
+    },
+  ])
+  // Заказ — не передача человеку: «диалог ждёт вас» владельцу не шлём.
+  expect(alertCalls).toHaveLength(0)
+})
+
+test("обычный ответ карточку заказа не шлёт", async () => {
+  await processTelegramInbound(botJob("job-o2"))
+  expect(orderAlertCalls).toHaveLength(0)
 })

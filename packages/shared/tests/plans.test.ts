@@ -24,18 +24,18 @@ test("paid plans exclude free and enterprise", () => {
 
 test("business plan has the agreed price and quota", () => {
   expect(PLANS.business.priceUZS).toBe(2_490_000)
-  expect(PLANS.business.messageQuota).toBe(15_000)
+  expect(PLANS.business.messageQuota).toBe(50_000)
   expect(PLANS.business.popular).toBe(true)
 })
 
 test("lite plan has the agreed price and quota", () => {
   expect(PLANS.lite.priceUZS).toBe(149_000)
-  expect(PLANS.lite.messageQuota).toBe(2_000)
+  expect(PLANS.lite.messageQuota).toBe(3_000)
 })
 
 test("pro plan has the agreed price and quota", () => {
   expect(PLANS.pro.priceUZS).toBe(790_000)
-  expect(PLANS.pro.messageQuota).toBe(5_000)
+  expect(PLANS.pro.messageQuota).toBe(16_000)
 })
 
 test("free plan costs nothing and has a low quota", () => {
@@ -121,4 +121,33 @@ test("getPlan не находит члены Object.prototype по id из за�
     expect(getPlan(id)).toBeUndefined()
   }
   expect(getPlan("lite")?.id).toBe("lite")
+})
+
+/**
+ * Цена одного диалога — не дороже, чем у конкурента.
+ *
+ * Zowy берёт 300 сум за клиента, сколько бы тот ни писал. Мы считаем
+ * сообщения, поэтому сравнивать можно только через длину диалога: шесть
+ * ответов агента — допущение, с которым считались лимиты 13.11.2026. Тест
+ * держит это решение: поднял цену или срезал лимит — пересчитай.
+ */
+test("диалог из шести ответов на платных тарифах стоит меньше 300 сум", () => {
+  const REPLIES_PER_DIALOG = 6
+  for (const id of ["lite", "pro", "business"] as const) {
+    const plan = PLANS[id]
+    const perDialog = (plan.priceUZS / plan.messageQuota) * REPLIES_PER_DIALOG
+    expect(perDialog, `${id}: ${Math.round(perDialog)} сум за диалог`).toBeLessThan(300)
+  }
+})
+
+test("лимит сообщений в карточке тарифа совпадает с настоящим лимитом", () => {
+  // Число в карточке — обещание клиенту; оно не должно расходиться с квотой.
+  for (const id of ["lite", "pro", "business"] as const) {
+    const plan = PLANS[id]
+    const digits = String(plan.messageQuota)
+    for (const [locale, features] of Object.entries(plan.features)) {
+      const line = features.find((f) => f.replace(/[\s,.\u00a0]/g, "").includes(digits))
+      expect(line, `${id}/${locale}: в карточке нет лимита ${digits}`).toBeDefined()
+    }
+  }
 })

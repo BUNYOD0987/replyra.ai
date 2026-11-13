@@ -26,6 +26,7 @@ import { demoModule } from "./modules/demo"
 import { instagramModule } from "./modules/instagram"
 import { knowledgeModule } from "./modules/knowledge"
 import { metricsModule } from "./modules/metrics"
+import { ordersModule } from "./modules/orders"
 import { supportModule } from "./modules/support"
 import { telegramModule } from "./modules/telegram"
 import { voiceModule } from "./modules/voice"
@@ -250,6 +251,7 @@ const app = new Elysia()
   .use(bitrix24Module)
   .use(amocrmModule)
   .use(knowledgeModule)
+  .use(ordersModule)
   .use(billingModule)
   .use(paymeModule)
   .use(clickModule)

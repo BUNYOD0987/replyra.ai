@@ -36,6 +36,7 @@ export const APP_CLIENT_NAMESPACES = [
   "errorPage",
   "knowledge",
   "meta",
+  "orders",
   "promptStudio",
   "qrPlacard",
   "settingsB",

@@ -15,7 +15,7 @@ import {
 import type { Job } from "bullmq"
 import { and, eq } from "drizzle-orm"
 import { syncLeadIfNew } from "../services/crm-sync"
-import { alertOwner } from "../services/owner-alerts"
+import { alertOwner, alertOwnerAboutOrder } from "../services/owner-alerts"
 import { getWorkspaceModel, isWithinQuota } from "../services/quota"
 import {
   loadHistory,
@@ -194,6 +194,14 @@ export async function processWhatsappInbound(job: Job): Promise<{ ok: true }> {
   await getQueue(QUEUE.whatsappOutbound).add("outbound", out, {
     jobId: `in-${job.id}`,
   })
+  // Агент сохранил заказ — владельцу уходит карточка: кто, что и куда везти.
+  if (reply.orderId) {
+    await alertOwnerAboutOrder({
+      workspaceId: d.workspaceId,
+      orderId: reply.orderId,
+      conversationId: conv.id,
+    })
+  }
   // Агент передал диалог человеку по просьбе клиента — владелец узнаёт сразу.
   if (reply.handedOff) {
     await alertOwner({

@@ -30,7 +30,7 @@ import {
   lastCustomerLanguage,
   mediaFailureReply,
 } from "../services/media-replies"
-import { alertOwner } from "../services/owner-alerts"
+import { alertOwner, alertOwnerAboutOrder } from "../services/owner-alerts"
 import { getWorkspaceModel, isWithinQuota } from "../services/quota"
 import { getEnabledWorkflow } from "../services/workflows"
 import { isOwnerBanned } from "../services/workspace-ban"
@@ -289,6 +289,14 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
   await getQueue(QUEUE.instagramOutbound).add("outbound", out, {
     jobId: `in-${job.id}`,
   })
+  // Агент сохранил заказ — владельцу уходит карточка: кто, что и куда везти.
+  if (reply.orderId) {
+    await alertOwnerAboutOrder({
+      workspaceId: d.workspaceId,
+      orderId: reply.orderId,
+      conversationId: conv.id,
+    })
+  }
   // Агент передал диалог человеку по просьбе клиента — владелец узнаёт сразу.
   if (reply.handedOff) {
     await alertOwner({

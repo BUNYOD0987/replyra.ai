@@ -1,4 +1,11 @@
-export { buildAgent, handedOffIn, type AgentConfig, type AgentUIMessage } from "./agents"
+export {
+  buildAgent,
+  handedOffIn,
+  orderCreatedIn,
+  type AgentConfig,
+  type AgentUIMessage,
+} from "./agents"
+export { ORDER_RULE, saveOrder, type OrderDraft } from "./tools/create-order"
 export { DEFAULT_MODEL, FALLBACK_MODEL, EMBEDDING_MODEL, modelCallSettings } from "./models"
 export { buildTools, type ToolConfig } from "./tools"
 export { chunkText } from "./chunk"

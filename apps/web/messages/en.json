@@ -205,6 +205,7 @@
     "agents": "AI Agents",
     "promptStudio": "Playground",
     "knowledge": "Knowledge Base",
+    "orders": "Orders",
     "workflow": "Playbooks",
     "crm": "CRM",
     "integrations": "Integrations",
@@ -1608,5 +1609,32 @@
     "targetLabel": "Where the code leads",
     "optPage": "Chat page",
     "how1Page": "A guest points the camera at the code — a chat with your agent opens in the browser. No Telegram needed."
+  },
+  "orders": {
+    "title": "Orders",
+    "sub": "Orders and requests the agent collected in chats: who to call back and what to deliver",
+    "loading": "Loading orders…",
+    "errLoad": "Couldn't load orders. Refresh the page.",
+    "errStatus": "Couldn't save the status. Please try again.",
+    "emptyTitle": "No orders yet",
+    "emptyHint": "When a customer tells the agent they want to buy or book something, the agent asks what exactly, a phone number and an address — the order appears here and you get a Telegram notification.",
+    "noName": "No name",
+    "address": "Address",
+    "comment": "Comment",
+    "openDialog": "Open conversation",
+    "statusLabel": "Order status",
+    "status": {
+      "new": "New",
+      "confirmed": "Confirmed",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "channel": {
+      "telegram": "Telegram",
+      "instagram": "Instagram",
+      "whatsapp": "WhatsApp",
+      "widget": "Website chat",
+      "web": "Website chat"
+    }
   }
 }
