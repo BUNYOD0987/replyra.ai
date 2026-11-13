@@ -1521,7 +1521,31 @@
     "fieldMessages": "Xabarlar",
     "openCrm": "CRMʼni ochish",
     "filterLabel": "Qaysi suhbatlarni koʻrsatish",
-    "loadMore": "Yana koʻrsatish"
+    "loadMore": "Yana koʻrsatish",
+    "templates": {
+      "button": "Shablonlar",
+      "open": "Javob shablonlari",
+      "title": "Javob shablonlari",
+      "desc": "Shablonni bosing — matn javob maydoniga tushadi. Oʻqib chiqqach, oʻzingiz yuborasiz.",
+      "empty": "Hali shablonlar yoʻq. Mijozlarga eng koʻp yozadiganingizni saqlang: manzil va ish vaqti, toʻlov rekvizitlari, «hozir aniqlab, qaytaman».",
+      "add": "Yangi shablon",
+      "count": "{limit} tadan {n} tasi",
+      "newTitle": "Yangi shablon",
+      "editTitle": "Shablonni oʻzgartirish",
+      "formDesc": "Nomini faqat siz koʻrasiz. Matn mijozga oddiy xabar sifatida ketadi.",
+      "fieldTitle": "Nomi",
+      "fieldTitlePh": "Masalan, Manzil va ish vaqti",
+      "fieldText": "Javob matni",
+      "fieldTextPh": "Bizning manzil…",
+      "edit": "«{title}»ni oʻzgartirish",
+      "delete": "«{title}»ni oʻchirish",
+      "confirmDelete": "Oʻchirish",
+      "errLimit": "Shablonlar allaqachon {limit} ta — bu maksimum. Yangisini qoʻshish uchun keraksizini oʻchiring.",
+      "errTitle": "Nomida 2 dan 60 tagacha belgi va kamida bitta harf yoki raqam boʻlishi kerak.",
+      "errText": "Matn boʻsh boʻlmasligi va 2000 belgidan oshmasligi kerak.",
+      "errSave": "Shablonni saqlab boʻlmadi — yana urinib koʻring.",
+      "errDelete": "Shablonni oʻchirib boʻlmadi — yana urinib koʻring."
+    }
   },
   "errorPage": {
     "title": "Nimadir notoʻgʻri ketdi",

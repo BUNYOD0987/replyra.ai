@@ -1,13 +1,16 @@
 "use client"
 
+import ReplyTemplates from "@/components/app/ReplyTemplates"
 import { useReportWaitingCount } from "@/components/app/WaitingCount"
 import ChatBubble from "@/components/chat/ChatBubble"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Textarea } from "@/components/ui/textarea"
 import { Link } from "@/i18n/routing"
 import { api } from "@/lib/api"
 import { INBOX_MAX, INBOX_PAGE } from "@/lib/inbox-window"
+import { REPLY_MAX, insertTemplate } from "@/lib/reply-templates"
 import { cn } from "@/lib/utils"
 import { canReplyFromCabinet, waitsForHuman } from "@/lib/waiting"
 import {
@@ -127,6 +130,19 @@ export default function ConversationsInbox({
   const [statuses, setStatuses] = useState<Record<string, string>>({})
   const [draft, setDraft] = useState("")
   const [sending, setSending] = useState(false)
+  const replyRef = useRef<HTMLTextAreaElement>(null)
+  const composerRef = useRef<HTMLFormElement>(null)
+
+  /**
+   * Поле ответа многострочное и растёт вместе с текстом. На телефоне страница
+   * при этом удлиняется вниз, и кнопки «Шаблоны» и «Отправить» уезжали под
+   * нижнюю панель навигации — нажатие попадало в «Панель». После каждого
+   * изменения текста подтягиваем форму целиком над панель; block: "nearest"
+   * ничего не двигает, если форма и так видна.
+   */
+  function keepComposerVisible() {
+    requestAnimationFrame(() => composerRef.current?.scrollIntoView({ block: "nearest" }))
+  }
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<Filter>("all")
   const [loadingMore, setLoadingMore] = useState(false)
@@ -664,19 +680,53 @@ export default function ConversationsInbox({
               })}
             </div>
 
-            <form onSubmit={sendReply} className="shrink-0 border-t px-5 py-4">
+            {/* scroll-mb — высота нижней панели телефона: по нему форма
+                подтягивается НАД панель, когда поле ответа растёт (см.
+                keepComposerVisible). На планшете и шире панели нет — ноль. */}
+            <form
+              ref={composerRef}
+              onSubmit={sendReply}
+              className="shrink-0 scroll-mb-[calc(var(--app-bottom-nav)_+_0.75rem)] border-t px-5 py-4"
+            >
               {humanInCharge && !noOutbound && (
                 <p className="mb-2.5 text-[13px] text-muted-foreground">{t("handoffHint")}</p>
               )}
-              <div className="flex gap-2.5">
-                <Input
+              <div className="flex items-end gap-2.5">
+                <ReplyTemplates
+                  draft={draft}
+                  disabled={noOutbound}
+                  onPick={(text) => {
+                    setDraft((cur) => insertTemplate(cur, text))
+                    keepComposerVisible()
+                  }}
+                  // Курсор — в поле: шаблон обычно дописывают именем клиента.
+                  onPicked={() => replyRef.current?.focus()}
+                />
+                {/* Поле многострочное: шаблон с адресом и часами в две строки в
+                    однострочном поле склеивался бы в одну. Enter по-прежнему
+                    отправляет, Shift+Enter — новая строка. */}
+                <Textarea
+                  ref={replyRef}
                   id="inbox-reply"
                   value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
+                  onChange={(e) => {
+                    setDraft(e.target.value)
+                    keepComposerVisible()
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                      e.preventDefault()
+                      e.currentTarget.form?.requestSubmit()
+                    }
+                  }}
+                  rows={1}
+                  maxLength={REPLY_MAX}
                   disabled={noOutbound}
                   placeholder={noOutbound ? t("noOutboundPh") : t("replyPh")}
                   aria-label={t("replyPh")}
-                  className="flex-1 rounded-full border-[1.5px]"
+                  // На телефоне поле ниже: при ширине в полэкрана пара
+                  // предложений — уже шесть строк, и переписка над ним пропадала.
+                  className="max-h-28 min-h-12 flex-1 resize-none rounded-[24px] border-[1.5px] py-2.5 sm:max-h-40"
                 />
                 {/* Подпись ниже sm скрыта — имя кнопке даёт aria-label. */}
                 <Button

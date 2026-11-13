@@ -1521,7 +1521,31 @@
     "fieldMessages": "Messages",
     "openCrm": "Open CRM",
     "filterLabel": "Which conversations to show",
-    "loadMore": "Show more"
+    "loadMore": "Show more",
+    "templates": {
+      "button": "Templates",
+      "open": "Reply templates",
+      "title": "Reply templates",
+      "desc": "Tap a template and its text goes into the reply box. You send it yourself once you have read it.",
+      "empty": "No templates yet. Save what you write to customers most often: address and opening hours, payment details, “let me check and get back to you”.",
+      "add": "New template",
+      "count": "{n} of {limit}",
+      "newTitle": "New template",
+      "editTitle": "Edit template",
+      "formDesc": "Only you see the name. The text is sent to the customer as a regular message.",
+      "fieldTitle": "Name",
+      "fieldTitlePh": "For example, Address and hours",
+      "fieldText": "Reply text",
+      "fieldTextPh": "We are located at…",
+      "edit": "Edit “{title}”",
+      "delete": "Delete “{title}”",
+      "confirmDelete": "Delete",
+      "errLimit": "You already have {limit} templates — that is the maximum. Delete one you no longer need to add another.",
+      "errTitle": "The name needs 2 to 60 characters and at least one letter or digit.",
+      "errText": "The text must not be empty or longer than 2000 characters.",
+      "errSave": "Couldn't save the template — please try again.",
+      "errDelete": "Couldn't delete the template — please try again."
+    }
   },
   "errorPage": {
     "title": "Something went wrong",
