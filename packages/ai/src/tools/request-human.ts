@@ -54,6 +54,30 @@ export function handoffInstruction(channel: string | undefined): string {
   )
 }
 
+/**
+ * Передать диалог человеку: агент в этом чате замолкает, диалог попадает в
+ * «Ждут вас». Общая для инструмента requestHuman и для проверки перед
+ * отправкой (generate.ts) — отброшенный ответ паркует диалог так же.
+ *
+ * Воркспейс в условии — та же граница арендатора, что и везде: id диалога
+ * приходит из нашего же кода, но чужой диалог не должен меняться ни при каком
+ * стечении обстоятельств.
+ */
+export async function handOverConversation(
+  workspaceId: string,
+  conversationId: string,
+): Promise<void> {
+  await db
+    .update(schema.conversations)
+    .set({ status: "handoff" })
+    .where(
+      and(
+        eq(schema.conversations.id, conversationId),
+        eq(schema.conversations.workspaceId, workspaceId),
+      ),
+    )
+}
+
 export const requestHuman = (args: {
   workspaceId: string
   conversationId: string
@@ -66,18 +90,7 @@ export const requestHuman = (args: {
       reason: z.string().describe("Why a person is needed, in a few words"),
     }),
     execute: async () => {
-      // Воркспейс в условии — та же граница арендатора, что и везде: id
-      // диалога приходит из нашего же кода, но чужой диалог не должен
-      // меняться ни при каком стечении обстоятельств.
-      await db
-        .update(schema.conversations)
-        .set({ status: "handoff" })
-        .where(
-          and(
-            eq(schema.conversations.id, args.conversationId),
-            eq(schema.conversations.workspaceId, args.workspaceId),
-          ),
-        )
+      await handOverConversation(args.workspaceId, args.conversationId)
       return { handedOver: true, tellCustomer: handoffInstruction(args.channel) }
     },
   })

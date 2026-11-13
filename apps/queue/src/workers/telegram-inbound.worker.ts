@@ -1,9 +1,11 @@
 import {
   NO_KNOWLEDGE_DIRECTIVE,
+  PERSONAL_ACCOUNT_RULE,
   QR_COMPLAINT_RULE,
   buildKnowledgeContext,
   composeSystemPrompt,
   generateAgentReply,
+  isNoReply,
 } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import {
@@ -25,6 +27,7 @@ import { MEDIA_REPLY_RULE, type MediaFailure, mediaFailureReply } from "../servi
 import { alertOwner, cabinetLink, notifyLinkReply } from "../services/owner-alerts"
 import { isQrStart, qrGreeting } from "../services/qr-placard"
 import { getWorkspaceModel, isWithinQuota } from "../services/quota"
+import { takeReplySlot } from "../services/reply-cap"
 import { handleSalesLink, isSalesBot, parseSalesLink, startPayload } from "../services/sales-link"
 import {
   ALBUM_JOB,
@@ -449,6 +452,33 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     return { ok: true }
   }
 
+  // Потолок ответов на один чат в час — до сценария и до модели: и то и другое
+  // стоит владельцу сообщения с тарифа. Сообщение клиента уже сохранено.
+  // Клиенту — одна нейтральная фраза за час (дедуп по номеру часа), а не
+  // тишина: настоящий покупатель, который просто много пишет, должен знать,
+  // что его не бросили.
+  const slot = await takeReplySlot(conv.id)
+  if (!slot.allowed) {
+    console.warn(
+      `[queue] потолок ответов на чат выбран — автоответа нет. workspace=${d.workspaceId} conversation=${conv.id} channel=telegram`,
+    )
+    const savedCap = await saveTelegramMessage(conv.id, "assistant", QUOTA_REPLY, {
+      dedupeKey: `cap:${conv.id}:${slot.bucket}`,
+    })
+    if (savedCap.inserted) {
+      const capReply: TelegramOutboundPayload = {
+        ...carrier,
+        chatId: d.chatId,
+        conversationId: conv.id,
+        text: QUOTA_REPLY,
+      }
+      await getQueue(QUEUE.telegramOutbound).add("outbound", capReply, {
+        jobId: `cap-${conv.id}-${slot.bucket}`,
+      })
+    }
+    return { ok: true }
+  }
+
   // Workflow path: an enabled workflow intercepts the message and owns reply
   // generation from here (AI/message/condition/... nodes). Deterministic jobId
   // so a retried inbound job can't start a second run.
@@ -509,7 +539,12 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
         language: agent.language,
         customerMessage: languageHint ?? d.text,
         extraRules:
-          [conv.source === "qr" ? QR_COMPLAINT_RULE : "", languageHint ? MEDIA_REPLY_RULE : ""]
+          [
+            conv.source === "qr" ? QR_COMPLAINT_RULE : "",
+            languageHint ? MEDIA_REPLY_RULE : "",
+            // Личный номер владельца: туда пишут не только клиенты.
+            convCarrier === "account" ? PERSONAL_ACCOUNT_RULE : "",
+          ]
             .filter(Boolean)
             .join(" ") || undefined,
       }),
@@ -531,6 +566,16 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   // пустой текст: клиент не получал ничего, владелец видел пустую реплику в
   // переписке и минус сообщение с тарифа. Такое бывает при жёстком лимите
   // токенов и на моделях с длинным «рассуждением».
+  // Личный аккаунт: модель решила, что сообщение не по делу (друг, родные,
+  // спам). Молчим — владелец ответит сам. Ни реплики в переписке, ни списания
+  // с тарифа: ответа клиент не получал.
+  if (convCarrier === "account" && isNoReply(reply.text)) {
+    console.log(
+      `[queue] личный аккаунт: сообщение не по делу — автоответа нет. workspace=${d.workspaceId} conversation=${conv.id}`,
+    )
+    return { ok: true }
+  }
+
   if (!reply.text.trim()) {
     console.warn(
       `[queue] модель вернула пустой ответ — квота не списана. workspace=${d.workspaceId} conversation=${conv.id}`,

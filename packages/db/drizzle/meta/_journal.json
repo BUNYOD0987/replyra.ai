@@ -211,6 +211,13 @@
       "when": 1794394417001,
       "tag": "0029_conversation_source",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1794563594787,
+      "tag": "0030_telegram_account_contacts",
+      "breakpoints": true
     }
   ]
 }

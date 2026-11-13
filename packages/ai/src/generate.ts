@@ -1,6 +1,8 @@
 import { type ModelMessage, generateText } from "ai"
 import { type AgentConfig, buildAgent, handedOffIn } from "./agents"
+import { BLOCKED_REPLY, hasProfanity } from "./conduct"
 import { DEFAULT_MODEL, FALLBACK_MODEL } from "./models"
+import { handOverConversation } from "./tools/request-human"
 
 /**
  * How long one reply may take before the channel gives up on it.
@@ -23,6 +25,9 @@ export async function generateAgentReply(
   usage: { inputTokens: number; outputTokens: number }
   /** Агент передал диалог человеку (requestHuman) — канал будит владельца. */
   handedOff: boolean
+  /** Ответ модели не прошёл последнюю проверку (мат) и заменён нейтральной
+   *  фразой, а диалог передан человеку — `handedOff` при этом тоже поднят. */
+  blocked: boolean
 }> {
   const run = (model: string | null | undefined) =>
     buildAgent({ ...cfg, model }).generate({
@@ -45,13 +50,34 @@ export async function generateAgentReply(
     result = await run(FALLBACK_MODEL)
   }
 
+  // Правила поведения в промпте — просьба; это — проверка, которую не
+  // уговорить. Текст отбрасывается целиком: вырезать слово из середины значило
+  // бы отправить клиенту фразу, которую никто не писал и не читал.
+  const blocked = hasProfanity(result.text)
+  // Отброшенный ответ — признак того, что разговор пошёл не туда: дальше в
+  // этом чате отвечает человек. Сигнал каналу тот же, что после requestHuman
+  // (handedOff), поэтому владельца будит уже существующий код каждого канала.
+  let parked = false
+  if (blocked) {
+    console.warn("[ai] ответ отброшен проверкой перед отправкой (мат)")
+    if (cfg.conversationId) {
+      parked = await handOverConversation(cfg.workspaceId, cfg.conversationId)
+        .then(() => true)
+        .catch(() => {
+          console.error("[ai] не удалось передать диалог человеку после отброшенного ответа")
+          return false
+        })
+    }
+  }
+
   return {
-    text: result.text,
+    text: blocked ? BLOCKED_REPLY : result.text,
     usage: {
       inputTokens: result.usage?.inputTokens ?? 0,
       outputTokens: result.usage?.outputTokens ?? 0,
     },
-    handedOff: handedOffIn(result.steps),
+    handedOff: handedOffIn(result.steps) || parked,
+    blocked,
   }
 }
 

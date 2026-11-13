@@ -103,6 +103,12 @@ export const telegramAccounts = pgTable(
     /** active | revoked | error */
     status: text("status").default("active").notNull(),
     lastError: text("last_error"),
+    /**
+     * Отвечать ли людям из контактов владельца. По умолчанию нет: в личный
+     * номер пишут родные и друзья, и их сообщения не должны попадать ни в
+     * систему, ни к модели.
+     */
+    replyToContacts: boolean("reply_to_contacts").default(false).notNull(),
     connectedAt: timestamp("connected_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [

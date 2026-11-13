@@ -1,4 +1,5 @@
 import { type InferAgentUIMessage, ToolLoopAgent, isStepCount } from "ai"
+import { CONDUCT_RULE } from "./conduct"
 import { recordGapIfUnanswered } from "./knowledge-gaps"
 import { DEFAULT_MODEL } from "./models"
 import { buildTools } from "./tools"
@@ -42,6 +43,27 @@ const PLAIN_TEXT_RULE =
   "the customer as clutter."
 
 /**
+ * Полные инструкции одного ответа: промпт владельца плюс всё, что добавляется
+ * к нему всегда. Единая точка сборки для всех каналов — потоковых и фоновых.
+ */
+export function agentInstructions(
+  cfg: Pick<AgentConfig, "systemPrompt" | "knowledgeContext">,
+  opts: { canHandOff: boolean },
+): string {
+  return [
+    cfg.systemPrompt,
+    CONDUCT_RULE,
+    PLAIN_TEXT_RULE,
+    // Правило передачи — только вместе с инструментом: без него модель обещала
+    // бы клиенту человека, которого позвать нечем.
+    opts.canHandOff ? HANDOFF_RULE : null,
+    cfg.knowledgeContext || null,
+  ]
+    .filter(Boolean)
+    .join("\n\n")
+}
+
+/**
  * Build a ToolLoopAgent from a stored agent config. The model runs through the
  * Vercel AI Gateway (plain `provider/model` string). Loops at most 8 steps so
  * a runaway tool cycle can't stream forever.
@@ -53,16 +75,7 @@ export function buildAgent(cfg: AgentConfig) {
     conversationId: cfg.conversationId,
     channel: cfg.channel,
   })
-  // Правило передачи — только вместе с инструментом: без него модель обещала
-  // бы клиенту человека, которого позвать нечем.
-  const instructions = [
-    cfg.systemPrompt,
-    PLAIN_TEXT_RULE,
-    tools.requestHuman ? HANDOFF_RULE : null,
-    cfg.knowledgeContext || null,
-  ]
-    .filter(Boolean)
-    .join("\n\n")
+  const instructions = agentInstructions(cfg, { canHandOff: Boolean(tools.requestHuman) })
   const question = cfg.question
   return new ToolLoopAgent({
     model: cfg.model ?? DEFAULT_MODEL,

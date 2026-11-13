@@ -278,6 +278,33 @@ export async function listAccounts(workspaceId: string): Promise<TelegramAccount
 }
 
 /**
+ * Переключатель «отвечать контактам» для подключённого аккаунта.
+ *
+ * Воркспейс в условии — граница арендатора: чужой аккаунт не меняется, а
+ * вызывающий получает false и отвечает 404. Воркер подхватывает значение по
+ * событию сразу, а при потерянном событии — на ближайшей сверке.
+ */
+export async function setReplyToContacts(
+  workspaceId: string,
+  accountId: string,
+  replyToContacts: boolean,
+): Promise<boolean> {
+  const updated = await db
+    .update(schema.telegramAccounts)
+    .set({ replyToContacts })
+    .where(
+      and(
+        eq(schema.telegramAccounts.id, accountId),
+        eq(schema.telegramAccounts.workspaceId, workspaceId),
+      ),
+    )
+    .returning({ id: schema.telegramAccounts.id })
+  if (updated.length === 0) return false
+  await announceAccountsChanged()
+  return true
+}
+
+/**
  * Disconnect and forget. Best-effort `auth.logOut` kills the session on
  * Telegram's side too — dropping our row alone would leave a live session the
  * owner can only find under Settings → Devices.

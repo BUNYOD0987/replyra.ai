@@ -20,6 +20,8 @@ import { connection } from "../redis"
  *
  * - Only PRIVATE incoming messages from human users are ever read. Groups,
  *   channels and other bots are dropped before anything is stored.
+ * - People in the owner's contact list are dropped the same way unless the
+ *   owner switched "reply to contacts" on: family and friends are not leads.
  * - When the owner types in a chat themselves, the agent goes silent there for
  *   HOLD_TTL_SECONDS. Two answers to one customer — one human, one machine —
  *   is worse than none, and a person taking over must simply win.
@@ -97,6 +99,8 @@ type Session = {
   client: TelegramClient
   workspaceId: string
   agentId: string | null
+  /** Отвечать ли тем, кто у владельца в контактах. По умолчанию — нет. */
+  replyToContacts: boolean
 }
 
 const sessions = new Map<string, Session>()
@@ -205,10 +209,16 @@ async function handleIncoming(accountId: string, session: Session, event: unknow
   try {
     const sender = (await msg.getSender?.()) as {
       bot?: boolean
+      contact?: boolean
       firstName?: string
       accessHash?: { toString(): string }
     } | null
     if (sender?.bot) return
+    // Человек из контактов владельца — мама, друг, коллега. Его сообщение не
+    // читаем вовсе: ни очереди, ни «Диалогов», ни модели. Владелец может
+    // разрешить ответы контактам в кабинете — у магазина постоянные
+    // покупатели бывают сохранены в записной книжке.
+    if (sender?.contact && !session.replyToContacts) return
     contactName = sender?.firstName ?? undefined
     const hash = sender?.accessHash?.toString()
     if (hash) await connection.set(peerKey(accountId, chatId), hash, "EX", PEER_TTL_SECONDS)
@@ -340,7 +350,12 @@ async function connectAccount(row: typeof schema.telegramAccounts.$inferSelect):
     return // transient — the next sync tick retries
   }
 
-  const session: Session = { client, workspaceId: row.workspaceId, agentId: row.agentId }
+  const session: Session = {
+    client,
+    workspaceId: row.workspaceId,
+    agentId: row.agentId,
+    replyToContacts: row.replyToContacts,
+  }
   client.addEventHandler(
     (ev: unknown) =>
       handleIncoming(row.id, session, ev).catch((e) =>
@@ -401,6 +416,8 @@ export async function syncUserbots(): Promise<void> {
     if (s) {
       s.agentId = row.agentId
       s.workspaceId = row.workspaceId
+      // Переключатель «отвечать контактам» меняется в кабинете без переподключения.
+      s.replyToContacts = row.replyToContacts
 
       // Наличие ключа в Map не значит, что соединение живо. MTProto — это
       //долгоживущий сокет: после обрыва сети, отзыва сессии из Telegram →
@@ -543,4 +560,5 @@ export const __testing = {
   mediaKindOf,
   errCode,
   isTerminal,
+  handleIncoming,
 }

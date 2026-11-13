@@ -1,5 +1,6 @@
 "use client"
 
+import { Switch } from "@/components/ui/switch"
 import { Link } from "@/i18n/routing"
 import { api } from "@/lib/api"
 import { KeyRound, Loader2, ShieldAlert, Trash2, UserRound } from "lucide-react"
@@ -12,6 +13,8 @@ type Account = {
   tgUsername: string | null
   status: string
   lastError?: string | null
+  /** false (по умолчанию) — людям из контактов владельца агент не отвечает. */
+  replyToContacts: boolean
 }
 type Agent = { id: string; name: string }
 
@@ -140,6 +143,22 @@ export default function TelegramAccountConnect() {
       return
     }
     await refresh()
+  }
+
+  // Переключатель показывает решение сразу, а при сбое возвращается назад:
+  // иначе владелец видел бы «контактам не отвечаем», пока на деле отвечаем.
+  async function setSkipContacts(id: string, skip: boolean) {
+    setError("")
+    const apply = (replyToContacts: boolean) =>
+      setAccounts((list) => list.map((a) => (a.id === id ? { ...a, replyToContacts } : a)))
+    apply(!skip)
+    const { error: reqError } = await api.telegram
+      .accounts({ id })
+      .patch({ replyToContacts: !skip })
+    if (reqError) {
+      apply(skip)
+      setError(t("errUpdate"))
+    }
   }
 
   const inputCls =
@@ -278,29 +297,45 @@ export default function TelegramAccountConnect() {
           <p className="text-xs text-muted-foreground">{t("empty")}</p>
         )}
         {accounts.map((a) => (
-          <div
-            key={a.id}
-            className="flex items-center justify-between gap-3 rounded-2xl border px-4 py-3"
-          >
-            <div className="text-sm text-foreground">
-              {a.phone}
-              {a.tgUsername ? (
-                <span className="text-muted-foreground"> · @{a.tgUsername}</span>
-              ) : null}{" "}
-              <span
-                className={`text-xs ${a.status === "active" ? "text-success" : "text-destructive"}`}
+          <div key={a.id} className="rounded-2xl border px-4 py-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="text-sm text-foreground">
+                {a.phone}
+                {a.tgUsername ? (
+                  <span className="text-muted-foreground"> · @{a.tgUsername}</span>
+                ) : null}{" "}
+                <span
+                  className={`text-xs ${a.status === "active" ? "text-success" : "text-destructive"}`}
+                >
+                  · {a.status}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => remove(a.id)}
+                className="text-muted-foreground transition-colors hover:text-destructive"
+                aria-label={t("remove")}
               >
-                · {a.status}
-              </span>
+                <Trash2 className="h-4 w-4" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => remove(a.id)}
-              className="text-muted-foreground transition-colors hover:text-destructive"
-              aria-label={t("remove")}
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
+            {/* В личный номер пишут не только клиенты: родным и друзьям агент
+                по умолчанию не отвечает. */}
+            <div className="mt-3 flex items-start gap-3 border-t pt-3">
+              <Switch
+                id={`skip-contacts-${a.id}`}
+                size="sm"
+                className="mt-0.5"
+                checked={!a.replyToContacts}
+                onCheckedChange={(skip) => setSkipContacts(a.id, skip)}
+              />
+              <label htmlFor={`skip-contacts-${a.id}`} className="cursor-pointer">
+                <span className="block text-sm text-foreground">{t("skipContacts")}</span>
+                <span className="block text-xs leading-relaxed text-muted-foreground">
+                  {t("skipContactsHint")}
+                </span>
+              </label>
+            </div>
           </div>
         ))}
       </div>

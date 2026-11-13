@@ -30,6 +30,7 @@ import {
   deleteAccount,
   isMtprotoConfigured,
   listAccounts,
+  setReplyToContacts,
   startLogin,
 } from "../../services/telegram-account"
 import {
@@ -282,6 +283,7 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
           agentId: r.agentId,
           status: r.status,
           lastError: r.lastError,
+          replyToContacts: r.replyToContacts,
           connectedAt: r.connectedAt,
         })),
       }
@@ -352,6 +354,25 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
     },
   )
 
+  // Переключатель «отвечать контактам»: по умолчанию агент не отвечает тем,
+  // кто у владельца в записной книжке (родные, друзья).
+  .patch(
+    "/accounts/:id",
+    async ({ user, params, body, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      const found = await setReplyToContacts(ws.id, params.id, body.replyToContacts)
+      if (!found) {
+        set.status = 404
+        return { error: "account_not_found" }
+      }
+      return { ok: true, replyToContacts: body.replyToContacts }
+    },
+    {
+      auth: true,
+      params: t.Object({ id: t.String() }),
+      body: t.Object({ replyToContacts: t.Boolean() }),
+    },
+  )
   .delete(
     "/accounts/:id",
     async ({ user, params, set }) => {

@@ -1085,6 +1085,9 @@
       "errNotConfigured": "Shaxsiy akkauntni ulash hozircha mavjud emas. Yuqoridagi Telegram-botni ulang — bir daqiqa oladi.",
       "errGeneric": "Akkauntni ulab boʻlmadi. Qayta urinib koʻring.",
       "errDelete": "Akkauntni oʻchirib boʻlmadi. Qayta urinib koʻring.",
+      "skipContacts": "Kontaktlarimdagi odamlarga javob bermaslik",
+      "skipContactsHint": "Agent qarindosh va doʻstlaringizga yozmaydi, ishga aloqasi yoʻq shaxsiy xabarlarga esa javob bermaydi. Mijozlaringiz kontaktlarda saqlangan boʻlsa, oʻchirib qoʻying.",
+      "errUpdate": "Sozlamani saqlab boʻlmadi. Qayta urinib koʻring.",
       "errChannelLimit": "Tarifingizdagi kanallar limiti tugadi. Yana bitta kanal ulash uchun «Toʻlovlar» sahifasida tarifni yangilang.",
       "noAgents": "Avval agent kerak — mijozlarga shu kanalda aynan u javob beradi.",
       "noAgentsCta": "Agent yaratish →"

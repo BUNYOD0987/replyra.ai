@@ -1,0 +1,1 @@
+ALTER TABLE "telegram_accounts" ADD COLUMN "reply_to_contacts" boolean DEFAULT false NOT NULL;

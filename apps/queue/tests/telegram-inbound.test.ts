@@ -98,14 +98,17 @@ type ReplyCfg = {
 const replyCalls: Array<{ cfg: ReplyCfg; history: unknown }> = []
 // true — модель вызвала requestHuman (передала диалог человеку).
 let replyHandedOff = false
+// Что «ответила» модель.
+let replyText = "javob"
 mock.module("@replyra/ai", () => ({
   ...aiActual,
   generateAgentReply: async (cfg: ReplyCfg, history: unknown) => {
     replyCalls.push({ cfg, history })
     return {
-      text: "javob",
+      text: replyText,
       usage: { inputTokens: 100, outputTokens: 50 },
       handedOff: replyHandedOff,
+      blocked: false,
     }
   },
 }))
@@ -129,6 +132,17 @@ mock.module("../src/services/telegram-media", () => ({
   mediaToText: async (d: unknown) => {
     mediaCalls.push(d)
     return mediaResult
+  },
+}))
+
+// Потолок ответов на один чат в час: счётчик живёт в Redis и проверяется в
+// reply-cap.test.ts; здесь — что воркер делает, когда потолок выбран.
+let replyCap = { allowed: true, bucket: 100 }
+const capCalls: string[] = []
+mock.module("../src/services/reply-cap", () => ({
+  takeReplySlot: async (conversationId: string) => {
+    capCalls.push(conversationId)
+    return replyCap
   },
 }))
 
@@ -160,6 +174,9 @@ beforeEach(() => {
   usageConflicts.length = 0
   replyCalls.length = 0
   replyHandedOff = false
+  replyText = "javob"
+  replyCap = { allowed: true, bucket: 100 }
+  capCalls.length = 0
   alertCalls.length = 0
   mediaCalls.length = 0
   mediaResult = { ok: false, reason: "failed" }
@@ -640,4 +657,71 @@ test("an ordinary conversation gets no QR rule", async () => {
   } as unknown as Job
   await processTelegramInbound(job)
   expect(replyCalls[0]?.cfg.systemPrompt).not.toContain("QR placard")
+})
+
+/* ── Ограничители ответа ─────────────────────────────────────── */
+
+const accountJob = (id: string, text = "salom") =>
+  ({
+    id,
+    data: { accountId: "acc1", workspaceId: "w1", agentId: "a1", chatId: "555", text },
+  }) as unknown as Job
+
+const botJob = (id: string, text = "salom") =>
+  ({
+    id,
+    data: { botId: "b1", workspaceId: "w1", agentId: "a1", chatId: "555", text },
+  }) as unknown as Job
+
+test("личный аккаунт: модель получает правило личного аккаунта, бот — нет", async () => {
+  await processTelegramInbound(accountJob("job-pa-1"))
+  expect(replyCalls[0]?.cfg.systemPrompt).toContain(aiActual.PERSONAL_ACCOUNT_RULE)
+
+  replyCalls.length = 0
+  selectCall = 0
+  await processTelegramInbound(botJob("job-pa-2"))
+  expect(replyCalls[0]?.cfg.systemPrompt).not.toContain(aiActual.PERSONAL_ACCOUNT_RULE)
+})
+
+test("личный аккаунт: на сообщение не по делу молчим — ни записи, ни списания, ни отправки", async () => {
+  // Другу владельца «я помогаю только по вопросам магазина» хуже молчания.
+  replyText = aiActual.NO_REPLY
+  await processTelegramInbound(accountJob("job-pa-3", "ты где? жду у подъезда"))
+
+  expect(replyCalls).toHaveLength(1)
+  expect(saveCalls.filter((c) => c[1] === "assistant")).toHaveLength(0)
+  expect(usageInserts).toHaveLength(0)
+  expect(addCalls.filter((c) => c.name === "outbound")).toHaveLength(0)
+})
+
+test("потолок ответов на чат выбран: модель не зовём, клиенту одна нейтральная фраза", async () => {
+  replyCap = { allowed: false, bucket: 490_000 }
+  await processTelegramInbound(botJob("job-cap-1"))
+
+  expect(capCalls).toEqual(["conv1"])
+  expect(replyCalls).toHaveLength(0)
+  expect(usageInserts).toHaveLength(0)
+  const sent = addCalls.filter((c) => c.name === "outbound")
+  expect(sent).toHaveLength(1)
+  expect((sent[0]?.data as { text: string }).text).toContain("Оператор свяжется")
+  // Одна фраза на час, а не на каждое сообщение сверх потолка.
+  const notice = saveCalls.find((c) => c[1] === "assistant")
+  expect(notice?.[3]).toEqual({ dedupeKey: "cap:conv1:490000" })
+  expect(sent[0]?.opts).toEqual({ jobId: "cap-conv1-490000" })
+})
+
+test("потолок ответов действует и на сценарий: сценарий не запускается", async () => {
+  replyCap = { allowed: false, bucket: 490_000 }
+  enabledWorkflow = { id: "wf1" }
+  await processTelegramInbound(botJob("job-cap-2"))
+
+  expect(addCalls.filter((c) => c.name === "execute")).toHaveLength(0)
+})
+
+test("пока потолок не выбран, ответ идёт как обычно", async () => {
+  await processTelegramInbound(botJob("job-cap-3"))
+
+  expect(capCalls).toEqual(["conv1"])
+  expect(replyCalls).toHaveLength(1)
+  expect((addCalls[0]?.data as { text: string }).text).toBe("javob")
 })
