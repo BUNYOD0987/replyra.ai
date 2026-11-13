@@ -1,6 +1,9 @@
 import AmoCrmConnect from "@/components/app/AmoCrmConnect"
+import BillzConnect from "@/components/app/BillzConnect"
 import Bitrix24Connect from "@/components/app/Bitrix24Connect"
 import InstagramConnect from "@/components/app/InstagramConnect"
+import MoyskladConnect from "@/components/app/MoyskladConnect"
+import OnecConnect from "@/components/app/OnecConnect"
 import PageHeader from "@/components/app/PageHeader"
 import TelegramAccountConnect from "@/components/app/TelegramAccountConnect"
 import TelegramConnect from "@/components/app/TelegramConnect"
@@ -110,6 +113,9 @@ export default async function IntegrationsPage({
         <WidgetConnect />
         <Bitrix24Connect />
         <AmoCrmConnect />
+        <BillzConnect />
+        <MoyskladConnect />
+        <OnecConnect />
         {metaReady ? (
           <>
             <InstagramConnect />

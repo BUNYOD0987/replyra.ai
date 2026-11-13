@@ -239,6 +239,27 @@
       "when": 1794571272731,
       "tag": "0033_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1794573481178,
+      "tag": "0034_billz_connections",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1794574095858,
+      "tag": "0035_moysklad_connections",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1794574672472,
+      "tag": "0036_onec_connections",
+      "breakpoints": true
     }
   ]
 }

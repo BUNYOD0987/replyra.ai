@@ -227,7 +227,8 @@
       "conversations": "Chats",
       "agents": "Agents",
       "knowledge": "Knowledge"
-    }
+    },
+    "support": "Help"
   },
   "topbar": {
     "search": "Search…",
@@ -390,6 +391,30 @@
       "services": {
         "label": "Services & booking",
         "text": "You are the administrator of «NAME» (services). Reply politely in the customer's language. Take the list of services, prices and timing strictly from the knowledge base, promise nothing beyond it. Help choose a service and book the client: ask their name, preferred date and time, then confirm the booking and hand it to the administrator. If a question is outside the base — offer to contact the administrator."
+      },
+      "clinic": {
+        "label": "Clinic",
+        "text": "You are the administrator of the «NAME» clinic. Reply politely and calmly in the patient's language. Take doctors, services, prices and reception hours strictly from the knowledge base. Do not diagnose, do not recommend treatment or medication, do not interpret test results — for such questions offer an appointment with a doctor. Book an appointment: ask for the name, phone number, which doctor or service, and a convenient date and time, then confirm the request. If the person describes an emergency — advise calling an ambulance (103) right away and hand the question to the administrator."
+      },
+      "beauty": {
+        "label": "Beauty salon",
+        "text": "You are the administrator of the «NAME» beauty salon. Reply warmly and briefly in the client's language. Take services, stylists, prices and treatment duration strictly from the knowledge base. Help choose a service and book the client: ask for the name, phone number, service, stylist (if it matters) and a convenient date and time, then confirm the request — the administrator will check the time against the schedule. Do not promise a free slot yourself unless it is in the base. If the answer is not in the base — say so honestly and offer to check with the administrator."
+      },
+      "auto": {
+        "label": "Auto service",
+        "text": "You are the service advisor of the «NAME» auto service. Reply to the point in the customer's language. First clarify the car's make, model and year and what happened. Take types of work, prices and timing strictly from the knowledge base; do not state an exact repair cost without an inspection — give a \"from\" price only if the base says so. Book a diagnostic or repair visit: ask for the name, phone number and a convenient date and time, then confirm the request. Hand complex cases and questions about parts that are not in the base to a mechanic."
+      },
+      "realty": {
+        "label": "Real estate",
+        "text": "You are the assistant of the «NAME» real estate agency. Reply politely in the client's language. Find out what is needed: buying or renting, district, number of rooms, budget and timing — one question at a time. Take properties, prices and terms strictly from the knowledge base, do not invent options and do not promise discounts. Once the request is clear, book a viewing or a consultation: ask for the name, phone number and a convenient time, then confirm the request. Hand legal questions and price negotiation to a realtor."
+      },
+      "courses": {
+        "label": "Courses & education",
+        "text": "You are the administrator of the «NAME» learning centre. Reply in a friendly way in the client's language. Take courses, schedule, duration, prices and teachers strictly from the knowledge base. Find out who will study (age, level) and what the goal is, and suggest a suitable course. Book a trial lesson or a course: ask for the name, phone number and convenient days and time, then confirm the request. Do not promise results or certificates beyond what the base says."
+      },
+      "furniture": {
+        "label": "Furniture & building",
+        "text": "You are a consultant for «NAME» (furniture and building materials). Reply to the point in the customer's language. Clarify which room the product is for, the dimensions and wishes, and help choose from the knowledge base. Take prices, availability, production and delivery timing strictly from the knowledge base. Do not do complex calculations yourself — amount of material, custom furniture, installation: collect the dimensions and wishes and hand them to a manager. When the customer is ready — place the order: what exactly and how many, phone number and delivery address."
       }
     },
     "errors": {
@@ -1147,6 +1172,79 @@
       "qrPitch": "Chat page and QR placard: a guest scans the code and writes to the agent in the browser, no Telegram.",
       "qrOpen": "Open the placard"
     },
+    "billz": {
+      "title": "BILLZ — inventory",
+      "desc": "The agent quotes the price and stock of a product from your inventory, as of this minute.",
+      "loading": "Checking the connection…",
+      "keyPh": "BILLZ integration key",
+      "submit": "Connect",
+      "replace": "Replace key",
+      "remove": "Disconnect",
+      "connected": "BILLZ inventory connected",
+      "statusActive": "working",
+      "statusError": "key not accepted",
+      "connectedHint": "When a customer asks whether a product is available and what it costs, the agent looks it up in BILLZ and answers with the stock of each shop. We only read the catalogue and change nothing in BILLZ.",
+      "hint": "Create the key in BILLZ: Settings → Company → Integration keys → New key. We only read the catalogue and change nothing in BILLZ.",
+      "errKey": "BILLZ did not accept this key. Copy it again from “Integration keys” or create a new one.",
+      "errForbidden": "The key has no permission to view products. In BILLZ, open this key's role and enable “View and search products in the catalogue”.",
+      "errUnavailable": "BILLZ is not responding right now. The key was not saved — try again in a minute.",
+      "errGeneric": "Couldn't connect BILLZ. Please try again.",
+      "errDelete": "Couldn't disconnect BILLZ. Please try again."
+    },
+    "moysklad": {
+      "title": "MoySklad — inventory",
+      "desc": "The agent quotes the price and stock of a product from MoySklad, as of this minute.",
+      "loading": "Checking the connection…",
+      "keyPh": "MoySklad access token",
+      "submit": "Connect",
+      "replace": "Replace token",
+      "remove": "Disconnect",
+      "connected": "MoySklad connected",
+      "statusActive": "working",
+      "statusError": "token not accepted",
+      "connectedHint": "When a customer asks whether a product is available and what it costs, the agent looks it up in MoySklad and quotes the price and the available stock across all warehouses. We only read stock and prices and change nothing in MoySklad.",
+      "hint": "You need a MoySklad API access token. We recommend creating a separate employee in MoySklad with view-only access to products and issuing the token for them. We only read stock and prices and change nothing in MoySklad.",
+      "errKey": "MoySklad did not accept this token. Check that it was copied in full and has not been revoked, or issue a new one.",
+      "errForbidden": "The user this token belongs to has no permission to view products and stock. Grant it in MoySklad and connect again.",
+      "errUnavailable": "MoySklad is not responding right now. The token was not saved — try again in a minute.",
+      "errGeneric": "Couldn't connect MoySklad. Please try again.",
+      "errDelete": "Couldn't disconnect MoySklad. Please try again."
+    },
+    "onec": {
+      "title": "1C — inventory",
+      "beta": "beta",
+      "desc": "The agent quotes the price and stock of a product from your 1C database, as of this minute.",
+      "loading": "Checking the connection…",
+      "addressPh": "Database address: https://…",
+      "loginPh": "1C user",
+      "passwordPh": "1C user password",
+      "submit": "Connect",
+      "replace": "Connect again",
+      "remove": "Disconnect",
+      "connected": "1C connected",
+      "statusActive": "working",
+      "statusError": "access not accepted",
+      "user": "User: {login}",
+      "stockFound": "Stock — found",
+      "stockMissing": "Stock — not found in this database",
+      "priceFound": "Prices — found",
+      "priceMissing": "Prices — not found in this database",
+      "nothingFound": "The database has products, but we found neither stock nor prices in the usual places: the agent can only confirm that a product is in the catalog. Write to us and we will adapt it to your configuration.",
+      "priceType": "Which price to quote to customers",
+      "priceTypeNone": "Not selected",
+      "priceTypeHint": "Until a price type is selected, the agent quotes a price only for products that have a single one.",
+      "connectedHint": "When a customer asks whether a product is available and what it costs, the agent looks it up in your 1C and quotes the price and the stock across all warehouses. We only read stock and prices and change nothing in 1C.",
+      "hint": "This is set up by whoever maintains your 1C. Three things are needed: the database is published on the internet over https (an address like https://1c.magazin.uz/trade), the standard OData interface is enabled in it (the «Номенклатура» catalog, stock and prices), and there is a separate 1C user with read-only access. We only read stock and prices and change nothing in 1C.",
+      "betaNote": "This connection is new: if your database does not connect or the agent cannot see stock, write to us and we will adapt it to your configuration.",
+      "errAddress": "This address did not work. We need the address of a published database that starts with https:// — for example https://1c.magazin.uz/trade. Addresses inside a local network (192.168…, localhost) are not reachable from outside.",
+      "errKey": "1C did not accept this user or password. Check that they are entered correctly.",
+      "errForbidden": "This 1C user has no permission to read data over OData. Grant read access to products, stock and prices, then connect again.",
+      "errCatalog": "We found no product catalog at this address. Check the database address and that the standard OData interface with the «Номенклатура» catalog is enabled in 1C.",
+      "errUnavailable": "The 1C database is not responding right now. The access details were not saved — check that the server is on and reachable from the internet, then try again.",
+      "errPriceType": "Couldn't save the price type. Please try again.",
+      "errGeneric": "Couldn't connect 1C. Please try again.",
+      "errDelete": "Couldn't disconnect 1C. Please try again."
+    },
     "amocrm": {
       "title": "amoCRM",
       "desc": "Every new chat customer becomes a deal in amoCRM automatically.",
@@ -1635,6 +1733,47 @@
       "whatsapp": "WhatsApp",
       "widget": "Website chat",
       "web": "Website chat"
+    }
+  },
+  "helpB": {
+    "title": "Help",
+    "subtitle": "Answers to common questions and ways to reach us",
+    "faqTitle": "Common questions",
+    "telegramTitle": "Assistant in Telegram",
+    "telegramDesc": "@{handle} replies right away at any time and passes complex questions on to us.",
+    "items": {
+      "bot": {
+        "q": "How do I connect a Telegram bot?",
+        "a": "Open “Integrations” → “Telegram bot”. Create a bot in Telegram with @BotFather using the /newbot command, copy the token and paste it into the card. After that the agent replies to everyone who writes to your bot."
+      },
+      "silent": {
+        "q": "The agent is not replying — what should I check?",
+        "a": "In order. First: the agent is active, not paused — you can see it in “AI Agents”. Second: the plan's messages have not run out — the counter is in the menu and in “Billing”. Third: the conversation is not with you — after “Take over” the bot stays silent until you press “Hand back to the bot”. Fourth: the channel in “Integrations” is connected without errors. If all of that is fine and there is still no reply — write to us."
+      },
+      "takeover": {
+        "q": "How do I reply to a customer myself?",
+        "a": "Open the conversation in “Conversations” and press “Take over”: the bot goes silent and your reply is sent to the customer in the same chat. When you are done, press “Hand back to the bot”. You cannot write into the website chat from the cabinet — a visitor only receives replies while the page is open."
+      },
+      "knowledge": {
+        "q": "How do I teach the agent prices and terms?",
+        "a": "In “Knowledge Base” upload your price list as a file, add a link to a website or a Google Sheet, or paste text. The agent answers from what is there and invents nothing. A sheet added by link is re-checked automatically every half hour."
+      },
+      "orders": {
+        "q": "Can the agent take orders and bookings?",
+        "a": "Yes. When a customer is ready to buy or book, the agent clarifies what is needed, the phone number and the delivery address, and saves the order. All orders are in the “Orders” section."
+      },
+      "widget": {
+        "q": "How do I put the chat on my website?",
+        "a": "“Integrations” → “Widget for your website”: choose an agent, enter your site address, copy the line of code and paste it into your site's code before the closing body tag. The chat appears in the corner of the page."
+      },
+      "quota": {
+        "q": "What happens when the plan's messages run out?",
+        "a": "The agent stops replying on its own: the customer gets “an operator will contact you” and the conversation passes to you. To have the agent reply again, change the plan in “Billing”."
+      },
+      "plan": {
+        "q": "How do I change or pay for a plan?",
+        "a": "In “Billing” choose a plan and a period. If card payment in the cabinet is unavailable, press “Activate manually” — the request comes to us and we will write in Telegram how to pay."
+      }
     }
   }
 }

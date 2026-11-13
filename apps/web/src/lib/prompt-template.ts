@@ -3,6 +3,25 @@
  * под название бизнеса: «НАЗВАНИЕ», «NOMI» или «NAME» — по языку кабинета.
  */
 
+/**
+ * Типы бизнеса, для которых есть готовая инструкция. Порядок — как на экране:
+ * сначала самые частые. Тексты — agents.templates.<ключ> в трёх языках; тест
+ * сверяет, что ни один ключ не забыт.
+ */
+export const PROMPT_TEMPLATES = [
+  "shop",
+  "food",
+  "services",
+  "clinic",
+  "beauty",
+  "auto",
+  "realty",
+  "courses",
+  "furniture",
+] as const
+
+export type PromptTemplate = (typeof PROMPT_TEMPLATES)[number]
+
 /** Заготовка в кавычках-ёлочках — ровно так она стоит в текстах шаблонов. */
 const QUOTED_PLACEHOLDER = /«(?:НАЗВАНИЕ|NOMI|NAME)»/g
 

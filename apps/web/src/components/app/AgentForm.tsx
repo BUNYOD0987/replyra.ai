@@ -4,7 +4,12 @@ import FormField from "@/components/app/FormField"
 import { Button } from "@/components/ui/button"
 import { useRouter } from "@/i18n/routing"
 import { api } from "@/lib/api"
-import { fillTemplate, hasTemplatePlaceholder } from "@/lib/prompt-template"
+import {
+  PROMPT_TEMPLATES,
+  type PromptTemplate,
+  fillTemplate,
+  hasTemplatePlaceholder,
+} from "@/lib/prompt-template"
 import { toDbTemperature, toSliderTemperature } from "@/lib/temperature"
 import { cn } from "@/lib/utils"
 import type { Agent } from "@replyra/db/schema"
@@ -33,8 +38,6 @@ type Props = {
  *  «попробуйте ещё раз» — повтор не помогал, причина не называлась. */
 const NAME_MAX = 100
 
-const PROMPT_TEMPLATES = ["shop", "food", "services"] as const
-
 export default function AgentForm({
   agent,
   onSuccess,
@@ -50,7 +53,7 @@ export default function AgentForm({
   const [error, setError] = useState("")
   const [prompt, setPrompt] = useState(agent?.systemPrompt ?? "")
   const [businessName, setBusinessName] = useState("")
-  const [shelf, setShelf] = useState<(typeof PROMPT_TEMPLATES)[number] | "">("")
+  const [shelf, setShelf] = useState<PromptTemplate | "">("")
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()

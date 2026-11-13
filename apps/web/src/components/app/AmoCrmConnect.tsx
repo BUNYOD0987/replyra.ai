@@ -155,6 +155,13 @@ export default function AmoCrmConnect() {
               onChange={(e) => setAccount(e.target.value)}
               placeholder={t("accountPh")}
               aria-label={t("accountLabel")}
+              // Без этих атрибутов браузер принимал пару «адрес + токен» за форму
+              // входа и подставлял почту и пароль от кабинета — пароль уходил
+              // бы в amoCRM вместо токена.
+              name="amocrm-account"
+              autoComplete="off"
+              data-1p-ignore
+              data-lpignore="true"
               className={inputCls}
             />
             <input
@@ -162,8 +169,11 @@ export default function AmoCrmConnect() {
               onChange={(e) => setToken(e.target.value)}
               placeholder={t("tokenPh")}
               aria-label={t("tokenPh")}
+              name="amocrm-token"
               type="password"
-              autoComplete="off"
+              autoComplete="new-password"
+              data-1p-ignore
+              data-lpignore="true"
               className={inputCls}
             />
             <button

@@ -3,6 +3,7 @@ import {
   buildAgent,
   buildKnowledgeContext,
   composeSystemPrompt,
+  getStockLookup,
 } from "@replyra/ai"
 import { getPlanModel } from "@replyra/shared"
 import { createAgentUIStreamResponse, validateUIMessages } from "ai"
@@ -144,6 +145,9 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] })
       // базой агент отвечает «уточню у коллеги», и такая подпись врала.
       const grounded = knowledgeContext !== NO_KNOWLEDGE_DIRECTIVE
 
+      // Сбой чтения подключения склада не должен стоить ответа — отвечаем без него.
+      const stockLookup = await getStockLookup(ws.id).catch(() => null)
+
       return createAgentUIStreamResponse({
         agent: buildAgent({
           // Model follows the workspace PLAN (quota.planId), not the agent's
@@ -158,6 +162,8 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] })
           temperature: agent.temperature / 100, // DB stores 0..100
           workspaceId: ws.id,
           agentId: agent.id,
+          // Склад (BILLZ), если подключён: песочница показывает то же, что клиент.
+          stockLookup,
           ragEnabled: ragOn, // KB tool only if sources are ready
           knowledgeContext,
           // Песочница показывает то же, что увидит клиент: передачу человеку

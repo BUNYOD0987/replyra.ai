@@ -2,6 +2,7 @@ import { type ModelMessage, generateText } from "ai"
 import { type AgentConfig, buildAgent, handedOffIn, orderCreatedIn } from "./agents"
 import { BLOCKED_REPLY, hasProfanity } from "./conduct"
 import { DEFAULT_MODEL, FALLBACK_MODEL } from "./models"
+import { getStockLookup } from "./stock"
 import { handOverConversation } from "./tools/request-human"
 
 /**
@@ -31,8 +32,15 @@ export async function generateAgentReply(
   /** Агент сохранил заказ (createOrder) — канал оповещает владельца. */
   orderId: string | null
 }> {
+  // Склад подключается здесь, а не в каждом канале: воркеры Telegram, Instagram,
+  // WhatsApp и сценарии получают его разом. Сбой чтения подключения не должен
+  // стоить клиенту ответа — отвечаем без склада.
+  const stockLookup =
+    cfg.stockLookup === undefined
+      ? await getStockLookup(cfg.workspaceId).catch(() => null)
+      : cfg.stockLookup
   const run = (model: string | null | undefined) =>
-    buildAgent({ ...cfg, model }).generate({
+    buildAgent({ ...cfg, stockLookup, model }).generate({
       messages,
       abortSignal: AbortSignal.timeout(REPLY_TIMEOUT_MS),
     })

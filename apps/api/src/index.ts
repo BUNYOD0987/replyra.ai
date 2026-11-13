@@ -19,6 +19,7 @@ import { authPlugin } from "./modules/auth/plugin"
 import { billingModule } from "./modules/billing"
 import { clickModule } from "./modules/billing/click"
 import { paymeModule } from "./modules/billing/payme"
+import { billzModule } from "./modules/billz"
 import { bitrix24Module } from "./modules/bitrix24"
 import { chatModule } from "./modules/chat"
 import { conversationsModule } from "./modules/conversations"
@@ -26,6 +27,8 @@ import { demoModule } from "./modules/demo"
 import { instagramModule } from "./modules/instagram"
 import { knowledgeModule } from "./modules/knowledge"
 import { metricsModule } from "./modules/metrics"
+import { moyskladModule } from "./modules/moysklad"
+import { onecModule } from "./modules/onec"
 import { ordersModule } from "./modules/orders"
 import { supportModule } from "./modules/support"
 import { telegramModule } from "./modules/telegram"
@@ -252,6 +255,9 @@ const app = new Elysia()
   .use(amocrmModule)
   .use(knowledgeModule)
   .use(ordersModule)
+  .use(billzModule)
+  .use(moyskladModule)
+  .use(onecModule)
   .use(billingModule)
   .use(paymeModule)
   .use(clickModule)

@@ -25,6 +25,7 @@ import {
   BookOpen,
   Bot,
   LayoutDashboard,
+  LifeBuoy,
   LogOut,
   MessageSquareText,
   Phone,
@@ -67,6 +68,8 @@ const NAV: NavItem[] = [
   { href: "/app/analytics", icon: BarChart3, labelKey: "analytics" },
   { href: "/app/billing", icon: Wallet, labelKey: "billing" },
   { href: "/app/settings", icon: Settings, labelKey: "settings" },
+  // Последним, как выход к людям: ответы на частые вопросы и связь с нами.
+  { href: "/app/support", icon: LifeBuoy, labelKey: "support" },
 ]
 
 export default function AppSidebar({

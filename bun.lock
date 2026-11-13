@@ -120,6 +120,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@replyra/db": "workspace:*",
+        "@replyra/shared": "workspace:*",
         "ai": "catalog:",
         "drizzle-orm": "catalog:",
         "zod": "catalog:",

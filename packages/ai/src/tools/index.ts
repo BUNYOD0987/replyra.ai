@@ -1,4 +1,5 @@
 import type { ToolSet } from "ai"
+import { type StockLookup, checkStock } from "./check-stock"
 import { createOrder } from "./create-order"
 import { requestHuman } from "./request-human"
 import { searchKnowledge } from "./search-knowledge"
@@ -11,6 +12,9 @@ export type ToolConfig = {
   conversationId?: string | null
   /** Канал диалога: от него зависит, что requestHuman велит сказать клиенту. */
   channel?: string
+  /** Поиск в складской системе воркспейса. Нет подключения — нет и инструмента:
+   *  модель не должна знать о складе, которого у магазина нет. */
+  stockLookup?: StockLookup | null
 }
 
 /**
@@ -20,6 +24,7 @@ export type ToolConfig = {
 export function buildTools(cfg: ToolConfig): ToolSet {
   const tools: ToolSet = {}
   if (cfg.ragEnabled) tools.searchKnowledge = searchKnowledge(cfg.workspaceId)
+  if (cfg.stockLookup) tools.checkStock = checkStock(cfg.stockLookup)
   if (cfg.conversationId) {
     tools.requestHuman = requestHuman({
       workspaceId: cfg.workspaceId,

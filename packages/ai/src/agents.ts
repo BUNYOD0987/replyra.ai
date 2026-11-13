@@ -3,6 +3,7 @@ import { CONDUCT_RULE } from "./conduct"
 import { recordGapIfUnanswered } from "./knowledge-gaps"
 import { modelCallSettings } from "./models"
 import { buildTools } from "./tools"
+import { STOCK_RULE, type StockLookup } from "./tools/check-stock"
 import { ORDER_RULE } from "./tools/create-order"
 import { HANDOFF_RULE } from "./tools/request-human"
 
@@ -23,6 +24,12 @@ export type AgentConfig = {
   conversationId?: string | null
   /** Канал диалога (widget, telegram, …): что сказать клиенту после передачи. */
   channel?: string
+  /**
+   * Поиск в складской системе воркспейса (BILLZ). Каналы его не собирают сами:
+   * generateAgentReply подставляет его по воркспейсу, потоковые каналы берут
+   * через getStockLookup. null — склад не подключён.
+   */
+  stockLookup?: StockLookup | null
   /** Вопрос клиента в этом ходе. Если агент ответил «уточню у коллеги», вопрос
    *  попадает в «О чём спрашивают, а ответа нет» — см. admitsNoAnswer. */
   question?: string
@@ -49,7 +56,7 @@ const PLAIN_TEXT_RULE =
  */
 export function agentInstructions(
   cfg: Pick<AgentConfig, "systemPrompt" | "knowledgeContext">,
-  opts: { canHandOff: boolean; canTakeOrders?: boolean },
+  opts: { canHandOff: boolean; canTakeOrders?: boolean; canCheckStock?: boolean },
 ): string {
   return [
     cfg.systemPrompt,
@@ -60,6 +67,7 @@ export function agentInstructions(
     opts.canHandOff ? HANDOFF_RULE : null,
     // То же с заказом: без инструмента модель «оформляла» бы заказы словами.
     opts.canTakeOrders ? ORDER_RULE : null,
+    opts.canCheckStock ? STOCK_RULE : null,
     cfg.knowledgeContext || null,
   ]
     .filter(Boolean)
@@ -77,10 +85,12 @@ export function buildAgent(cfg: AgentConfig) {
     ragEnabled: cfg.ragEnabled,
     conversationId: cfg.conversationId,
     channel: cfg.channel,
+    stockLookup: cfg.stockLookup,
   })
   const instructions = agentInstructions(cfg, {
     canHandOff: Boolean(tools.requestHuman),
     canTakeOrders: Boolean(tools.createOrder),
+    canCheckStock: Boolean(tools.checkStock),
   })
   const question = cfg.question
   return new ToolLoopAgent({

@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@replyra/db": "workspace:*",
+    "@replyra/shared": "workspace:*",
     "ai": "catalog:",
     "drizzle-orm": "catalog:",
     "zod": "catalog:"

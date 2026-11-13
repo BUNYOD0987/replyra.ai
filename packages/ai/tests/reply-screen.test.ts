@@ -33,7 +33,15 @@ mock.module("../src/tools/request-human", () => ({
 
 const { generateAgentReply } = await import("../src/generate")
 
-const cfg = { systemPrompt: "Ты продавец.", workspaceId: "w1", agentId: "a1", ragEnabled: false }
+// stockLookup: null — склад «не подключён»: иначе generateAgentReply пошёл бы
+// за подключением в базу, которой у герметичного теста нет.
+const cfg = {
+  systemPrompt: "Ты продавец.",
+  workspaceId: "w1",
+  agentId: "a1",
+  ragEnabled: false,
+  stockLookup: null,
+}
 const ask = [{ role: "user" as const, content: "salom" }]
 
 beforeEach(() => {

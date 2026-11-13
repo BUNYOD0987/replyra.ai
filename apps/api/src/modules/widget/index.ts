@@ -4,6 +4,7 @@ import {
   buildAgent,
   buildKnowledgeContext,
   composeSystemPrompt,
+  getStockLookup,
 } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import { stripMarkdown } from "@replyra/shared"
@@ -435,8 +436,11 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
             },
           )
         : NO_KNOWLEDGE_DIRECTIVE
+      // Склад (BILLZ), если подключён. Сбой чтения подключения не стоит ответа.
+      const stockLookup = await getStockLookup(w.workspaceId).catch(() => null)
       const result = await buildAgent({
         model,
+        stockLookup,
         systemPrompt: composeSystemPrompt({
           ownPrompt: agent.systemPrompt,
           name: agent.name,

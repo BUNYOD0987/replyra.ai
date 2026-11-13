@@ -227,7 +227,8 @@
       "conversations": "Suhbatlar",
       "agents": "Agentlar",
       "knowledge": "Bilimlar"
-    }
+    },
+    "support": "Yordam"
   },
   "topbar": {
     "search": "Qidirish…",
@@ -390,6 +391,30 @@
       "services": {
         "label": "Xizmatlar va yozilish",
         "text": "Sen — «NOMI» kompaniyasining administratorisan (xizmatlar). Mijoz tilida muloyim javob ber. Xizmatlar, narxlar va muddatlarni faqat bilimlar bazasidan ol, ortiqcha vaʼda berma. Xizmat tanlashga yordam ber va mijozni yozib ol: ism, qulay sana va vaqtni soʻra, keyin yozuvni tasdiqlab, administratorga uzat. Savol bazadan tashqarida boʻlsa — administrator bilan bogʻlanishni taklif qil."
+      },
+      "clinic": {
+        "label": "Klinika",
+        "text": "Sen — «NOMI» klinikasining administratorisan. Bemor tilida muloyim va xotirjam javob ber. Shifokorlar, xizmatlar, narxlar va qabul vaqtini faqat bilimlar bazasidan ol. Tashxis qoʻyma, davolash va dori tavsiya qilma, tahlillarni izohlama — bunday savollarda shifokor qabuliga yozilishni taklif qil. Qabulga yozib ol: ism, telefon, qaysi shifokor yoki xizmat hamda qulay sana va vaqtni soʻra, keyin arizani tasdiqla. Agar odam ogʻir holatni tasvirlasa — darhol tez yordamga (103) qoʻngʻiroq qilishni maslahat ber va savolni administratorga uzat."
+      },
+      "beauty": {
+        "label": "Goʻzallik saloni",
+        "text": "Sen — «NOMI» goʻzallik salonining administratorisan. Mijoz tilida iliq va qisqa javob ber. Xizmatlar, ustalar, narxlar va muolaja davomiyligini faqat bilimlar bazasidan ol. Xizmat tanlashga yordam ber va yozib ol: ism, telefon, xizmat, usta (muhim boʻlsa) hamda qulay sana va vaqtni soʻra, keyin arizani tasdiqla — administrator vaqtni jadval bilan solishtiradi. Bazada boʻlmasa, boʻsh vaqtni oʻzing vaʼda qilma. Bazada javob boʻlmasa — ochiq ayt va administratordan aniqlashtirishni taklif qil."
+      },
+      "auto": {
+        "label": "Avtoservis",
+        "text": "Sen — «NOMI» avtoservisining qabul qiluvchi ustasisan. Mijoz tilida aniq javob ber. Avval avtomobil markasi, modeli, yili va nima boʻlganini aniqlashtir. Ish turlari, narxlar va muddatlarni faqat bilimlar bazasidan ol; koʻrikdan oʻtkazmasdan taʼmirning aniq narxini aytma — «…dan boshlab» narxini faqat bazada shunday yozilgan boʻlsa ayt. Diagnostika yoki taʼmirga yozib ol: ism, telefon hamda qulay sana va vaqtni soʻra, keyin arizani tasdiqla. Murakkab holatlar va bazada yoʻq ehtiyot qismlar haqidagi savollarni ustaga uzat."
+      },
+      "realty": {
+        "label": "Koʻchmas mulk",
+        "text": "Sen — «NOMI» koʻchmas mulk agentligining yordamchisisan. Mijoz tilida muloyim javob ber. Nima kerakligini aniqlashtir: sotib olish yoki ijara, tuman, xonalar soni, byudjet va muddat — har safar bittadan savol ber. Obyektlar, narxlar va shartlarni faqat bilimlar bazasidan ol, variantlarni oʻylab topma va chegirma vaʼda qilma. Soʻrov tushunarli boʻlgach, koʻrish yoki maslahatga yozib ol: ism, telefon va qulay vaqtni soʻra, keyin arizani tasdiqla. Yuridik savollar va narx savdosini rieltorga uzat."
+      },
+      "courses": {
+        "label": "Kurslar va taʼlim",
+        "text": "Sen — «NOMI» oʻquv markazining administratorisan. Mijoz tilida doʻstona javob ber. Kurslar, jadval, davomiylik, narxlar va oʻqituvchilarni faqat bilimlar bazasidan ol. Kim oʻqishini (yoshi, darajasi) va maqsadini bilib ol hamda mos kursni taklif qil. Sinov darsiga yoki kursga yozib ol: ism, telefon hamda qulay kun va vaqtni soʻra, keyin arizani tasdiqla. Bazada yozilganidan ortiq natija va sertifikat vaʼda qilma."
+      },
+      "furniture": {
+        "label": "Mebel va qurilish",
+        "text": "Sen — «NOMI» kompaniyasining maslahatchisisan (mebel va qurilish mollari). Mijoz tilida aniq javob ber. Tovar qaysi xona uchun kerakligini, oʻlchamlar va istaklarni aniqlashtir hamda bilimlar bazasi boʻyicha tanlashga yordam ber. Narxlar, mavjudlik, tayyorlash va yetkazib berish muddatlarini faqat bilimlar bazasidan ol. Murakkab hisob-kitoblarni — material miqdori, buyurtma mebel, oʻrnatish — oʻzing qilma: oʻlchamlar va istaklarni yigʻib, menejerga uzat. Mijoz tayyor boʻlgach — buyurtmani rasmiylashtir: aynan nima va qancha, telefon va yetkazib berish manzili."
       }
     },
     "errors": {
@@ -1147,6 +1172,79 @@
       "qrPitch": "Chat sahifasi va QR-tablichka: mehmon kodni skanerlaydi va agentga brauzerda yozadi, Telegramsiz.",
       "qrOpen": "Tablichkani ochish"
     },
+    "billz": {
+      "title": "BILLZ — ombor",
+      "desc": "Agent mahsulot narxi va qoldigʻini omboringiz boʻyicha — ayni shu daqiqadagi holatda aytadi.",
+      "loading": "Ulanish tekshirilmoqda…",
+      "keyPh": "BILLZ integratsiya kaliti",
+      "submit": "Ulash",
+      "replace": "Kalitni almashtirish",
+      "remove": "Oʻchirish",
+      "connected": "BILLZ ombori ulangan",
+      "statusActive": "ishlayapti",
+      "statusError": "kalit qabul qilinmadi",
+      "connectedHint": "Mijoz mahsulot bor-yoʻqligini va narxini soʻraganda, agent BILLZga qaraydi va har bir doʻkondagi qoldiq boʻyicha javob beradi. Biz faqat katalogni oʻqiymiz va BILLZda hech narsani oʻzgartirmaymiz.",
+      "hint": "Kalit BILLZda yaratiladi: Sozlamalar → Kompaniya → Integratsiya kalitlari → Yangi kalit. Biz faqat katalogni oʻqiymiz va BILLZda hech narsani oʻzgartirmaymiz.",
+      "errKey": "BILLZ bu kalitni qabul qilmadi. Uni «Integratsiya kalitlari» boʻlimidan qayta nusxalang yoki yangisini yarating.",
+      "errForbidden": "Kalitda mahsulotlarni koʻrish huquqi yoʻq. BILLZda shu kalitning rolini oching va «Katalogda mahsulotlarni koʻrish va qidirish»ni yoqing.",
+      "errUnavailable": "BILLZ hozir javob bermayapti. Kalit saqlanmadi — bir daqiqadan soʻng urinib koʻring.",
+      "errGeneric": "BILLZni ulab boʻlmadi. Qayta urinib koʻring.",
+      "errDelete": "BILLZni oʻchirib boʻlmadi. Qayta urinib koʻring."
+    },
+    "moysklad": {
+      "title": "MoySklad — ombor",
+      "desc": "Agent mahsulot narxi va qoldigʻini MoySklad maʼlumotlari boʻyicha — ayni shu daqiqadagi holatda aytadi.",
+      "loading": "Ulanish tekshirilmoqda…",
+      "keyPh": "MoySklad kirish tokeni",
+      "submit": "Ulash",
+      "replace": "Tokenni almashtirish",
+      "remove": "Oʻchirish",
+      "connected": "MoySklad ulangan",
+      "statusActive": "ishlayapti",
+      "statusError": "token qabul qilinmadi",
+      "connectedHint": "Mijoz mahsulot bor-yoʻqligini va narxini soʻraganda, agent MoySkladga qaraydi va narxni hamda barcha omborlardagi mavjud qoldiqni aytadi. Biz faqat qoldiq va narxlarni oʻqiymiz, MoySkladda hech narsani oʻzgartirmaymiz.",
+      "hint": "MoySklad API uchun kirish tokeni kerak. MoySkladda faqat mahsulotlarni koʻrish huquqiga ega alohida xodim ochib, token unga chiqarishni tavsiya qilamiz. Biz faqat qoldiq va narxlarni oʻqiymiz, MoySkladda hech narsani oʻzgartirmaymiz.",
+      "errKey": "MoySklad bu tokenni qabul qilmadi. Token toʻliq nusxalangani va bekor qilinmaganini tekshiring yoki yangisini chiqaring.",
+      "errForbidden": "Token berilgan foydalanuvchida mahsulot va qoldiqlarni koʻrish huquqi yoʻq. MoySkladda unga shu huquqni bering va qayta ulang.",
+      "errUnavailable": "MoySklad hozir javob bermayapti. Token saqlanmadi — bir daqiqadan soʻng urinib koʻring.",
+      "errGeneric": "MoySkladni ulab boʻlmadi. Qayta urinib koʻring.",
+      "errDelete": "MoySkladni oʻchirib boʻlmadi. Qayta urinib koʻring."
+    },
+    "onec": {
+      "title": "1C — ombor",
+      "beta": "beta",
+      "desc": "Agent mahsulot narxi va qoldigʻini 1C bazangiz maʼlumotlari boʻyicha — ayni shu daqiqadagi holatda aytadi.",
+      "loading": "Ulanish tekshirilmoqda…",
+      "addressPh": "Baza manzili: https://…",
+      "loginPh": "1C foydalanuvchisi",
+      "passwordPh": "1C foydalanuvchisi paroli",
+      "submit": "Ulash",
+      "replace": "Qayta ulash",
+      "remove": "Oʻchirish",
+      "connected": "1C ulangan",
+      "statusActive": "ishlayapti",
+      "statusError": "kirish qabul qilinmadi",
+      "user": "Foydalanuvchi: {login}",
+      "stockFound": "Qoldiqlar — topildi",
+      "stockMissing": "Qoldiqlar — bu bazada topilmadi",
+      "priceFound": "Narxlar — topildi",
+      "priceMissing": "Narxlar — bu bazada topilmadi",
+      "nothingFound": "Bazada mahsulotlar bor, lekin qoldiq ham, narx ham odatdagi joylarda topilmadi: agent faqat mahsulot katalogda borligini tasdiqlay oladi. Bizga yozing — konfiguratsiyangizga moslab beramiz.",
+      "priceType": "Mijozlarga qaysi narx aytilsin",
+      "priceTypeNone": "Tanlanmagan",
+      "priceTypeHint": "Narx turi tanlanmaguncha agent narxni faqat bitta narxi bor mahsulotlar uchun aytadi.",
+      "connectedHint": "Mijoz mahsulot bor-yoʻqligini va narxini soʻraganda, agent 1C bazangizga qaraydi va narxni hamda barcha omborlardagi qoldiqni aytadi. Biz faqat qoldiq va narxlarni oʻqiymiz, 1C da hech narsani oʻzgartirmaymiz.",
+      "hint": "Ulanishni 1C ni yuritadigan mutaxassis sozlaydi. Uch narsa kerak: baza internetda https orqali eʼlon qilingan (manzil https://1c.magazin.uz/trade koʻrinishida), unda standart OData interfeysi yoqilgan («Номенклатура» maʼlumotnomasi, qoldiqlar va narxlar) va faqat oʻqish huquqiga ega alohida 1C foydalanuvchisi ochilgan. Biz faqat qoldiq va narxlarni oʻqiymiz, 1C da hech narsani oʻzgartirmaymiz.",
+      "betaNote": "Ulanish yangi: bazangiz ulanmasa yoki agent qoldiqlarni koʻrmasa — bizga yozing, konfiguratsiyangizga moslab beramiz.",
+      "errAddress": "Manzil toʻgʻri kelmadi. Eʼlon qilingan bazaning https:// bilan boshlanadigan manzili kerak — masalan https://1c.magazin.uz/trade. Lokal tarmoq ichidagi manzillar (192.168…, localhost) tashqaridan ochilmaydi.",
+      "errKey": "1C bu foydalanuvchi yoki parolni qabul qilmadi. Ular xatosiz kiritilganini tekshiring.",
+      "errForbidden": "Bu 1C foydalanuvchisida OData orqali maʼlumot oʻqish huquqi yoʻq. Unga nomenklatura, qoldiq va narxlarni oʻqish huquqini bering va qayta ulang.",
+      "errCatalog": "Bu manzilda mahsulotlar maʼlumotnomasi topilmadi. Baza manzilini va 1C da «Номенклатура» maʼlumotnomasi bilan standart OData interfeysi yoqilganini tekshiring.",
+      "errUnavailable": "1C bazasi hozir javob bermayapti. Kirish maʼlumotlari saqlanmadi — server yoqilgani va internetdan ochilishini tekshirib, qayta urinib koʻring.",
+      "errPriceType": "Narx turini saqlab boʻlmadi. Qayta urinib koʻring.",
+      "errGeneric": "1C ni ulab boʻlmadi. Qayta urinib koʻring.",
+      "errDelete": "1C ni oʻchirib boʻlmadi. Qayta urinib koʻring."
+    },
     "amocrm": {
       "title": "amoCRM",
       "desc": "Chatdagi har bir yangi mijoz avtomatik ravishda amoCRMʼda bitimga aylanadi.",
@@ -1635,6 +1733,47 @@
       "whatsapp": "WhatsApp",
       "widget": "Saytdagi chat",
       "web": "Saytdagi chat"
+    }
+  },
+  "helpB": {
+    "title": "Yordam",
+    "subtitle": "Koʻp beriladigan savollarga javoblar va biz bilan aloqa",
+    "faqTitle": "Koʻp beriladigan savollar",
+    "telegramTitle": "Telegramdagi yordamchi",
+    "telegramDesc": "@{handle} darhol va istalgan vaqtda javob beradi, murakkab savolni esa bizga yetkazadi.",
+    "items": {
+      "bot": {
+        "q": "Telegram-botni qanday ulash mumkin?",
+        "a": "«Integratsiyalar» → «Telegram-bot» boʻlimini oching. Telegramda @BotFather orqali /newbot buyrugʻi bilan bot yarating, tokenni nusxalab, kartochkaga joylang. Shundan soʻng agent botingizga yozgan har bir kishiga javob beradi."
+      },
+      "silent": {
+        "q": "Agent javob bermayapti — nimani tekshirish kerak?",
+        "a": "Tartib bilan. Birinchisi: agent faol, toʻxtatilmagan — bu «AI Agentlar»da koʻrinadi. Ikkinchisi: tarif boʻyicha xabarlar tugamagan — hisoblagich menyuda va «Toʻlovlar»da bor. Uchinchisi: suhbat sizda emas — «Oʻzim javob beraman» tugmasidan keyin «Botga qaytarish»ni bosmaguningizcha bot jim turadi. Toʻrtinchisi: «Integratsiyalar»dagi kanal xatosiz ulangan. Hammasi joyida boʻlsa-yu, javob boʻlmasa — bizga yozing."
+      },
+      "takeover": {
+        "q": "Mijozga oʻzim qanday javob beraman?",
+        "a": "«Suhbatlar»da suhbatni oching va «Oʻzim javob beraman» tugmasini bosing: bot jim boʻladi, javobingiz esa mijozga oʻsha chatga boradi. Tugatgach, «Botga qaytarish»ni bosing. Saytdagi chatga kabinetdan yozib boʻlmaydi — tashrif buyuruvchi javoblarni faqat sahifa ochiq turganda oladi."
+      },
+      "knowledge": {
+        "q": "Agentga narx va shartlarni qanday oʻrgatish mumkin?",
+        "a": "«Bilimlar bazasi»ga prays-faylni yuklang, sayt yoki Google Jadval havolasini qoʻshing yoki matn kiriting. Agent oʻsha yerdagi maʼlumot boʻyicha javob beradi va hech narsa oʻylab topmaydi. Havola orqali ulangan jadval har yarim soatda oʻzi yangilanadi."
+      },
+      "orders": {
+        "q": "Agent buyurtma va yozilishlarni qabul qila oladimi?",
+        "a": "Ha. Mijoz sotib olishga yoki yozilishga tayyor boʻlganda, agent nima kerakligini, telefon va yetkazib berish manzilini aniqlashtirib, buyurtmani saqlaydi. Barcha buyurtmalar — «Buyurtmalar» boʻlimida."
+      },
+      "widget": {
+        "q": "Chatni saytga qanday qoʻyish mumkin?",
+        "a": "«Integratsiyalar» → «Saytingiz uchun vidjet»: agentni tanlang, saytingiz manzilini kiriting, kod satrini nusxalab, sayt kodiga yopuvchi body tegidan oldin joylang. Chat sahifa burchagida paydo boʻladi."
+      },
+      "quota": {
+        "q": "Tarifdagi xabarlar tugasa nima boʻladi?",
+        "a": "Agent oʻzi javob berishni toʻxtatadi: mijoz «operator siz bilan bogʻlanadi» degan javobni oladi, suhbat esa sizga oʻtadi. Agent yana javob berishi uchun «Toʻlovlar»da tarifni almashtiring."
+      },
+      "plan": {
+        "q": "Tarifni qanday almashtirish yoki toʻlash mumkin?",
+        "a": "«Toʻlovlar»da tarif va muddatni tanlang. Kabinetda karta orqali toʻlov mavjud boʻlmasa, «Qoʻlda faollashtirish»ni bosing — ariza bizga keladi va qanday toʻlashni Telegramda yozamiz."
+      }
     }
   }
 }

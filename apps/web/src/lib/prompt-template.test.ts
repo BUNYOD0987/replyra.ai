@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test"
 import en from "../../messages/en.json"
 import ru from "../../messages/ru.json"
 import uz from "../../messages/uz.json"
-import { fillTemplate, hasTemplatePlaceholder } from "./prompt-template"
+import { PROMPT_TEMPLATES, fillTemplate, hasTemplatePlaceholder } from "./prompt-template"
 
 // Настоящие тексты заготовок из всех трёх языков: проверка регулярки на
 // выдуманной строке и пропустила русскую заготовку в прошлый раз.
@@ -11,8 +11,28 @@ const templates = [ru, uz, en].flatMap((m) =>
 )
 
 describe("заготовки инструкции агента", () => {
+  test("у каждого типа бизнеса из списка формы есть название и текст на всех трёх языках", () => {
+    // Список в форме и тексты в словарях живут отдельно: забытый ключ показал
+    // бы владельцу «agents.templates.clinic.label» вместо кнопки.
+    for (const m of [ru, uz, en]) {
+      expect(Object.keys(m.agents.templates).sort()).toEqual([...PROMPT_TEMPLATES].sort())
+      for (const tpl of Object.values(m.agents.templates)) {
+        expect(tpl.label.length).toBeGreaterThan(2)
+        expect(tpl.text.length).toBeGreaterThan(150)
+      }
+    }
+    expect(PROMPT_TEMPLATES).toHaveLength(9)
+  })
+
+  test("клиника: агенту прямо запрещено ставить диагнозы и советовать лечение", () => {
+    expect(ru.agents.templates.clinic.text).toMatch(/Диагнозы не ставь.*лекарства не советуй/)
+    expect(uz.agents.templates.clinic.text).toMatch(/Tashxis qoʻyma.*dori tavsiya qilma/)
+    expect(en.agents.templates.clinic.text).toMatch(/Do not diagnose.*medication/)
+    for (const m of [ru, uz, en]) expect(m.agents.templates.clinic.text).toContain("103")
+  })
+
   test("в каждой заготовке есть место под название — и предупреждение его видит", () => {
-    expect(templates).toHaveLength(9)
+    expect(templates).toHaveLength(27)
     for (const text of templates) expect(hasTemplatePlaceholder(text)).toBe(true)
   })
 
