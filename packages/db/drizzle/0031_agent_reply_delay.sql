@@ -1,0 +1,1 @@
+ALTER TABLE "agents" ADD COLUMN "reply_delay_sec" integer DEFAULT 4 NOT NULL;

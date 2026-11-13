@@ -358,6 +358,11 @@
       "tempHint": "Chapga — faqat bilimlar bazasidagi faktlar asosida javob beradi. Oʻngga — iliqroq va erkinroq.",
       "tempPrecise": "Faktlar boʻyicha",
       "tempCreative": "Jonli va iliq",
+      "replyDelay": "Javobdan oldingi pauza",
+      "replyDelayHint": "Mijozlar koʻpincha ketma-ket bir nechta xabar yozadi. Agent odam yozib boʻlishini kutadi va hammasiga birdaniga javob beradi — bitta javob va tarifdan bitta xabar. Hozircha Telegramda ishlaydi.",
+      "replyDelayOff": "Kutmaslik — darhol javob berish",
+      "replyDelaySeconds": "{seconds} s",
+      "replyDelayRecommended": "{seconds} s — tavsiya qilamiz",
       "promptPlaceholderLeft": "Yoʻriqnomada «NOMI» andozasi qolgan — biznesingiz nomini yozing, aks holda agent mijozlarga shunday tanishtiradi."
     },
     "empty": "Hozircha agent yoʻq. Agent — mijozlarga oʻzi javob beradigan AI-xodim. Birinchisini yarating — bir daqiqa kifoya.",

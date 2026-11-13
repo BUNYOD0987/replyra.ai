@@ -5,6 +5,7 @@ import { telegramOutboundPayload } from "@replyra/queues"
 import * as queuesActual from "@replyra/queues"
 import type { Job } from "bullmq"
 import * as alertsActual from "../src/services/owner-alerts"
+import * as burstActual from "../src/services/telegram-burst"
 
 // Sequential results: 1st select = agents lookup, 2nd = ready knowledge source.
 const selectResults: unknown[][] = [
@@ -146,6 +147,25 @@ mock.module("../src/services/reply-cap", () => ({
   },
 }))
 
+// Серия сообщений: что лежит в Redis и кто последний — проверяется в
+// telegram-burst.test.ts; здесь — что воркер делает с серией.
+const stashCalls: Array<{ text: string; token: string; waitMs: number }> = []
+let burstParts: Array<Record<string, unknown>> | null = null
+mock.module("../src/services/telegram-burst", () => ({
+  ...burstActual,
+  stashBurstMessage: async (d: { text: string }, token: string, waitMs: number) => {
+    stashCalls.push({ text: d.text, token, waitMs })
+    return { delayMs: waitMs }
+  },
+  takeBurst: async () => burstParts,
+}))
+
+// Отметка «владелец сам ведёт чат» живёт в Redis; здесь — стоит ли она.
+let chatHeld = false
+mock.module("../src/services/telegram-hold", () => ({
+  isChatHeld: async () => chatHeld,
+}))
+
 const addCalls: Array<{ name: string; data: unknown; opts: unknown }> = []
 mock.module("@replyra/queues", () => ({
   ...queuesActual,
@@ -177,6 +197,9 @@ beforeEach(() => {
   replyText = "javob"
   replyCap = { allowed: true, bucket: 100 }
   capCalls.length = 0
+  stashCalls.length = 0
+  burstParts = null
+  chatHeld = false
   alertCalls.length = 0
   mediaCalls.length = 0
   mediaResult = { ok: false, reason: "failed" }
@@ -726,4 +749,137 @@ test("пока потолок не выбран, ответ идёт как об
   expect(capCalls).toEqual(["conv1"])
   expect(replyCalls).toHaveLength(1)
   expect((addCalls[0]?.data as { text: string }).text).toBe("javob")
+})
+
+/* ── Серия сообщений: агент ждёт, пока клиент допишет ───────── */
+
+const PATIENT_AGENT = {
+  id: "a1",
+  name: "Agent",
+  systemPrompt: null,
+  model: null,
+  temperature: 70,
+  replyDelaySec: 4,
+}
+
+test("пауза включена: на сообщение не отвечаем сразу, а ставим отложенную задачу", async () => {
+  selectResults[0] = [PATIENT_AGENT]
+  await processTelegramInbound(botJob("job-b1", "Здравствуйте"))
+
+  // Ни записи, ни модели, ни ответа — человек, возможно, ещё пишет.
+  expect(saveCalls).toHaveLength(0)
+  expect(replyCalls).toHaveLength(0)
+  expect(stashCalls).toEqual([{ text: "Здравствуйте", token: "job-b1", waitMs: 4_000 }])
+
+  expect(addCalls).toHaveLength(1)
+  expect(addCalls[0]?.name).toBe("burst")
+  expect((addCalls[0]?.data as { burstToken: string }).burstToken).toBe("job-b1")
+  expect(addCalls[0]?.opts).toEqual({
+    jobId: burstActual.burstJobId({ botId: "b1", chatId: "555" }, "job-b1"),
+    delay: 4_000,
+  })
+})
+
+test("отложенная задача не последнего сообщения молча уходит", async () => {
+  selectResults[0] = [PATIENT_AGENT]
+  burstParts = null
+  const job = {
+    id: "tgbur:b1:555_job-b1",
+    name: "burst",
+    data: { ...(botJob("x", "Здравствуйте").data as object), burstToken: "job-b1" },
+  } as unknown as Job
+  await processTelegramInbound(job)
+
+  expect(saveCalls).toHaveLength(0)
+  expect(replyCalls).toHaveLength(0)
+  expect(addCalls).toHaveLength(0)
+})
+
+test("отложенная задача последнего сообщения отвечает один раз на всю серию", async () => {
+  selectResults[0] = [PATIENT_AGENT]
+  const base = botJob("x").data as Record<string, unknown>
+  burstParts = [
+    { ...base, text: "Здравствуйте" },
+    { ...base, text: "сколько стоит доставка?" },
+  ]
+  const job = {
+    id: "tgbur:b1:555_job-b2",
+    name: "burst",
+    data: { ...base, text: "сколько стоит доставка?", burstToken: "job-b2" },
+  } as unknown as Job
+  await processTelegramInbound(job)
+
+  // Один вопрос в переписке, одно обращение к модели, одно списание, один ответ.
+  expect(saveCalls.filter((c) => c[1] === "user")).toHaveLength(1)
+  expect(saveCalls[0]?.[2]).toBe("Здравствуйте\nсколько стоит доставка?")
+  expect(replyCalls).toHaveLength(1)
+  expect(replyCalls[0]?.cfg.question).toBe("Здравствуйте\nсколько стоит доставка?")
+  expect(usageInserts).toHaveLength(1)
+  expect(addCalls.filter((c) => c.name === "outbound")).toHaveLength(1)
+  // Сама серия повторно не откладывается.
+  expect(stashCalls).toHaveLength(0)
+})
+
+test("пауза выключена — отвечаем сразу, как раньше", async () => {
+  selectResults[0] = [{ ...PATIENT_AGENT, replyDelaySec: 0 }]
+  await processTelegramInbound(botJob("job-b3"))
+
+  expect(stashCalls).toHaveLength(0)
+  expect(replyCalls).toHaveLength(1)
+  expect(addCalls.filter((c) => c.name === "burst")).toHaveLength(0)
+})
+
+test("команда, голосовое и чат, который ведёт сам владелец, не откладываются", async () => {
+  // У команды мгновенный готовый ответ; голосовое — отдельное законченное
+  // сообщение; а при перехвате владельцем отвечать вообще некому.
+  selectResults[0] = [PATIENT_AGENT]
+  await processTelegramInbound(botJob("job-b4", "/start"))
+  expect(stashCalls).toHaveLength(0)
+
+  selectCall = 0
+  selectResults[0] = [PATIENT_AGENT]
+  mediaResult = {
+    ok: true,
+    stored: "🎤 сколько стоит?",
+    query: "сколько стоит?",
+    languageHint: "сколько стоит?",
+    usage: { inputTokens: 10, outputTokens: 5 },
+  }
+  await processTelegramInbound(mediaJob("job-b5"))
+  expect(stashCalls).toHaveLength(0)
+
+  selectCall = 0
+  selectResults[0] = [PATIENT_AGENT]
+  await processTelegramInbound({
+    id: "job-b6",
+    data: { ...(accountJob("x").data as object), holdActive: true },
+  } as unknown as Job)
+  expect(stashCalls).toHaveLength(0)
+  expect(addCalls.filter((c) => c.name === "burst")).toHaveLength(0)
+})
+
+test("агент на паузе: сообщение сохраняется сразу, ждать нечего", async () => {
+  selectResults[0] = [{ ...PATIENT_AGENT, status: "paused" }]
+  await processTelegramInbound(botJob("job-b7"))
+
+  expect(stashCalls).toHaveLength(0)
+  expect(saveCalls.filter((c) => c[1] === "user")).toHaveLength(1)
+})
+
+test("владелец начал отвечать сам, пока агент ждал: серия сохраняется, агент молчит", async () => {
+  // Пауза — это окно, в которое владелец успевает написать клиенту руками.
+  // Два ответа на один вопрос — человеческий и машинный — хуже, чем один.
+  selectResults[0] = [PATIENT_AGENT]
+  const base = accountJob("x").data as Record<string, unknown>
+  burstParts = [{ ...base, text: "сколько стоит доставка?" }]
+  chatHeld = true
+  await processTelegramInbound({
+    id: "tgbur:acc1:555_job-b8",
+    name: "burst",
+    data: { ...base, text: "сколько стоит доставка?", burstToken: "job-b8" },
+  } as unknown as Job)
+
+  expect(saveCalls.filter((c) => c[1] === "user")).toHaveLength(1)
+  expect(replyCalls).toHaveLength(0)
+  expect(addCalls.filter((c) => c.name === "outbound")).toHaveLength(0)
 })

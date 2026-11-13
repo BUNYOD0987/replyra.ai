@@ -11,6 +11,8 @@ export type AgentInput = {
   systemPrompt?: string | null
   temperature?: number
   model?: string | null
+  /** Пауза перед ответом, секунды (0 — не ждать). Не передана — значение не меняется. */
+  replyDelaySec?: number
 }
 
 export async function listAgents(workspaceId: string): Promise<Agent[]> {
@@ -46,6 +48,7 @@ export async function createAgent(
       systemPrompt: input.systemPrompt,
       temperature: input.temperature,
       model: input.model,
+      replyDelaySec: input.replyDelaySec,
       status: "draft",
     })
     .returning()

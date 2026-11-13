@@ -75,6 +75,7 @@ export default function AgentForm({
           tone: fd.get("tone") as string,
           systemPrompt: fd.get("systemPrompt") as string,
           temperature: toDbTemperature(Number(fd.get("temperature"))), // 0-1 → 0-100 int
+          replyDelaySec: Number(fd.get("replyDelaySec")),
         }
 
     try {
@@ -287,6 +288,29 @@ export default function AgentForm({
               <span>{t("fields.tempPrecise")}</span>
               <span>{t("fields.tempCreative")}</span>
             </div>
+          </div>
+
+          {/* Клиенты пишут частями: «Здравствуйте», «сколько стоит», «доставка
+              есть?». Агент ждёт паузу и отвечает на всё разом. */}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="agent-reply-delay"
+              className="block text-[13px] font-semibold text-foreground/80"
+            >
+              {t("fields.replyDelay")}
+            </label>
+            <p className="text-xs text-muted-foreground">{t("fields.replyDelayHint")}</p>
+            <select
+              id="agent-reply-delay"
+              name="replyDelaySec"
+              defaultValue={String(agent?.replyDelaySec ?? 4)}
+              className="w-full h-12 rounded-[14px] border border-input bg-card px-4 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/35 focus:border-foreground focus:ring-[3px] focus:ring-ring/25 disabled:opacity-50"
+            >
+              <option value="0">{t("fields.replyDelayOff")}</option>
+              <option value="2">{t("fields.replyDelaySeconds", { seconds: 2 })}</option>
+              <option value="4">{t("fields.replyDelayRecommended", { seconds: 4 })}</option>
+              <option value="8">{t("fields.replyDelaySeconds", { seconds: 8 })}</option>
+            </select>
           </div>
         </>
       )}

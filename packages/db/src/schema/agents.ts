@@ -19,6 +19,12 @@ export const agents = pgTable(
     model: text("model"),
     systemPrompt: text("system_prompt"),
     temperature: integer("temperature").default(70).notNull(),
+    /**
+     * Сколько секунд ждать после сообщения клиента, прежде чем отвечать: если
+     * за это время он дописал ещё, агент отвечает на всё разом. 0 — не ждать.
+     * Действует в Telegram (services/telegram-burst в очереди).
+     */
+    replyDelaySec: integer("reply_delay_sec").default(4).notNull(),
     status: text("status").default("draft").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),

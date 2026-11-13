@@ -358,6 +358,11 @@
       "tempHint": "Left — answers strictly from the knowledge base facts. Right — warmer and more conversational.",
       "tempPrecise": "Strictly factual",
       "tempCreative": "Warm & lively",
+      "replyDelay": "Pause before replying",
+      "replyDelayHint": "Customers often send several messages in a row. The agent waits until they finish and answers everything at once — one reply and one message from your plan. Works in Telegram for now.",
+      "replyDelayOff": "Don't wait — reply right away",
+      "replyDelaySeconds": "{seconds} s",
+      "replyDelayRecommended": "{seconds} s — recommended",
       "promptPlaceholderLeft": "The instructions still contain the «NAME» placeholder — put your business name in, otherwise the agent will introduce itself that way to customers."
     },
     "empty": "No agents yet. An agent is an AI employee that answers your customers by itself. Create the first one — it takes a minute.",

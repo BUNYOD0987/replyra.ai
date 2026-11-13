@@ -218,6 +218,13 @@
       "when": 1794563594787,
       "tag": "0030_telegram_account_contacts",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1794569091272,
+      "tag": "0031_agent_reply_delay",
+      "breakpoints": true
     }
   ]
 }

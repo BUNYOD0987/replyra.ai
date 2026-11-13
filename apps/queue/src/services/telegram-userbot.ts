@@ -1,5 +1,5 @@
 import { db, schema } from "@replyra/db"
-import { QUEUE, type TelegramInboundPayload, getQueue } from "@replyra/queues"
+import { QUEUE, type TelegramInboundPayload, getQueue, telegramHoldKey } from "@replyra/queues"
 import { decryptSecret } from "@replyra/shared"
 import { eq } from "drizzle-orm"
 import type { TelegramClient } from "telegram"
@@ -47,7 +47,8 @@ export const ACCOUNTS_EVENT_CHANNEL = "replyra:tg-accounts"
 
 /** How long the agent stays quiet in a chat after the owner typed in it. */
 const HOLD_TTL_SECONDS = 30 * 60
-const holdKey = (accountId: string, chatId: string) => `tg:hold:${accountId}:${chatId}`
+const holdKey = (accountId: string, chatId: string) =>
+  telegramHoldKey({ accountId, chatId }) as string
 
 /**
  * Peers are addressed by (id, access_hash) — the hash is not global, it is

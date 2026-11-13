@@ -44,7 +44,10 @@ beforeAll(async () => {
   const res = await fetch(`${API_URL}/agents`, {
     method: "POST",
     headers: { "Content-Type": "application/json", cookie },
-    body: JSON.stringify({ name: "TG Agent", language: "uz" }),
+    // Пауза перед ответом выключена: с ней воркер откладывает сообщение
+    // отдельной задачей в ту же очередь, а тест про повторную доставку ниже
+    // считает задачи — и считал бы чужую.
+    body: JSON.stringify({ name: "TG Agent", language: "uz", replyDelaySec: 0 }),
   })
   const agent = await res.json()
   agentId = agent.id

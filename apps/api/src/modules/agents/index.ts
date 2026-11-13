@@ -21,6 +21,9 @@ const agentInputSchema = t.Object({
   systemPrompt: t.Optional(t.Union([t.String(), t.Null()])),
   temperature: t.Optional(t.Number({ minimum: 0, maximum: 100 })),
   model: t.Optional(t.Union([t.String(), t.Null()])),
+  // Пауза перед ответом, секунды: агент ждёт, не допишет ли клиент ещё. 0 — не
+  // ждать. Потолок 15: дольше — это уже не «дождаться вопроса», а «не ответить».
+  replyDelaySec: t.Optional(t.Integer({ minimum: 0, maximum: 15 })),
 })
 
 const statusSchema = t.Union([t.Literal("draft"), t.Literal("active"), t.Literal("paused")])

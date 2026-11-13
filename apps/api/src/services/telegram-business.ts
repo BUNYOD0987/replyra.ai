@@ -1,6 +1,6 @@
 import { db, schema } from "@replyra/db"
 import type { TelegramBusinessConnection } from "@replyra/db/schema"
-import { producerConnection } from "@replyra/queues"
+import { producerConnection, telegramHoldKey } from "@replyra/queues"
 import { decryptSecret } from "@replyra/shared"
 import { and, desc, eq, inArray } from "drizzle-orm"
 import type { BusinessConnection } from "grammy/types"
@@ -24,7 +24,8 @@ export const BOT_ALLOWED_UPDATES = ["message", "business_connection", "business_
 /** Сколько бот молчит в бизнес-чате после того, как владелец написал сам —
  *  столько же, сколько для личного аккаунта (telegram-userbot HOLD_TTL). */
 export const BUSINESS_HOLD_TTL_SECONDS = 30 * 60
-const holdKey = (connectionId: string, chatId: string) => `tg:hold:biz:${connectionId}:${chatId}`
+const holdKey = (connectionId: string, chatId: string) =>
+  telegramHoldKey({ businessConnectionId: connectionId, chatId }) as string
 
 export async function saveBusinessConnection(
   bot: { id: string; workspaceId: string },

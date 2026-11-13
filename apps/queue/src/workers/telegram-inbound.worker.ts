@@ -39,12 +39,20 @@ import {
   stashAlbumPart,
   takeAlbum,
 } from "../services/telegram-album"
+import {
+  BURST_JOB,
+  burstJobId,
+  mergeBurst,
+  stashBurstMessage,
+  takeBurst,
+} from "../services/telegram-burst"
 import { telegramCarrierOf } from "../services/telegram-carrier"
 import {
   loadHistory,
   loadTelegramConversation,
   saveTelegramMessage,
 } from "../services/telegram-conversation"
+import { isChatHeld } from "../services/telegram-hold"
 import { mediaToText } from "../services/telegram-media"
 import { getEnabledWorkflow } from "../services/workflows"
 import { isOwnerBanned } from "../services/workspace-ban"
@@ -53,6 +61,28 @@ import { isOwnerBanned } from "../services/workspace-ban"
  *  Молчание для покупателя выглядит как «магазин меня игнорирует» — он не
  *  знает и не должен знать про чужие лимиты. Обещаем человека, а не тишину. */
 const QUOTA_REPLY = OPERATOR_WILL_REPLY
+
+/**
+ * Стоит ли подождать, не допишет ли человек ещё.
+ *
+ * Ждём только обычный текст, на который ответит ИИ. Всё остальное идёт сразу:
+ * у команды (/start, ссылки бота) мгновенный готовый ответ; голосовое, фото и
+ * альбом — законченные сообщения со своим путём; повтор из кабинета уже
+ * собран; а когда агент на паузе или чат ведёт сам владелец, отвечать некому
+ * и сообщение нужно просто сохранить.
+ */
+function waitsForMore(
+  d: TelegramInboundPayload,
+  agent: { replyDelaySec?: number | null; status?: string | null },
+  jobName: string | undefined,
+): agent is { replyDelaySec: number; status?: string | null } {
+  if (!agent.replyDelaySec || agent.replyDelaySec <= 0) return false
+  if (agent.status === "paused") return false
+  if (jobName === ALBUM_JOB || d.mediaGroupId) return false
+  if (d.kind !== "text" || d.replay || d.holdActive) return false
+  const text = d.text.trim()
+  return text.length > 0 && !text.startsWith("/")
+}
 
 /** Inbound Telegram message → agent reply → persist → enqueue outbound. */
 export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
@@ -131,6 +161,29 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     // so every customer message vanishes. Say so.
     console.warn(
       `[queue] agent missing — message dropped. workspace=${d.workspaceId} agent=${d.agentId} channel=telegram`,
+    )
+    return { ok: true }
+  }
+
+  // Серия сообщений (services/telegram-burst): человек пишет частями, агент
+  // ждёт паузу и отвечает на всё разом. Отложенная задача либо забирает серию
+  // и дальше идёт обычным путём как одно сообщение, либо уходит ни с чем —
+  // человек дописал ещё, и ответит задача его последнего сообщения.
+  if (job.name === BURST_JOB) {
+    const parts = await takeBurst(d, d.burstToken ?? "")
+    if (!parts) return { ok: true }
+    d = mergeBurst(parts)
+    // Пауза — это окно, в которое владелец успевает ответить клиенту руками.
+    // Признак перехвата считался, когда сообщение пришло; перепроверяем его
+    // сейчас, иначе на один вопрос уйдут два ответа — человека и агента.
+    if (await isChatHeld(d)) d = { ...d, holdActive: true }
+  } else if (waitsForMore(d, agent, job.name)) {
+    const token = String(job.id)
+    const { delayMs } = await stashBurstMessage(d, token, agent.replyDelaySec * 1000)
+    await getQueue(QUEUE.telegramInbound).add(
+      BURST_JOB,
+      { ...d, burstToken: token },
+      { jobId: burstJobId(d, token), delay: delayMs },
     )
     return { ok: true }
   }
