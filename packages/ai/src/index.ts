@@ -7,7 +7,13 @@ export {
 } from "./agents"
 export { ORDER_RULE, saveOrder, type OrderDraft } from "./tools/create-order"
 export { STOCK_RULE, type StockAnswer, type StockLookup } from "./tools/check-stock"
-export { getStockLookup } from "./stock"
+export {
+  getStockLookup,
+  summarizeLookup,
+  withLookupLog,
+  type LookupSummary,
+  type StockProvider,
+} from "./stock"
 export { DEFAULT_MODEL, FALLBACK_MODEL, EMBEDDING_MODEL, modelCallSettings } from "./models"
 export { buildTools, type ToolConfig } from "./tools"
 export { chunkText } from "./chunk"
@@ -24,6 +30,20 @@ export {
   detectReplyLanguage,
 } from "./default-prompt"
 export { QR_COMPLAINT_RULE } from "./qr-rule"
+export {
+  SETUP_BUSINESS_TYPES,
+  SETUP_LOCALES,
+  SETUP_MAX_ANSWERS,
+  SETUP_MAX_ANSWER_CHARS,
+  SETUP_MAX_QUESTION_CHARS,
+  countAnswers,
+  runSetupInterview,
+  type SetupBusinessType,
+  type SetupDraft,
+  type SetupLocale,
+  type SetupStep,
+  type SetupTurn,
+} from "./setup-interview"
 export {
   BLOCKED_REPLY,
   CONDUCT_RULE,

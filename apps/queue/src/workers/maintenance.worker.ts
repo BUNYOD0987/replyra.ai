@@ -2,7 +2,7 @@ import { type MaintenancePayload, maintenancePayload } from "@replyra/queues"
 import type { Job } from "bullmq"
 import { refreshInstagramTokens } from "../services/instagram-tokens"
 import { keepWarm } from "../services/keep-warm"
-import { pruneOldErrors } from "../services/prune"
+import { pruneOldErrors, pruneOldStockLookups } from "../services/prune"
 import { refreshSheetSources } from "../services/sheet-refresh"
 
 /** Имя задачи чистки. Одно место, чтобы планировщик и обработчик не разъехались. */
@@ -42,6 +42,10 @@ export async function processMaintenance(job: Job): Promise<{ ok: true; task: st
   if (data.task === PRUNE_ERRORS_TASK) {
     const n = await pruneOldErrors()
     if (n > 0) console.log(`[queue] чистка: удалено записей об ошибках — ${n}`)
+    // Та же ночная задача чистит журнал проверок склада: отдельное расписание
+    // ради одного DELETE — лишняя запись в Redis, за которой тоже надо следить.
+    const lookups = await pruneOldStockLookups()
+    if (lookups > 0) console.log(`[queue] чистка: удалено проверок склада — ${lookups}`)
   }
 
   return { ok: true, task: data.task }

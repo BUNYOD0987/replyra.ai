@@ -2,7 +2,14 @@ import { describe, expect, test } from "bun:test"
 import en from "../../messages/en.json"
 import ru from "../../messages/ru.json"
 import uz from "../../messages/uz.json"
-import { PROMPT_TEMPLATES, fillTemplate, hasTemplatePlaceholder } from "./prompt-template"
+import {
+  PROMPT_TEMPLATES,
+  composeSetupPrompt,
+  fillTemplate,
+  hasTemplatePlaceholder,
+  linesOf,
+  templateForBusinessType,
+} from "./prompt-template"
 
 // Настоящие тексты заготовок из всех трёх языков: проверка регулярки на
 // выдуманной строке и пропустила русскую заготовку в прошлый раз.
@@ -63,5 +70,57 @@ describe("заготовки инструкции агента", () => {
     expect(hasTemplatePlaceholder("Ты — консультант магазина НАЗВАНИЕ.")).toBe(true)
     expect(hasTemplatePlaceholder("Ты — консультант магазина «Barakat».")).toBe(false)
     expect(hasTemplatePlaceholder("You are the NAME tag helper")).toBe(false)
+  })
+})
+
+/**
+ * «Настроить в чате с ИИ»: инструкция собирается из нашей заготовки и
+ * пожеланий владельца, а не пишется моделью с нуля.
+ */
+describe("инструкция агента из интервью", () => {
+  test("общая заготовка для «другого» бизнеса есть на трёх языках и с местом под название", () => {
+    for (const m of [ru, uz, en]) {
+      const generic = m.agents.setupChat.generic
+      expect(generic.length).toBeGreaterThan(150)
+      expect(hasTemplatePlaceholder(generic)).toBe(true)
+      expect(hasTemplatePlaceholder(fillTemplate(generic, "Barakat"))).toBe(false)
+    }
+  })
+
+  test("тип из интервью → заготовка; «other» и незнакомое — общая", () => {
+    expect(templateForBusinessType("clinic")).toBe("clinic")
+    expect(templateForBusinessType("other")).toBeNull()
+    expect(templateForBusinessType("casino")).toBeNull()
+  })
+
+  test("правила клиники не теряются, пожелания владельца идут отдельным блоком", () => {
+    const prompt = composeSetupPrompt({
+      template: ru.agents.templates.clinic.text,
+      business: "Shifo Med",
+      rules: ["Спрашивай имя и телефон", "Не обещай скидки"],
+      rulesTitle: ru.agents.setupChat.rulesTitle,
+    })
+    expect(prompt).toContain("«Shifo Med»")
+    expect(prompt).toContain("Диагнозы не ставь")
+    expect(prompt).toEndWith("Пожелания владельца:\n— Спрашивай имя и телефон\n— Не обещай скидки")
+    expect(hasTemplatePlaceholder(prompt)).toBe(false)
+  })
+
+  test("без пожеланий — только заготовка, без пустого заголовка", () => {
+    const prompt = composeSetupPrompt({
+      template: ru.agents.templates.shop.text,
+      business: "Bolajon",
+      rules: [],
+      rulesTitle: ru.agents.setupChat.rulesTitle,
+    })
+    expect(prompt).toBe(fillTemplate(ru.agents.templates.shop.text, "Bolajon"))
+  })
+
+  test("поле «по одному в строке»: пустые строки и маркеры списка убираются", () => {
+    expect(linesOf("— Ташкент\n\n  - Каждый день с 10 до 21  \n• Click и Payme\n")).toEqual([
+      "Ташкент",
+      "Каждый день с 10 до 21",
+      "Click и Payme",
+    ])
   })
 })

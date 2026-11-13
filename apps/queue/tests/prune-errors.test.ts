@@ -11,6 +11,7 @@ import * as schema from "@replyra/db/schema"
  */
 
 let deleteWhere: unknown = null
+let deleteTable: unknown = null
 let deleted = 0
 
 /**
@@ -28,8 +29,9 @@ function driverResult(count: number): unknown {
 
 mock.module("@replyra/db", () => ({
   db: {
-    delete: (_t: unknown) => ({
+    delete: (table: unknown) => ({
       where: async (w: unknown) => {
+        deleteTable = table
         deleteWhere = w
         return driverResult(deleted)
       },
@@ -37,6 +39,21 @@ mock.module("@replyra/db", () => ({
   },
   schema,
 }))
+
+/**
+ * Журнал проверок склада пишется на каждый вопрос клиента о товаре, а
+ * страница «Склад» смотрит не дальше 90 дней — старше этого строки удаляются.
+ */
+test("чистит журнал проверок склада старше срока хранения", async () => {
+  deleted = 12
+  deleteWhere = null
+  const { pruneOldStockLookups } = await import("../src/services/prune")
+  expect(await pruneOldStockLookups()).toBe(12)
+  expect(deleteTable).toBe(schema.stockLookups)
+  expect(deleteWhere).not.toBeNull()
+  // Срок не короче самой длинной сводки на странице «Склад» (90 дней).
+  expect(schema.STOCK_LOOKUP_RETENTION_DAYS).toBeGreaterThanOrEqual(90)
+})
 
 test("удаляет записи старше срока хранения и возвращает их число", async () => {
   deleted = 7

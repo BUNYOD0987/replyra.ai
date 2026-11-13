@@ -25,6 +25,7 @@ export default function Playground({
   agentName,
   embedded = false,
   askOnOpen = false,
+  wizard = false,
   className,
 }: {
   agentId: string
@@ -32,6 +33,8 @@ export default function Playground({
   embedded?: boolean
   /** Чек-лист: сразу задать вопрос по прайсу, не заставляя его придумывать. */
   askOnOpen?: boolean
+  /** Открыта из мастера запуска: ссылки «что дальше» остаются в мастере. */
+  wizard?: boolean
   className?: string
 }) {
   const t = useTranslations("promptStudio")
@@ -296,14 +299,16 @@ export default function Playground({
           </p>
           {lastAgentGrounded ? (
             <Button asChild>
-              <Link href="/app/integrations">
+              <Link href={wizard ? "/app/integrations?from=onboarding" : "/app/integrations"}>
                 {t("afterAskCta")}
                 <Send className="size-4" />
               </Link>
             </Button>
           ) : (
             <Button asChild variant="outline">
-              <Link href="/app/knowledge">{t("afterAskKnowledgeCta")}</Link>
+              <Link href={wizard ? "/app/knowledge?from=onboarding" : "/app/knowledge"}>
+                {t("afterAskKnowledgeCta")}
+              </Link>
             </Button>
           )}
         </div>

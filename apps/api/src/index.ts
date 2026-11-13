@@ -30,6 +30,7 @@ import { metricsModule } from "./modules/metrics"
 import { moyskladModule } from "./modules/moysklad"
 import { onecModule } from "./modules/onec"
 import { ordersModule } from "./modules/orders"
+import { stockModule } from "./modules/stock"
 import { supportModule } from "./modules/support"
 import { telegramModule } from "./modules/telegram"
 import { voiceModule } from "./modules/voice"
@@ -258,6 +259,7 @@ const app = new Elysia()
   .use(billzModule)
   .use(moyskladModule)
   .use(onecModule)
+  .use(stockModule)
   .use(billingModule)
   .use(paymeModule)
   .use(clickModule)

@@ -40,3 +40,24 @@ export async function pruneOldErrors(): Promise<number> {
     return 0
   }
 }
+
+/**
+ * Чистка журнала проверок склада (stock_lookups).
+ *
+ * Строка пишется на каждый вопрос клиента о товаре; сводки на странице
+ * «Склад» смотрят не дальше STOCK_LOOKUP_RETENTION_DAYS, поэтому всё старше —
+ * мёртвый груз. Как и чистка ошибок, никогда не бросает.
+ */
+export async function pruneOldStockLookups(): Promise<number> {
+  try {
+    const cutoff = new Date(Date.now() - schema.STOCK_LOOKUP_RETENTION_DAYS * 24 * 3600 * 1000)
+    const res = await db
+      .delete(schema.stockLookups)
+      .where(lt(schema.stockLookups.createdAt, cutoff))
+    const r = res as unknown as { count?: number; rowCount?: number }
+    return r.count ?? r.rowCount ?? 0
+  } catch (e) {
+    console.error("[queue] чистка stock_lookups не удалась:", e)
+    return 0
+  }
+}

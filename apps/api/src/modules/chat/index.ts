@@ -146,7 +146,7 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] })
       const grounded = knowledgeContext !== NO_KNOWLEDGE_DIRECTIVE
 
       // Сбой чтения подключения склада не должен стоить ответа — отвечаем без него.
-      const stockLookup = await getStockLookup(ws.id).catch(() => null)
+      const stockLookup = await getStockLookup(ws.id, { sandbox: true }).catch(() => null)
 
       return createAgentUIStreamResponse({
         agent: buildAgent({

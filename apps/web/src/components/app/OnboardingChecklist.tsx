@@ -34,14 +34,14 @@ export default async function OnboardingChecklist({
   const t = await getTranslations("onboarding")
 
   const askHref = agentId
-    ? `/app/agents/${agentId}/playground?ask=1`
+    ? `/app/agents/${agentId}/playground?ask=1&from=onboarding`
     : "/app/agents/new?from=onboarding"
   const steps = [
     { done: true, key: "s0", href: "/app/dashboard" },
     { done: setup.agents > 0, key: "s1", href: "/app/agents/new?from=onboarding" },
     { done: setup.knowledge > 0, key: "s2", href: "/app/knowledge?from=onboarding" },
     { done: tried, key: "s4", href: askHref },
-    { done: setup.channels > 0, key: "s3", href: "/app/integrations" },
+    { done: setup.channels > 0, key: "s3", href: "/app/integrations?from=onboarding" },
   ] as const
   const doneCount = steps.filter((s) => s.done).length
   const nextIndex = steps.findIndex((s) => !s.done)
@@ -72,12 +72,15 @@ export default async function OnboardingChecklist({
 
   return (
     <section className="rounded-[20px] border bg-card px-5 pt-6 pb-1.5 sm:px-7">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-xl font-extrabold tracking-[-0.02em] sm:text-[22px]">{t("title")}</h2>
         <span className="font-mono text-[13px] text-muted-foreground tabular-nums">
           {t("progress", { done: doneCount, total: steps.length })}
         </span>
       </div>
+      {/* Сколько это займёт и что бросить на середине не страшно: без этой
+          строки пять шагов читаются как «на вечер». */}
+      <p className="pt-1 pb-3 text-sm leading-normal text-muted-foreground">{t("time")}</p>
 
       <ol>
         {steps.map((step, i) => {

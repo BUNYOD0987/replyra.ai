@@ -18,8 +18,12 @@ export const STOCK_RULE =
   "A null quantity means availability is not known to the system — that is NOT zero: do not say such a product is in stock and do not say it is out of stock, say you will check availability with a colleague. A null price likewise is not known: do not quote one. " +
   "Never state stock or a price for a specific product from memory, and never invent one when the tool finds nothing."
 
-/** Ответ складской системы. `ok: false` — она не ответила или отказала. */
-export type StockAnswer = { ok: true; products: BillzProduct[] } | { ok: false }
+/**
+ * Ответ складской системы. `ok: false` — она не ответила или отказала; `code`
+ * — почему (unavailable, rate_limited, invalid_key…): агенту он не нужен, а
+ * в журнале проверок по нему видно, что именно сломалось.
+ */
+export type StockAnswer = { ok: true; products: BillzProduct[] } | { ok: false; code?: string }
 
 /** Поиск товара в складской системе воркспейса — собирается в stock.ts. */
 export type StockLookup = (query: string) => Promise<StockAnswer>
@@ -40,7 +44,7 @@ const STOCK_UNKNOWN =
  * (у базы 1С может не быть регистра остатков) — это «неизвестно», а не ноль:
  * иначе агент ответил бы «нет в наличии» про товар, который лежит на полке.
  */
-function totalStock(p: BillzProduct): number | null {
+export function totalStock(p: BillzProduct): number | null {
   const known = p.shops.flatMap((s) => (s.stock === null ? [] : [s.stock]))
   return known.length > 0 ? known.reduce((sum, n) => sum + n, 0) : null
 }

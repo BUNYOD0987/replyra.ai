@@ -14,7 +14,7 @@ import {
   onecSearchProducts,
 } from "@replyra/shared"
 import { and, eq } from "drizzle-orm"
-import type { StockLookup } from "./tools/check-stock"
+import { type StockAnswer, type StockLookup, totalStock } from "./tools/check-stock"
 
 /**
  * Поиск товара в складской системе воркспейса.
@@ -116,7 +116,7 @@ export function makeBillzLookup(
       // Ключ не подошёл или прав нет — это не пройдёт само, владелец должен
       // увидеть причину в кабинете. Сеть и частота — пройдут, статус не трогаем.
       if (code === "invalid_key" || code === "forbidden") await ops.markError(code).catch(() => {})
-      return { ok: false }
+      return { ok: false, code }
     }
   }
 }
@@ -145,7 +145,7 @@ function makeDirectLookup(
     } catch (e) {
       const code = codeOf(e)
       if (code === "invalid_key" || code === "forbidden") await ops.markError(code).catch(() => {})
-      return { ok: false }
+      return { ok: false, code }
     }
   }
 }
@@ -270,16 +270,132 @@ async function onecLookupFor(workspaceId: string): Promise<StockLookup | null> {
   })
 }
 
+/* ── Журнал проверок ───────────────────────────────────────────── */
+
+export type StockProvider = "billz" | "moysklad" | "onec"
+
+/** Запись журнала без служебных полей — то, что известно из одного ответа склада. */
+export type LookupSummary = {
+  outcome: "found" | "not_found" | "error"
+  errorCode: string | null
+  foundCount: number
+  topName: string | null
+  topStock: number | null
+  topPrice: number | null
+  topCurrency: string | null
+  availability: "in" | "out" | "unknown" | null
+}
+
+/**
+ * Что записать в журнал об одном ответе склада.
+ *
+ * «Нет в наличии» — только когда остаток ИЗВЕСТЕН и равен нулю у всех
+ * найденных товаров. Неизвестный остаток (у базы 1С может не быть регистра
+ * остатков) — это unknown, а не out: иначе страница «Склад» показывала бы
+ * «спрашивали, а его нет» про товар, который лежит на полке.
+ */
+export function summarizeLookup(answer: StockAnswer): LookupSummary {
+  const empty = { topName: null, topStock: null, topPrice: null, topCurrency: null }
+  if (!answer.ok) {
+    return {
+      outcome: "error",
+      errorCode: answer.code ?? "unavailable",
+      foundCount: 0,
+      ...empty,
+      availability: null,
+    }
+  }
+  const top = answer.products[0]
+  if (!top) {
+    return { outcome: "not_found", errorCode: null, foundCount: 0, ...empty, availability: null }
+  }
+  const totals = answer.products.map(totalStock)
+  // Цена первого товара: первая названная магазином, акционная важнее обычной —
+  // именно её агент и назовёт клиенту.
+  const priced = top.shops.find((s) => (s.promoPrice ?? s.price) !== null)
+  return {
+    outcome: "found",
+    errorCode: null,
+    foundCount: answer.products.length,
+    topName: top.name.slice(0, 300),
+    topStock: totals[0] ?? null,
+    topPrice: priced ? (priced.promoPrice ?? priced.price) : null,
+    topCurrency: priced?.currency ?? null,
+    availability: totals.some((n) => n !== null && n > 0)
+      ? "in"
+      : totals.every((n) => n === 0)
+        ? "out"
+        : "unknown",
+  }
+}
+
+type LookupLogEntry = LookupSummary & {
+  workspaceId: string
+  provider: StockProvider
+  query: string
+  durationMs: number
+  sandbox: boolean
+}
+
+const saveLookup = (entry: LookupLogEntry): Promise<void> =>
+  db
+    .insert(schema.stockLookups)
+    .values(entry)
+    .then(() => {})
+
+/**
+ * Обернуть поиск записью в журнал.
+ *
+ * Журнал — не условие ответа: запись не ждём и её сбой глотаем. Клиент не
+ * должен ждать ответа дольше и тем более остаться без него из-за того, что
+ * не записалась строка статистики.
+ */
+export function withLookupLog(
+  lookup: StockLookup,
+  meta: { workspaceId: string; provider: StockProvider; sandbox: boolean },
+  save: (entry: LookupLogEntry) => Promise<void> = saveLookup,
+  now: () => number = Date.now,
+): StockLookup {
+  return async (query) => {
+    const started = now()
+    const answer = await lookup(query)
+    void Promise.resolve()
+      .then(() =>
+        save({
+          ...meta,
+          query: query.trim().slice(0, 200),
+          ...summarizeLookup(answer),
+          durationMs: Math.max(0, Math.round(now() - started)),
+        }),
+      )
+      .catch(() => {})
+    return answer
+  }
+}
+
 /**
  * Поиск для воркспейса или null, если склад не подключён. Вызывается на
  * каждый ответ агента — это запросы по уникальному индексу. Подключено
  * несколько систем (так быть не должно, но запретить нечем) — берётся первая
  * по порядку: BILLZ, МойСклад, 1С.
+ *
+ * Каждая проверка пишется в журнал (stock_lookups) — по нему страница «Склад»
+ * показывает здоровье подключения и спрос. `sandbox` — проверка владельца из
+ * песочницы: в спрос клиентов она не идёт.
  */
-export async function getStockLookup(workspaceId: string): Promise<StockLookup | null> {
-  return (
-    (await billzLookupFor(workspaceId)) ??
-    (await moyskladLookupFor(workspaceId)) ??
-    (await onecLookupFor(workspaceId))
-  )
+export async function getStockLookup(
+  workspaceId: string,
+  opts: { sandbox?: boolean } = {},
+): Promise<StockLookup | null> {
+  const sandbox = opts.sandbox ?? false
+  const providers: [StockProvider, (id: string) => Promise<StockLookup | null>][] = [
+    ["billz", billzLookupFor],
+    ["moysklad", moyskladLookupFor],
+    ["onec", onecLookupFor],
+  ]
+  for (const [provider, lookupFor] of providers) {
+    const lookup = await lookupFor(workspaceId)
+    if (lookup) return withLookupLog(lookup, { workspaceId, provider, sandbox })
+  }
+  return null
 }

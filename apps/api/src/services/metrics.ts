@@ -50,8 +50,13 @@ export async function getKpiCounts(
       -- указания, что делать дальше. Считаем здесь же, чтобы дашборд не делал
       -- ради этого три дополнительных запроса.
       (select count(*) from agents where workspace_id = ${workspaceId})::int as setup_agents,
+      -- «О компании» из интервью настройки (kind: about) — не прайс: с одним
+      -- таким источником шаг «Загрузите прайс» отмечался сделанным, и первый
+      -- же вопрос о цене получал «уточню у коллеги». Сравнение по тексту, а не
+      -- приведение к jsonb: одна битая строка не должна ронять панель.
       (select count(*) from knowledge_sources
-         where workspace_id = ${workspaceId} and status = 'ready')::int as setup_knowledge,
+         where workspace_id = ${workspaceId} and status = 'ready'
+           and (meta_json is null or meta_json not like '%"kind":"about"%'))::int as setup_knowledge,
       -- Все таблицы подключений, а не две из пяти: с личным номером,
       -- Instagram или WhatsApp онбординг продолжал требовать «подключите
       -- канал», хотя канал уже работал.

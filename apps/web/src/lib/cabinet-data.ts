@@ -1,5 +1,6 @@
 import { cache } from "react"
 import { serverApi } from "./api-server"
+import type { SetupState } from "./setup-steps"
 import { waitsForHuman } from "./waiting"
 
 /**
@@ -24,6 +25,19 @@ export const getSubscription = cache(async (): Promise<Subscription | null> => {
   try {
     const { data } = await (await serverApi()).billing.subscription.get()
     return (data as Subscription | undefined) ?? null
+  } catch {
+    return null
+  }
+})
+
+/**
+ * Что уже настроено — для полоски шагов мастера запуска (SetupSteps).
+ * null — API не ответил: полоска рисуется без отметок, страница не падает.
+ */
+export const getSetupState = cache(async (): Promise<SetupState | null> => {
+  try {
+    const { data } = await (await serverApi()).metrics.setup.get()
+    return data && "agents" in data ? data : null
   } catch {
     return null
   }

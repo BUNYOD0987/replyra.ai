@@ -1,4 +1,12 @@
+import {
+  SETUP_MAX_ANSWERS,
+  SETUP_MAX_ANSWER_CHARS,
+  SETUP_MAX_QUESTION_CHARS,
+  countAnswers,
+  runSetupInterview,
+} from "@replyra/ai"
 import { Elysia, t } from "elysia"
+import { allowDaily } from "../../lib/redis-limiter"
 import {
   type AgentInput,
   agentChannelCount,
@@ -28,6 +36,21 @@ const agentInputSchema = t.Object({
 
 const statusSchema = t.Union([t.Literal("draft"), t.Literal("active"), t.Literal("paused")])
 
+/**
+ * Сколько шагов интервью «Настроить в чате с ИИ» в сутки на воркспейс.
+ *
+ * Квоту сообщений интервью не тратит — это настройка, а не разговор с
+ * клиентом. Но каждый шаг — платный вызов модели, и без потолка маршрут стал
+ * бы бесплатным чат-ботом для любого зарегистрированного. 80 шагов — это
+ * больше десяти полных интервью в день: живому владельцу столько не нужно.
+ */
+const SETUP_CHAT_DAILY_LIMIT = 80
+
+const setupTurnSchema = t.Object({
+  role: t.Union([t.Literal("assistant"), t.Literal("user")]),
+  text: t.String({ minLength: 1, maxLength: SETUP_MAX_ANSWER_CHARS }),
+})
+
 export const agentsModule = new Elysia({ prefix: "/agents", tags: ["agents"] })
   .use(authPlugin)
   .get(
@@ -53,6 +76,52 @@ export const agentsModule = new Elysia({ prefix: "/agents", tags: ["agents"] })
       return created.agent
     },
     { auth: true, body: agentInputSchema },
+  )
+  /**
+   * «Настроить в чате с ИИ»: следующий вопрос интервью или готовый черновик
+   * агента. Переписку держит кабинет и присылает целиком — сервер ничего не
+   * хранит, брошенное интервью не оставляет следов. Агента этот маршрут не
+   * создаёт: владелец сначала видит черновик и правит его, а создание идёт
+   * обычным POST /agents со всеми его проверками и лимитом тарифа.
+   */
+  .post(
+    "/setup-chat",
+    async ({ user, body, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      const turns = body.turns
+      // Отвечать можно только на реплику владельца, а вопросы модели не бывают
+      // длиннее её собственного потолка: всё остальное — не наш кабинет.
+      const last = turns[turns.length - 1]
+      const answers = countAnswers(turns)
+      if (
+        last?.role !== "user" ||
+        answers > SETUP_MAX_ANSWERS ||
+        turns.some((x) => x.role === "assistant" && x.text.length > SETUP_MAX_QUESTION_CHARS)
+      ) {
+        set.status = 400
+        return { error: "invalid_turns" as const }
+      }
+      if (!(await allowDaily(`setup-chat:${ws.id}`, SETUP_CHAT_DAILY_LIMIT))) {
+        set.status = 429
+        return { error: "setup_chat_limit" as const }
+      }
+      try {
+        return await runSetupInterview({ locale: body.locale, turns, finish: body.finish })
+      } catch {
+        // Обе модели не справились. Это сбой поставщика, а не ошибка в теле:
+        // кабинет предложит повторить или настроить вручную.
+        set.status = 502
+        return { error: "setup_chat_failed" as const }
+      }
+    },
+    {
+      auth: true,
+      body: t.Object({
+        locale: t.Union([t.Literal("ru"), t.Literal("uz"), t.Literal("en")]),
+        turns: t.Array(setupTurnSchema, { minItems: 1, maxItems: 2 * SETUP_MAX_ANSWERS }),
+        finish: t.Optional(t.Boolean()),
+      }),
+    },
   )
   .get(
     "/:id",

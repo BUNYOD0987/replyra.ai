@@ -51,3 +51,39 @@ export function fillTemplate(template: string, business: string): string {
 export function hasTemplatePlaceholder(prompt: string): boolean {
   return LEFTOVER_PLACEHOLDER.test(prompt)
 }
+
+/**
+ * Тип бизнеса из интервью «Настроить в чате с ИИ» → ключ заготовки. «other» и
+ * всё незнакомое — null: берётся общая заготовка без отраслевых правил.
+ * Список на стороне API (@replyra/ai: SETUP_BUSINESS_TYPES) — тест сверяет.
+ */
+export function templateForBusinessType(type: string): PromptTemplate | null {
+  return (PROMPT_TEMPLATES as readonly string[]).includes(type) ? (type as PromptTemplate) : null
+}
+
+/** Строки поля «по одному в строке» → список: без пустых, без маркеров. */
+export function linesOf(text: string): string[] {
+  return text
+    .split("\n")
+    .map((line) => line.replace(/^\s*(?:[-–—•*])\s*/, "").trim())
+    .filter(Boolean)
+}
+
+/**
+ * Инструкция агента, собранного в чате: наша заготовка по типу бизнеса (в ней
+ * правила, которые нельзя потерять) и ниже — пожелания владельца из интервью.
+ * Факты о компании сюда НЕ идут: они живут в базе знаний. В инструкции агент
+ * им не поверил бы — без найденного фрагмента ему велено не называть ни
+ * адрес, ни часы (NO_KNOWLEDGE_DIRECTIVE в @replyra/ai).
+ */
+export function composeSetupPrompt(args: {
+  template: string
+  business: string
+  rules: string[]
+  /** Заголовок блока пожеланий на языке кабинета. */
+  rulesTitle: string
+}): string {
+  const base = fillTemplate(args.template, args.business)
+  if (args.rules.length === 0) return base
+  return `${base}\n\n${args.rulesTitle}\n${args.rules.map((r) => `— ${r}`).join("\n")}`
+}

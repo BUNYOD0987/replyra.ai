@@ -2,6 +2,7 @@ import KnowledgeGaps from "@/components/app/KnowledgeGaps"
 import KnowledgeManager from "@/components/app/KnowledgeManager"
 import KnowledgeUploadButton from "@/components/app/KnowledgeUploadButton"
 import PageHeader from "@/components/app/PageHeader"
+import SetupSteps from "@/components/app/SetupSteps"
 import { serverApi } from "@/lib/api-server"
 import { buildAppPageMetadata } from "@/lib/seo"
 import { getTranslations, setRequestLocale } from "next-intl/server"
@@ -39,6 +40,11 @@ export default async function KnowledgePage({
 
   return (
     <div className="flex flex-col gap-5">
+      {from === "onboarding" && (
+        <div className="-mb-6 max-w-2xl">
+          <SetupSteps current="knowledge" />
+        </div>
+      )}
       <PageHeader
         className="mb-1 lg:mb-3"
         title={from === "onboarding" ? t("onboardingTitle") : t("title")}

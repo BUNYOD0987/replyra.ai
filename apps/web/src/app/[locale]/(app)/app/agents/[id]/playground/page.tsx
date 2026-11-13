@@ -2,6 +2,7 @@ import EmptyState from "@/components/app/EmptyState"
 import PageHeader from "@/components/app/PageHeader"
 import Playground from "@/components/app/Playground"
 import RetryButton from "@/components/app/RetryButton"
+import SetupSteps from "@/components/app/SetupSteps"
 import { Link } from "@/i18n/routing"
 import { getUser, redirectToLogin } from "@/lib/auth-server"
 import { getAgentById } from "@/lib/cabinet-data"
@@ -29,10 +30,11 @@ export default async function PlaygroundPage({
   searchParams,
 }: {
   params: Promise<{ locale: string; id: string }>
-  searchParams: Promise<{ ask?: string }>
+  searchParams: Promise<{ ask?: string; from?: string }>
 }) {
   const { locale, id } = await params
-  const { ask } = await searchParams
+  const { ask, from } = await searchParams
+  const wizard = from === "onboarding"
   setRequestLocale(locale)
   const t = await getTranslations("promptStudio")
   const ta = await getTranslations("agents")
@@ -74,6 +76,14 @@ export default async function PlaygroundPage({
       {/* Горизонтальный телефон (~360px в высоту) — после шапки и панели
           остаётся ~230px: ссылка «назад» и подзаголовок прячутся, заголовок
           ужимается, иначе поле ввода не попадает на первый экран. */}
+      {/* Мастер запуска: полоска шагов над песочницей. На низком экране
+          (телефон боком) прячется вместе со ссылкой «назад» — иначе поле ввода
+          не попадает на первый экран. */}
+      {wizard && (
+        <div className="[@media(max-height:500px)]:hidden">
+          <SetupSteps current="test" />
+        </div>
+      )}
       <Link
         href="/app/agents"
         className="mb-6 inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground transition-colors hover:text-foreground [@media(max-height:500px)]:hidden"
@@ -87,7 +97,12 @@ export default async function PlaygroundPage({
         subtitle={`${agent.name} — ${t("test")}`}
         className="[@media(max-height:500px)]:mb-3 [@media(max-height:500px)]:[&_h1]:text-xl [@media(max-height:500px)]:[&_p]:hidden"
       />
-      <Playground agentId={agent.id} agentName={agent.name} askOnOpen={ask === "1"} />
+      <Playground
+        agentId={agent.id}
+        agentName={agent.name}
+        askOnOpen={ask === "1"}
+        wizard={wizard}
+      />
     </div>
   )
 }

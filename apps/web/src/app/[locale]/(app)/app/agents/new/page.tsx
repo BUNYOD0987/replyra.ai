@@ -1,6 +1,7 @@
-import AgentForm from "@/components/app/AgentForm"
+import AgentCreate from "@/components/app/AgentCreate"
 import AgentLimitNotice from "@/components/app/AgentLimitNotice"
 import PageHeader from "@/components/app/PageHeader"
+import SetupSteps from "@/components/app/SetupSteps"
 import { Link } from "@/i18n/routing"
 import { agentLimit } from "@/lib/agent-limit"
 import { serverApi } from "@/lib/api-server"
@@ -30,10 +31,10 @@ export default async function NewAgentPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>
-  searchParams: Promise<{ from?: string }>
+  searchParams: Promise<{ from?: string; setup?: string }>
 }) {
   const { locale } = await params
-  const { from } = await searchParams
+  const { from, setup } = await searchParams
   const firstRun = from === "onboarding"
   setRequestLocale(locale)
   const t = await getTranslations("agents")
@@ -47,6 +48,7 @@ export default async function NewAgentPage({
 
   return (
     <div className="max-w-2xl">
+      {firstRun && <SetupSteps current="agent" />}
       <Link
         href={firstRun ? "/app/dashboard" : "/app/agents"}
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors"
@@ -55,14 +57,15 @@ export default async function NewAgentPage({
         {firstRun ? t("firstRunBack") : t("title")}
       </Link>
 
-      <PageHeader
-        title={firstRun ? t("firstRunTitle") : t("newTitle")}
-        subtitle={firstRun ? t("firstRunSubtitle") : undefined}
-      />
+      {/* Заголовок у формы и у чата разный и переключается вместе с ними —
+          он внутри AgentCreate. Упёрлись в лимит — заголовок обычный. */}
       {limit?.reached ? (
-        <AgentLimitNotice limit={limit.limit} upsellPlan={limit.upsellPlan} explain />
+        <>
+          <PageHeader title={t("newTitle")} />
+          <AgentLimitNotice limit={limit.limit} upsellPlan={limit.upsellPlan} explain />
+        </>
       ) : (
-        <AgentForm firstRun={firstRun} />
+        <AgentCreate firstRun={firstRun} initialChat={setup === "chat"} />
       )}
     </div>
   )

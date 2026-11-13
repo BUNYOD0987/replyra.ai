@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test"
 import { db, schema } from "@replyra/db"
+import { eq } from "drizzle-orm"
 import { pctDelta } from "../src/services/metrics"
 import { API_URL, cleanupByEmail, cookieValue, register, testEmail } from "./helpers"
 
@@ -231,4 +232,101 @@ test("упавший источник знаний в ленте помечен 
   )
   expect(docs.find((d) => d.label === "broken.pdf")?.failed).toBe(true)
   expect(docs.find((d) => d.label === "price.txt")?.failed).toBeUndefined()
+})
+
+/**
+ * Полоска шагов мастера запуска читает /metrics/setup на каждой своей
+ * странице: что уже сделано и к какому агенту вести «проверку».
+ */
+test("GET /metrics/setup: пустой воркспейс — нули, после создания агента — его id", async () => {
+  const own = testEmail()
+  const ownCookie = cookieValue((await register(own)).cookie)
+  try {
+    const empty = await (
+      await fetch(`${API_URL}/metrics/setup`, { headers: { cookie: ownCookie } })
+    ).json()
+    expect(empty).toEqual({ agents: 0, knowledge: 0, channels: 0, tested: 0, agentId: null })
+
+    const agent = (await (
+      await fetch(`${API_URL}/agents`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: ownCookie },
+        body: JSON.stringify({ name: "Setup Agent", language: "ru" }),
+      })
+    ).json()) as { id: string; workspaceId: string }
+    await db
+      .insert(schema.conversations)
+      .values({ workspaceId: agent.workspaceId, agentId: agent.id, channel: "web" })
+
+    const after = await (
+      await fetch(`${API_URL}/metrics/setup`, { headers: { cookie: ownCookie } })
+    ).json()
+    expect(after).toEqual({ agents: 1, knowledge: 0, channels: 0, tested: 1, agentId: agent.id })
+  } finally {
+    await cleanupByEmail(own)
+  }
+})
+
+test("GET /metrics/setup без входа — 401", async () => {
+  expect((await fetch(`${API_URL}/metrics/setup`)).status).toBe(401)
+})
+
+/**
+ * «Настроить в чате с ИИ» сохраняет сведения о компании источником базы
+ * знаний. Это не прайс: с ним одним шаг «Загрузите прайс» остаётся открытым.
+ */
+test("источник «О компании» из интервью не закрывает шаг «прайс», обычный — закрывает", async () => {
+  const own = testEmail()
+  const ownCookie = cookieValue((await register(own)).cookie)
+  const setup = async () =>
+    (await (
+      await fetch(`${API_URL}/metrics/setup`, { headers: { cookie: ownCookie } })
+    ).json()) as {
+      knowledge: number
+    }
+  try {
+    const agent = (await (
+      await fetch(`${API_URL}/agents`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: ownCookie },
+        body: JSON.stringify({ name: "About Agent", language: "ru" }),
+      })
+    ).json()) as { workspaceId: string }
+
+    const created = await fetch(`${API_URL}/knowledge/sources/text`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: ownCookie },
+      body: JSON.stringify({ name: "О компании «Bolajon»", text: "Ташкент", kind: "about" }),
+    })
+    expect(created.status).toBe(201)
+    const about = (await created.json()) as { id: string; metaJson: string }
+    expect(JSON.parse(about.metaJson)).toEqual({ text: "Ташкент", kind: "about" })
+    // Готовность выставляем сами: тест про счётчик, а не про воркер.
+    await db
+      .update(schema.knowledgeSources)
+      .set({ status: "ready" })
+      .where(eq(schema.knowledgeSources.id, about.id))
+    expect((await setup()).knowledge).toBe(0)
+
+    await db.insert(schema.knowledgeSources).values({
+      workspaceId: agent.workspaceId,
+      type: "text",
+      name: "Прайс",
+      status: "ready",
+      // Слова «kind: about» в самом тексте прайса меткой не считаются.
+      metaJson: JSON.stringify({ text: 'в файле написано "kind":"about"' }),
+    })
+    expect((await setup()).knowledge).toBe(1)
+  } finally {
+    await cleanupByEmail(own)
+  }
+})
+
+test("чужое значение kind у текстового источника не проходит схему", async () => {
+  const res = await fetch(`${API_URL}/knowledge/sources/text`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", cookie },
+    body: JSON.stringify({ name: "Прайс", text: "x", kind: "price" }),
+  })
+  expect(res.status).toBe(422)
 })

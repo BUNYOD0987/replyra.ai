@@ -228,7 +228,8 @@
       "agents": "Agents",
       "knowledge": "Knowledge"
     },
-    "support": "Help"
+    "support": "Help",
+    "warehouse": "Inventory"
   },
   "topbar": {
     "search": "Search…",
@@ -434,7 +435,45 @@
     },
     "upsellTitle": "A second agent comes with {plan}",
     "upsellDesc": "For example, a separate agent for wholesale buyers with its own price list.",
-    "upsellCta": "Compare plans"
+    "upsellCta": "Compare plans",
+    "setupChat": {
+      "cardTitle": "Set up in a chat with AI",
+      "cardDesc": "Answer a few questions about your business — the agent puts together its instructions and company details itself. About 2 minutes.",
+      "cardCta": "Start",
+      "orManual": "or fill it in yourself",
+      "title": "Tell us about your business",
+      "subtitle": "A few questions and the agent is set up. No price list needed here — you upload it in the next step.",
+      "first": "Hello! I'll help you set up your agent. What is your business called and what does it do?",
+      "progress": "Question {n} · {max} at most",
+      "inputPlaceholder": "Your answer",
+      "send": "Send",
+      "finishNow": "Enough questions — build the agent",
+      "manual": "Set up manually",
+      "thinking": "Preparing the next question",
+      "building": "Building the agent from your answers",
+      "errorStep": "Couldn't get a reply. Your answers are still here — please try again.",
+      "errorLimit": "Chat setup has run out for today. Fill in the form manually — it takes a minute.",
+      "retry": "Retry",
+      "reviewTitle": "Here's what we got",
+      "reviewSubtitle": "Check and edit: this is how the agent introduces itself and what it answers from.",
+      "reviewName": "Business name",
+      "reviewType": "What you do",
+      "typeOther": "Other",
+      "reviewAbout": "About the company",
+      "reviewAboutHint": "One fact per line. Saved to the knowledge base — the agent answers customers from these details.",
+      "reviewRules": "Wishes for the agent",
+      "reviewRulesHint": "One wish per line. Added to the agent's instructions.",
+      "rulesTitle": "The owner's wishes:",
+      "showPrompt": "The agent's full instructions",
+      "restart": "Answer again",
+      "create": "Create agent",
+      "createNext": "Create — on to the price list",
+      "aboutSource": "About «{name}»",
+      "aboutFailed": "The agent was created, but the company details could not be saved.",
+      "aboutRetry": "Save again",
+      "aboutSkip": "Continue without them",
+      "generic": "You are an assistant for the company «NAME». Reply in the customer's language, politely, briefly and to the point. Take prices, terms and timings strictly from the knowledge base — never invent. If the answer is not in the base, say so honestly and offer to pass the question to a manager. Your goal is to help the customer and lead them to an order or a booking."
+    }
   },
   "promptStudio": {
     "title": "Playground",
@@ -658,6 +697,11 @@
       "title": "Another channel",
       "desc": "Need a channel that isn’t listed? Message us and we’ll tell you when and how.",
       "cta": "Message us on Telegram"
+    },
+    "warehouse": {
+      "title": "Inventory: BILLZ, MoySklad, 1C",
+      "desc": "Connecting inventory systems and product statistics now live on a separate page.",
+      "cta": "Open Inventory"
     }
   },
   "analyticsB": {
@@ -1505,7 +1549,7 @@
     },
     "s1": {
       "title": "Name the business",
-      "desc": "The name and what you do. The instructions are filled in for you.",
+      "desc": "Answer a few questions in a chat and the agent sets itself up. Or pick your business type by hand.",
       "cta": "Create an agent"
     },
     "s2": {
@@ -1527,7 +1571,24 @@
       "label": "What it will look like",
       "source": "from the store’s price list",
       "note": "This is how your agent will answer customers once you upload a price list. Example from the Barakat test store."
-    }
+    },
+    "wizard": {
+      "label": "Agent launch",
+      "steps": {
+        "agent": "Agent",
+        "knowledge": "Price list",
+        "test": "Test",
+        "channel": "Channel"
+      },
+      "caption": "Step {n} of {total} · about 5 minutes · progress is saved",
+      "captionDone": "All steps done",
+      "skip": "Skip",
+      "next": "Next",
+      "finish": "Done",
+      "later": "Later",
+      "stepDone": "done"
+    },
+    "time": "About 5 minutes. Progress is saved — you can come back later."
   },
   "app": {
     "quotaLabel": "Messages",
@@ -1774,6 +1835,98 @@
         "q": "How do I change or pay for a plan?",
         "a": "In “Billing” choose a plan and a period. If card payment in the cabinet is unavailable, press “Activate manually” — the request comes to us and we will write in Telegram how to pay."
       }
+    }
+  },
+  "warehouseB": {
+    "title": "Inventory",
+    "subtitle": "The agent quotes prices and stock from your inventory system. Here you can see whether it responds and what customers ask about products.",
+    "period": {
+      "label": "Period",
+      "d7": "7 days",
+      "d30": "30 days",
+      "d90": "90 days"
+    },
+    "providers": {
+      "billz": "BILLZ",
+      "moysklad": "MoySklad",
+      "onec": "1C"
+    },
+    "health": {
+      "ok": "{provider} is responding",
+      "okDesc": "Last check — {when}. In the past 24 hours: {checks} checks, {errors} failures.",
+      "idle": "{provider} is connected",
+      "idleDesc": "Nobody has asked about products yet. As soon as a customer asks for a price or availability, checks will show up here. You can try it yourself in the agent's playground.",
+      "failing": "The last check failed",
+      "failingDesc": "{reason} In that case the agent tells the customer it will check with a colleague. Last successful reply — {when}.",
+      "failingNever": "{reason} In that case the agent tells the customer it will check with a colleague. There have been no successful replies yet.",
+      "broken": "{provider} no longer accepts the access",
+      "brokenDesc": "{reason} Until the access is renewed, the agent cannot see prices or stock. Reconnect in the card below.",
+      "disconnected": "No inventory system connected",
+      "disconnectedDesc": "Connect BILLZ, MoySklad or 1C and the agent will quote the price and stock as of this minute, not from a week-old price list."
+    },
+    "errors": {
+      "invalid_key": "The key or token was rejected: it has been revoked or replaced.",
+      "forbidden": "The access has no permission to view products and stock.",
+      "rate_limited": "The inventory system limited the request rate.",
+      "unavailable": "The inventory system did not respond.",
+      "other": "The inventory system returned an error."
+    },
+    "stats": {
+      "checks": "Checks",
+      "checksHint": "customer questions about products",
+      "checksHintMs": "the system replies in {sec} s on average",
+      "found": "Found",
+      "foundHint": "{percent}% of checks",
+      "outOfStock": "Out of stock",
+      "outOfStockHint": "asked for, but none left",
+      "notFound": "Not found",
+      "notFoundHint": "not in the catalogue under that name",
+      "errors": "System failures",
+      "errorsHint": "the system did not answer the agent",
+      "nothing": "none in this period"
+    },
+    "trend": {
+      "title": "Checks by day",
+      "empty": "Customers did not ask about products in this period.",
+      "bar": "{day}: {checks} checks, {errors} failures",
+      "max": "up to {n} a day",
+      "summary": "Checks in this period: {checks}, failures: {errors}."
+    },
+    "times": "{n, plural, one {# time} other {# times}}",
+    "top": {
+      "title": "Asked about most",
+      "empty": "No products found yet.",
+      "stock": "{n} in stock",
+      "stockUnknown": "stock unknown"
+    },
+    "out": {
+      "title": "Asked for but out of stock",
+      "desc": "Products that are out right now — according to the system's latest reply.",
+      "empty": "No products were asked for while at zero stock."
+    },
+    "low": {
+      "title": "Running low",
+      "desc": "{max} or fewer left — according to the system's latest reply to a customer question. Products nobody asked about do not appear here.",
+      "empty": "Nothing customers asked about is running low.",
+      "left": "{n} left"
+    },
+    "missing": {
+      "title": "Not found in inventory",
+      "desc": "The customer named the product differently from the catalogue, or there is no such product.",
+      "empty": "Everything customers asked about was found."
+    },
+    "recent": {
+      "title": "Latest checks",
+      "empty": "No checks yet.",
+      "found": "found",
+      "notFound": "not found",
+      "error": "failure",
+      "sandbox": "playground",
+      "outOfStock": "out of stock"
+    },
+    "connect": {
+      "title": "Connection",
+      "desc": "One inventory system per shop. If several are connected, the agent asks the first in order: BILLZ, MoySklad, 1C."
     }
   }
 }

@@ -228,7 +228,8 @@
       "agents": "Agentlar",
       "knowledge": "Bilimlar"
     },
-    "support": "Yordam"
+    "support": "Yordam",
+    "warehouse": "Ombor"
   },
   "topbar": {
     "search": "Qidirish…",
@@ -434,7 +435,45 @@
     },
     "upsellTitle": "Ikkinchi agent — {plan} tarifida",
     "upsellDesc": "Masalan, ulgurji xaridorlar uchun oʻz narxlari bilan alohida agent.",
-    "upsellCta": "Tariflarni solishtirish"
+    "upsellCta": "Tariflarni solishtirish",
+    "setupChat": {
+      "cardTitle": "AI bilan chatda sozlash",
+      "cardDesc": "Biznesingiz haqida bir necha savolga javob bering — yoʻriqnoma va kompaniya haqidagi maʼlumotlarni agent oʻzi yigʻadi. Taxminan 2 daqiqa.",
+      "cardCta": "Boshlash",
+      "orManual": "yoki oʻzingiz toʻldiring",
+      "title": "Biznesingiz haqida aytib bering",
+      "subtitle": "Bir necha savol — va agent sozlangan. Narxlar bu yerda kerak emas: ularni keyingi qadamda yuklaysiz.",
+      "first": "Assalomu alaykum! Agentni sozlashga yordam beraman. Biznesingiz qanday ataladi va nima bilan shugʻullanasiz?",
+      "progress": "{n}-savol · koʻpi bilan {max} ta",
+      "inputPlaceholder": "Javobingiz",
+      "send": "Yuborish",
+      "finishNow": "Savollar yetarli — agentni yigʻish",
+      "manual": "Qoʻlda sozlash",
+      "thinking": "Keyingi savolni tayyorlayapman",
+      "building": "Javoblaringizdan agentni yigʻyapman",
+      "errorStep": "Javob olib boʻlmadi. Javoblaringiz joyida — yana urinib koʻring.",
+      "errorLimit": "Bugun chatda sozlash tugadi. Shaklni qoʻlda toʻldiring — bir daqiqa ketadi.",
+      "retry": "Qayta urinish",
+      "reviewTitle": "Mana nima chiqdi",
+      "reviewSubtitle": "Tekshiring va tuzating: agent mijozlarga shunday tanishadi va shu maʼlumotlar boʻyicha javob beradi.",
+      "reviewName": "Biznes nomi",
+      "reviewType": "Nima bilan shugʻullanasiz",
+      "typeOther": "Boshqa",
+      "reviewAbout": "Kompaniya haqida",
+      "reviewAboutHint": "Har bir qatorda bitta fakt. Bilimlar bazasida saqlanadi — agent mijozlarga shu maʼlumotlar boʻyicha javob beradi.",
+      "reviewRules": "Agentga istaklar",
+      "reviewRulesHint": "Har bir qatorda bitta istak. Agent yoʻriqnomasiga qoʻshiladi.",
+      "rulesTitle": "Egasining istaklari:",
+      "showPrompt": "Agent yoʻriqnomasi toʻliq",
+      "restart": "Qaytadan javob berish",
+      "create": "Agentni yaratish",
+      "createNext": "Yaratish — va narxlarga",
+      "aboutSource": "«{name}» kompaniyasi haqida",
+      "aboutFailed": "Agent yaratildi, lekin kompaniya haqidagi maʼlumotlarni saqlab boʻlmadi.",
+      "aboutRetry": "Yana saqlash",
+      "aboutSkip": "Ularsiz davom etish",
+      "generic": "Sen — «NOMI» kompaniyasining yordamchisisan. Mijoz tilida xushmuomala, qisqa va aniq javob ber. Narx, shart va muddatlarni faqat bilimlar bazasidan ol — hech narsa oʻylab topma. Bazada javob boʻlmasa, buni ochiq ayt va savolni menejerga yetkazishni taklif qil. Maqsad — mijozga yordam berish va uni buyurtma yoki yozilishgacha olib borish."
+    }
   },
   "promptStudio": {
     "title": "Sinov chati",
@@ -658,6 +697,11 @@
       "title": "Boshqa kanal",
       "desc": "Roʻyxatda yoʻq kanal kerakmi? Bizga yozing — qachon va qanday boʻlishini aytamiz.",
       "cta": "Telegramda yozish"
+    },
+    "warehouse": {
+      "title": "Ombor: BILLZ, MoySklad, 1C",
+      "desc": "Ombor tizimlarini ulash va tovarlar boʻyicha statistika — alohida sahifada.",
+      "cta": "«Ombor»ni ochish"
     }
   },
   "analyticsB": {
@@ -1505,7 +1549,7 @@
     },
     "s1": {
       "title": "Biznesni nomlang",
-      "desc": "Nomi va nima bilan shugʻullanishingiz. Yoʻriqnoma oʻzi yoziladi.",
+      "desc": "Chatda bir necha savolga javob bering — agent oʻzi sozlanadi. Yoki biznes turini qoʻlda tanlang.",
       "cta": "Agent yaratish"
     },
     "s2": {
@@ -1527,7 +1571,24 @@
       "label": "Qanday koʻrinadi",
       "source": "doʻkon narxlari boʻyicha",
       "note": "Narxlarni yuklaganingizdan soʻng agent mijozlaringizga shunday javob beradi. Misol — Barakat test doʻkonidan."
-    }
+    },
+    "wizard": {
+      "label": "Agentni ishga tushirish",
+      "steps": {
+        "agent": "Agent",
+        "knowledge": "Narxlar",
+        "test": "Sinov",
+        "channel": "Kanal"
+      },
+      "caption": "{total} tadan {n}-qadam · taxminan 5 daqiqa · jarayon saqlanadi",
+      "captionDone": "Barcha qadamlar bajarildi",
+      "skip": "Oʻtkazib yuborish",
+      "next": "Keyingisi",
+      "finish": "Tayyor",
+      "later": "Keyinroq",
+      "stepDone": "bajarildi"
+    },
+    "time": "Taxminan 5 daqiqa. Jarayon saqlanadi — keyinroq qaytishingiz mumkin."
   },
   "app": {
     "quotaLabel": "Xabarlar",
@@ -1774,6 +1835,98 @@
         "q": "Tarifni qanday almashtirish yoki toʻlash mumkin?",
         "a": "«Toʻlovlar»da tarif va muddatni tanlang. Kabinetda karta orqali toʻlov mavjud boʻlmasa, «Qoʻlda faollashtirish»ni bosing — ariza bizga keladi va qanday toʻlashni Telegramda yozamiz."
       }
+    }
+  },
+  "warehouseB": {
+    "title": "Ombor",
+    "subtitle": "Agent mijozlarga narx va qoldiqni ombor tizimingizdan aytadi. Bu yerda tizim javob beryaptimi va tovarlar haqida nima soʻralayotgani koʻrinadi.",
+    "period": {
+      "label": "Davr",
+      "d7": "7 kun",
+      "d30": "30 kun",
+      "d90": "90 kun"
+    },
+    "providers": {
+      "billz": "BILLZ",
+      "moysklad": "MoySklad",
+      "onec": "1C"
+    },
+    "health": {
+      "ok": "{provider} javob beryapti",
+      "okDesc": "Oxirgi tekshiruv — {when}. Bir kunda tekshiruvlar: {checks}, nosozliklar: {errors}.",
+      "idle": "{provider} ulangan",
+      "idleDesc": "Tovarlar haqida hali hech kim soʻramadi. Mijoz narx yoki mavjudlikni soʻrashi bilan bu yerda tekshiruvlar paydo boʻladi. Oʻzingiz agentning sinov chatida tekshirib koʻrishingiz mumkin.",
+      "failing": "Oxirgi tekshiruv amalga oshmadi",
+      "failingDesc": "{reason} Bunday holda agent mijozga hamkasbidan aniqlashini aytadi. Oxirgi muvaffaqiyatli javob — {when}.",
+      "failingNever": "{reason} Bunday holda agent mijozga hamkasbidan aniqlashini aytadi. Muvaffaqiyatli javoblar hali boʻlmagan.",
+      "broken": "{provider} endi kirishni qabul qilmayapti",
+      "brokenDesc": "{reason} Kirish yangilanmaguncha agent narx va qoldiqlarni koʻrmaydi. Quyidagi kartada qayta ulang.",
+      "disconnected": "Ombor ulanmagan",
+      "disconnectedDesc": "BILLZ, MoySklad yoki 1C ni ulang — agent narx va qoldiqni bir haftalik narxnomadan emas, shu daqiqadagi holat boʻyicha aytadi."
+    },
+    "errors": {
+      "invalid_key": "Kalit yoki token qabul qilinmadi: u bekor qilingan yoki almashtirilgan.",
+      "forbidden": "Kirishda tovar va qoldiqlarni koʻrish huquqi yoʻq.",
+      "rate_limited": "Ombor tizimi soʻrovlar tezligini chekladi.",
+      "unavailable": "Ombor tizimi javob bermadi.",
+      "other": "Ombor tizimi xato qaytardi."
+    },
+    "stats": {
+      "checks": "Tekshiruvlar",
+      "checksHint": "mijozlarning tovarlar haqidagi savollari",
+      "checksHintMs": "ombor oʻrtacha {sec} soniyada javob beradi",
+      "found": "Topildi",
+      "foundHint": "tekshiruvlarning {percent}%",
+      "outOfStock": "Mavjud emas",
+      "outOfStockHint": "soʻrashdi, lekin tovar yoʻq",
+      "notFound": "Topilmadi",
+      "notFoundHint": "katalogda bunday nom yoʻq",
+      "errors": "Ombor nosozliklari",
+      "errorsHint": "tizim agentga javob bermadi",
+      "nothing": "davr ichida — yoʻq"
+    },
+    "trend": {
+      "title": "Kunlik tekshiruvlar",
+      "empty": "Bu davrda mijozlar tovarlar haqida soʻramagan.",
+      "bar": "{day}: tekshiruvlar — {checks}, nosozliklar — {errors}",
+      "max": "kuniga {n} tagacha",
+      "summary": "Davr ichida tekshiruvlar: {checks}, nosozliklar: {errors}."
+    },
+    "times": "{n} marta",
+    "top": {
+      "title": "Eng koʻp soʻraladigan",
+      "empty": "Hali topilgan tovarlar yoʻq.",
+      "stock": "qoldiq {n}",
+      "stockUnknown": "qoldiq nomaʼlum"
+    },
+    "out": {
+      "title": "Soʻrashdi, lekin mavjud emas",
+      "desc": "Hozir yoʻq tovarlar — omborning oxirgi javobi boʻyicha.",
+      "empty": "Qoldiq nol boʻlganda soʻralgan tovarlar yoʻq."
+    },
+    "low": {
+      "title": "Tugayapti",
+      "desc": "{max} ta va undan kam qoldi — mijoz savoliga omborning oxirgi javobi boʻyicha. Soʻralmagan tovarlar bu yerga tushmaydi.",
+      "empty": "Soʻralgan tovarlar orasida tugayotgani yoʻq.",
+      "left": "{n} ta qoldi"
+    },
+    "missing": {
+      "title": "Omborda topilmadi",
+      "desc": "Mijoz tovarni katalogdagidan boshqacha atagan yoki bunday tovar yoʻq.",
+      "empty": "Soʻralgan hamma narsa topildi."
+    },
+    "recent": {
+      "title": "Oxirgi tekshiruvlar",
+      "empty": "Hali tekshiruvlar boʻlmagan.",
+      "found": "topildi",
+      "notFound": "topilmadi",
+      "error": "nosozlik",
+      "sandbox": "sinov chati",
+      "outOfStock": "mavjud emas"
+    },
+    "connect": {
+      "title": "Ulanish",
+      "desc": "Bir doʻkonga bitta ombor tizimi. Bir nechtasi ulangan boʻlsa, agent tartib boʻyicha birinchisidan soʻraydi: BILLZ, MoySklad, 1C."
     }
   }
 }

@@ -35,6 +35,7 @@ import {
   ShoppingBag,
   Users,
   Wallet,
+  Warehouse,
   Workflow,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -52,6 +53,8 @@ const NAV: NavItem[] = [
   { href: "/app/conversations", icon: MessageSquareText, labelKey: "conversations" },
   // Заказы, которые агент собрал в чатах, — рядом с диалогами, откуда они берутся.
   { href: "/app/orders", icon: ShoppingBag, labelKey: "orders" },
+  // Склад — сразу за заказами: заказ собирают из того, что есть в наличии.
+  { href: "/app/warehouse", icon: Warehouse, labelKey: "warehouse" },
   { href: "/app/knowledge", icon: BookOpen, labelKey: "knowledge" },
   { href: "/app/workflow", icon: Workflow, labelKey: "workflow" },
   // «Звонки» — за флагом, как IG/WA на странице интеграций. Голосовой

@@ -1,10 +1,8 @@
 import AmoCrmConnect from "@/components/app/AmoCrmConnect"
-import BillzConnect from "@/components/app/BillzConnect"
 import Bitrix24Connect from "@/components/app/Bitrix24Connect"
 import InstagramConnect from "@/components/app/InstagramConnect"
-import MoyskladConnect from "@/components/app/MoyskladConnect"
-import OnecConnect from "@/components/app/OnecConnect"
 import PageHeader from "@/components/app/PageHeader"
+import SetupSteps from "@/components/app/SetupSteps"
 import TelegramAccountConnect from "@/components/app/TelegramAccountConnect"
 import TelegramConnect from "@/components/app/TelegramConnect"
 import WhatsAppConnect from "@/components/app/WhatsAppConnect"
@@ -14,7 +12,7 @@ import { serverApi } from "@/lib/api-server"
 import { getPlatformRole } from "@/lib/auth-server"
 import { TELEGRAM_URL } from "@/lib/contacts"
 import { buildAppPageMetadata } from "@/lib/seo"
-import { ArrowRight, Instagram, MessageCircle, Plug } from "lucide-react"
+import { ArrowRight, Instagram, MessageCircle, Plug, Warehouse } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 
 /**
@@ -68,10 +66,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function IntegrationsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>
+  searchParams: Promise<{ from?: string }>
 }) {
   const { locale } = await params
+  const { from } = await searchParams
   setRequestLocale(locale)
   const t = await getTranslations("integrationsB")
   // Разработчик платформы видит Instagram и WhatsApp до одобрения Meta: так
@@ -93,6 +94,11 @@ export default async function IntegrationsPage({
 
   return (
     <div className="flex flex-col gap-5">
+      {from === "onboarding" && (
+        <div className="-mb-6 max-w-2xl">
+          <SetupSteps current="channel" />
+        </div>
+      )}
       <PageHeader className="mb-1 lg:mb-3" title={t("title")} subtitle={t("subtitle")} />
 
       {knowledgeEmpty && (
@@ -113,9 +119,26 @@ export default async function IntegrationsPage({
         <WidgetConnect />
         <Bitrix24Connect />
         <AmoCrmConnect />
-        <BillzConnect />
-        <MoyskladConnect />
-        <OnecConnect />
+        {/* BILLZ, МойСклад и 1С живут на странице «Склад» — рядом со своей
+            статистикой. Здесь остаётся указатель: сюда за ними приходили. */}
+        <div className="flex flex-col gap-3 rounded-[20px] border bg-card p-5 sm:p-6">
+          <div className="flex items-center gap-3.5">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-foreground/70">
+              <Warehouse className="size-5" strokeWidth={1.7} />
+            </span>
+            <h3 className="text-[17px] font-extrabold tracking-[-0.01em]">
+              {t("warehouse.title")}
+            </h3>
+          </div>
+          <p className="text-[15px] leading-normal text-foreground/75">{t("warehouse.desc")}</p>
+          <Link
+            href="/app/warehouse"
+            className="mt-auto inline-flex items-center gap-1.5 self-start text-[15px] font-bold text-link hover:underline"
+          >
+            {t("warehouse.cta")}
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </div>
         {metaReady ? (
           <>
             <InstagramConnect />

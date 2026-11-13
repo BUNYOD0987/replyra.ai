@@ -47,11 +47,15 @@ export const knowledgeModule = new Elysia({
         return { error: "invalid_name" }
       }
       set.status = 201
-      return createTextSource(ws.id, name, body.text)
+      return createTextSource(ws.id, name, body.text, body.kind)
     },
     {
       auth: true,
-      body: t.Object({ name: t.String(), text: t.String({ minLength: 1 }) }),
+      body: t.Object({
+        name: t.String(),
+        text: t.String({ minLength: 1 }),
+        kind: t.Optional(t.Literal("about")),
+      }),
     },
   )
   .post(

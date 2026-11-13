@@ -28,7 +28,18 @@ async function enqueue(sourceId: string, workspaceId: string) {
   }
 }
 
-export async function createTextSource(workspaceId: string, name: string, text: string) {
+/**
+ * `kind: "about"` — сведения о компании из интервью «Настроить в чате с ИИ».
+ * Для агента это такой же источник, как любой другой. Метка нужна мастеру
+ * запуска: адрес и часы работы — ещё не прайс, и шаг «Загрузите прайс» они
+ * закрывать не должны (см. getKpiCounts).
+ */
+export async function createTextSource(
+  workspaceId: string,
+  name: string,
+  text: string,
+  kind?: "about",
+) {
   const [src] = await db
     .insert(schema.knowledgeSources)
     .values({
@@ -36,7 +47,7 @@ export async function createTextSource(workspaceId: string, name: string, text: 
       type: "text",
       name,
       status: "pending",
-      metaJson: JSON.stringify({ text }),
+      metaJson: JSON.stringify(kind ? { text, kind } : { text }),
     })
     .returning()
   await enqueue(src.id, workspaceId)

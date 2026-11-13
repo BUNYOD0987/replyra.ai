@@ -1,4 +1,5 @@
 import { Elysia, t } from "elysia"
+import { listAgents } from "../../services/agents"
 import {
   type RecentConversation,
   getAvgResponseLatencySec,
@@ -160,6 +161,38 @@ export const metricsModule = new Elysia({ prefix: "/metrics", tags: ["metrics"] 
             lastMessageAt: t.String(),
           }),
         ),
+      }),
+    },
+  )
+  /**
+   * Что уже настроено — для полоски шагов мастера запуска на страницах
+   * агента, базы знаний, песочницы и каналов. Отдельно от обзора: тому нужны
+   * ещё пять запросов (тренд, активность, диалоги), а полоске — одна строка.
+   * Не кэшируется по той же причине, что и обзор ненастроенного воркспейса:
+   * шаг обязан отмечаться сразу, как только он сделан.
+   */
+  .get(
+    "/setup",
+    async ({ user }) => {
+      const ws = await requireUserWorkspace(user.id)
+      const [kpis, agents] = await Promise.all([getKpiCounts(ws.id), listAgents(ws.id)])
+      return {
+        agents: kpis.setupAgents,
+        knowledge: kpis.setupKnowledge,
+        channels: kpis.setupChannels,
+        tested: kpis.setupTested,
+        // Самый новый агент: к нему ведут шаги «проверка» и «канал».
+        agentId: agents[0]?.id ?? null,
+      }
+    },
+    {
+      auth: true,
+      response: t.Object({
+        agents: t.Number(),
+        knowledge: t.Number(),
+        channels: t.Number(),
+        tested: t.Number(),
+        agentId: t.Union([t.String(), t.Null()]),
       }),
     },
   )

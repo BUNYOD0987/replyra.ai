@@ -251,7 +251,7 @@ export default function KnowledgeManager({
     }
     if (src.status !== "ready") return
     redirected.current = true
-    router.push(`/app/agents/${onboardingAgentId}/playground?ask=1`)
+    router.push(`/app/agents/${onboardingAgentId}/playground?ask=1&from=onboarding`)
   }, [sources, watchId, onboardingAgentId, router])
 
   function addText() {
@@ -410,7 +410,7 @@ export default function KnowledgeManager({
         <p className="rounded-[20px] border bg-card px-5 py-4 text-[15px] leading-normal text-foreground/80">
           {t("reading")}{" "}
           <Link
-            href={`/app/agents/${onboardingAgentId}/playground?ask=1`}
+            href={`/app/agents/${onboardingAgentId}/playground?ask=1&from=onboarding`}
             className="font-bold text-link hover:underline"
           >
             {t("openPlayground")}
