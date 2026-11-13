@@ -1,7 +1,7 @@
 import { type InferAgentUIMessage, ToolLoopAgent, isStepCount } from "ai"
 import { CONDUCT_RULE } from "./conduct"
 import { recordGapIfUnanswered } from "./knowledge-gaps"
-import { DEFAULT_MODEL } from "./models"
+import { modelCallSettings } from "./models"
 import { buildTools } from "./tools"
 import { HANDOFF_RULE } from "./tools/request-human"
 
@@ -78,7 +78,8 @@ export function buildAgent(cfg: AgentConfig) {
   const instructions = agentInstructions(cfg, { canHandOff: Boolean(tools.requestHuman) })
   const question = cfg.question
   return new ToolLoopAgent({
-    model: cfg.model ?? DEFAULT_MODEL,
+    // Модель вместе с её настройкой «размышлений» — см. modelCallSettings.
+    ...modelCallSettings(cfg.model),
     instructions,
     temperature: cfg.temperature,
     tools,

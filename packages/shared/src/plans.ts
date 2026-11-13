@@ -175,15 +175,20 @@ export const PLANS: Record<PlanId, Plan> = {
     channelLimit: 0,
     allowedChannels: "all",
     popular: true,
-    model: "google/gemini-3.5-flash",
-    modelLabel: "Gemini 3.5 Flash",
+    // 13.11.2026: вместо gemini-3.5-flash. На замере (24 вопроса uz/ru/en, два
+    // прогона) точность та же, а ответ с минимальными «размышлениями» стоит
+    // $0,0015 против $0,0069 и приходит не медленнее прежнего (~3,2 с). Чуть
+    // быстрее (2,0–2,7 с), но вдвое дороже — gemini-3.5-flash с той же
+    // настройкой; вернуть её — одна строка здесь и подпись ниже.
+    model: "google/gemini-3.8-flash",
+    modelLabel: "Gemini 3.8 Flash",
     features: {
       uz: [
         "Proʼdagi hammasi",
         "20 ta agent",
         "Kanallar cheklanmagan (Telegram, sayt)",
         "15 000 xabar/oy",
-        "Eng kuchli AI: Gemini 3.5 Flash",
+        "Eng kuchli AI: Gemini 3.8 Flash",
         "Ustuvor qoʻllab-quvvatlash",
       ],
       ru: [
@@ -191,7 +196,7 @@ export const PLANS: Record<PlanId, Plan> = {
         "20 агентов",
         "Без лимита каналов (Telegram, сайт)",
         "15 000 сообщений/мес",
-        "Максимум ИИ: Gemini 3.5 Flash",
+        "Максимум ИИ: Gemini 3.8 Flash",
         "Приоритетная поддержка",
       ],
       en: [
@@ -199,7 +204,7 @@ export const PLANS: Record<PlanId, Plan> = {
         "20 agents",
         "Unlimited channels (Telegram, website)",
         "15,000 messages/mo",
-        "Top AI: Gemini 3.5 Flash",
+        "Top AI: Gemini 3.8 Flash",
         "Priority support",
       ],
     },

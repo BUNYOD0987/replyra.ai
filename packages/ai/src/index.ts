@@ -1,5 +1,5 @@
 export { buildAgent, handedOffIn, type AgentConfig, type AgentUIMessage } from "./agents"
-export { DEFAULT_MODEL, FALLBACK_MODEL, EMBEDDING_MODEL } from "./models"
+export { DEFAULT_MODEL, FALLBACK_MODEL, EMBEDDING_MODEL, modelCallSettings } from "./models"
 export { buildTools, type ToolConfig } from "./tools"
 export { chunkText } from "./chunk"
 export { embedTexts, embedQuery } from "./embed"
@@ -19,6 +19,7 @@ export {
   BLOCKED_REPLY,
   CONDUCT_RULE,
   NO_REPLY,
+  OPERATOR_WILL_REPLY,
   PERSONAL_ACCOUNT_RULE,
   hasProfanity,
   isNoReply,

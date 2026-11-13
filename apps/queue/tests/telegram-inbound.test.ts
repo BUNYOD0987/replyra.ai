@@ -704,6 +704,8 @@ test("потолок ответов на чат выбран: модель не 
   const sent = addCalls.filter((c) => c.name === "outbound")
   expect(sent).toHaveLength(1)
   expect((sent[0]?.data as { text: string }).text).toContain("Оператор свяжется")
+  // Англоязычный клиент тоже должен понять, что ему ответит человек.
+  expect((sent[0]?.data as { text: string }).text).toContain("An operator will contact you")
   // Одна фраза на час, а не на каждое сообщение сверх потолка.
   const notice = saveCalls.find((c) => c[1] === "assistant")
   expect(notice?.[3]).toEqual({ dedupeKey: "cap:conv1:490000" })

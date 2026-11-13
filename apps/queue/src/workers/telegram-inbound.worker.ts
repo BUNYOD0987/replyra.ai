@@ -1,5 +1,6 @@
 import {
   NO_KNOWLEDGE_DIRECTIVE,
+  OPERATOR_WILL_REPLY,
   PERSONAL_ACCOUNT_RULE,
   QR_COMPLAINT_RULE,
   buildKnowledgeContext,
@@ -51,9 +52,7 @@ import { isOwnerBanned } from "../services/workspace-ban"
 /** Отправляется покупателю, когда у владельца кончились сообщения по тарифу.
  *  Молчание для покупателя выглядит как «магазин меня игнорирует» — он не
  *  знает и не должен знать про чужие лимиты. Обещаем человека, а не тишину. */
-const QUOTA_REPLY =
-  "Rahmat xabaringiz uchun! Hozir operatorimiz siz bilan bogʻlanadi. " +
-  "Спасибо за сообщение! Оператор свяжется с вами в ближайшее время."
+const QUOTA_REPLY = OPERATOR_WILL_REPLY
 
 /** Inbound Telegram message → agent reply → persist → enqueue outbound. */
 export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {

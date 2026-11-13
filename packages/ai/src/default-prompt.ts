@@ -21,6 +21,7 @@ const LANGUAGE_NAME: Record<string, string> = {
  * системный промпт написан по-узбекски и перетягивает ответ в узбекский даже
  * на чистый русский вопрос (проверено на проде). Поэтому язык не угадывает
  * модель — его считает код: кириллица против латиницы плюс узбекские маркеры.
+ * Вернуть null — тоже ответ: «не знаю» честнее ложной директивы (см. detectLatin).
  *
  * Известный компромисс: узбекская кириллица без ў/қ/ғ/ҳ и частых слов может
  * определиться как русский. Узбекская аудитория пишет в основном латиницей,
@@ -43,14 +44,74 @@ export function detectReplyLanguage(raw: string): "uz" | "ru" | "en" | null {
       return "uz"
     return "ru"
   }
-  if (/[ʻʼ’`']/.test(text) && /\b(o|g)[ʻʼ’`']/i.test(text)) return "uz"
-  if (
-    /\b(va|siz|biz|ha|yo['ʻʼ’`]?q|qancha|qanday|bormi|kerak|uchun|bilan|ish|narx|kun|soat|ertaga|bugun|salom|assalomu)\b/i.test(
-      text,
-    )
-  )
-    return "uz"
-  return "en"
+  return detectLatin(text)
+}
+
+/* ── Латиница: узбекский или английский ──────────────────────────
+   Раньше узбекский узнавался по двум десяткам слов, а всё прочее латиницей
+   объявлялось английским. «Yakshanba kuni ishlaysizlarmi?» получало директиву
+   REPLY IN ENGLISH ONLY, и исполнительная модель отвечала узбеку по-английски.
+
+   Теперь каждый язык надо доказать: узбекский — словами, окончаниями и
+   буквами, английский — служебными словами. Нет доказательств ни того, ни
+   другого («ok», «iPhone 15 Pro», русский транслитом) — директивы нет вовсе:
+   в промпте остаётся правило «на языке клиента» и запасной язык агента, и
+   модель справляется с этим лучше, чем с ложным приказом. */
+
+// biome-ignore format: словарь удобнее читать строками, а не по слову на строку
+const UZ_WORDS = new Set([
+  "va", "siz", "sizda", "sizga", "sizlar", "biz", "bizda", "bizga", "men", "menga", "sen", "ha",
+  "yoq", "yo'q", "qancha", "qanday", "qayerda", "qachon", "necha", "nechta", "nima", "kim",
+  "bormi", "bor", "kerak", "uchun", "bilan", "ish", "narx", "narxi", "narxlar", "kun", "kuni",
+  "soat", "ertaga", "bugun", "salom", "assalomu", "alaykum", "rahmat", "iltimos", "kechirasiz",
+  "yoki", "emas", "ham", "eng", "arzon", "qimmat", "pul", "orqali", "yetkazib", "berish",
+  "bering", "olaman", "olmayman", "qilib", "chegirma", "manzil", "yaqin", "mavjud", "mumkin",
+  "kiyim", "buyurtma", "yordam", "javob", "turadi", "ishlaysiz", "shu", "bu", "u",
+])
+
+// biome-ignore format: словарь удобнее читать строками, а не по слову на строку
+const EN_WORDS = new Set([
+  "the", "a", "an", "is", "are", "am", "do", "does", "did", "you", "your", "i", "my", "we", "our",
+  "it", "this", "that", "what", "how", "much", "many", "can", "could", "would", "will", "have",
+  "has", "to", "of", "in", "on", "for", "with", "and", "or", "not", "no", "yes", "hi", "hello",
+  "hey", "please", "thanks", "thank", "price", "cost", "delivery", "deliver", "open", "when",
+  "where", "which", "there", "any", "me", "be", "at", "from", "about", "need", "want", "buy",
+  "order", "pay", "it's", "i'm", "don't",
+])
+
+/** Узбекские окончания, которых в английском почти не бывает: вопросительная
+ *  частица -mi, личные формы -ingiz/-imiz, -moqchi, -yapti/-yapman/-yapsiz. */
+const UZ_ENDING =
+  /(?:.{3,}mi|.{2,}misiz|.{2,}ingiz|.{3,}imiz|moqchi(?:man|miz|siz)?|yap(?:ti|man|siz|miz))$/
+
+function detectLatin(raw: string): "uz" | "en" | null {
+  const text = raw
+    .replace(/[ʻʼ’‘`´]/g, "'")
+    // «5 o'clock» — единственное частое английское слово с «o'» перед буквой.
+    .replace(/\bo'clock\b/gi, " ")
+  const words = text.match(/[A-Za-z']+/g) ?? []
+
+  let uz = 0
+  let en = 0
+  for (const w of words) {
+    const low = w.toLowerCase().replace(/^'+|'+$/g, "")
+    if (!low) continue
+    if (EN_WORDS.has(low)) {
+      en++
+      continue
+    }
+    if (UZ_WORDS.has(low)) uz++
+    else if (UZ_ENDING.test(low)) uz++
+    // «q» без «u» после неё — узбекская буква (qayerda, ahmoq). Слова целиком
+    // из заглавных пропускаем: FAQ, QR и IQ узбекскими не делаются.
+    if (/q(?!u)/.test(low) && w !== w.toUpperCase()) uz++
+    // oʻ и gʻ внутри слова (koʻylak, toʻlov, gʻalaba). Английское «'s» после
+    // o или g (photo's, dog's) — притяжательный падеж, не узбекская буква.
+    if (/[og]'(?!s$)[a-z]/.test(low)) uz += 2
+  }
+
+  if (uz === 0 && en === 0) return null
+  return uz >= en ? "uz" : "en"
 }
 
 /** Директива на языке ответа — сама её формулировка на целевом языке тянет

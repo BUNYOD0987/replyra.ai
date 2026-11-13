@@ -86,7 +86,10 @@ test("база недоступна: клиент всё равно получа
   expect(reply.handedOff).toBe(false)
 })
 
-test("нейтральная фраза сама проходит проверку и понятна на двух языках", () => {
-  expect(BLOCKED_REPLY).toContain("Оператор свяжется")
+test("нейтральная фраза понятна на всех трёх языках продукта", () => {
+  // Узбек, русский или англичанин — язык клиента к этому моменту уже не
+  // важен, но остаться без понятного ответа не должен никто из них.
   expect(BLOCKED_REPLY).toContain("operatorimiz")
+  expect(BLOCKED_REPLY).toContain("Оператор свяжется")
+  expect(BLOCKED_REPLY).toContain("An operator will contact you")
 })
