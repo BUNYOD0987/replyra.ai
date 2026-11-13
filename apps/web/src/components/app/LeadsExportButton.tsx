@@ -2,6 +2,7 @@
 
 import { api } from "@/lib/api"
 import { csvField } from "@/lib/csv"
+import type { LeadFilters } from "@/lib/leads"
 import { Download, Loader2 } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
@@ -23,17 +24,19 @@ const PAGE_SIZE = 200
 const PAGE_CAP = 25
 
 /** Одна страница инбокса; null — запрос не удался. */
-async function fetchPage(offset: number) {
-  const { data, error } = await api.conversations.get({
-    query: { limit: String(PAGE_SIZE), offset: String(offset) },
+async function fetchPage(offset: number, filters: LeadFilters) {
+  // Тот же маршрут и те же фильтры, что у списка лидов на странице: в файл
+  // попадает ровно то, что владелец видит на экране, только целиком.
+  const { data, error } = await api.conversations.leads.get({
+    query: { ...filters, limit: String(PAGE_SIZE), offset: String(offset) },
   })
-  if (error || !data) return null
-  return data
+  if (error || !data || !("items" in data)) return null
+  return data.items
 }
 
 type Lead = NonNullable<Awaited<ReturnType<typeof fetchPage>>>[number]
 
-export default function LeadsExportButton() {
+export default function LeadsExportButton({ filters = {} }: { filters?: LeadFilters }) {
   const t = useTranslations("crmB.export")
   const td = useTranslations("dashboard")
   const locale = useLocale()
@@ -56,7 +59,7 @@ export default function LeadsExportButton() {
           truncated = true
           break
         }
-        const chunk = await fetchPage(page * PAGE_SIZE)
+        const chunk = await fetchPage(page * PAGE_SIZE, filters)
         if (chunk === null) {
           setError(true)
           return

@@ -15,6 +15,7 @@ import { adminDataModule } from "./modules/admin-data"
 import { adminsModule } from "./modules/admins"
 import { agentsModule } from "./modules/agents"
 import { amocrmModule } from "./modules/amocrm"
+import { attentionModule } from "./modules/attention"
 import { authPlugin } from "./modules/auth/plugin"
 import { billingModule } from "./modules/billing"
 import { clickModule } from "./modules/billing/click"
@@ -31,6 +32,7 @@ import { moyskladModule } from "./modules/moysklad"
 import { onecModule } from "./modules/onec"
 import { ordersModule } from "./modules/orders"
 import { replyTemplatesModule } from "./modules/reply-templates"
+import { searchModule } from "./modules/search"
 import { stockModule } from "./modules/stock"
 import { supportModule } from "./modules/support"
 import { telegramModule } from "./modules/telegram"
@@ -262,6 +264,8 @@ const app = new Elysia()
   .use(onecModule)
   .use(stockModule)
   .use(replyTemplatesModule)
+  .use(attentionModule)
+  .use(searchModule)
   .use(billingModule)
   .use(paymeModule)
   .use(clickModule)

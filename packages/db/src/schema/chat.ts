@@ -54,6 +54,14 @@ export const conversations = pgTable(
     crmLeadId: text("crm_lead_id"),
     startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
     lastMessageAt: timestamp("last_message_at", { withTimezone: true }).defaultNow().notNull(),
+    /**
+     * Когда владелец закрыл диалог («вопрос решён»). Диалог считается закрытым,
+     * пока после этой отметки не было новых сообщений: написал клиент —
+     * lastMessageAt уходит вперёд, и диалог сам возвращается в работу. Поэтому
+     * это отметка времени, а не статус: воркерам каналов не нужно знать о
+     * закрытии и «переоткрывать» что-либо.
+     */
+    closedAt: timestamp("closed_at", { withTimezone: true }),
   },
   // The two hottest lookups in the product had no index at all — this table
   // and `messages` grow faster than any other, and both were sequential scans:

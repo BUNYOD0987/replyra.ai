@@ -274,6 +274,13 @@
       "when": 1794588940882,
       "tag": "0038_reply_templates",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1794591169496,
+      "tag": "0039_conversation_closed_at",
+      "breakpoints": true
     }
   ]
 }

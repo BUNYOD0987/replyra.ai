@@ -1,5 +1,5 @@
 import { db, schema } from "@replyra/db"
-import { and, desc, eq, inArray, sql } from "drizzle-orm"
+import { and, count, desc, eq, gte, inArray, ne, sql } from "drizzle-orm"
 
 /**
  * The inbox: every conversation the workspace has had, newest first, each with
@@ -31,6 +31,8 @@ export type ConversationListItem = {
    * диалог у человека, где человек ещё не ответил.
    */
   lastOperator: boolean
+  /** Владелец закрыл диалог, и после этого в нём никто не писал. */
+  closed: boolean
   messageCount: number
 }
 
@@ -47,10 +49,108 @@ export function textFromParts(partsJson: string): string {
   }
 }
 
+/**
+ * Закрыт ли диалог: владелец его закрыл, и после этого сообщений не было.
+ * Новое сообщение (клиента или агента) сдвигает lastMessageAt за отметку —
+ * диалог снова в работе без единой записи «переоткрыть».
+ */
+export function isClosed(closedAt: Date | null, lastMessageAt: Date): boolean {
+  return closedAt !== null && closedAt.getTime() >= lastMessageAt.getTime()
+}
+
+/**
+ * Закрыть диалог или вернуть его в работу. null — диалога у этого воркспейса
+ * нет. Закрытие заодно возвращает диалог агенту: «вопрос решён» значит, что
+ * следующий вопрос этого клиента — уже новое обращение, и встретить его
+ * должен бот, а не молчание оставшейся с прошлого раза передачи человеку.
+ */
+export async function setConversationClosed(
+  workspaceId: string,
+  id: string,
+  closed: boolean,
+): Promise<{ closed: boolean; status: string } | null> {
+  const [row] = await db
+    .update(schema.conversations)
+    .set(
+      closed
+        ? { closedAt: sql`greatest(now(), last_message_at)`, status: "active" }
+        : { closedAt: null },
+    )
+    .where(and(eq(schema.conversations.id, id), eq(schema.conversations.workspaceId, workspaceId)))
+    .returning({
+      status: schema.conversations.status,
+      closedAt: schema.conversations.closedAt,
+      lastMessageAt: schema.conversations.lastMessageAt,
+    })
+  return row ? { closed: isClosed(row.closedAt, row.lastMessageAt), status: row.status } : null
+}
+
+/** Каналы, по которым пишут клиенты. Песочница (web) — проверки владельца. */
+export const LEAD_CHANNELS = ["telegram", "instagram", "whatsapp", "widget"] as const
+export const LEAD_PERIODS = [7, 30, 90] as const
+
+/**
+ * Фильтр списка лидов на странице CRM: откуда пришёл клиент, какой агент его
+ * встретил и когда начался разговор. Всё необязательно.
+ */
+export type ConversationFilter = {
+  channel?: (typeof LEAD_CHANNELS)[number]
+  agentId?: string
+  /** Разговор начался не раньше стольких дней назад. */
+  sinceDays?: (typeof LEAD_PERIODS)[number]
+  /** Без песочницы: лиды — это клиенты, а не проверки владельца. */
+  customersOnly?: boolean
+}
+
+/**
+ * Фильтр из строки запроса. Незнакомые значения молча отбрасываются: ссылка
+ * со старым или опечатанным параметром покажет всех, а не ошибку.
+ */
+export function parseLeadFilter(q: {
+  channel?: string
+  agentId?: string
+  days?: string
+}): ConversationFilter {
+  const channel = (LEAD_CHANNELS as readonly string[]).includes(q.channel ?? "")
+    ? (q.channel as ConversationFilter["channel"])
+    : undefined
+  const days = Number(q.days)
+  const sinceDays = (LEAD_PERIODS as readonly number[]).includes(days)
+    ? (days as ConversationFilter["sinceDays"])
+    : undefined
+  const agentId = q.agentId && q.agentId.length <= 64 ? q.agentId : undefined
+  return { channel, agentId, sinceDays, customersOnly: true }
+}
+
+function conversationWhere(workspaceId: string, f: ConversationFilter) {
+  return and(
+    eq(schema.conversations.workspaceId, workspaceId),
+    f.customersOnly ? ne(schema.conversations.channel, "web") : undefined,
+    f.channel ? eq(schema.conversations.channel, f.channel) : undefined,
+    f.agentId ? eq(schema.conversations.agentId, f.agentId) : undefined,
+    f.sinceDays
+      ? gte(schema.conversations.startedAt, sql`now() - (${f.sinceDays} || ' days')::interval`)
+      : undefined,
+  )
+}
+
+/** Сколько диалогов под фильтром — для строки «Найдено: N» над списком лидов. */
+export async function countConversations(
+  workspaceId: string,
+  filter: ConversationFilter,
+): Promise<number> {
+  const [row] = await db
+    .select({ n: count() })
+    .from(schema.conversations)
+    .where(conversationWhere(workspaceId, filter))
+  return row?.n ?? 0
+}
+
 export async function listConversations(
   workspaceId: string,
   limit = 50,
   offset = 0,
+  filter: ConversationFilter = {},
 ): Promise<ConversationListItem[]> {
   const rows = await db
     .select({
@@ -61,10 +161,11 @@ export async function listConversations(
       status: schema.conversations.status,
       startedAt: schema.conversations.startedAt,
       lastMessageAt: schema.conversations.lastMessageAt,
+      closedAt: schema.conversations.closedAt,
     })
     .from(schema.conversations)
     .innerJoin(schema.agents, eq(schema.agents.id, schema.conversations.agentId))
-    .where(eq(schema.conversations.workspaceId, workspaceId))
+    .where(conversationWhere(workspaceId, filter))
     .orderBy(desc(schema.conversations.lastMessageAt))
     .limit(limit)
     .offset(offset)
@@ -96,10 +197,11 @@ export async function listConversations(
     ).map((r) => [r.conversation_id, r]),
   )
 
-  return rows.map((r) => {
+  return rows.map(({ closedAt, ...r }) => {
     const last = lastBy.get(r.id)
     return {
       ...r,
+      closed: isClosed(closedAt, r.lastMessageAt),
       startedAt: r.startedAt.toISOString(),
       lastMessageAt: r.lastMessageAt.toISOString(),
       lastMessage: last ? textFromParts(last.parts_json) : "",
@@ -152,6 +254,7 @@ export async function getConversation(
       status: schema.conversations.status,
       startedAt: schema.conversations.startedAt,
       lastMessageAt: schema.conversations.lastMessageAt,
+      closedAt: schema.conversations.closedAt,
     })
     .from(schema.conversations)
     .innerJoin(schema.agents, eq(schema.agents.id, schema.conversations.agentId))
@@ -184,9 +287,11 @@ export async function getConversation(
     operator: isOperatorMessage(m.partsJson),
   }))
 
+  const { closedAt, ...item } = conv
   return {
     conversation: {
-      ...conv,
+      ...item,
+      closed: isClosed(closedAt, conv.lastMessageAt),
       startedAt: conv.startedAt.toISOString(),
       lastMessageAt: conv.lastMessageAt.toISOString(),
       lastMessage: messages.at(-1)?.text ?? "",

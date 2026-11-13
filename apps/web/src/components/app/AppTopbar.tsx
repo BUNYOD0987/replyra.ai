@@ -1,5 +1,7 @@
 "use client"
 
+import CommandPalette from "@/components/app/CommandPalette"
+import NotificationBell from "@/components/app/NotificationBell"
 import ThemeToggle from "@/components/app/ThemeToggle"
 import LocaleSwitcher from "@/components/layout/LocaleSwitcher"
 import { Button } from "@/components/ui/button"
@@ -29,6 +31,8 @@ export default function AppTopbar() {
         srLabelExpand={t("openSidebar")}
       />
 
+      <CommandPalette />
+
       <div className="flex-1" />
 
       <DropdownMenu>
@@ -57,6 +61,7 @@ export default function AppTopbar() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <NotificationBell />
       <LocaleSwitcher />
       <ThemeToggle />
     </header>

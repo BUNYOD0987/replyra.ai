@@ -232,7 +232,21 @@
     "warehouse": "Ombor"
   },
   "topbar": {
-    "search": "Qidirish…",
+    "search": {
+      "button": "Qidiruv",
+      "kbd": "⌘K",
+      "open": "Kabinet boʻyicha qidiruv",
+      "placeholder": "Boʻlim, mijoz, agent, buyurtma…",
+      "groupPages": "Boʻlimlar",
+      "groupConversations": "Mijozlar",
+      "groupOrders": "Buyurtmalar",
+      "groupAgents": "Agentlar",
+      "groupKnowledge": "Bilimlar bazasi",
+      "noName": "Ismsiz mijoz",
+      "empty": "Hech narsa topilmadi. Mijoz ismlari, buyurtmalar, agentlar va fayl nomlari boʻyicha qidiramiz — yozishmalar boʻyicha emas.",
+      "loading": "Qidirilmoqda…",
+      "hint": "↑ ↓ — tanlash · Enter — ochish · Esc — yopish"
+    },
     "logout": "Chiqish",
     "profile": "Profil",
     "quickCreate": "Yaratish",
@@ -246,7 +260,39 @@
     "toggleSidebar": "Menyuni yigʻish",
     "openSidebar": "Menyuni ochish",
     "switchToLight": "Yorugʻ mavzuga oʻtish",
-    "switchToDark": "Qorongʻi mavzuga oʻtish"
+    "switchToDark": "Qorongʻi mavzuga oʻtish",
+    "bell": {
+      "label": "Bildirishnomalar",
+      "labelCount": "Bildirishnomalar: eʼtibor talab qiladi — {n}",
+      "title": "Eʼtibor talab qiladi",
+      "loading": "Yuklanmoqda…",
+      "loadError": "Yuklab boʻlmadi. Roʻyxatni yana oching.",
+      "calm": "Hammasi tinch: hech kim javob kutmayapti, yangi buyurtmalar yoʻq.",
+      "noName": "Ismsiz mijoz",
+      "waiting": "{n} ta suhbat javobingizni kutyapti",
+      "orders": "{n} ta yangi buyurtma",
+      "providers": {
+        "billz": "BILLZ",
+        "moysklad": "MoySklad",
+        "onec": "1C"
+      },
+      "stockFailing": "{provider} agentga javob bermadi",
+      "stockBroken": "{provider} endi kirishni qabul qilmayapti",
+      "stockHint": "Agent narx va qoldiqlarni koʻrmayapti — «Ombor»ni oching.",
+      "knowledgeFailed": "{n} ta fayl oʻqilmadi",
+      "knowledgeFailedHint": "Agent ularni koʻrmaydi. Oʻchirib, qayta yuklang.",
+      "quotaLow": "Xabarlarning {percent}% sarflandi",
+      "quotaOver": "Xabarlar tugadi — agent jim",
+      "quotaHint": "Oy davomida {quota} tadan {used} tasi. «Toʻlovlar»ni oching.",
+      "gaps": "Bilimlar bazasida javobsiz {n} ta savol",
+      "gapsHint": "Mijozlar soʻradi, agent esa javob bera olmadi.",
+      "ago": {
+        "now": "hozirgina",
+        "min": "{n} daq oldin",
+        "hour": "{n} soat oldin",
+        "day": "{n} kun oldin"
+      }
+    }
   },
   "dashboard": {
     "title": "Boshqaruv paneli",
@@ -673,6 +719,29 @@
       "colStatus": "Holat",
       "colMessages": "Xabarlar",
       "colLastMessage": "Oxirgi xabar"
+    },
+    "leads": {
+      "title": "Lidlar",
+      "desc": "Agentlaringizga yozganlarning hammasi. Sinov chatidagi tekshiruvlar bu yerga tushmaydi.",
+      "filterSource": "Manba",
+      "filterAgent": "Agent",
+      "filterPeriod": "Davr",
+      "allSources": "Barcha manbalar",
+      "allAgents": "Barcha agentlar",
+      "allTime": "Butun davr",
+      "d7": "7 kun ichida",
+      "d30": "30 kun ichida",
+      "d90": "90 kun ichida",
+      "apply": "Koʻrsatish",
+      "reset": "Tozalash",
+      "found": "{n} ta lid topildi",
+      "empty": "Hali lidlar yoʻq: mijozlar hali yozmagan. Kanalni ulang — birinchi suhbat shu yerda paydo boʻladi.",
+      "emptyFiltered": "Bunday filtrga hech kim mos kelmadi. Uni oʻzgartiring yoki tozalang.",
+      "noName": "Ismsiz mijoz",
+      "messages": "{n} ta xabar",
+      "more": "Yana koʻrsatish",
+      "capNote": "Birinchi {n} tasi koʻrsatilgan. Hammasini koʻrish uchun CSV yuklab oling — unga shu filtrdagi barcha lidlar tushadi.",
+      "loadError": "Lidlarni yuklab boʻlmadi. Sahifani yangilang."
     }
   },
   "integrationsB": {
@@ -1545,7 +1614,13 @@
       "errText": "Matn boʻsh boʻlmasligi va 2000 belgidan oshmasligi kerak.",
       "errSave": "Shablonni saqlab boʻlmadi — yana urinib koʻring.",
       "errDelete": "Shablonni oʻchirib boʻlmadi — yana urinib koʻring."
-    }
+    },
+    "filterClosed": "Yopilganlar",
+    "close": "Yopish",
+    "reopen": "Ishga qaytarish",
+    "closedBadge": "yopilgan",
+    "errClose": "Suhbatni oʻzgartirib boʻlmadi — yana urinib koʻring.",
+    "closedEmpty": "Yopilgan suhbatlar yoʻq. Mijozning savoli hal boʻlgach, suhbatda «Yopish»ni bosing — u shu yerga oʻtadi va mijoz yana yozsa, oʻzi qaytadi."
   },
   "errorPage": {
     "title": "Nimadir notoʻgʻri ketdi",

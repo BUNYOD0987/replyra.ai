@@ -15,12 +15,14 @@ import { cn } from "@/lib/utils"
 import { canReplyFromCabinet, waitsForHuman } from "@/lib/waiting"
 import {
   Bot,
+  CheckCheck,
   Globe,
   Hand,
   Instagram,
   Loader2,
   MessageCircle,
   MessageSquare,
+  RotateCcw,
   Search,
   Send,
 } from "lucide-react"
@@ -39,6 +41,8 @@ type Item = {
   lastRole: string | null
   /** Последнее слово за оператором (см. lib/waiting). Нет у старого API. */
   lastOperator?: boolean
+  /** Владелец закрыл диалог, и после этого в нём не писали. Нет у старого API. */
+  closed?: boolean
   messageCount: number
   /** «4 ч назад» — готовая подпись с сервера (см. lib/inbox-data.ts). */
   when: string
@@ -54,7 +58,7 @@ type TranscriptMessage = {
   operator?: boolean
 }
 
-type Filter = "all" | "waiting" | "bot"
+type Filter = "all" | "waiting" | "bot" | "closed"
 
 /** Platform names stay untranslated (they are brands); the two web-ish
  *  channels need a word, so they come from the locale. */
@@ -128,6 +132,8 @@ export default function ConversationsInbox({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const [statuses, setStatuses] = useState<Record<string, string>>({})
+  /** Только что закрытые и возвращённые — до того, как список перечитается. */
+  const [closedMap, setClosedMap] = useState<Record<string, boolean>>({})
   const [draft, setDraft] = useState("")
   const [sending, setSending] = useState(false)
   const replyRef = useRef<HTMLTextAreaElement>(null)
@@ -227,12 +233,16 @@ export default function ConversationsInbox({
   }, [list.size, locale])
 
   const statusOf = (c: Item) => statuses[c.id] ?? c.status
+  // Закрытые живут в своей вкладке и в остальных не показываются: решённый
+  // вопрос не должен стоять в общем списке рядом с теми, кто ждёт.
+  const closedOf = (c: Item) => closedMap[c.id] ?? c.closed ?? false
   const waitsForYou = (c: Item) => waitsForHuman({ ...c, status: statusOf(c) })
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: statusOf/waitsForYou читают statuses
+  // biome-ignore lint/correctness/useExhaustiveDependencies: statusOf/waitsForYou/closedOf читают statuses и closedMap
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
     return items.filter((c) => {
+      if (closedOf(c) !== (filter === "closed")) return false
       if (filter === "waiting" && !waitsForYou(c)) return false
       if (filter === "bot" && statusOf(c) === "handoff") return false
       if (!q) return true
@@ -244,8 +254,8 @@ export default function ConversationsInbox({
         (c.contactName ?? "").toLowerCase().includes(q) || c.lastMessage.toLowerCase().includes(q)
       )
     })
-  }, [items, query, filter, statuses])
-  const waitingCount = items.filter(waitsForYou).length
+  }, [items, query, filter, statuses, closedMap])
+  const waitingCount = items.filter((c) => !closedOf(c) && waitsForYou(c)).length
 
   // Бейдж в меню и счётчик во вкладке — то же число, что у фильтра «Ждут вас».
   useEffect(() => {
@@ -388,6 +398,26 @@ export default function ConversationsInbox({
       void reloadList(list.size, true)
     }
   }
+  /** «Вопрос решён» и обратно. Закрытие заодно возвращает диалог боту (API). */
+  async function setClosed(closed: boolean) {
+    if (!openId) return
+    setError("")
+    try {
+      const { data, error: reqError } = await api
+        .conversations({ id: openId })
+        .closed.post({ closed })
+      if (reqError || !data || !("closed" in data)) {
+        setError(t("errClose"))
+        return
+      }
+      setClosedMap((prev) => ({ ...prev, [openId]: data.closed }))
+      setStatuses((prev) => ({ ...prev, [openId]: data.status }))
+      void reloadList(list.size, true)
+    } catch {
+      setError(t("errClose"))
+    }
+  }
+  const activeClosed = active ? closedOf(active) : false
   const activeStatus = openId ? (statuses[openId] ?? active?.status ?? "active") : "active"
   const humanInCharge = activeStatus === "handoff"
   // Каналы, куда из панели дописать нельзя: посетитель сайта и проверки в
@@ -416,6 +446,7 @@ export default function ConversationsInbox({
       label: waitingCount > 0 ? `${t("filterWaiting")} · ${waitingCount}` : t("filterWaiting"),
     },
     { key: "bot", label: t("filterBot") },
+    { key: "closed", label: t("filterClosed") },
   ]
   const ActiveIcon = active ? (CHANNEL_ICON[active.channel] ?? MessageSquare) : MessageSquare
 
@@ -475,8 +506,10 @@ export default function ConversationsInbox({
           className="flex max-h-[55dvh] min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2.5 pb-2.5 lg:max-h-none"
         >
           {visible.length === 0 && (
-            <p className="px-3 py-8 text-center text-sm text-muted-foreground">
-              {t("filterEmpty")}
+            <p className="px-3 py-8 text-center text-sm leading-normal text-muted-foreground">
+              {/* Пустая вкладка «Закрытые» объясняет, как диалог сюда попадает:
+                  «ничего не найдено» читалось бы как поломка. */}
+              {filter === "closed" && !query.trim() ? t("closedEmpty") : t("filterEmpty")}
             </p>
           )}
           {visible.map((c, i) => {
@@ -610,10 +643,28 @@ export default function ConversationsInbox({
                     менеджер», а поле ввода так и оставалось закрытым: тупик.
                     «Вернуть боту» оставляем — диалог передаёт человеку и сам
                     бот (просьба клиента, пауза, лимит тарифа). */}
-                {(!noOutbound || humanInCharge) && (
+                {(!noOutbound || humanInCharge) && !activeClosed && (
                   <Button variant="outline" size="sm" onClick={() => toggleAgent(humanInCharge)}>
                     {humanInCharge ? <Bot className="size-4" /> : <Hand className="size-4" />}
                     {humanInCharge ? t("resumeAi") : t("takeOver")}
+                  </Button>
+                )}
+                {/* «Закрыть» — вопрос решён: диалог уходит во вкладку «Закрытые»
+                    и сам вернётся, если клиент напишет снова. */}
+                {activeClosed ? (
+                  <>
+                    <span className="inline-flex h-[26px] items-center rounded-full bg-secondary px-2.5 text-xs font-bold whitespace-nowrap text-foreground/75">
+                      {t("closedBadge")}
+                    </span>
+                    <Button variant="outline" size="sm" onClick={() => setClosed(false)}>
+                      <RotateCcw className="size-4" />
+                      {t("reopen")}
+                    </Button>
+                  </>
+                ) : (
+                  <Button variant="ghost" size="sm" onClick={() => setClosed(true)}>
+                    <CheckCheck className="size-4" />
+                    {t("close")}
                   </Button>
                 )}
               </div>

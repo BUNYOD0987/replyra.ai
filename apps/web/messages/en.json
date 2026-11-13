@@ -232,7 +232,21 @@
     "warehouse": "Inventory"
   },
   "topbar": {
-    "search": "Search…",
+    "search": {
+      "button": "Search",
+      "kbd": "⌘K",
+      "open": "Search the workspace",
+      "placeholder": "Section, customer, agent, order…",
+      "groupPages": "Sections",
+      "groupConversations": "Customers",
+      "groupOrders": "Orders",
+      "groupAgents": "Agents",
+      "groupKnowledge": "Knowledge base",
+      "noName": "Unnamed customer",
+      "empty": "Nothing found. We search customer names, orders, agents and file names — not message text.",
+      "loading": "Searching…",
+      "hint": "↑ ↓ to select · Enter to open · Esc to close"
+    },
     "logout": "Log out",
     "profile": "Profile",
     "quickCreate": "Create",
@@ -246,7 +260,39 @@
     "toggleSidebar": "Toggle sidebar",
     "openSidebar": "Open sidebar",
     "switchToLight": "Switch to light theme",
-    "switchToDark": "Switch to dark theme"
+    "switchToDark": "Switch to dark theme",
+    "bell": {
+      "label": "Notifications",
+      "labelCount": "Notifications: {n} need attention",
+      "title": "Needs attention",
+      "loading": "Loading…",
+      "loadError": "Couldn't load. Open the list again.",
+      "calm": "All quiet: nobody is waiting for a reply and there are no new orders.",
+      "noName": "Unnamed customer",
+      "waiting": "{n, plural, one {# conversation is} other {# conversations are}} waiting for your reply",
+      "orders": "{n, plural, one {# new order} other {# new orders}}",
+      "providers": {
+        "billz": "BILLZ",
+        "moysklad": "MoySklad",
+        "onec": "1C"
+      },
+      "stockFailing": "{provider} did not answer the agent",
+      "stockBroken": "{provider} no longer accepts the access",
+      "stockHint": "The agent cannot see prices or stock — open Inventory.",
+      "knowledgeFailed": "{n, plural, one {# file could not be read} other {# files could not be read}}",
+      "knowledgeFailedHint": "The agent cannot see them. Delete and upload again.",
+      "quotaLow": "{percent}% of messages used",
+      "quotaOver": "Messages have run out — the agent is silent",
+      "quotaHint": "{used} of {quota} this month. Open Billing.",
+      "gaps": "{n, plural, one {# question} other {# questions}} with no answer in the knowledge base",
+      "gapsHint": "Customers asked and the agent had nothing to say.",
+      "ago": {
+        "now": "just now",
+        "min": "{n} min ago",
+        "hour": "{n} h ago",
+        "day": "{n} d ago"
+      }
+    }
   },
   "dashboard": {
     "title": "Dashboard",
@@ -673,6 +719,29 @@
       "colStatus": "Status",
       "colMessages": "Messages",
       "colLastMessage": "Last message"
+    },
+    "leads": {
+      "title": "Leads",
+      "desc": "Everyone who has written to your agents. Playground tests are not included.",
+      "filterSource": "Source",
+      "filterAgent": "Agent",
+      "filterPeriod": "Period",
+      "allSources": "All sources",
+      "allAgents": "All agents",
+      "allTime": "All time",
+      "d7": "Last 7 days",
+      "d30": "Last 30 days",
+      "d90": "Last 90 days",
+      "apply": "Show",
+      "reset": "Reset",
+      "found": "{n, plural, one {# lead found} other {# leads found}}",
+      "empty": "No leads yet: customers have not written. Connect a channel and the first conversation will show up here.",
+      "emptyFiltered": "Nobody matches this filter. Change it or reset.",
+      "noName": "Unnamed customer",
+      "messages": "{n, plural, one {# message} other {# messages}}",
+      "more": "Show more",
+      "capNote": "Showing the first {n}. To see everyone, download the CSV — it includes every lead under this filter.",
+      "loadError": "Couldn't load leads. Refresh the page."
     }
   },
   "integrationsB": {
@@ -1545,7 +1614,13 @@
       "errText": "The text must not be empty or longer than 2000 characters.",
       "errSave": "Couldn't save the template — please try again.",
       "errDelete": "Couldn't delete the template — please try again."
-    }
+    },
+    "filterClosed": "Closed",
+    "close": "Close",
+    "reopen": "Reopen",
+    "closedBadge": "closed",
+    "errClose": "Couldn't update the conversation — please try again.",
+    "closedEmpty": "No closed conversations. Once a customer's question is settled, press Close in the conversation — it moves here and comes back by itself if the customer writes again."
   },
   "errorPage": {
     "title": "Something went wrong",

@@ -1,10 +1,12 @@
 import EmptyState from "@/components/app/EmptyState"
 import LeadsExportButton from "@/components/app/LeadsExportButton"
+import LeadsList from "@/components/app/LeadsList"
 import PageHeader from "@/components/app/PageHeader"
 import RetryButton from "@/components/app/RetryButton"
 import { Link } from "@/i18n/routing"
 import { serverApi } from "@/lib/api-server"
 import { getUser, redirectToLogin } from "@/lib/auth-server"
+import { parseLeadFilters } from "@/lib/leads"
 import { buildAppPageMetadata } from "@/lib/seo"
 import { AlertCircle, Link2, Plug } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
@@ -30,10 +32,14 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function CrmPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>
+  searchParams: Promise<{ source?: string; agent?: string; days?: string; more?: string }>
 }) {
   const { locale } = await params
+  const query = await searchParams
+  const leadFilters = parseLeadFilters(query)
   setRequestLocale(locale)
   const user = await getUser()
   if (!user) return redirectToLogin(locale)
@@ -120,7 +126,7 @@ export default async function CrmPage({
         // Экспорт же собирается из НАШИХ диалогов, поэтому доступен во всех
         // трёх состояниях страницы — в том числе без подключённой CRM: для
         // бизнеса без CRM файл и ЕСТЬ его CRM.
-        action={<LeadsExportButton />}
+        action={<LeadsExportButton filters={leadFilters} />}
       />
 
       {amo ? (
@@ -218,6 +224,10 @@ export default async function CrmPage({
           </div>
         </>
       )}
+
+      {/* Свои лиды — под блоком CRM и независимо от него: они есть у каждого
+          кабинета, подключена внешняя CRM или нет. */}
+      <LeadsList filters={leadFilters} more={query.more} />
     </div>
   )
 }
