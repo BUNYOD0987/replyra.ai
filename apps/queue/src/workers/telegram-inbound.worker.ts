@@ -59,6 +59,7 @@ import {
 } from "../services/telegram-conversation"
 import { isChatHeld } from "../services/telegram-hold"
 import { mediaToText } from "../services/telegram-media"
+import { keepTyping, sendTyping } from "../services/telegram-typing"
 import { getEnabledWorkflow } from "../services/workflows"
 import { isOwnerBanned } from "../services/workspace-ban"
 
@@ -185,6 +186,9 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
   } else if (waitsForMore(d, agent, job.name)) {
     const token = String(job.id)
     const { delayMs } = await stashBurstMessage(d, token, agent.replyDelaySec * 1000)
+    // Пауза серии — несколько секунд тишины в чате. «Печатает…» говорит
+    // клиенту, что его услышали. Не на паузе агента и не при перехвате.
+    if (agent.status !== "paused" && !d.holdActive) sendTyping(d)
     await getQueue(QUEUE.telegramInbound).add(
       BURST_JOB,
       { ...d, burstToken: token },
@@ -555,6 +559,10 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     return { ok: true }
   }
 
+  // «Печатает…», пока ищем по базе знаний и ждём модель (2–4 с, бывает дольше).
+  // Остановится сам по потолку, если задача упадёт до stop().
+  const typing = keepTyping(d)
+
   // Enable the knowledge tool only if the workspace has a ready source.
   const [kb] = await db
     .select({ id: schema.knowledgeSources.id })
@@ -616,7 +624,7 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
       question: ragQuery ?? d.text,
     },
     history,
-  )
+  ).finally(() => typing.stop())
 
   // Пустой ответ модели — не ответ. Раньше он всё равно сохранялся, списывал
   // сообщение из квоты и уходил в исходящую очередь, где Telegram отклонял
