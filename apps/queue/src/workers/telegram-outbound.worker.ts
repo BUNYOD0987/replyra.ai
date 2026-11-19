@@ -8,6 +8,28 @@ import { sendChunksWithLedger } from "../services/send-ledger"
 import { sendAsAccount } from "../services/telegram-userbot"
 
 /**
+ * Клавиатура под полем ввода. «Оставить номер» — кнопка request_contact:
+ * Telegram сам спросит подтверждение и пришлёт номер, вводить руками не надо.
+ * Бизнес-чат (ответ от имени владельца) клавиатуры не поддерживает.
+ */
+export function replyKeyboard(d: {
+  contactButton?: string
+  removeKeyboard?: boolean
+  businessConnectionId?: string
+}) {
+  if (d.businessConnectionId) return undefined
+  if (d.removeKeyboard) return { remove_keyboard: true as const }
+  if (d.contactButton) {
+    return {
+      keyboard: [[{ text: d.contactButton, request_contact: true }]],
+      resize_keyboard: true,
+      is_persistent: true,
+    }
+  }
+  return undefined
+}
+
+/**
  * Outbound processor factory. Needs a reference to its own Worker to call
  * `rateLimit()` on a Telegram 429, so we pass a getter (closed over in
  * index.ts). On 429 the job is re-queued without consuming an attempt.
@@ -66,11 +88,15 @@ export function makeOutboundProcessor(getWorker: () => Worker) {
       send: async (chunk) => {
         try {
           // Бизнес-чат: отвечаем от имени владельца аккаунта, а не от бота.
-          await bot.api.sendMessage(
-            d.chatId,
-            chunk,
-            d.businessConnectionId ? { business_connection_id: d.businessConnectionId } : undefined,
-          )
+          // Клавиатура — только под последним куском: Telegram держит ту, что
+          // пришла последней, а ранние куски без неё её бы не сбросили, но и
+          // смысла цеплять к каждому нет.
+          const markup = chunk === chunks.at(-1) ? replyKeyboard(d) : undefined
+          const opts = {
+            ...(d.businessConnectionId ? { business_connection_id: d.businessConnectionId } : {}),
+            ...(markup ? { reply_markup: markup } : {}),
+          }
+          await bot.api.sendMessage(d.chatId, chunk, Object.keys(opts).length ? opts : undefined)
         } catch (e) {
           if (e instanceof GrammyError && e.error_code === 429) {
             const retryMs = (e.parameters?.retry_after ?? 1) * 1000

@@ -27,6 +27,7 @@ import {
   staffLinkedChats,
   unlinkStaff,
 } from "../../services/sales"
+import { createInvite, listInvites } from "../../services/signup-invites"
 import { authPlugin } from "../auth/plugin"
 
 /**
@@ -112,6 +113,36 @@ export const adminDataModule = new Elysia({ prefix: "/admin", tags: ["admin"] })
 
   /** Any signed-in user: their platform role. Drives the UI gate. */
   .get("/me", async ({ user }) => ({ role: await platformRole(user) }), { auth: true })
+  /** Приглашения на регистрацию, пока она закрыта. Developer only. */
+  .get(
+    "/invites",
+    async ({ user, set }) => {
+      if (!isDeveloper(user)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      return listInvites()
+    },
+    { auth: true },
+  )
+  .post(
+    "/invites",
+    async ({ user, body, set }) => {
+      if (!isDeveloper(user)) {
+        set.status = 403
+        return { error: "forbidden" }
+      }
+      const row = await createInvite({ createdBy: user.email, note: body.note, email: body.email })
+      return row
+    },
+    {
+      auth: true,
+      body: t.Object({
+        note: t.Optional(t.String({ maxLength: 200 })),
+        email: t.Optional(t.String({ maxLength: 200 })),
+      }),
+    },
+  )
 
   /** Global rollup across every workspace. Admin only. */
   .get(

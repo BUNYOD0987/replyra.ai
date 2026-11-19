@@ -23,6 +23,7 @@ import type { Job } from "bullmq"
 import { and, eq } from "drizzle-orm"
 import { syncLeadIfNew } from "../services/crm-sync"
 import { isStartCommand, resolveLang, startGreeting } from "../services/greeting"
+import { CONTACT_BUTTON, contactCard, contactThanks } from "../services/lead-contact"
 import { leadCard, shouldNotifyOwner } from "../services/lead-notify"
 import { MEDIA_REPLY_RULE, type MediaFailure, mediaFailureReply } from "../services/media-replies"
 import {
@@ -308,6 +309,67 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     return { ok: true }
   }
 
+  // Человек оставил номер кнопкой «оставить номер» (или переслал контакт).
+  // Это заявка: номер — в диалог, карточка — владельцу сразу, клиенту —
+  // короткое «спасибо». Без модели и без списания с тарифа.
+  if (d.kind === "contact" && d.contact) {
+    const lang = resolveLang(d.languageCode, agent.language)
+    if (!d.replay) {
+      await saveTelegramMessage(conv.id, "user", d.text, { dedupeKey: `${jobKey}:user` })
+    }
+    await db
+      .update(schema.conversations)
+      .set({ contactPhone: d.contact.phone, contactUsername: d.username ?? null })
+      .where(eq(schema.conversations.id, conv.id))
+    await syncLeadIfNew(conv, d.text)
+    // Карточка — ошибка не должна стоить клиенту «спасибо».
+    try {
+      const [botRow] = await db
+        .select({ notifyChatId: schema.telegramBots.notifyChatId })
+        .from(schema.telegramBots)
+        .where(eq(schema.telegramBots.id, d.botId ?? ""))
+        .limit(1)
+      if (botRow?.notifyChatId && botRow.notifyChatId !== d.chatId) {
+        const card: TelegramOutboundPayload = {
+          botId: d.botId,
+          accountId: d.accountId,
+          chatId: botRow.notifyChatId,
+          conversationId: conv.id,
+          text: contactCard({
+            phone: d.contact.phone,
+            contactName: d.contact.name ?? d.contactName,
+            username: d.username,
+            own: d.contact.own,
+            link: cabinetLink(conv.id),
+          }),
+        }
+        await getQueue(QUEUE.telegramOutbound).add("lead", card, { jobId: `contact-${job.id}` })
+      }
+    } catch (e) {
+      console.error("[queue] карточка заявки с номером не ушла:", e)
+    }
+    const thanks = contactThanks(lang)
+    await saveTelegramMessage(conv.id, "assistant", thanks, {
+      dedupeKey: `${jobKey}:assistant`,
+    })
+    const out: TelegramOutboundPayload = {
+      ...carrier,
+      chatId: d.chatId,
+      conversationId: conv.id,
+      text: thanks,
+      removeKeyboard: true,
+    }
+    await getQueue(QUEUE.telegramOutbound).add("outbound", out, { jobId: `in-${job.id}` })
+    return { ok: true }
+  }
+
+  // Бот-продавец Replyra: пока человек не оставил номер, под ответами висит
+  // кнопка «оставить номер» — разговор должен заканчиваться заявкой.
+  const contactButton =
+    !conv.contactPhone && !d.businessConnectionId && (await isSalesBot(d.botId))
+      ? CONTACT_BUTTON[resolveLang(d.languageCode, agent.language)]
+      : undefined
+
   // Ссылки бота-продавца: /start staff_<код> (владелец привязывает чат к
   // уведомлениям) и /start req_<заявка> (клиент пришёл из заявки на тариф).
   // Отвечаем сами, до ИИ: подтверждение заявки должно быть мгновенным и
@@ -360,6 +422,7 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
       chatId: d.chatId,
       conversationId: conv.id,
       text: reply,
+      contactButton,
     }
     await getQueue(QUEUE.telegramOutbound).add("outbound", out, { jobId: `in-${job.id}` })
     return { ok: true }
@@ -383,6 +446,7 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
       chatId: d.chatId,
       conversationId: conv.id,
       text: greeting,
+      contactButton,
     }
     await getQueue(QUEUE.telegramOutbound).add("outbound", hello, { jobId: `in-${job.id}` })
     return { ok: true }
@@ -690,6 +754,7 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
     chatId: d.chatId,
     conversationId: conv.id,
     text: saved.text,
+    contactButton,
   }
   // Deterministic jobId so a retried inbound job can't enqueue duplicate sends.
   await getQueue(QUEUE.telegramOutbound).add("outbound", out, {

@@ -136,7 +136,7 @@ const app = new Elysia()
       // без списка; из своих заголовков кабинету может пригодиться только
       // retry-after (его ставят лимиты входа).
       exposeHeaders: ["retry-after"],
-      allowedHeaders: ["Content-Type", "Authorization"],
+      allowedHeaders: ["Content-Type", "Authorization", "X-Signup-Invite"],
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     }),
   )

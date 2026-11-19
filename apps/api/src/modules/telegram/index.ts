@@ -126,6 +126,21 @@ function inboundFromMessage(
   }
   if (msg.text !== undefined) return { ...common, text: msg.text, kind: "text" }
 
+  // Номер телефона — кнопкой «оставить номер» или пересланной визиткой. Это
+  // заявка, а не вопрос: воркер сохранит номер и сразу сообщит владельцу.
+  if (msg.contact?.phone_number) {
+    const c = msg.contact
+    const phone = c.phone_number.startsWith("+") ? c.phone_number : `+${c.phone_number}`
+    const name = [c.first_name, c.last_name].filter(Boolean).join(" ") || undefined
+    return {
+      ...common,
+      kind: "contact",
+      mediaKind: "contact",
+      text: `📱 ${phone}`,
+      contact: { phone, name, own: c.user_id !== undefined && c.user_id === msg.from?.id },
+    }
+  }
+
   // Часть альбома — любая: фото, видео, документ. Воркер соберёт альбом
   // по media_group_id и ответит на него один раз, а не на каждую часть.
   const album = msg.media_group_id

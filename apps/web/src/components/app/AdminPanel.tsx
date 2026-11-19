@@ -7,6 +7,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { useCallback, useEffect, useState } from "react"
 import AdminsCard from "./admin/AdminsCard"
 import ErrorsCard from "./admin/ErrorsCard"
+import InvitesCard from "./admin/InvitesCard"
 import QueuesExplorer from "./admin/QueuesExplorer"
 import QueuesHealthCard from "./admin/QueuesHealthCard"
 import SalesCard from "./admin/SalesCard"
@@ -206,6 +207,10 @@ export default function AdminPanel() {
           который ждёт ответа. Внизу, под таблицей из сотни клиентов и журналом
           ошибок, её было не найти. */}
       <SalesCard onActivated={() => void refreshAfterPlanChange()} />
+
+      {/* Приглашения — сразу за заявками: договорились с клиентом, тут же
+          выдали ссылку на регистрацию, пока она закрыта для всех. */}
+      <InvitesCard />
 
       {/* Обращения владельцев — «написать разработчику» из настроек */}
       <SupportTab

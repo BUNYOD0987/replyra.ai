@@ -281,6 +281,13 @@
       "when": 1794591169496,
       "tag": "0039_conversation_closed_at",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1795085541909,
+      "tag": "0040_signup_invites_contact_phone",
+      "breakpoints": true
     }
   ]
 }

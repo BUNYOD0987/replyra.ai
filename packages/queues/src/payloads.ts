@@ -38,6 +38,13 @@ export const telegramOutboundPayload = z
     chatId: z.string(),
     conversationId: z.string(),
     text: z.string(),
+    /**
+     * Кнопка «оставить номер» под полем ввода (request_contact): подпись на
+     * языке человека. Клавиатура остаётся, пока её не уберут removeKeyboard.
+     */
+    contactButton: z.string().optional(),
+    /** Убрать клавиатуру — номер уже оставили. */
+    removeKeyboard: z.boolean().optional(),
   })
   .refine(exactlyOneCarrier, carrierError)
 export type TelegramOutboundPayload = z.infer<typeof telegramOutboundPayload>
@@ -62,7 +69,7 @@ export const telegramInboundPayload = z
     // naming the attachment) so the worker can answer with a fallback rather than
     // dropping the update silently. Defaulted for jobs enqueued before this field
     // existed.
-    kind: z.enum(["text", "unsupported", "media"]).default("text"),
+    kind: z.enum(["text", "unsupported", "media", "contact"]).default("text"),
     mediaKind: z.string().optional(),
     // kind "media" — вложение, которое агент читает сам: голосовое (mediaKind
     // "voice") или фото ("photo"). Воркер скачивает файл у Bot API по fileId и
@@ -81,6 +88,17 @@ export const telegramInboundPayload = z
     // `messageId` — порядок частей внутри альбома.
     mediaGroupId: z.string().optional(),
     messageId: z.number().optional(),
+    /**
+     * kind "contact" — человек нажал «оставить номер» (или переслал контакт).
+     * `own` — это его собственный номер, а не чужая визитка.
+     */
+    contact: z
+      .object({
+        phone: z.string(),
+        name: z.string().optional(),
+        own: z.boolean(),
+      })
+      .optional(),
     /**
      * Сообщение пришло, пока владелец сам вёл этот чат с личного аккаунта.
      * Сохранить в транскрипт и в CRM — да, автоответ — нет. Раньше такие

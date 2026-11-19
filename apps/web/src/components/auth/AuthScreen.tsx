@@ -6,6 +6,7 @@ import Wordmark from "@/components/layout/Wordmark"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Link, routing, useRouter } from "@/i18n/routing"
+import { api } from "@/lib/api"
 import { signIn, signUp } from "@/lib/auth-client"
 import { type AuthError, explainAuthError, waitParts } from "@/lib/auth-errors"
 import { nextAfterLogin } from "@/lib/auth-redirect"
@@ -47,7 +48,10 @@ export default function AuthScreen({
   const tc = useTranslations("common")
   const router = useRouter()
   const signup = mode === "signup"
-  const closed = signup && !signupsOpen
+  // Приглашение (/signup?invite=…) открывает форму, даже когда регистрация
+  // закрыта. null — ещё проверяем: показываем «закрыто», а не мигаем формой.
+  const [invite, setInvite] = useState<{ code: string; email: string | null } | null>(null)
+  const closed = signup && !signupsOpen && !invite
 
   const [showPw, setShowPw] = useState(false)
   const [caps, setCaps] = useState(false)
@@ -70,6 +74,25 @@ export default function AuthScreen({
     const presetEmail = params.get("email")
     if (presetEmail && emailRef.current) emailRef.current.value = presetEmail
     params.delete("email")
+    const code = params.get("invite")
+    params.delete("invite")
+    if (signup && code) {
+      api.auth
+        .invite({ code })
+        .get()
+        .then(({ data }) => {
+          if (!data || !("valid" in data) || !data.valid) return
+          const bound = data.email
+          setInvite({ code, email: bound })
+          // Приглашение на конкретный адрес — подставляем, вводить не нужно.
+          if (bound) {
+            setTimeout(() => {
+              if (emailRef.current) emailRef.current.value = bound
+            })
+          }
+        })
+        .catch(() => {})
+    }
     const rest = params.toString()
     setSearch(rest ? `?${rest}` : "")
     // Фокус сразу в поле — только с мышью: на телефоне он открыл бы клавиатуру
@@ -77,7 +100,7 @@ export default function AuthScreen({
     if (matchMedia("(min-width: 1024px) and (pointer: fine)").matches) {
       first.current?.focus({ preventScroll: true })
     }
-  }, [])
+  }, [signup])
 
   function clear(e: FormEvent<HTMLFormElement>) {
     if (error) setError(null)
@@ -120,7 +143,10 @@ export default function AuthScreen({
     setError(null)
     try {
       const { error: err } = signup
-        ? await signUp.email({ name, email, password })
+        ? await signUp.email(
+            { name, email, password },
+            invite ? { headers: { "x-signup-invite": invite.code } } : undefined,
+          )
         : await signIn.email({ email, password })
       if (err) {
         const why = explainAuthError(err, mode)

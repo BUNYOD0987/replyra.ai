@@ -45,3 +45,25 @@ export const staffTelegramChats = pgTable("staff_telegram_chats", {
 })
 
 export type StaffTelegramChat = typeof staffTelegramChats.$inferSelect
+
+/**
+ * Приглашение на регистрацию, пока она закрыта (SIGNUPS_CLOSED).
+ *
+ * Регистрация закрыта для всех, и даже клиент, с которым договорились в
+ * Telegram, не мог создать аккаунт. Одноразовая ссылка /signup?invite=<code>
+ * пропускает ровно одну регистрацию; если указан email — только на него.
+ */
+export const signupInvites = pgTable("signup_invites", {
+  code: text("code").primaryKey(),
+  /** Кому выдали — подпись для владельца («Магазин Barakat»), не проверяется. */
+  note: text("note"),
+  /** Если задан — зарегистрироваться можно только на этот адрес. */
+  email: text("email"),
+  createdBy: text("created_by").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  usedByUserId: text("used_by_user_id").references(() => user.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+})
+
+export type SignupInvite = typeof signupInvites.$inferSelect

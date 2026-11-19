@@ -36,6 +36,8 @@ export const conversations = pgTable(
     contactName: text("contact_name"),
     /** @username в Telegram — по нему владелец пишет человеку напрямую. */
     contactUsername: text("contact_username"),
+    /** Телефон, который человек оставил кнопкой «оставить номер» в Telegram. */
+    contactPhone: text("contact_phone"),
     /**
      * Когда владельцу ушло уведомление о новом человеке. Отметка, а не счётчик
      * сообщений: переживает ретраи задачи и дедуп, поэтому уведомление уходит

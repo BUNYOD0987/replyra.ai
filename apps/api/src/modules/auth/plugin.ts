@@ -1,7 +1,8 @@
-import { Elysia } from "elysia"
+import { Elysia, t } from "elysia"
 import { auth } from "../../lib/auth"
 import { withResolvedClientIp } from "../../lib/client-ip"
 import { createLoginThrottle } from "../../lib/login-throttle"
+import { inviteEmail, isInviteValid, signupsClosed } from "../../services/signup-invites"
 
 /**
  * Запирание перебора ПО АККАУНТУ поверх лимита better-auth.
@@ -72,8 +73,23 @@ export const authPlugin = new Elysia({ name: "auth" })
    * better-auth: ответ совпадает с тем, что /sign-up/email на деле пропустит.
    */
   .get("/auth/signup-status", () => ({
-    open: !auth.options.emailAndPassword?.disableSignUp,
+    open: !signupsClosed(),
   }))
+  /**
+   * Действует ли приглашение (/signup?invite=…): сайт показывает форму вместо
+   * «регистрация закрыта». Email отдаём, только если приглашение на него —
+   * чтобы подставить в форму; чужой код ничего не раскрывает.
+   */
+  .get(
+    "/auth/invite/:code",
+    async ({ params }) => {
+      const valid = await isInviteValid(params.code, undefined).catch(() => false)
+      if (valid) return { valid: true, email: null }
+      const bound = await inviteEmail(params.code)
+      return bound ? { valid: true, email: bound } : { valid: false, email: null }
+    },
+    { params: t.Object({ code: t.String({ maxLength: 64 }) }) },
+  )
   // better-auth получает копию запроса с уже проверенным адресом клиента: сам
   // он общий секрет сервера сайта проверить не умеет (lib/client-ip.ts).
   .mount((request) => auth.handler(withResolvedClientIp(request)))

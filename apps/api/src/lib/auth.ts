@@ -1,9 +1,15 @@
 import { db, schema } from "@replyra/db"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
-import { APIError } from "better-auth/api"
+import { APIError, createAuthMiddleware } from "better-auth/api"
 import { getBan } from "../services/ban"
 import { notifyStaff, signupNotice } from "../services/sales"
+import {
+  INVITE_HEADER,
+  consumeInvite,
+  isInviteValid,
+  signupsClosed,
+} from "../services/signup-invites"
 import { FORWARDED_CLIENT_IP_HEADER } from "./client-ip"
 
 if (!process.env.BETTER_AUTH_SECRET) {
@@ -37,10 +43,23 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
     maxPasswordLength: 100,
-    // SIGNUPS_CLOSED=1 — новые аккаунты не создаются (27.09: владелец закрыл
-    // регистрацию). Вход существующих не меняется. Проверка на сервере, а не в
-    // форме: /sign-up/email зовут и мимо сайта. Открыть — убрать переменную.
-    disableSignUp: process.env.SIGNUPS_CLOSED === "1",
+    // SIGNUPS_CLOSED=1 — новые аккаунты только по приглашению (27.09 владелец
+    // закрыл регистрацию, 19.11 появились одноразовые приглашения). Проверка —
+    // в hooks.before ниже, на сервере: /sign-up/email зовут и мимо сайта.
+    // Открыть для всех — убрать переменную.
+    disableSignUp: false,
+  },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-up/email" || !signupsClosed()) return
+      const code = ctx.headers?.get(INVITE_HEADER)
+      if (await isInviteValid(code, (ctx.body as { email?: unknown } | undefined)?.email)) return
+      // Тот же код, что отдавал better-auth при disableSignUp: сайт его знает.
+      throw new APIError("BAD_REQUEST", {
+        code: "EMAIL_PASSWORD_SIGN_UP_DISABLED",
+        message: "Email and password sign up is not enabled",
+      })
+    }),
   },
   advanced: {
     // Лимит считается по IP, и IP здесь — только уже проверенный: заголовок
@@ -101,7 +120,10 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        after: async (user) => {
+        after: async (user, ctx) => {
+          // Регистрация по приглашению — гасим код, второй раз он не пустит.
+          const invite = ctx?.headers?.get(INVITE_HEADER)
+          if (invite) await consumeInvite(invite, user.id).catch(() => {})
           // Auto-provision a personal workspace + owner membership for each new user.
           // Mirrors the legacy register-route transaction (user → workspace → member).
           const [workspace] = await db
