@@ -10,15 +10,15 @@ import type { Lang } from "./greeting"
  */
 
 export const CONTACT_BUTTON: Record<Lang, string> = {
-  ru: "📱 Оставить номер — перезвоним",
-  uz: "📱 Raqam qoldirish — qayta qoʻngʻiroq qilamiz",
-  en: "📱 Leave my number — we'll call back",
+  ru: "📱 Оставить контакт — свяжемся",
+  uz: "📱 Kontakt qoldirish — bogʻlanamiz",
+  en: "📱 Leave my contact — we'll reach out",
 }
 
 const THANKS: Record<Lang, string> = {
-  ru: "Спасибо! Номер получили — свяжемся с вами в ближайшее время. Пока можете задавать вопросы здесь.",
-  uz: "Rahmat! Raqamingizni oldik — tez orada bogʻlanamiz. Hozircha savollaringizni shu yerda berishingiz mumkin.",
-  en: "Thank you! We've got your number and will contact you shortly. Meanwhile, feel free to ask questions here.",
+  ru: "Спасибо! Контакт получили — скоро напишем вам здесь или позвоним. Пока можете задавать вопросы.",
+  uz: "Rahmat! Kontaktingizni oldik — tez orada shu yerda yozamiz yoki qoʻngʻiroq qilamiz. Hozircha savollaringizni berishingiz mumkin.",
+  en: "Thank you! We've got your contact and will message or call you soon. Meanwhile, feel free to ask questions.",
 }
 
 export function contactThanks(lang: Lang): string {
@@ -37,7 +37,7 @@ export function contactCard(args: {
     .filter(Boolean)
     .join(" · ")
   return [
-    "🔥 Заявка: оставили номер",
+    "🔥 Заявка: оставили контакт",
     who || null,
     `📱 ${args.phone}${args.own ? "" : " (переслали чужой контакт)"}`,
     args.link ? "" : null,
