@@ -174,7 +174,7 @@ jobs:
 
       - name: Start API
         run: |
-          (cd apps/api && bun run src/index.ts > /tmp/api.log 2>&1 &)
+          (cd apps/api && PAYMENTS_READY=true POLAR_WEBHOOK_SECRET="$(printf 'test_polar_webhook_secret' | base64)" bun run src/index.ts > /tmp/api.log 2>&1 &)
           for i in $(seq 1 60); do
             if curl -sf http://localhost:3002/health > /dev/null; then
               echo "API up after ${i}s"; exit 0
