@@ -33,6 +33,7 @@ import {
   Settings,
   ShieldCheck,
   ShoppingBag,
+  Terminal,
   Users,
   Wallet,
   Warehouse,
@@ -68,6 +69,8 @@ const NAV: NavItem[] = [
     : []),
   { href: "/app/crm", icon: Users, labelKey: "crm" },
   { href: "/app/integrations", icon: Plug, labelKey: "integrations" },
+  // Developer API: ключи и лимит токенов для интеграторов (плачен на Lite+).
+  { href: "/app/developers", icon: Terminal, labelKey: "developers" },
   { href: "/app/analytics", icon: BarChart3, labelKey: "analytics" },
   { href: "/app/billing", icon: Wallet, labelKey: "billing" },
   { href: "/app/settings", icon: Settings, labelKey: "settings" },

@@ -26,6 +26,7 @@ import { bitrix24Module } from "./modules/bitrix24"
 import { chatModule } from "./modules/chat"
 import { conversationsModule } from "./modules/conversations"
 import { demoModule } from "./modules/demo"
+import { developerApiModule, developerKeysModule } from "./modules/developer"
 import { instagramModule } from "./modules/instagram"
 import { knowledgeModule } from "./modules/knowledge"
 import { metricsModule } from "./modules/metrics"
@@ -271,6 +272,8 @@ const app = new Elysia()
   .use(paymeModule)
   .use(clickModule)
   .use(polarModule)
+  .use(developerApiModule)
+  .use(developerKeysModule)
   .use(voiceModule)
   .use(widgetModule)
   .use(widgetAdminModule)

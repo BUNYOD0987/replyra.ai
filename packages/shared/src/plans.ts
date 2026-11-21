@@ -25,6 +25,11 @@ export type Plan = {
   priceUZS: number
   /** Message quota per billing period (month). 0 = unlimited. */
   messageQuota: number
+  /**
+   * Monthly API token cap for the Developer API (chat completions), summed
+   * prompt+completion. 0 = the API is not part of the plan.
+   */
+  apiTokenQuota: number
   /** Max agents the workspace may create. 0 = unlimited. */
   agentLimit: number
   /** Max connected channels (bots + accounts across TG/IG/WA). 0 = unlimited. */
@@ -53,6 +58,7 @@ export const PLANS: Record<PlanId, Plan> = {
     name: { uz: "Start", ru: "Start", en: "Start" },
     priceUZS: 0,
     messageQuota: 500,
+    apiTokenQuota: 0,
     agentLimit: 1,
     channelLimit: 1,
     allowedChannels: "telegram",
@@ -96,6 +102,7 @@ export const PLANS: Record<PlanId, Plan> = {
     // 300 сум — столько берёт за клиента Zowy. Наш расход на ИИ при полной
     // загрузке ~$1,4 из ~$11,5 выручки (замер 13.11, Flash-Lite $0,00047/ответ).
     messageQuota: 3_000,
+    apiTokenQuota: 2_000_000,
     agentLimit: 2,
     channelLimit: 2,
     allowedChannels: "telegram",
@@ -133,6 +140,7 @@ export const PLANS: Record<PlanId, Plan> = {
     // при полной загрузке ~$16 из ~$61 выручки ($0,0010/ответ после отключения
     // лишних «размышлений» модели).
     messageQuota: 16_000,
+    apiTokenQuota: 10_000_000,
     agentLimit: 8,
     channelLimit: 3,
     allowedChannels: "all",
@@ -180,6 +188,7 @@ export const PLANS: Record<PlanId, Plan> = {
     // ~$193 выручки ($0,0015/ответ на gemini-3.8-flash); с большими базами
     // знаний выйдет дороже — следить по первым клиентам.
     messageQuota: 50_000,
+    apiTokenQuota: 30_000_000,
     agentLimit: 20,
     channelLimit: 0,
     allowedChannels: "all",
@@ -223,6 +232,7 @@ export const PLANS: Record<PlanId, Plan> = {
     name: { uz: "Enterprise", ru: "Enterprise", en: "Enterprise" },
     priceUZS: 0, // by quote
     messageQuota: 0,
+    apiTokenQuota: 0, // по договору: включим вручную тем, кому надо
     agentLimit: 0,
     channelLimit: 0, // unlimited
     allowedChannels: "all",
@@ -259,6 +269,7 @@ export const PLANS: Record<PlanId, Plan> = {
     name: { uz: "Start", ru: "Start", en: "Start" },
     priceUZS: 0,
     messageQuota: 500,
+    apiTokenQuota: 0,
     agentLimit: 1,
     channelLimit: 1,
     allowedChannels: "telegram",

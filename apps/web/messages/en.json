@@ -209,6 +209,7 @@
     "workflow": "Playbooks",
     "crm": "CRM",
     "integrations": "Integrations",
+    "developers": "For developers",
     "analytics": "Analytics",
     "billing": "Billing",
     "settings": "Settings",
@@ -2083,5 +2084,46 @@
       "title": "Connection",
       "desc": "One inventory system per shop. If several are connected, the agent asks the first in order: BILLZ, MoySklad, 1C."
     }
+  },
+  "developersB": {
+    "title": "For developers",
+    "subtitle": "API keys, token quota and a quick start for integrations",
+    "quickStart": {
+      "title": "Quick start",
+      "hint": "OpenAI-SDK compatible: point to our base_url with your key and any existing library (openai-python, openai-node, LangChain) works without code changes.",
+      "models": "Models",
+      "modelPlan": "your plan's model",
+      "modelPro": "a stronger model, Pro plan and up"
+    },
+    "usage": {
+      "title": "API tokens this period",
+      "of": "{used} of {quota}",
+      "resets": "The limit resets together with the plan's paid period.",
+      "unavailable": "The API is available on Lite and higher plans."
+    },
+    "keys": {
+      "title": "Keys",
+      "hint": "The full key is shown once at creation — afterwards only a hash is stored. A database leak never reveals your access.",
+      "loading": "Loading keys…",
+      "empty": "No keys yet. Create the first one and tell us what you're building.",
+      "namePlaceholder": "Name, e.g. \"Bot for client X\"",
+      "create": "Create key",
+      "created": "Key created",
+      "createdHint": "Copy it now: after closing this window the key can't be shown again. Lost it — create a new one.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "done": "Done",
+      "revoke": "Revoke key",
+      "revoked": "revoked",
+      "neverUsed": "never used",
+      "lastUsed": "last used {date}"
+    },
+    "errors": {
+      "load": "Failed to load keys.",
+      "create": "Failed to create the key. Please try again.",
+      "revoke": "Failed to revoke the key.",
+      "limit": "Too many keys (up to 10)."
+    },
+    "confirmRevoke": "Revoke the key \"{name}\"? Requests with it will get 401."
   }
 }

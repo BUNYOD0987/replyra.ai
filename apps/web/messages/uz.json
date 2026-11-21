@@ -209,6 +209,7 @@
     "workflow": "Stsenariylar",
     "crm": "CRM",
     "integrations": "Integratsiyalar",
+    "developers": "Dasturchilar uchun",
     "analytics": "Tahlil",
     "billing": "Toʻlovlar",
     "settings": "Sozlamalar",
@@ -2083,5 +2084,46 @@
       "title": "Ulanish",
       "desc": "Bir doʻkonga bitta ombor tizimi. Bir nechtasi ulangan boʻlsa, agent tartib boʻyicha birinchisidan soʻraydi: BILLZ, MoySklad, 1C."
     }
+  },
+  "developersB": {
+    "title": "Dasturchilar uchun",
+    "subtitle": "API kalitlar, token limiti va integratsiyalar uchun tez start",
+    "quickStart": {
+      "title": "Tez start",
+      "hint": "OpenAI SDK bilan mos: bizning base_url va oʻz kalitingizni qoʻying — tayyor kutubxonalar (openai-python, openai-node, LangChain) kodni oʻzgartirmasdan ishlaydi.",
+      "models": "Modellar",
+      "modelPlan": "tarif modeli",
+      "modelPro": "kuchliroq model, Pro tarif va yuqorisi"
+    },
+    "usage": {
+      "title": "Period uchun API tokenlar",
+      "of": "{used} / {quota}",
+      "resets": "Limit tarifning toʻlangan periodi bilan yangilanadi.",
+      "unavailable": "API Lite tarifdan yuqorisida mavjud."
+    },
+    "keys": {
+      "title": "Kalitlar",
+      "hint": "Toʻliq kalit faqat yaratilganda koʻrsatiladi — keyin faqat hash saqlanadi. Baza oqsasa ham chetki kirish olinmaydi.",
+      "loading": "Kalitlar yuklanmoqda…",
+      "empty": "Hozircha kalit yoʻq. Birinchiisini yarating va bizga nima qurayotganingizni yozing.",
+      "namePlaceholder": "Nomi, masalan «X klient uchun bot»",
+      "create": "Kalit yaratish",
+      "created": "Kalit yaratildi",
+      "createdHint": "Hozir nusxa oling: oynani yopgandan keyin kalitni koʻrsatib boʻlmaydi. Yoʻqotilsa — yangisini yarating.",
+      "copy": "Nusxa olish",
+      "copied": "Nusxalandi",
+      "done": "Tayyor",
+      "revoke": "Kalitni bekor qilish",
+      "revoked": "bekor qilingan",
+      "neverUsed": "ishlatilmagan",
+      "lastUsed": "ishlatilgan: {date}"
+    },
+    "errors": {
+      "load": "Kalitlarni yuklab boʻlmadi.",
+      "create": "Kalit yaratilmadi. Yana urinib koʻring.",
+      "revoke": "Kalitni bekor qilib boʻlmadi.",
+      "limit": "Kalit juda koʻp (10 tagacha)."
+    },
+    "confirmRevoke": "«{name}» kaliti bekor qilinsinmi? U bilan soʻrovlar 401 oladi."
   }
 }

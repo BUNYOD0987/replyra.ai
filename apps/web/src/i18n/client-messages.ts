@@ -28,6 +28,7 @@ export const APP_CLIENT_NAMESPACES = [
   "app",
   "auth",
   "billingB",
+  "developersB",
   "common",
   "connect",
   "conversationsB",
