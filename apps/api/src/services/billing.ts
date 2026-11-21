@@ -48,8 +48,11 @@ export async function findPayment(provider: string, externalId: string) {
 /** Create a payment in the "created" state. */
 export async function createPayment(args: {
   workspaceId: string
-  provider: "click" | "payme"
+  // polar — оплаты картой/Apple Pay/Google Pay через Polar (Merchant of Record).
+  provider: "click" | "payme" | "polar"
+  // Минорные единицы валюты платежа: тийины для UZS, центы для USD (polar).
   amountTiyin: number
+  currency?: "UZS" | "USD"
   externalId: string
   planId: PlanId
   periodMonths: number
@@ -60,7 +63,7 @@ export async function createPayment(args: {
       workspaceId: args.workspaceId,
       provider: args.provider,
       amount: args.amountTiyin,
-      currency: "UZS",
+      currency: args.currency ?? "UZS",
       status: "created",
       externalId: args.externalId,
       // periodMonths rides alongside planId so confirmPayment knows how long to
@@ -84,7 +87,7 @@ const CHECKOUT_SESSION_TTL_MS = 24 * 60 * 60 * 1000
 export async function createCheckoutSession(args: {
   workspaceId: string
   planId: PlanId
-  provider: "click" | "payme"
+  provider: "click" | "payme" | "polar"
   periodMonths: BillingPeriodMonths
 }) {
   const plan = getPlan(args.planId)
@@ -110,7 +113,7 @@ export async function createCheckoutSession(args: {
 export async function findPendingCheckoutSession(args: {
   workspaceId: string
   planId: string
-  provider: "click" | "payme"
+  provider: "click" | "payme" | "polar"
 }) {
   const rows = await db
     .select()

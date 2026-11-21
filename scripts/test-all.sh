@@ -90,7 +90,7 @@ else
   # обязан оставаться проверенным: тесты Payme и Click гоняют его по живой базе.
   # Поэтому стенд поднимаем с включённым флагом — иначе набор billing начнёт
   # молча проверять «оплата выключена» вместо самой оплаты.
-  (cd "$ROOT/apps/api" && PAYMENTS_READY=true bun run src/index.ts >"$LOGS/api.log" 2>&1) &
+  (cd "$ROOT/apps/api" && PAYMENTS_READY=true POLAR_WEBHOOK_SECRET="$(printf 'test_polar_webhook_secret' | base64)" bun run src/index.ts >"$LOGS/api.log" 2>&1) &
   API_PID=$!
   for _ in $(seq 1 60); do
     curl -sf http://localhost:3002/health >/dev/null 2>&1 && break

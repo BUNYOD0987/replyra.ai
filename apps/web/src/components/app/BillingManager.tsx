@@ -55,7 +55,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
   const [period, setPeriod] = useState<BillingPeriodMonths>(1)
   // Пустой массив = оплата картой не подключена. Приходит из API, считается
   // от наличия мерчант-ключей — код оплаты при этом остаётся на месте.
-  const [providers, setProviders] = useState<Array<"payme" | "click">>([])
+  const [providers, setProviders] = useState<Array<"payme" | "click" | "polar">>([])
   // Отправленная заявка: карточка тарифа показывает подтверждение и ссылку на
   // бота вместо кнопки — повторное нажатие ничего бы не добавило. Приходит и с
   // сервера при загрузке: раньше после перезагрузки заявка «исчезала», кнопка
@@ -84,16 +84,18 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
       setLoadError(false)
       if (p.data) {
         setPlans(p.data.plans as Plan[])
-        const pay = (p.data as { payments?: { payme: boolean; click: boolean } }).payments
+        const pay = (p.data as { payments?: { payme: boolean; click: boolean; polar?: boolean } })
+          .payments
         // Поля может не быть, если прод-API старее веба: они деплоятся
         // раздельно. Тогда показываем ручную активацию, а не обе кнопки:
         // неизвестность — это не разрешение брать деньги. Кнопка, ведущая в
-        // отказ, хуже честной надписи «активируем вручную».
+        // отказ, хуже честной надписи «активируем вручную». Polar может
+        // отсутствовать в старом прод-API — значит кнопки Polar нет, не ошибка.
         setProviders(
           pay
-            ? ([pay.payme && "payme", pay.click && "click"].filter(Boolean) as Array<
-                "payme" | "click"
-              >)
+            ? ([pay.payme && "payme", pay.click && "click", pay.polar && "polar"].filter(
+                Boolean,
+              ) as Array<"payme" | "click" | "polar">)
             : [],
         )
       }
@@ -111,7 +113,7 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
     void load()
   }, [load])
 
-  async function pay(planId: string, provider: "payme" | "click") {
+  async function pay(planId: string, provider: "payme" | "click" | "polar") {
     setBusy(`${planId}:${provider}`)
     setPayError("")
     try {
@@ -390,6 +392,11 @@ export default function BillingManager({ locale }: { locale: "uz" | "ru" | "en" 
                     <Button key={prov} onClick={() => pay(plan.id, prov)} disabled={busy !== null}>
                       {busy === `${plan.id}:${prov}` ? (
                         <Loader2 className="size-4 animate-spin" />
+                      ) : // polar — не название провайдера, а суть: клиент видит,
+                      // чем платит. Payme/Click — узнаваемые бренды, их
+                      // подпись и так совпадает с системным именем.
+                      prov === "polar" ? (
+                        t("payPolar")
                       ) : (
                         prov
                       )}

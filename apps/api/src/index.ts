@@ -20,6 +20,7 @@ import { authPlugin } from "./modules/auth/plugin"
 import { billingModule } from "./modules/billing"
 import { clickModule } from "./modules/billing/click"
 import { paymeModule } from "./modules/billing/payme"
+import { polarModule } from "./modules/billing/polar"
 import { billzModule } from "./modules/billz"
 import { bitrix24Module } from "./modules/bitrix24"
 import { chatModule } from "./modules/chat"
@@ -269,6 +270,7 @@ const app = new Elysia()
   .use(billingModule)
   .use(paymeModule)
   .use(clickModule)
+  .use(polarModule)
   .use(voiceModule)
   .use(widgetModule)
   .use(widgetAdminModule)

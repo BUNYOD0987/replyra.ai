@@ -13,6 +13,7 @@ import {
 import { Elysia, t } from "elysia"
 import { createCheckoutSession } from "../../services/billing"
 import { buildCheckoutUrl, isProviderConfigured } from "../../services/checkout-url"
+import { createPolarCheckout, isPolarConfigured } from "../../services/polar"
 import { createPlanRequest, getPendingPlanRequest, salesBotLink } from "../../services/sales"
 import { requireUserWorkspace } from "../../services/workspace"
 import { authPlugin } from "../auth/plugin"
@@ -46,11 +47,13 @@ export const billingModule = new Elysia({ prefix: "/billing", tags: ["billing"] 
     paid: PAID_PLANS,
     periods: BILLING_PERIODS,
     // Какие способы оплаты реально готовы принять деньги. Пока рубильник
-    // PAYMENTS_READY выключен, здесь всегда false: кабинет показывает ручную
-    // активацию вместо кнопок провайдеров. Вернуть оплату = флаг + ключи.
+    // PAYMENTS_READY выключен, Click/Payme всегда false: кабинет показывает
+    // ручную активацию вместо кнопок провайдеров. Вернуть оплату = флаг +
+    // ключи. Polar — отдельный рубильник: свой токен и свой секрет вебхука.
     payments: {
       payme: isProviderConfigured("payme"),
       click: isProviderConfigured("click"),
+      polar: isPolarConfigured(),
     },
   }))
   /**
@@ -127,10 +130,11 @@ export const billingModule = new Elysia({ prefix: "/billing", tags: ["billing"] 
       const amountUZS = periodPriceUZS(plan, periodMonths)
 
       // Record the checkout intent BEFORE handing out the redirect URL. The
-      // webhooks (Click prepare / Payme CreateTransaction) only accept
-      // transactions that match a pending session, so a leaked webhook secret
-      // cannot activate subscriptions for arbitrary workspace ids. The session
-      // stores the discounted period total the webhooks then validate against.
+      // webhooks (Click prepare / Payme CreateTransaction / Polar order.paid)
+      // only accept transactions that match a pending session, so a leaked
+      // webhook secret cannot activate subscriptions for arbitrary workspace
+      // ids. The session stores the discounted period total the webhooks then
+      // validate against.
       await createCheckoutSession({
         workspaceId: ws.id,
         planId: plan.id,
@@ -139,6 +143,24 @@ export const billingModule = new Elysia({ prefix: "/billing", tags: ["billing"] 
       })
 
       let checkoutUrl: string
+      if (body.provider === "polar") {
+        // Polar: чекаут создаётся их API — URL приходит из ответа, строить
+        // его самим нельзя. Сессия всё равно записана: вебхук потребит её.
+        try {
+          checkoutUrl = await createPolarCheckout({
+            planId: plan.id,
+            periodMonths,
+            workspaceId: ws.id,
+            customerEmail: user.email,
+          })
+        } catch (err) {
+          console.error("[billing] polar checkout", err)
+          set.status = 503
+          return { error: "billing_not_configured" }
+        }
+        return { checkoutUrl, amountUZS, periodMonths }
+      }
+
       try {
         checkoutUrl = buildCheckoutUrl(body.provider, plan.id, ws.id, amountUZS)
       } catch (err) {
@@ -155,7 +177,7 @@ export const billingModule = new Elysia({ prefix: "/billing", tags: ["billing"] 
       auth: true,
       body: t.Object({
         planId: t.String(),
-        provider: t.Union([t.Literal("payme"), t.Literal("click")]),
+        provider: t.Union([t.Literal("payme"), t.Literal("click"), t.Literal("polar")]),
         period: t.Optional(t.Number()),
       }),
     },

@@ -834,7 +834,8 @@
     "limitNote": "When the limit runs out, the agent tells customers “an operator will contact you” and hands the conversation to you.",
     "plansTitle": "Plans",
     "periodLabel": "Billing period",
-    "yourPlanShort": "Your plan"
+    "yourPlanShort": "Your plan",
+    "payPolar": "Card / Apple Pay / Google Pay"
   },
   "settingsB": {
     "title": "Settings",

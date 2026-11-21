@@ -834,7 +834,8 @@
     "limitNote": "Когда лимит закончится, агент ответит клиенту «оператор свяжется с вами» и передаст диалог вам.",
     "plansTitle": "Тарифы",
     "periodLabel": "Период оплаты",
-    "yourPlanShort": "Ваш тариф"
+    "yourPlanShort": "Ваш тариф",
+    "payPolar": "Карта / Apple Pay / Google Pay"
   },
   "settingsB": {
     "title": "Настройки",

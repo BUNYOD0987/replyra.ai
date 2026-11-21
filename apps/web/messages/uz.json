@@ -834,7 +834,8 @@
     "limitNote": "Limit tugagach, agent mijozga «operator siz bilan bogʻlanadi» deb javob beradi va suhbatni sizga topshiradi.",
     "plansTitle": "Tariflar",
     "periodLabel": "Toʻlov davri",
-    "yourPlanShort": "Sizning tarifingiz"
+    "yourPlanShort": "Sizning tarifingiz",
+    "payPolar": "Karta / Apple Pay / Google Pay"
   },
   "settingsB": {
     "title": "Sozlamalar",
