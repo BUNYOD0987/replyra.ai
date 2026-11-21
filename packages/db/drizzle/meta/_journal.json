@@ -288,6 +288,13 @@
       "when": 1795085541909,
       "tag": "0040_signup_invites_contact_phone",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1795259018795,
+      "tag": "0041_agent_tools",
+      "breakpoints": true
     }
   ]
 }

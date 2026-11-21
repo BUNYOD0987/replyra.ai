@@ -1,4 +1,5 @@
 import AgentForm from "@/components/app/AgentForm"
+import AgentTools from "@/components/app/AgentTools"
 import EmptyState from "@/components/app/EmptyState"
 import PageHeader from "@/components/app/PageHeader"
 import RetryButton from "@/components/app/RetryButton"
@@ -70,6 +71,11 @@ export default async function EditAgentPage({
 
       <PageHeader title={`${t("fields.name")}: ${agent.name}`} />
       <AgentForm agent={agent} />
+      {/* Инструменты — только у существующего агента: привязывать вебхук к
+          ещё не созданному не к чему. */}
+      <div className="mt-6">
+        <AgentTools agent={agent} />
+      </div>
     </div>
   )
 }

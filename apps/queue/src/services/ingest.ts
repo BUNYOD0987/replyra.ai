@@ -57,7 +57,9 @@ export async function extractSourceText(
       // уходил в UTF-8 — ровно те вопросительные знаки, от которых защищались.
       if (cs === "windows-1251" || cs === "cp1251") return decodeWindows1251(buf)
       try {
-        return new TextDecoder(cs || "utf-8").decode(buf)
+        // Label у TextDecoder в типах — узкий union Encoding; наш cs приходит из
+        // заголовка строкой, и валидность его всё равно проверяет try/catch.
+        return new TextDecoder((cs || "utf-8") as never).decode(buf)
       } catch {
         return new TextDecoder().decode(buf)
       }

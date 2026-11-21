@@ -519,6 +519,45 @@
       "aboutRetry": "Yana saqlash",
       "aboutSkip": "Ularsiz davom etish",
       "generic": "Sen — «NOMI» kompaniyasining yordamchisisan. Mijoz tilida xushmuomala, qisqa va aniq javob ber. Narx, shart va muddatlarni faqat bilimlar bazasidan ol — hech narsa oʻylab topma. Bazada javob boʻlmasa, buni ochiq ayt va savolni menejerga yetkazishni taklif qil. Maqsad — mijozga yordam berish va uni buyurtma yoki yozilishgacha olib borish."
+    },
+    "tools": {
+      "title": "Agent vositalari",
+      "hint": "Agent oʻzi qachon murojaat qilishni hal qiladi: Google jadvalidagi qoldiqni tekshirish, bronni CRMga yozish, buyurtma holatini koʻrish.",
+      "add": "Vosita qoʻshish",
+      "loading": "Vositalar yuklanmoqda…",
+      "empty": "Hozircha vositalar yoʻq. Birinchiisini qoʻshing — masalan, oʻz Google jadvalingiz yoki CRM havolasi.",
+      "on": "yonilgan",
+      "off": "oʻchirilgan",
+      "enable": "Yonish",
+      "disable": "Oʻchirish",
+      "delete": "Vositani oʻchirish",
+      "confirmDelete": "«{name}» vositasini oʻchirilsinmi? Agent uni islatmay qoladi.",
+      "cancel": "Bekor qilish",
+      "save": "Saqlash",
+      "namePattern": "Lotin harflari, raqamlar, «_» yoki «-» — model shu nom bilan murojaat qiladi",
+      "descriptionPlaceholder": "Buyurtma raqami boʻyicha bronni topib, holatini qaytaradi",
+      "descriptionHint": "Qachon ishlatilishini oddiy til bilan yozing — model bu matnni oʻqiydi.",
+      "hintAdvanced": "Sarlavhalar va parametrlar majburiy emas. Parametrlar JSON Schema (type: object) koʻrinishida; boʻlmasa agent oʻzi hal qiladi. Har soʻrovga conversationId va kanal qoʻshiladi.",
+      "fields": {
+        "name": "Nomi",
+        "url": "URL",
+        "method": "Usul",
+        "description": "Nima qiladi",
+        "headers": "Sarlavhalar (JSON)",
+        "parameters": "Parametrlar (JSON Schema)"
+      },
+      "errors": {
+        "load": "Vositalarni yuklab boʻlmadi.",
+        "generic": "Saqlash amalga oshmadi. Yana urinib koʻring.",
+        "name": "Nomi — lotin, raqamlar, «_» yoki «-» (64 belgigacha).",
+        "description": "Vositani kamida bir-ikki soʻz bilan yozing (3–1000 belgi).",
+        "url": "URL http:// yoki https:// bilan boshlanishi kerak",
+        "method": "Usul — faqat GET yoki POST.",
+        "headers": "Sarlavhalar — JSON obyekt, masalan {\"Authorization\": \"Bearer …\"}",
+        "parameters": "Parametrlar — \"type\": \"object\" li JSON Schema.",
+        "duplicate": "Bu nomdagi vosita bu agentda allaqachon bor.",
+        "limit": "Vositada koʻp (agentga 10 tagacha)."
+      }
     }
   },
   "promptStudio": {

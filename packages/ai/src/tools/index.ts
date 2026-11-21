@@ -3,6 +3,7 @@ import { type StockLookup, checkStock } from "./check-stock"
 import { createOrder } from "./create-order"
 import { requestHuman } from "./request-human"
 import { searchKnowledge } from "./search-knowledge"
+import { type WebhookToolDef, attachWebhookTools } from "./webhook"
 
 export type ToolConfig = {
   workspaceId: string
@@ -15,6 +16,9 @@ export type ToolConfig = {
   /** Поиск в складской системе воркспейса. Нет подключения — нет и инструмента:
    *  модель не должна знать о складе, которого у магазина нет. */
   stockLookup?: StockLookup | null
+  /** Пользовательские HTTP-инструменты агента (см. tools/webhook.ts).
+   *  Пустой список — модель о них не знает. */
+  webhookTools?: WebhookToolDef[]
 }
 
 /**
@@ -39,5 +43,15 @@ export function buildTools(cfg: ToolConfig): ToolSet {
       channel: cfg.channel,
     })
   }
+  // Пользовательские инструменты-вебхуки — последними, чтобы видеть занятые
+  // имена и не перекрыть системные (attach сам фильтрует).
+  if (cfg.webhookTools?.length) {
+    attachWebhookTools(tools, cfg.webhookTools, {
+      conversationId: cfg.conversationId,
+      channel: cfg.channel,
+    })
+  }
   return tools
 }
+
+export { attachWebhookTools }

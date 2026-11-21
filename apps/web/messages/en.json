@@ -519,6 +519,45 @@
       "aboutRetry": "Save again",
       "aboutSkip": "Continue without them",
       "generic": "You are an assistant for the company «NAME». Reply in the customer's language, politely, briefly and to the point. Take prices, terms and timings strictly from the knowledge base — never invent. If the answer is not in the base, say so honestly and offer to pass the question to a manager. Your goal is to help the customer and lead them to an order or a booking."
+    },
+    "tools": {
+      "title": "Agent tools",
+      "hint": "The agent decides on its own when to call your external service: check stock in a Google Sheet, save a booking in your CRM, look up an order status.",
+      "add": "Add tool",
+      "loading": "Loading tools…",
+      "empty": "No tools yet. Add the first one — for example a link to your Google Sheet or CRM.",
+      "on": "on",
+      "off": "off",
+      "enable": "Enable",
+      "disable": "Disable",
+      "delete": "Delete tool",
+      "confirmDelete": "Delete the tool “{name}”? The agent will stop using it.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "namePattern": "Latin letters, digits, «_» or «-» — that's how the model calls the tool",
+      "descriptionPlaceholder": "Finds a booking by order number and returns its status",
+      "descriptionHint": "Describe in plain words when the agent should use it — the model reads this text.",
+      "hintAdvanced": "Headers and parameters are optional. Parameters are JSON Schema (type: object); without them the agent decides what to send. conversationId and the channel are always added to the request.",
+      "fields": {
+        "name": "Name",
+        "url": "URL",
+        "method": "Method",
+        "description": "What it does",
+        "headers": "Headers (JSON)",
+        "parameters": "Parameters (JSON Schema)"
+      },
+      "errors": {
+        "load": "Failed to load tools.",
+        "generic": "Failed to save. Please try again.",
+        "name": "Name — latin letters, digits, «_» or «-» (up to 64 chars).",
+        "description": "Describe the tool in a couple of words (3–1000 chars).",
+        "url": "URL must start with http:// or https://",
+        "method": "Method — GET or POST only.",
+        "headers": "Headers — a JSON object, e.g. {\"Authorization\": \"Bearer …\"}",
+        "parameters": "Parameters — a JSON Schema with \"type\": \"object\".",
+        "duplicate": "A tool with this name already exists on this agent.",
+        "limit": "Too many tools (up to 10 per agent)."
+      }
     }
   },
   "promptStudio": {

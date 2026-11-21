@@ -6,6 +6,7 @@ import { buildTools } from "./tools"
 import { STOCK_RULE, type StockLookup } from "./tools/check-stock"
 import { ORDER_RULE } from "./tools/create-order"
 import { HANDOFF_RULE } from "./tools/request-human"
+import type { WebhookToolDef } from "./tools/webhook"
 
 export type AgentConfig = {
   /** Gateway model id, e.g. "google/gemini-3.1-flash-lite". */
@@ -30,6 +31,10 @@ export type AgentConfig = {
    * через getStockLookup. null — склад не подключён.
    */
   stockLookup?: StockLookup | null
+  /** Пользовательские HTTP-инструменты агента. Фоновые каналы получают их
+   *  сами (как stockLookup), потоковые подставляют через agentWebhookTools.
+   *  undefined — ещё не читали; null/[] — инструментов нет. */
+  webhookTools?: WebhookToolDef[] | null
   /** Вопрос клиента в этом ходе. Если агент ответил «уточню у коллеги», вопрос
    *  попадает в «О чём спрашивают, а ответа нет» — см. admitsNoAnswer. */
   question?: string

@@ -1,6 +1,7 @@
 import {
   NO_KNOWLEDGE_DIRECTIVE,
   QR_COMPLAINT_RULE,
+  agentWebhookTools,
   buildAgent,
   buildKnowledgeContext,
   composeSystemPrompt,
@@ -438,9 +439,13 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
         : NO_KNOWLEDGE_DIRECTIVE
       // Склад (BILLZ), если подключён. Сбой чтения подключения не стоит ответа.
       const stockLookup = await getStockLookup(w.workspaceId).catch(() => null)
+      // Пользовательские инструменты агента: виджет — тот же агент, что и в
+      // мессенджерах. Сбой чтения не стоит ответа — отвечаем без инструментов.
+      const webhookTools = await agentWebhookTools(w.workspaceId, w.agentId).catch(() => [])
       const result = await buildAgent({
         model,
         stockLookup,
+        webhookTools,
         systemPrompt: composeSystemPrompt({
           ownPrompt: agent.systemPrompt,
           name: agent.name,

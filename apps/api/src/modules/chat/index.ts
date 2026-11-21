@@ -1,5 +1,6 @@
 import {
   NO_KNOWLEDGE_DIRECTIVE,
+  agentWebhookTools,
   buildAgent,
   buildKnowledgeContext,
   composeSystemPrompt,
@@ -147,6 +148,9 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] })
 
       // Сбой чтения подключения склада не должен стоить ответа — отвечаем без него.
       const stockLookup = await getStockLookup(ws.id, { sandbox: true }).catch(() => null)
+      // Пользовательские инструменты агента — песочница показывает того же
+      // агента, что увидит клиент: со всеми вебхуками владельца.
+      const webhookTools = await agentWebhookTools(ws.id, agent.id).catch(() => [])
 
       return createAgentUIStreamResponse({
         agent: buildAgent({
@@ -162,6 +166,7 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] })
           temperature: agent.temperature / 100, // DB stores 0..100
           workspaceId: ws.id,
           agentId: agent.id,
+          webhookTools,
           // Склад (BILLZ), если подключён: песочница показывает то же, что клиент.
           stockLookup,
           ragEnabled: ragOn, // KB tool only if sources are ready

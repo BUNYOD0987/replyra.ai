@@ -16,6 +16,12 @@ export {
 } from "./stock"
 export { DEFAULT_MODEL, FALLBACK_MODEL, EMBEDDING_MODEL, modelCallSettings } from "./models"
 export { buildTools, type ToolConfig } from "./tools"
+export {
+  agentWebhookTools,
+  attachWebhookTools,
+  webhookTool,
+  type WebhookToolDef,
+} from "./tools/webhook"
 export { chunkText } from "./chunk"
 export { embedTexts, embedQuery } from "./embed"
 export { retrieveChunks } from "./rag"

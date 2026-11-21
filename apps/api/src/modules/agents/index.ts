@@ -8,6 +8,15 @@ import {
 import { Elysia, t } from "elysia"
 import { allowDaily } from "../../lib/redis-limiter"
 import {
+  type AgentToolInput,
+  createAgentTool,
+  deleteAgentTool,
+  getAgentTool,
+  listAgentTools,
+  updateAgentTool,
+  validateAgentToolInput,
+} from "../../services/agent-tools"
+import {
   type AgentInput,
   agentChannelCount,
   countAgentConversations,
@@ -49,6 +58,30 @@ const SETUP_CHAT_DAILY_LIMIT = 80
 const setupTurnSchema = t.Object({
   role: t.Union([t.Literal("assistant"), t.Literal("user")]),
   text: t.String({ minLength: 1, maxLength: SETUP_MAX_ANSWER_CHARS }),
+})
+
+/* ── Пользовательские инструменты агента (HTTP-вебхуки) ─────────── */
+
+const toolInputSchema = t.Object({
+  name: t.String(),
+  description: t.String(),
+  method: t.Optional(t.Union([t.Literal("GET"), t.Literal("POST")])),
+  url: t.String(),
+  headersJson: t.Optional(t.Union([t.String(), t.Null()])),
+  parametersJson: t.Optional(t.Union([t.String(), t.Null()])),
+  enabled: t.Optional(t.Boolean()),
+})
+
+// t.Partial от t.Object вызывает цикл вывода типов у Elysia (TS7022) —
+// пишем схему целиком, все поля необязательны.
+const toolPatchSchema = t.Object({
+  name: t.Optional(t.String()),
+  description: t.Optional(t.String()),
+  method: t.Optional(t.Union([t.Literal("GET"), t.Literal("POST")])),
+  url: t.Optional(t.String()),
+  headersJson: t.Optional(t.Union([t.String(), t.Null()])),
+  parametersJson: t.Optional(t.Union([t.String(), t.Null()])),
+  enabled: t.Optional(t.Boolean()),
 })
 
 export const agentsModule = new Elysia({ prefix: "/agents", tags: ["agents"] })
@@ -206,4 +239,89 @@ export const agentsModule = new Elysia({ prefix: "/agents", tags: ["agents"] })
       set.status = 204
     },
     { auth: true, params: t.Object({ id: t.String() }) },
+  )
+
+  /* ── Пользовательские инструменты агента (HTTP-вебхуки) —
+   маршруты ниже, схемы — рядом с остальными, до цепочки. ── */
+
+  /**
+   * Инструменты агента. Отдельный префикс: /agents/:id/tools — список и создание,
+   * /agents/:id/tools/:toolId — правка и удаление. Читаются они не отсюда:
+   * во время ответа клиента их берут прямо из базы buildTools/webhook.
+   */
+  .get(
+    "/:id/tools",
+    async ({ user, params, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      if (!(await getAgent(ws.id, params.id))) {
+        set.status = 404
+        return { error: "agent_not_found" }
+      }
+      return { tools: await listAgentTools(ws.id, params.id) }
+    },
+    { auth: true, params: t.Object({ id: t.String() }) },
+  )
+  .post(
+    "/:id/tools",
+    async ({ user, params, body, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      if (!(await getAgent(ws.id, params.id))) {
+        set.status = 404
+        return { error: "agent_not_found" }
+      }
+      const invalid = validateAgentToolInput(body as Partial<AgentToolInput>, false)
+      if (invalid) {
+        set.status = 400
+        return { error: invalid }
+      }
+      const created = await createAgentTool(ws.id, params.id, body as AgentToolInput)
+      if (!created.ok) {
+        set.status = created.error === "tool_limit_reached" ? 403 : 409
+        return { error: created.error }
+      }
+      set.status = 201
+      return created.tool
+    },
+    { auth: true, params: t.Object({ id: t.String() }), body: toolInputSchema },
+  )
+  .patch(
+    "/:id/tools/:toolId",
+    async ({ user, params, body, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      const existing = await getAgentTool(ws.id, params.id, params.toolId)
+      if (!existing) {
+        set.status = 404
+        return { error: "tool_not_found" }
+      }
+      const invalid = validateAgentToolInput(body as Partial<AgentToolInput>, true)
+      if (invalid) {
+        set.status = 400
+        return { error: invalid }
+      }
+      const tool = await updateAgentTool(
+        ws.id,
+        params.id,
+        params.toolId,
+        body as Partial<AgentToolInput>,
+      )
+      return tool
+    },
+    {
+      auth: true,
+      params: t.Object({ id: t.String(), toolId: t.String() }),
+      body: toolPatchSchema,
+    },
+  )
+  .delete(
+    "/:id/tools/:toolId",
+    async ({ user, params, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      const deleted = await deleteAgentTool(ws.id, params.id, params.toolId)
+      if (!deleted) {
+        set.status = 404
+        return { error: "tool_not_found" }
+      }
+      set.status = 204
+    },
+    { auth: true, params: t.Object({ id: t.String(), toolId: t.String() }) },
   )

@@ -4,6 +4,7 @@ import { BLOCKED_REPLY, hasProfanity } from "./conduct"
 import { DEFAULT_MODEL, FALLBACK_MODEL } from "./models"
 import { getStockLookup } from "./stock"
 import { handOverConversation } from "./tools/request-human"
+import { agentWebhookTools } from "./tools/webhook"
 
 /**
  * How long one reply may take before the channel gives up on it.
@@ -39,8 +40,14 @@ export async function generateAgentReply(
     cfg.stockLookup === undefined
       ? await getStockLookup(cfg.workspaceId).catch(() => null)
       : cfg.stockLookup
+  // Пользовательские инструменты-вебхуки — той же дорогой: читаем здесь,
+  // чтобы каждый фоновый канал не ходил в базу за списком.
+  const webhookTools =
+    cfg.webhookTools === undefined
+      ? await agentWebhookTools(cfg.workspaceId, cfg.agentId)
+      : (cfg.webhookTools ?? undefined)
   const run = (model: string | null | undefined) =>
-    buildAgent({ ...cfg, stockLookup, model }).generate({
+    buildAgent({ ...cfg, stockLookup, webhookTools, model }).generate({
       messages,
       abortSignal: AbortSignal.timeout(REPLY_TIMEOUT_MS),
     })
