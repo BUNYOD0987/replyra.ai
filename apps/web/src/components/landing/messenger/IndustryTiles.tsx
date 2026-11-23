@@ -56,7 +56,7 @@ export default async function IndustryTiles() {
                 className="lc-rise inline-flex h-8 items-center gap-2 rounded-full border border-border bg-background px-2.5 pr-3 text-[13px] font-medium"
                 style={motionVars({ at: 200 + i * 350 })}
               >
-                <span className="grid h-4 min-w-6 place-items-center rounded-[4px] bg-foreground px-1 text-[10px] font-extrabold tracking-wide text-background">
+                <span className="grid h-4 min-w-6 place-items-center rounded-[4px] bg-foreground px-1 text-[11px] font-extrabold tracking-wide text-background">
                   {ext}
                 </span>
                 {tf(key)}

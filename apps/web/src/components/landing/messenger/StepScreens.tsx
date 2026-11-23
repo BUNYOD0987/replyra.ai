@@ -108,7 +108,7 @@ export async function KnowledgeScreen() {
             className="lc-rise flex h-12 items-center gap-3 rounded-[14px] border border-border bg-background px-3.5 text-[14px]"
             style={motionVars({ at })}
           >
-            <span className="grid h-4 min-w-6 place-items-center rounded-[4px] bg-foreground px-1 text-[10px] font-extrabold tracking-wide text-background">
+            <span className="grid h-4 min-w-6 place-items-center rounded-[4px] bg-foreground px-1 text-[11px] font-extrabold tracking-wide text-background">
               {ext}
             </span>
             <span className="min-w-0 flex-1 truncate font-medium">{tf(key)}</span>

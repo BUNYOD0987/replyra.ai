@@ -43,7 +43,7 @@ export default function PricingSection({ signupsOpen }: { signupsOpen: boolean }
     <div className="flex flex-col gap-6">
       <fieldset
         aria-label={t("periodLabel")}
-        className="min-w-0 inline-flex w-fit gap-0.5 self-start rounded-full border border-border bg-card p-1 lg:self-end"
+        className="inline-flex min-w-0 w-fit max-w-full gap-0.5 self-start rounded-full border border-border bg-card p-1 max-[359px]:grid max-[359px]:w-full max-[359px]:grid-cols-3 lg:self-end"
       >
         {BILLING_PERIODS.map((p) => (
           <button
@@ -52,15 +52,17 @@ export default function PricingSection({ signupsOpen }: { signupsOpen: boolean }
             aria-pressed={months === p.months}
             onClick={() => setMonths(p.months)}
             className={cn(
-              "h-10 rounded-full px-4 text-sm font-bold transition-colors",
+              "h-10 min-w-0 rounded-full px-4 text-sm font-bold transition-colors max-[359px]:h-auto max-[359px]:min-h-10 max-[359px]:flex-col max-[359px]:justify-center max-[359px]:gap-0 max-[359px]:px-1 max-[359px]:text-xs",
               months === p.months
                 ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            {periodLabel[p.months]}
+            <span className="max-[359px]:block">{periodLabel[p.months]}</span>
             {p.discountPct > 0 && (
-              <span className="ml-1 font-semibold opacity-80">−{p.discountPct}%</span>
+              <span className="ml-1 font-semibold opacity-100 max-[359px]:ml-0 max-[359px]:block">
+                −{p.discountPct}%
+              </span>
             )}
           </button>
         ))}

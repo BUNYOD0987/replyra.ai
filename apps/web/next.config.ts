@@ -9,6 +9,9 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts")
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // The floating Next.js dev badge obscures the landing-page footer on phones;
+  // runtime and compile errors remain visible in the terminal/browser console.
+  devIndicators: false,
   // Без баннера «x-powered-by: Next.js» на каждом ответе: пользы посетителю
   // ноль, а сканеру — готовая подсказка, под какой стек подбирать атаку.
   poweredByHeader: false,

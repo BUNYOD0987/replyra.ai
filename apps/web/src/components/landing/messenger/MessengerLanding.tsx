@@ -248,7 +248,7 @@ export default async function MessengerLanding() {
             кабинета; StepsRail подсвечивает пункт, чей экран на виду. На
             телефоне подпись шага стоит над своим экраном. ── */}
         <section
-          className={`${section} steps grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16`}
+          className={`${section} steps grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16`}
         >
           <StepsRail>
             <div className="hidden flex-col gap-8 self-start lg:sticky lg:top-28 lg:flex">
@@ -267,7 +267,7 @@ export default async function MessengerLanding() {
               </ol>
             </div>
             <h2 className={`${h2} lg:hidden`}>{t("steps.title")}</h2>
-            <div className="flex flex-col gap-8 lg:gap-6">
+            <div className="flex min-w-0 flex-col gap-8 lg:gap-6">
               {steps.map(([k, title, desc], i) => (
                 <div key={k} data-step={i + 1} className="flex flex-col gap-4">
                   <StepHeading
@@ -290,7 +290,11 @@ export default async function MessengerLanding() {
         </section>
 
         {/* ── Тарифы ── */}
-        <section id="pricing" className={`${section} flex scroll-mt-24 flex-col gap-7`}>
+        <section
+          id="pricing"
+          data-askbar-hide
+          className={`${section} flex scroll-mt-24 flex-col gap-7`}
+        >
           <div className="flex flex-col gap-3">
             <span className="text-xs font-bold tracking-[0.08em] text-muted-foreground uppercase">
               {t("pricing.label")}
