@@ -14,5 +14,8 @@ export function GET(request: Request): Response {
   const cookie = request.headers.get("cookie") ?? ""
   const match = cookie.match(new RegExp(`${LOCALE_COOKIE.name}=(${LOCALES.join("|")})(?:;|$)`))
   const locale = match?.[1] ?? "uz"
-  return Response.redirect(new URL(`/${locale}/manifest.webmanifest`, request.url), 307)
+  return new Response(null, {
+    status: 307,
+    headers: { Location: `/${locale}/manifest.webmanifest` },
+  })
 }
