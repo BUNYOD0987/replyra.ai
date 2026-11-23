@@ -44,7 +44,8 @@ export function notFoundRewrites(locales: readonly string[]) {
     // sitemap.xml, favicon.ico, sw.js…) отдаются раньше: rewrites без
     // beforeFiles Next проверяет после файлов.
     {
-      source: "/:file((?![^/]*\\.(?:rsc|segments)(?:$|\\.))[^/]*\\.[^/]*)",
+      source:
+        "/:file((?!(?:manifest\\.webmanifest)$)(?![^/]*\\.(?:rsc|segments)(?:$|\\.))[^/]*\\.[^/]*)",
       destination: "/:file/404",
       missing: notRsc,
     },

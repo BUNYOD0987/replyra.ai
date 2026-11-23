@@ -41,6 +41,10 @@ describe("notFoundRewrites — 404 уровня маршрута вместо п
     expect(rewrite("/en/blog/Skolko-Stoit-Chat-Bot")).toBeNull()
   })
 
+  test("корневой манифест приложения не перехватывается правилом 404", () => {
+    expect(rewrite("/manifest.webmanifest")).toBeNull()
+  })
+
   test("файл в корне, которого нет, — на путь без маршрута", () => {
     expect(rewrite("/wp-login.php")).toBe("/wp-login.php/404")
     expect(rewrite("/apple-touch-icon-precomposed.png")).toBe(
