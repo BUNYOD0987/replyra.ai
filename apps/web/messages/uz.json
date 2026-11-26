@@ -2129,7 +2129,7 @@
   },
   "studioB": {
     "title": "AI-studiya",
-    "subtitle": "Mahsulot fotosidan video: rasm yuklang, sahnani tasvirlang — qolganini AI bajaradi",
+    "subtitle": "Hammasi bitta joyda: fotodan video, matndan video, rasm yaratish va rasmni tahrirlash — hammasi AI bilan",
     "uploadHint": "Mahsulot rasmini yuklang",
     "promptPlaceholder": "Nima bo'lsin? Masalan: «kamera mahsulot atrofida sekin aylanadi, fon — yorug' do'kon»",
     "model": "Model",
@@ -2148,6 +2148,16 @@
     "uploadFailed": "Rasm yuklanmadi",
     "needImage": "Avval rasm yuklang",
     "needPrompt": "Videoda nima bo'lishini tasvirlab bering",
-    "submitFailed": "Vazifa yuborilmadi"
+    "submitFailed": "Vazifa yuborilmadi",
+    "tabI2V": "Fotodan video",
+    "tabT2V": "Matndan video",
+    "tabT2I": "Rasmlar",
+    "tabI2I": "Rasmni tahrirlash",
+    "promptVideoText": "Sahnani tasvirlang: harakat, kamera, uslub…",
+    "promptVideoImage": "Bu fotos bilan nima bo'lsin? Masalan: «kamera mahsulot atrofida sekin aylanadi»",
+    "promptImageText": "Yaratiladigan rasmni tasvirlab bering",
+    "promptEditImage": "Fotosda nima o'zgarsin? Masalan: «fonni yorug' do'konga almashtirish»",
+    "negativePlaceholder": "Nimani chiqarib tashlash (ixtiyoriy)",
+    "aspect": "Format"
   }
 }

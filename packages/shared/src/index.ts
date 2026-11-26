@@ -1,14 +1,20 @@
 export { chunkText, TELEGRAM_TEXT_LIMIT, META_TEXT_LIMIT } from "./chunk"
 export {
-  createVideoTask,
-  isVideoReady,
-  pollVideoTask,
-  VIDEO_DURATIONS,
-  VIDEO_MODELS,
-  VideoProviderError,
-  type VideoDuration,
-  type VideoModelId,
-} from "./video-provider"
+  buildStudioInput,
+  createStudioTask,
+  DEFAULT_STUDIO_MODEL,
+  getStudioModel,
+  isStudioReady,
+  pollStudioTask,
+  STUDIO_MODELS,
+  StudioProviderError,
+  studioJobInput,
+  type StudioJobInput,
+  type StudioKind,
+  type StudioModel,
+  type StudioTab,
+  type TaskResult,
+} from "./studio-provider"
 export { stripMarkdown } from "./plain-text"
 export {
   describePlatformError,

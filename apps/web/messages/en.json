@@ -2129,7 +2129,7 @@
   },
   "studioB": {
     "title": "AI Studio",
-    "subtitle": "Turn a product photo into video: upload an image, describe the scene — AI does the rest",
+    "subtitle": "One place for everything: video from a photo, video from text, image generation and photo editing — all with AI",
     "uploadHint": "Upload a product photo",
     "promptPlaceholder": "What should happen? e.g. “the camera slowly orbits the product, bright boutique background”",
     "model": "Model",
@@ -2148,6 +2148,16 @@
     "uploadFailed": "Could not upload the photo",
     "needImage": "Upload a photo first",
     "needPrompt": "Describe what should happen in the video",
-    "submitFailed": "Could not submit the job"
+    "submitFailed": "Could not submit the job",
+    "tabI2V": "Video from photo",
+    "tabT2V": "Text to video",
+    "tabT2I": "Images",
+    "tabI2I": "Edit photo",
+    "promptVideoText": "Describe the scene: action, camera, style…",
+    "promptVideoImage": "What should happen to this photo? e.g. “the camera slowly orbits the product”",
+    "promptImageText": "Describe the image to create",
+    "promptEditImage": "What to change on the photo? e.g. “replace the background with a bright boutique”",
+    "negativePlaceholder": "What to exclude (optional)",
+    "aspect": "Aspect"
   }
 }

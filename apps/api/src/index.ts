@@ -36,9 +36,9 @@ import { ordersModule } from "./modules/orders"
 import { replyTemplatesModule } from "./modules/reply-templates"
 import { searchModule } from "./modules/search"
 import { stockModule } from "./modules/stock"
+import { studioModule } from "./modules/studio"
 import { supportModule } from "./modules/support"
 import { telegramModule } from "./modules/telegram"
-import { videoModule } from "./modules/video"
 import { voiceModule } from "./modules/voice"
 import { whatsappModule } from "./modules/whatsapp"
 import { widgetAdminModule, widgetModule } from "./modules/widget"
@@ -276,7 +276,7 @@ const app = new Elysia()
   .use(developerApiModule)
   .use(developerKeysModule)
   .use(voiceModule)
-  .use(videoModule)
+  .use(studioModule)
   .use(widgetModule)
   .use(widgetAdminModule)
   .use(adminDataModule)

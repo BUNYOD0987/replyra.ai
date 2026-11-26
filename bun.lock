@@ -165,6 +165,7 @@
       "version": "0.0.0",
       "dependencies": {
         "undici": "^6.29.1",
+        "zod": "catalog:",
       },
       "devDependencies": {
         "@types/node": "^24.19.2",

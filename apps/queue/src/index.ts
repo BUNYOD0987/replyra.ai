@@ -20,9 +20,9 @@ import {
   WARM_WEB_TASK,
   processMaintenance,
 } from "./workers/maintenance.worker"
+import { processStudioJob } from "./workers/studio.worker"
 import { processTelegramInbound } from "./workers/telegram-inbound.worker"
 import { makeOutboundProcessor } from "./workers/telegram-outbound.worker"
-import { processVideoJob } from "./workers/video.worker"
 import { processWhatsappInbound } from "./workers/whatsapp-inbound.worker"
 import { makeWhatsappOutboundProcessor } from "./workers/whatsapp-outbound.worker"
 import { processWorkflow } from "./workers/workflow.worker"
@@ -59,9 +59,9 @@ const workers: Worker[] = [
   // Workflow runtime serves every enabled channel, so it runs whenever any of
   // them can enqueue into it (same always-on tier as maintenance/ingestion).
   new Worker(QUEUE.workflow, processWorkflow, { ...BASE, concurrency: 4 }),
-  // AI Studio: генерации редкие и долгие — одного одновременного задания хватит;
+  // AI Studio: генерации редкие и долгие — двух одновременных заданий хватит;
   // это же держит расход кредитов провайдера управляемым.
-  new Worker(QUEUE.video, processVideoJob, { ...BASE, concurrency: 1 }),
+  new Worker(QUEUE.video, processStudioJob, { ...BASE, concurrency: 2 }),
 ]
 
 if (ENABLED_CHANNELS.has("telegram")) {

@@ -1,5 +1,5 @@
 {
-  "id": "52e45cf4-fd1e-43fa-a841-5e283e0da6b6",
+  "id": "e62eaa9b-014f-4c99-8612-a326bf3d5924",
   "prevId": "5ea6d51e-a57c-4515-a648-aa3d903ecd72",
   "version": "7",
   "dialect": "postgresql",
@@ -5134,8 +5134,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.video_images": {
-      "name": "video_images",
+    "public.studio_images": {
+      "name": "studio_images",
       "schema": "",
       "columns": {
         "id": {
@@ -5171,8 +5171,8 @@
         }
       },
       "indexes": {
-        "video_images_workspace_idx": {
-          "name": "video_images_workspace_idx",
+        "studio_images_workspace_idx": {
+          "name": "studio_images_workspace_idx",
           "columns": [
             {
               "expression": "workspace_id",
@@ -5188,9 +5188,9 @@
         }
       },
       "foreignKeys": {
-        "video_images_workspace_id_workspaces_id_fk": {
-          "name": "video_images_workspace_id_workspaces_id_fk",
-          "tableFrom": "video_images",
+        "studio_images_workspace_id_workspaces_id_fk": {
+          "name": "studio_images_workspace_id_workspaces_id_fk",
+          "tableFrom": "studio_images",
           "tableTo": "workspaces",
           "columnsFrom": [
             "workspace_id"
@@ -5208,8 +5208,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.video_jobs": {
-      "name": "video_jobs",
+    "public.studio_jobs": {
+      "name": "studio_jobs",
       "schema": "",
       "columns": {
         "id": {
@@ -5223,6 +5223,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'video'"
         },
         "status": {
           "name": "status",
@@ -5250,18 +5257,29 @@
           "primaryKey": false,
           "notNull": true
         },
+        "negative_prompt": {
+          "name": "negative_prompt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aspect_ratio": {
+          "name": "aspect_ratio",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "duration_sec": {
           "name": "duration_sec",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true,
-          "default": 5
+          "notNull": false
         },
         "image_url": {
           "name": "image_url",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "task_id": {
           "name": "task_id",
@@ -5269,8 +5287,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "video_url": {
-          "name": "video_url",
+        "result_url": {
+          "name": "result_url",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -5309,8 +5327,8 @@
         }
       },
       "indexes": {
-        "video_jobs_workspace_idx": {
-          "name": "video_jobs_workspace_idx",
+        "studio_jobs_workspace_idx": {
+          "name": "studio_jobs_workspace_idx",
           "columns": [
             {
               "expression": "workspace_id",
@@ -5324,8 +5342,8 @@
           "method": "btree",
           "with": {}
         },
-        "video_jobs_task_idx": {
-          "name": "video_jobs_task_idx",
+        "studio_jobs_task_idx": {
+          "name": "studio_jobs_task_idx",
           "columns": [
             {
               "expression": "task_id",
@@ -5341,9 +5359,9 @@
         }
       },
       "foreignKeys": {
-        "video_jobs_workspace_id_workspaces_id_fk": {
-          "name": "video_jobs_workspace_id_workspaces_id_fk",
-          "tableFrom": "video_jobs",
+        "studio_jobs_workspace_id_workspaces_id_fk": {
+          "name": "studio_jobs_workspace_id_workspaces_id_fk",
+          "tableFrom": "studio_jobs",
           "tableTo": "workspaces",
           "columnsFrom": [
             "workspace_id"

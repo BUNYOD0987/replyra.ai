@@ -1,7 +1,7 @@
 import EmptyState from "@/components/app/EmptyState"
 import PageHeader from "@/components/app/PageHeader"
 import RetryButton from "@/components/app/RetryButton"
-import StudioClient from "@/components/app/StudioClient"
+import StudioBoard from "@/components/app/StudioBoard"
 import { serverApi } from "@/lib/api-server"
 import { getUser, redirectToLogin } from "@/lib/auth-server"
 import { buildAppPageMetadata } from "@/lib/seo"
@@ -11,7 +11,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server"
 /**
  * AI Studio — генерация видео из фото товара (Kie.ai → Kling).
  *
- * Серверная часть тянет статус и историю; вся работа — в StudioClient.
+ * Серверная часть тянет статус и историю; вся работа — в StudioBoard.
  * Раздел включается в .env.deploy флагом NEXT_PUBLIC_VIDEO_READY и требует
  * KIE_API_KEY на стороне API: без ключа страница честно говорит, что студия
  * ещё не подключена.
@@ -36,7 +36,7 @@ export default async function StudioPage({
   if (!user) return redirectToLogin(locale)
 
   const api = await serverApi()
-  const { error } = await api.video.status.get()
+  const { error } = await api.studio.status.get()
   if (error) {
     const status = Number(error.status)
     if (status === 401 || status === 403) return redirectToLogin(locale)
@@ -53,18 +53,15 @@ export default async function StudioPage({
   }
 
   const [{ data: status }, { data: jobs }] = await Promise.all([
-    api.video.status.get(),
-    api.video.jobs.get(),
+    api.studio.status.get(),
+    api.studio.jobs.get(),
   ])
 
   return (
     <div>
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
       <div className="p-4 pt-0 sm:p-6 sm:pt-0">
-        <StudioClient
-          status={status ?? { ready: false, models: {}, durations: [] }}
-          initialJobs={jobs ?? []}
-        />
+        <StudioBoard status={status ?? { ready: false, models: [] }} initialJobs={jobs ?? []} />
       </div>
     </div>
   )

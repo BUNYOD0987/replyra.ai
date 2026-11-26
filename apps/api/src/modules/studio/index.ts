@@ -1,11 +1,11 @@
 import { db, schema } from "@replyra/db"
-import { QUEUE, getQueue, videoJobPayload } from "@replyra/queues"
+import { QUEUE, getQueue, studioJobPayload } from "@replyra/queues"
 import {
-  VIDEO_DURATIONS,
-  VIDEO_MODELS,
-  type VideoDuration,
-  VideoProviderError,
-  isVideoReady,
+  DEFAULT_STUDIO_MODEL,
+  STUDIO_MODELS,
+  StudioProviderError,
+  getStudioModel,
+  isStudioReady,
 } from "@replyra/shared"
 import { and, desc, eq } from "drizzle-orm"
 import { Elysia, t } from "elysia"
@@ -16,29 +16,39 @@ import { authPlugin } from "../auth/plugin"
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 const ALLOWED_IMAGE_MIME = new Set(["image/jpeg", "image/png", "image/webp"])
 
-const DEFAULT_MODEL = "kling-2.6/image-to-video"
-const DEFAULT_DURATION: VideoDuration = "5"
-
 /** Публичный адрес этого API — из него собираем ссылку на загруженную картинку. */
 function publicImageUrl(id: string): string {
   const base = process.env.API_URL ?? "http://localhost:3002"
-  return `${base.replace(/\/+$/, "")}/video/images/${id}`
+  return `${base.replace(/\/+$/, "")}/studio/images/${id}`
 }
 
-export const videoModule = new Elysia({ prefix: "/video", tags: ["video"] })
+/** Что видит клиент: модели с их возможностями. */
+function modelsPayload() {
+  return STUDIO_MODELS.map((m) => ({
+    id: m.id,
+    kind: m.kind,
+    tab: m.tab,
+    label: m.label,
+    needsImage: m.needsImage,
+    durations: m.durations,
+    aspectRatios: m.aspectRatios,
+    supportsNegative: m.supportsNegative,
+  }))
+}
+
+export const studioModule = new Elysia({ prefix: "/studio", tags: ["studio"] })
   .use(authPlugin)
-  // GET /video/status — доступна ли студия (ключ провайдера + модели).
+  // GET /studio/status — доступна ли студия + реестр моделей.
   .get("/status", () => ({
-    ready: isVideoReady(),
-    models: VIDEO_MODELS,
-    durations: VIDEO_DURATIONS,
+    ready: isStudioReady(),
+    models: modelsPayload(),
   }))
 
-  // POST /video/images — загрузить фото товара, получить публичный URL.
+  // POST /studio/images — загрузить исходное фото, получить публичный URL.
   .post(
     "/images",
     async ({ user, body, set }) => {
-      if (!isVideoReady()) {
+      if (!isStudioReady()) {
         set.status = 503
         return { error: "Студия ещё не подключена" }
       }
@@ -60,7 +70,7 @@ export const videoModule = new Elysia({ prefix: "/video", tags: ["video"] })
       }
 
       const [row] = await db
-        .insert(schema.videoImages)
+        .insert(schema.studioImages)
         .values({ workspaceId: ws.id, mime, blobBase64: b64 })
         .returning()
       return { id: row.id, url: publicImageUrl(row.id) }
@@ -68,13 +78,13 @@ export const videoModule = new Elysia({ prefix: "/video", tags: ["video"] })
     { auth: true, body: t.Object({ dataUrl: t.String({ maxLength: 8 * 1024 * 1024 }) }) },
   )
 
-  // GET /video/images/:id — публично, по негадаемому UUID: этот адрес
+  // GET /studio/images/:id — публично, по негадаемому UUID: этот адрес
   // передаётся провайдеру генерации, который залогиниться не может.
   .get("/images/:id", async ({ params, set }) => {
     const [row] = await db
       .select()
-      .from(schema.videoImages)
-      .where(eq(schema.videoImages.id, params.id))
+      .from(schema.studioImages)
+      .where(eq(schema.studioImages.id, params.id))
       .limit(1)
     if (!row) {
       set.status = 404
@@ -89,56 +99,70 @@ export const videoModule = new Elysia({ prefix: "/video", tags: ["video"] })
     })
   })
 
-  // POST /video/jobs — создать генерацию (фото + промпт + модель).
+  // POST /studio/jobs — создать генерацию.
   .post(
     "/jobs",
     async ({ user, body, set }) => {
-      if (!isVideoReady()) {
+      if (!isStudioReady()) {
         set.status = 503
         return { error: "Студия ещё не подключена" }
       }
       const ws = await requireUserWorkspace(user.id)
 
-      const model = body.model in VIDEO_MODELS ? body.model : DEFAULT_MODEL
-      const duration = (
-        (VIDEO_DURATIONS as readonly string[]).includes(body.duration)
-          ? body.duration
-          : DEFAULT_DURATION
-      ) as VideoDuration
+      const model = getStudioModel(body.model)
+      if (!model) {
+        set.status = 400
+        return { error: "Неизвестная модель" }
+      }
+
       const prompt = body.prompt.trim()
       if (prompt.length < 3) {
         set.status = 400
-        return { error: "Опиши, что должно происходить в видео" }
+        return { error: "Опиши, что нужно получить" }
       }
-      if (body.imageUrl.startsWith(publicImageUrl(""))) {
-        // Наш собственный адрес — проверим принадлежность воркспейсу.
+
+      let imageUrl: string | null = null
+      if (model.needsImage) {
+        if (!body.imageUrl || !body.imageUrl.startsWith(publicImageUrl(""))) {
+          set.status = 400
+          return { error: "Сначала загрузи фото через студию" }
+        }
         const imageId = body.imageUrl.split("/").pop() ?? ""
         const [image] = await db
           .select()
-          .from(schema.videoImages)
-          .where(and(eq(schema.videoImages.id, imageId), eq(schema.videoImages.workspaceId, ws.id)))
+          .from(schema.studioImages)
+          .where(
+            and(eq(schema.studioImages.id, imageId), eq(schema.studioImages.workspaceId, ws.id)),
+          )
           .limit(1)
         if (!image) {
           set.status = 400
           return { error: "Фото не найдено" }
         }
-      } else {
-        set.status = 400
-        return { error: "Сначала загрузи фото через студию" }
+        imageUrl = body.imageUrl
       }
 
+      const durationSec =
+        body.duration && model.durations.includes(body.duration) ? Number(body.duration) : null
+      const aspectRatio =
+        body.aspectRatio && model.aspectRatios.includes(body.aspectRatio) ? body.aspectRatio : null
+      const negativePrompt = model.supportsNegative ? body.negativePrompt?.trim() || null : null
+
       const [job] = await db
-        .insert(schema.videoJobs)
+        .insert(schema.studioJobs)
         .values({
           workspaceId: ws.id,
-          model,
+          kind: model.kind,
+          model: model.id,
           prompt,
-          imageUrl: body.imageUrl,
-          durationSec: Number(duration) || 5,
+          negativePrompt,
+          aspectRatio,
+          durationSec,
+          imageUrl,
         })
         .returning()
 
-      const payload = videoJobPayload.parse({ jobId: job.id })
+      const payload = studioJobPayload.parse({ jobId: job.id })
       await getQueue(QUEUE.video).add("generate", payload, { jobId: job.id })
 
       return job
@@ -146,31 +170,33 @@ export const videoModule = new Elysia({ prefix: "/video", tags: ["video"] })
     {
       auth: true,
       body: t.Object({
-        imageUrl: t.String({ maxLength: 2048 }),
+        model: t.String({ default: DEFAULT_STUDIO_MODEL }),
         prompt: t.String({ maxLength: 2000 }),
-        model: t.String({ default: DEFAULT_MODEL }),
-        duration: t.String({ default: DEFAULT_DURATION }),
+        imageUrl: t.Optional(t.String({ maxLength: 2048 })),
+        duration: t.Optional(t.String({ maxLength: 8 })),
+        aspectRatio: t.Optional(t.String({ maxLength: 8 })),
+        negativePrompt: t.Optional(t.String({ maxLength: 500 })),
       }),
     },
   )
 
-  // GET /video/jobs — история генераций воркспейса.
+  // GET /studio/jobs — история генераций воркспейса.
   .get(
     "/jobs",
     async ({ user }) => {
       const ws = await requireUserWorkspace(user.id)
       return db
         .select()
-        .from(schema.videoJobs)
-        .where(eq(schema.videoJobs.workspaceId, ws.id))
-        .orderBy(desc(schema.videoJobs.createdAt))
+        .from(schema.studioJobs)
+        .where(eq(schema.studioJobs.workspaceId, ws.id))
+        .orderBy(desc(schema.studioJobs.createdAt))
         .limit(50)
     },
     { auth: true },
   )
 
   .onError(({ code, error, set }) => {
-    if (error instanceof VideoProviderError) {
+    if (error instanceof StudioProviderError) {
       set.status = 502
       return { error: error.message }
     }
