@@ -20,6 +20,8 @@ export {
   type WorkflowExecutePayload,
   maintenancePayload,
   type MaintenancePayload,
+  videoJobPayload,
+  type VideoJobPayload,
 } from "./payloads"
 export { getQueue, closeQueues, DEFAULT_JOB_OPTIONS } from "./producer"
 export { telegramHoldKey } from "./telegram-hold"

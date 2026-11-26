@@ -230,7 +230,8 @@
       "knowledge": "Bilimlar"
     },
     "support": "Yordam",
-    "warehouse": "Ombor"
+    "warehouse": "Ombor",
+    "studio": "Studiya"
   },
   "topbar": {
     "search": {
@@ -2125,5 +2126,28 @@
       "limit": "Kalit juda koʻp (10 tagacha)."
     },
     "confirmRevoke": "«{name}» kaliti bekor qilinsinmi? U bilan soʻrovlar 401 oladi."
+  },
+  "studioB": {
+    "title": "AI-studiya",
+    "subtitle": "Mahsulot fotosidan video: rasm yuklang, sahnani tasvirlang — qolganini AI bajaradi",
+    "uploadHint": "Mahsulot rasmini yuklang",
+    "promptPlaceholder": "Nima bo'lsin? Masalan: «kamera mahsulot atrofida sekin aylanadi, fon — yorug' do'kon»",
+    "model": "Model",
+    "duration": "Davomiyligi",
+    "seconds": "{n} sekund",
+    "submit": "Video yasash",
+    "submitting": "Yuborilmoqda…",
+    "costHint": "Tayyor videoni yuklab olib reklama uchun ishlatishingiz mumkin",
+    "empty": "Hali generatsiya yo'q — rasm yuklab, birinchi videoni yasab ko'ring",
+    "generating": "Yaratilmoqda…",
+    "download": "Yuklab olish",
+    "failed": "Xato",
+    "notReady": "Studiya hali ulanmagan — tez orada hammaga ochiladi",
+    "badImageType": "JPEG, PNG yoki WebP kerak",
+    "imageTooBig": "Rasm 5 MB dan katta",
+    "uploadFailed": "Rasm yuklanmadi",
+    "needImage": "Avval rasm yuklang",
+    "needPrompt": "Videoda nima bo'lishini tasvirlab bering",
+    "submitFailed": "Vazifa yuborilmadi"
   }
 }

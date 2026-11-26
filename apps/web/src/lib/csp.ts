@@ -54,8 +54,8 @@ export function buildCsp({
     // связке с внешними ресурсами — их закрывают остальные директивы.
     "style-src": ["'self'", "'unsafe-inline'"],
     // data: — inline-SVG иконки; blob: — превью загружаемых файлов в базе
-    // знаний.
-    "img-src": ["'self'", "data:", "blob:"],
+    // знаний. apiOrigin — фото AI-студии отдаются API по чужому origin.
+    "img-src": ["'self'", "data:", "blob:", ...apiOrigin],
     "font-src": ["'self'", "data:"],
     // Сегодня API отвечает с нашего же origin через rewrite /backend/*, и
     // 'self' его покрывает. Но next.config.ts прямо предусматривает переезд:
@@ -66,7 +66,9 @@ export function buildCsp({
     "connect-src": ["'self'", ...apiOrigin, ...(dev ? ["ws:", "http://localhost:3002"] : [])],
     "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],
-    "media-src": ["'self'"],
+    // https: — готовые ролики AI-студии лежат на CDN провайдера (Kie),
+    // адрес заранее не известен.
+    "media-src": ["'self'", "https:", ...apiOrigin],
     // Плагинов на сайте нет, а <object>/<embed> — классический обход CSP.
     "object-src": ["'none'"],
     // Без этого инъекция <base href="//чужой.host"> уводит все относительные

@@ -1,4 +1,14 @@
 export { chunkText, TELEGRAM_TEXT_LIMIT, META_TEXT_LIMIT } from "./chunk"
+export {
+  createVideoTask,
+  isVideoReady,
+  pollVideoTask,
+  VIDEO_DURATIONS,
+  VIDEO_MODELS,
+  VideoProviderError,
+  type VideoDuration,
+  type VideoModelId,
+} from "./video-provider"
 export { stripMarkdown } from "./plain-text"
 export {
   describePlatformError,

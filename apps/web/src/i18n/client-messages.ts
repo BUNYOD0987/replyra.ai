@@ -42,6 +42,7 @@ export const APP_CLIENT_NAMESPACES = [
   "qrPlacard",
   "settingsB",
   "sidebar",
+  "studioB",
   "topbar",
   "workflowB",
 ] as const

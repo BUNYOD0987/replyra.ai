@@ -242,3 +242,12 @@ export const maintenancePayload = z.object({
   at: z.number(),
 })
 export type MaintenancePayload = z.infer<typeof maintenancePayload>
+
+/**
+ * AI Studio: видео из фото. Payload несёт только id строки — воркер сам
+ * читает задание из БД (и его обновления не потеряются при ретрае).
+ */
+export const videoJobPayload = z.object({
+  jobId: z.string(),
+})
+export type VideoJobPayload = z.infer<typeof videoJobPayload>

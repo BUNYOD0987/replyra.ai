@@ -230,7 +230,8 @@
       "knowledge": "Knowledge"
     },
     "support": "Help",
-    "warehouse": "Inventory"
+    "warehouse": "Inventory",
+    "studio": "Studio"
   },
   "topbar": {
     "search": {
@@ -2125,5 +2126,28 @@
       "limit": "Too many keys (up to 10)."
     },
     "confirmRevoke": "Revoke the key \"{name}\"? Requests with it will get 401."
+  },
+  "studioB": {
+    "title": "AI Studio",
+    "subtitle": "Turn a product photo into video: upload an image, describe the scene — AI does the rest",
+    "uploadHint": "Upload a product photo",
+    "promptPlaceholder": "What should happen? e.g. “the camera slowly orbits the product, bright boutique background”",
+    "model": "Model",
+    "duration": "Duration",
+    "seconds": "{n}s",
+    "submit": "Make video",
+    "submitting": "Sending…",
+    "costHint": "Download the finished video and use it in your ads",
+    "empty": "No generations yet — upload a photo and make your first video",
+    "generating": "Generating…",
+    "download": "Download",
+    "failed": "Failed",
+    "notReady": "Studio is not connected yet — coming soon for everyone",
+    "badImageType": "Use a JPEG, PNG or WebP image",
+    "imageTooBig": "Image is larger than 5 MB",
+    "uploadFailed": "Could not upload the photo",
+    "needImage": "Upload a photo first",
+    "needPrompt": "Describe what should happen in the video",
+    "submitFailed": "Could not submit the job"
   }
 }
