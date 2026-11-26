@@ -364,8 +364,13 @@ export default function StudioBoard({
   if (!status.ready) {
     return (
       <div className="rounded-[24px] border border-border bg-card p-10 text-center">
-        <Clapperboard className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">{t("notReady")}</p>
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-primary/10 text-primary">
+          <Clapperboard className="h-6 w-6" />
+        </span>
+        <p className="mt-4 text-[15px] font-bold">{t("notReadyTitle")}</p>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+          {t("notReady")}
+        </p>
       </div>
     )
   }

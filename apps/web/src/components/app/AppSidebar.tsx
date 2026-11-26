@@ -69,11 +69,10 @@ const NAV: NavItem[] = [
     ? [{ href: "/app/calls", icon: Phone, labelKey: "calls" }]
     : []),
   { href: "/app/crm", icon: Users, labelKey: "crm" },
-  // AI Studio (видео из фото) — за флагом, как «Звонки»: раздел включается
-  // в .env.deploy, когда на API появится KIE_API_KEY.
-  ...(process.env.NEXT_PUBLIC_VIDEO_READY === "true"
-    ? [{ href: "/app/studio", icon: Clapperboard, labelKey: "studio" }]
-    : []),
+  // AI Studio — в меню всегда: без ключа провайдера страница показывает
+  // плашку «скоро будет доступна» вместо тупика «страница не найдена».
+  // За флагом NEXT_PUBLIC_VIDEO_READY прячем только рабочую форму.
+  { href: "/app/studio", icon: Clapperboard, labelKey: "studio" },
   { href: "/app/integrations", icon: Plug, labelKey: "integrations" },
   // Developer API: ключи и лимит токенов для интеграторов (плачен на Lite+).
   { href: "/app/developers", icon: Terminal, labelKey: "developers" },
