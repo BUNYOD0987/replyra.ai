@@ -29,6 +29,7 @@ import { demoModule } from "./modules/demo"
 import { developerApiModule, developerKeysModule } from "./modules/developer"
 import { instagramModule } from "./modules/instagram"
 import { knowledgeModule } from "./modules/knowledge"
+import { mcpModule } from "./modules/mcp"
 import { metricsModule } from "./modules/metrics"
 import { moyskladModule } from "./modules/moysklad"
 import { onecModule } from "./modules/onec"
@@ -275,6 +276,7 @@ const app = new Elysia()
   .use(polarModule)
   .use(developerApiModule)
   .use(developerKeysModule)
+  .use(mcpModule)
   .use(voiceModule)
   .use(studioModule)
   .use(widgetModule)

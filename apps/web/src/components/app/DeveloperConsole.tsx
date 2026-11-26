@@ -282,6 +282,40 @@ export default function DeveloperConsole() {
           </div>
         )}
       </section>
+
+      {/* MCP — управление из Claude / ChatGPT / Cursor */}
+      <section className="rounded-2xl border bg-card shadow-xs p-6 space-y-3">
+        <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("mcp.title")}</h2>
+        <p className="text-[15px] leading-normal text-foreground/75">{t("mcp.hint")}</p>
+        <div className="flex items-center gap-2">
+          <code className="min-w-0 flex-1 truncate rounded-lg bg-secondary/60 px-3 py-2 font-mono text-[13px]">
+            https://api.replyra.flexart.app/mcp
+          </code>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              void navigator.clipboard.writeText("https://api.replyra.flexart.app/mcp")
+            }
+          >
+            <Copy className="size-4" />
+          </Button>
+        </div>
+        <ul className="flex flex-col gap-1.5 text-[13px] text-foreground/80">
+          <li>
+            <b>Claude:</b> Settings → Connectors → Add custom connector → вставить адрес, ключ rra_…
+            — тот же, что для API.
+          </li>
+          <li>
+            <b>Cursor:</b> Settings → MCP → Add server (URL + ключ).
+          </li>
+          <li>
+            <b>ChatGPT:</b> Connectors (Developer Mode) → тот же адрес и ключ.
+          </li>
+        </ul>
+        <p className="text-[13px] text-muted-foreground">{t("mcp.tools")}</p>
+      </section>
     </div>
   )
 }

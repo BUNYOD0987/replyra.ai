@@ -2125,7 +2125,12 @@
       "revoke": "Kalitni bekor qilib boʻlmadi.",
       "limit": "Kalit juda koʻp (10 tagacha)."
     },
-    "confirmRevoke": "«{name}» kaliti bekor qilinsinmi? U bilan soʻrovlar 401 oladi."
+    "confirmRevoke": "«{name}» kaliti bekor qilinsinmi? U bilan soʻrovlar 401 oladi.",
+    "mcp": {
+      "title": "MCP — Claude va ChatGPT'dan boshqarish",
+      "hint": "Do'konini MCP protokoli orqali tashqi assistentga ulang: Claude, ChatGPT, Cursor suhbatlar, buyurtmalar va AI-studiyani ko'radi. Developer API bilan bir xil rra_… kalit.",
+      "tools": "Mavjud: suhbatlar (ko'rish, qo'lda javob, agentga qaytarish), buyurtmalar (ko'rish, status o'zgartirish), studiya (modellar, rasm yuklash, generatsiya, natijalar)."
+    }
   },
   "studioB": {
     "title": "AI-studiya",

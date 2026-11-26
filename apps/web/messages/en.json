@@ -2125,7 +2125,12 @@
       "revoke": "Failed to revoke the key.",
       "limit": "Too many keys (up to 10)."
     },
-    "confirmRevoke": "Revoke the key \"{name}\"? Requests with it will get 401."
+    "confirmRevoke": "Revoke the key \"{name}\"? Requests with it will get 401.",
+    "mcp": {
+      "title": "MCP — manage from Claude & ChatGPT",
+      "hint": "Connect your store to an external assistant over MCP: Claude, ChatGPT, Cursor and others can see your dialogs, orders and AI studio. Same rra_… key as the Developer API.",
+      "tools": "Available: conversations (read, reply manually, hand back to agent), orders (read, change status), studio (models, image upload, generation, results)."
+    }
   },
   "studioB": {
     "title": "AI Studio",
