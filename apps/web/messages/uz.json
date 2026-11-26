@@ -2158,6 +2158,10 @@
     "promptImageText": "Yaratiladigan rasmni tasvirlab bering",
     "promptEditImage": "Fotosda nima o'zgarsin? Masalan: «fonni yorug' do'konga almashtirish»",
     "negativePlaceholder": "Nimani chiqarib tashlash (ixtiyoriy)",
-    "aspect": "Format"
+    "aspect": "Format",
+    "promptLabel": "Tavsif",
+    "searchModels": "Modelni topish…",
+    "noModels": "Hech narsa topilmadi",
+    "frameHint": "Kadr fotosiga mos ravishda moslashadi"
   }
 }

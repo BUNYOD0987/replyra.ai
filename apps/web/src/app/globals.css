@@ -467,6 +467,41 @@ body {
   color: var(--destructive);
 }
 
+/* ── AI Studio (2026-11-26) ──
+   Скелет-шамер под будущий результат генерации: мягкая полоса бежит
+   по нейтральному фону. Отключается при prefers-reduced-motion. */
+@keyframes studio-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(200%);
+  }
+}
+.studio-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--muted) 55%, transparent);
+}
+.studio-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 50%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    color-mix(in oklab, var(--foreground) 7%, transparent) 50%,
+    transparent 100%
+  );
+  animation: studio-sweep 1.8s var(--ease-premium) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-shimmer::after {
+    animation: none;
+  }
+}
+
 /* ── Главная: живой чат (фаза 1, 2026-09-11) ──
    Задержки считает сервер (lib/landing-motion.ts) и кладёт в --at/--until.
    Без [data-play] и при «уменьшить движение» остаётся финальный текст.

@@ -42,7 +42,7 @@ export default async function StudioPage({
     if (status === 401 || status === 403) return redirectToLogin(locale)
     return (
       <div>
-        <PageHeader title={t("title")} subtitle={t("subtitle")} />
+        <PageHeader eyebrow="AI Studio" title={t("title")} subtitle={t("subtitle")} />
         <EmptyState
           icon={<Clapperboard className="h-6 w-6" />}
           title={tc("loadError")}
@@ -59,7 +59,7 @@ export default async function StudioPage({
 
   return (
     <div>
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      <PageHeader eyebrow="AI Studio" title={t("title")} subtitle={t("subtitle")} />
       <div className="p-4 pt-0 sm:p-6 sm:pt-0">
         <StudioBoard status={status ?? { ready: false, models: [] }} initialJobs={jobs ?? []} />
       </div>

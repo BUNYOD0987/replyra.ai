@@ -2158,6 +2158,10 @@
     "promptImageText": "Describe the image to create",
     "promptEditImage": "What to change on the photo? e.g. “replace the background with a bright boutique”",
     "negativePlaceholder": "What to exclude (optional)",
-    "aspect": "Aspect"
+    "aspect": "Aspect",
+    "promptLabel": "Prompt",
+    "searchModels": "Find a model…",
+    "noModels": "Nothing found",
+    "frameHint": "Frame adapts to your photo automatically"
   }
 }
