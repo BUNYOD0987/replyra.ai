@@ -257,7 +257,7 @@ export const miniAppLinkModule = new Elysia({ prefix: "/miniapp", tags: ["miniap
         // Redis лежит — пропускаем счётчик.
       }
 
-      let signIn: { user: { id: string }; session: { token: string } } | null = null
+      let signIn: { user: { id: string }; token: string } | null = null
       try {
         signIn = (await (
           betterAuthApi.api as unknown as {
@@ -269,7 +269,7 @@ export const miniAppLinkModule = new Elysia({ prefix: "/miniapp", tags: ["miniap
         ).signInEmail({
           body: { email: body.email.trim().toLowerCase(), password: body.password },
           headers: new Headers({ "user-agent": request.headers.get("user-agent") ?? "" }),
-        })) as { user: { id: string }; token: string }
+        })) as unknown as { user: { id: string }; token: string }
       } catch (e) {
         const message = e instanceof Error ? e.message : ""
         // better-auth кидает APIError с текстом на английском; наружу — общий.
