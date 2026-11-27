@@ -124,7 +124,6 @@ services:
         NEXT_PUBLIC_META_CHANNELS_READY: ${NEXT_PUBLIC_META_CHANNELS_READY:-}
         NEXT_PUBLIC_VOICE_READY: ${NEXT_PUBLIC_VOICE_READY:-}
         # AI-студия (видео из фото): включается вместе с KIE_API_KEY в .env.prod.
-        NEXT_PUBLIC_VIDEO_READY: ${NEXT_PUBLIC_VIDEO_READY:-}
     restart: unless-stopped
     logging: *logging
     # Не env_file: сайту незачем держать в памяти пароль базы и ключ
