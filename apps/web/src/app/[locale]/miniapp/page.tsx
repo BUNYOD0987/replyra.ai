@@ -15,21 +15,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: "Кабинет Replyra", robots: { index: false } }
 }
 
-export default async function MiniAppPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ bot?: string }>
-}) {
-  const { bot } = await searchParams
+export default function MiniAppPage() {
   return (
     <div className="min-h-svh bg-[#0b0e0c] text-white antialiased">
-      {bot ? (
-        <MiniAppBoard botId={bot} />
-      ) : (
-        <div className="grid min-h-svh place-items-center px-6 text-center">
-          <p className="text-sm text-white/50">Открой кабинет из бота магазина</p>
-        </div>
-      )}
+      <MiniAppBoard />
     </div>
   )
 }
