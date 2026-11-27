@@ -56,11 +56,11 @@ export function verifyInitData(initData: string, botToken: string): { userId: nu
   const hashA = createHmac("sha256", secret).update(buildDataCheckString(false)).digest("hex")
   const hashB = createHmac("sha256", secret).update(buildDataCheckString(true)).digest("hex")
   if (hashA !== hash && hashB !== hash) {
-    if (process.env.NODE_ENV !== "production") {
-      console.error(
-        `[miniapp] initData hash mismatch: computed=${hashA.slice(0, 8)} received=${hash.slice(0, 8)}`,
-      )
-    }
+    // Временная диагностика (до победы над подписью): сравнить хэши и увидеть
+    // состав полей initData. Ключи полей — не секрет; сами значения не логируем.
+    console.error(
+      `[miniapp] hash mismatch: computedA=${hashA.slice(0, 10)} computedB=${hashB.slice(0, 10)} received=${hash.slice(0, 10)} fields=${[...params.keys()].join(",")}`,
+    )
     return null
   }
 
