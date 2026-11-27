@@ -70,12 +70,17 @@ try {
 }
 
 const apiPublic = env("API_PUBLIC_URL")
+const apiPublicHttps = Boolean(apiPublic && /^https:\/\//.test(apiPublic))
+// localhost без https — норма для дева (реальный setWebhook делает прод с его
+// https-адресом). Ложная тревога сбивала с толку: здесь оцениваем именно
+// «сломано или обещано, но не работает», а дев-схема таковой не является.
+const apiPublicLocalhost = Boolean(apiPublic && /^http:\/\/localhost/.test(apiPublic))
 add(
   "Инфра",
   "API_PUBLIC_URL",
-  apiPublic && /^https:\/\//.test(apiPublic) ? "ok" : "fail",
+  apiPublicHttps || apiPublicLocalhost ? (apiPublicHttps ? "ok" : "warn") : "fail",
   apiPublic
-    ? `${apiPublic}${/^https:\/\//.test(apiPublic) ? "" : " — Telegram требует https, setWebhook не пройдёт"}`
+    ? `${apiPublic}${apiPublicHttps ? "" : apiPublicLocalhost ? " — дев: https появится только на проде" : " — Telegram требует https, setWebhook не пройдёт"}`
     : "не задан — setWebhook невозможен, Telegram молчит",
 )
 add(
@@ -391,10 +396,10 @@ const metaLoginCfg = env("META_LOGIN_CONFIG_ID")
 add(
   "Канал",
   "Meta: конфигурация входа",
-  metaLoginCfg ? "ok" : "fail",
+  metaLoginCfg ? "ok" : "warn",
   metaLoginCfg
     ? "META_LOGIN_CONFIG_ID задан"
-    : "META_LOGIN_CONFIG_ID не задан — кнопки «Подключить Instagram/WhatsApp» не начнут вход через Facebook",
+    : "не задан — работает классический вход по scope; для перевода на бизнес-вход создай конфигурацию в Meta App Dashboard (Login for Business → Configurations)",
 )
 
 for (const [label, table] of [
@@ -415,8 +420,11 @@ for (const [label, table] of [
       }
       try {
         const token = decryptSecret(encField)
+        // У Instagram свои токены (IGAASh…) и свой хост: graph.facebook.com
+        // их отбрасывает как «Cannot parse» даже на живом подключении.
+        const graphHost = label === "Instagram" ? "graph.instagram.com" : "graph.facebook.com"
         const res = await timed(() =>
-          fetch(`https://graph.facebook.com/v21.0/me?access_token=${encodeURIComponent(token)}`),
+          fetch(`https://${graphHost}/v21.0/me?access_token=${encodeURIComponent(token)}`),
         )
         const body = (await res.json()) as { error?: { message?: string } }
         add(
