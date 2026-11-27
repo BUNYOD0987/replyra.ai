@@ -34,7 +34,9 @@ for (const bot of bots) {
     console.log(`ok   @${bot.botUsername ?? bot.id} → ${url}`)
   } else {
     failed++
-    console.error(`fail @${bot.botUsername ?? bot.id} (${res?.error_code ?? "?"} ${res?.description ?? ""})`)
+    console.error(
+      `fail @${bot.botUsername ?? bot.id} (${res?.error_code ?? "?"} ${res?.description ?? ""})`,
+    )
   }
 }
 console.log(`\nитог: ${ok} ok, ${failed} failed из ${bots.length}`)
