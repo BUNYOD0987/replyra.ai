@@ -141,7 +141,9 @@ const app = new Elysia()
       // без списка; из своих заголовков кабинету может пригодиться только
       // retry-after (его ставят лимиты входа).
       exposeHeaders: ["retry-after"],
-      allowedHeaders: ["Content-Type", "Authorization", "X-Signup-Invite"],
+      // X-Init-Data — Telegram Mini App (modules/miniapp): подписанные данные
+      // вэб-вью едут заголовком на каждый запрос.
+      allowedHeaders: ["Content-Type", "Authorization", "X-Signup-Invite", "X-Init-Data"],
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     }),
   )

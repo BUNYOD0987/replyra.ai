@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 
+/** Адрес API: тот же источник, что у eden-клиента (lib/api). */
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3002"
+
 type Order = {
   id: string
   items: string
@@ -73,6 +76,15 @@ export default function MiniAppBoard({ botId }: { botId: string }) {
 
   // Ждём Telegram SDK и берём initData.
   useEffect(() => {
+    // Dev-only: подсовуть подписанный initData урлом — e2e-тесты миниаппа без
+    // настоящего Telegram-вью. В prod-сборке ветка мёртвая.
+    if (process.env.NODE_ENV !== "production") {
+      const dev = new URLSearchParams(window.location.search).get("tdev")
+      if (dev) {
+        setInitData(dev)
+        return
+      }
+    }
     let cancelled = false
     const tg = (window as unknown as { Telegram?: { WebApp?: { initData?: string } } }).Telegram
     if (tg?.WebApp?.initData) {
@@ -96,7 +108,8 @@ export default function MiniAppBoard({ botId }: { botId: string }) {
 
   const api = useCallback(
     async <T,>(path: string, init?: RequestInit): Promise<T> => {
-      const res = await fetch(`/backend/miniapp${path}`, {
+      const sep = path.includes("?") ? "&" : "?"
+      const res = await fetch(`${API_BASE}/miniapp${path}${sep}bot=${botId}`, {
         ...init,
         headers: {
           "content-type": "application/json",
@@ -108,7 +121,7 @@ export default function MiniAppBoard({ botId }: { botId: string }) {
       if (!res.ok) throw new Error(body?.error ?? `HTTP ${res.status}`)
       return body as T
     },
-    [initData],
+    [initData, botId],
   )
 
   // Загрузка списков, как только есть initData.
