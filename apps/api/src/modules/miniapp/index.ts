@@ -39,7 +39,11 @@ export function verifyInitData(initData: string, botToken: string): { userId: nu
     .map(([k, v]) => `${k}=${v}`)
     .sort()
     .join("\n")
-  const secret = createHmac("sha256", "WebAppData").update(botToken).digest()
+  // Официальный алгоритм Telegram: secret_key = HMAC_SHA256(bot_token,
+  // "WebAppData") — ключ токен бота, сообщение строка. Перепутал порядок
+  // однажды — и настоящие подписи Telegram отвергались, а локальный тест
+  // (самосогласованный) этого не показал.
+  const secret = createHmac("sha256", botToken).update("WebAppData").digest()
   const computed = createHmac("sha256", secret).update(dataCheckString).digest("hex")
   if (computed !== hash) return null
 
