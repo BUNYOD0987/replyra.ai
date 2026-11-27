@@ -34,6 +34,14 @@
 	# Имя уникальное нарочно: Caddy сидит и в общей сети deploy_default, где
 	# у соседа (vendlingo-api) тоже есть имя «api». По «api:3002» Docker DNS
 	# мог бы ответить чужим контейнером — вместе с куками наших клиентов.
+	# Раздача статических файлов (видео студии, демо-материалы) из
+	# /srv/replyra-files на хосте. Файлы кладёт scp; индекса нет — только
+	# известные имена. same_site отдаётся как есть: это не API-секреты.
+	handle_path /files/* {
+		root * /srv/replyra-files
+		file_server
+	}
+
 	reverse_proxy replyra-api:3002
 }
 

@@ -241,6 +241,8 @@ services:
       # Путь на хосте прежний (/opt/replyra/deploy/Caddyfile) — на него
       # ссылаются инструкции соседей. Секретов в deploy/ нет.
       - ./:/etc/caddy:ro
+      # Статика поверх Caddy (видео студии и т.п.): /srv/replyra-files на хосте.
+      - /srv/replyra-files:/srv/replyra-files:ro
       - caddy-data:/data
       - caddy-config:/config
     networks: [default, edge]
