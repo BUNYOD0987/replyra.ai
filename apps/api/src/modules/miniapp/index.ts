@@ -33,19 +33,36 @@ export function verifyInitData(initData: string, botToken: string): { userId: nu
   const params = new URLSearchParams(initData)
   const hash = params.get("hash")
   if (!hash) return null
-  params.delete("hash")
-  params.delete("signature")
-  const dataCheckString = [...params.entries()]
-    .map(([k, v]) => `${k}=${v}`)
-    .sort()
-    .join("\n")
   // Официальный алгоритм Telegram: secret_key = HMAC_SHA256(bot_token,
   // "WebAppData") — ключ токен бота, сообщение строка. Перепутал порядок
   // однажды — и настоящие подписи Telegram отвергались, а локальный тест
   // (самосогласованный) этого не показал.
   const secret = createHmac("sha256", botToken).update("WebAppData").digest()
-  const computed = createHmac("sha256", secret).update(dataCheckString).digest("hex")
-  if (computed !== hash) return null
+
+  // Строка подписи — все поля кроме hash. Поле signature — для третьей стороны
+  // (Ed25519 без токена), и по «все поля» оно остаётся в строке, а по другим
+  // трактовкам — исключается вместе с hash. Источники расходятся, поэтому
+  // принимаем оба варианта: проход обоих требует токена бота, так что дыры нет.
+  function buildDataCheckString(dropSignature: boolean): string {
+    const pairs: string[] = []
+    for (const [k, v] of params.entries()) {
+      if (k === "hash") continue
+      if (dropSignature && k === "signature") continue
+      pairs.push(`${k}=${v}`)
+    }
+    return pairs.sort().join("\n")
+  }
+  const matches = (dcs: string) => createHmac("sha256", secret).update(dcs).digest("hex") === hash
+  const hashA = createHmac("sha256", secret).update(buildDataCheckString(false)).digest("hex")
+  const hashB = createHmac("sha256", secret).update(buildDataCheckString(true)).digest("hex")
+  if (hashA !== hash && hashB !== hash) {
+    if (process.env.NODE_ENV !== "production") {
+      console.error(
+        `[miniapp] initData hash mismatch: computed=${hashA.slice(0, 8)} received=${hash.slice(0, 8)}`,
+      )
+    }
+    return null
+  }
 
   const authDate = Number(params.get("auth_date") ?? 0) * 1000
   if (!authDate || Date.now() - authDate > 24 * 60 * 60 * 1000) return null
