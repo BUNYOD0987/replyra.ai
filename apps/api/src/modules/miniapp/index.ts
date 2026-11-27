@@ -58,9 +58,7 @@ export function verifyInitData(initData: string, botToken: string): { userId: nu
   if (hashA !== hash && hashB !== hash) {
     // Временная диагностика (до победы над подписью): сравнить хэши и увидеть
     // состав полей initData. Ключи полей — не секрет; сами значения не логируем.
-    console.error(
-      `[miniapp-initdata] RAW: ${initData.slice(0, 500)}`,
-    )
+    console.error(`[miniapp-initdata] RAW: ${initData.slice(0, 500)}`)
     return null
   }
 
