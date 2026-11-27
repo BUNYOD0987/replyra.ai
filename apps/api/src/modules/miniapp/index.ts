@@ -56,9 +56,6 @@ export function verifyInitData(initData: string, botToken: string): { userId: nu
   const hashA = createHmac("sha256", secret).update(buildDataCheckString(false)).digest("hex")
   const hashB = createHmac("sha256", secret).update(buildDataCheckString(true)).digest("hex")
   if (hashA !== hash && hashB !== hash) {
-    // Временная диагностика (до победы над подписью): сравнить хэши и увидеть
-    // состав полей initData. Ключи полей — не секрет; сами значения не логируем.
-    console.error(`[miniapp-initdata] RAW: ${initData.slice(0, 500)}`)
     return null
   }
 
