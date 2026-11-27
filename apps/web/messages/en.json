@@ -928,17 +928,7 @@
       "failed": "Deletion failed — try again or write to us",
       "protected": "The platform developer account cannot be deleted: remove the address from ADMIN_EMAILS on the server first"
     },
-    "teamSoonBadge": "in progress",
-    "telegram": {
-      "title": "Cabinet in Telegram",
-      "hint": "Open the full cabinet inside Telegram: bot menu button → «Cabinet». Link your Telegram with a one-time code.",
-      "step1": "In Telegram: open the bot → Menu → «Cabinet» → enter the code from this window.",
-      "step2": "After the code, the mini app shows the whole cabinet — orders, chats, studio, like the site.",
-      "generate": "Get code",
-      "regenerate": "New code",
-      "copy": "Copy",
-      "copied": "Copied"
-    }
+    "teamSoonBadge": "in progress"
   },
   "footer": {
     "themeLabel": "Theme",

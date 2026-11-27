@@ -5,6 +5,7 @@ import { producerConnection } from "@replyra/queues"
 import { decryptSecret } from "@replyra/shared"
 import { and, eq } from "drizzle-orm"
 import { Elysia, t } from "elysia"
+import { auth as betterAuthApi } from "../../lib/auth"
 import { peerIpOf } from "../../lib/request-limit"
 import { getConversation, listConversations } from "../../services/conversations"
 import { OperatorError, resumeAgent, sendOperatorReply } from "../../services/operator"
@@ -225,134 +226,68 @@ export const miniAppModule = new Elysia({ prefix: "/miniapp", tags: ["miniapp"] 
   )
 
 /**
- * Привязка владельца к Telegram и выдача сессии.
+ * Вход в мини-аппе: email и пароль того же аккаунта, что и на сайте.
  *
- * Мини-апп открывается из бота любым его пользователем, поэтому полный
- * кабинет в Telegram выдаётся по явной привязке: владелец генерирует
- * одноразовый код на сайте (Настройки), вводит его в мини-аппе — и его
- * telegram-id связывается с воркспейсом. После привязки GET /miniapp/session
- * выпекает настоящую better-auth сессию (кука подписана тем же секретом, что
- * ставит сам better-auth) — и в вэб-вью работает весь сайт как есть.
+ * Мини-апп открывается из бота любым его пользователем, поэтому вход —
+ * обычная форма логина: кто знает пароль аккаунта, тот его владелец.
+ * Залогинился один раз — кука сессии живёт в вэб-вью неделю, дальше
+ * Telegram открывает сайт сразу, без формы.
+ *
+ * Сессию выпекаем сами (у нас уже есть token сессии от auth.api.signInEmail
+ * и алгоритм подписи better-call), чтобы не гонять редиректы через HTTP.
  */
 export const miniAppLinkModule = new Elysia({ prefix: "/miniapp", tags: ["miniapp"] })
-  .use(authPlugin)
-  // POST /miniapp/link-code — из кабинета: одноразовый код на 15 минут.
+  // POST /miniapp/login — email+пароль; initData проверяется как всегда.
   .post(
-    "/link-code",
-    async ({ user }) => {
-      const ws = await requireUserWorkspace(user.id)
-      // Один живой код на воркспейс: новый перевыпуск перезаписывает срок.
-      const code = String(Math.floor(100000 + Math.random() * 900000))
-      await db.delete(schema.miniappLinkCodes).where(eq(schema.miniappLinkCodes.workspaceId, ws.id))
-      const expiresAt = new Date(Date.now() + 15 * 60 * 1000)
-      await db.insert(schema.miniappLinkCodes).values({ code, workspaceId: ws.id, expiresAt })
-      return { code, expiresAt }
-    },
-    { auth: true },
-  )
-
-  // POST /miniapp/link — из мини-аппа: ввести код (initData в заголовке).
-  .post(
-    "/link",
-    async ({ request, body, set }) => {
-      const botId = new URL(request.url).searchParams.get("bot") ?? ""
-      const auth = await miniAppAuth(botId, request.headers.get("x-init-data") ?? undefined)
+    "/login",
+    async ({ request, query, body, set }) => {
+      const auth = await miniAppAuth(query.bot, request.headers.get("x-init-data") ?? undefined)
       if (!auth) return miniError(401, "Подпись Telegram недействительна")
 
-      // Брутфорс 6 цифр: не больше 10 попыток в минуту с одного адреса.
-      const ip = peerIpOf(request)
+      // Брутфорс формы: не больше 5 попыток в минуту с одного адреса.
       try {
-        const key = `miniapp-link:${Math.floor(Date.now() / 60000)}:${ip}`
+        const key = `miniapp-login:${Math.floor(Date.now() / 60000)}:${peerIpOf(request)}`
         const n = await producerConnection.incr(key)
         if (n === 1) await producerConnection.expire(key, 120)
-        if (n > 10) {
+        if (n > 5) {
           set.status = 429
           return { error: "Слишком много попыток — попробуй через минуту" }
         }
       } catch {
-        // Redis лежит — пропускаем счётчик, код всё равно одноразовый.
+        // Redis лежит — пропускаем счётчик.
       }
 
-      const [row] = await db
-        .select()
-        .from(schema.miniappLinkCodes)
-        .where(eq(schema.miniappLinkCodes.code, body.code.trim()))
-        .limit(1)
-      if (!row || row.expiresAt.getTime() < Date.now()) {
-        if (row)
-          await db.delete(schema.miniappLinkCodes).where(eq(schema.miniappLinkCodes.code, row.code))
-        return miniError(400, "Код не подходит — возьми свежий на сайте")
+      let signIn: { user: { id: string }; session: { token: string } } | null = null
+      try {
+        signIn = (await (
+          betterAuthApi.api as unknown as {
+            signInEmail: (args: {
+              body: { email: string; password: string }
+              headers?: Headers
+            }) => Promise<{ user: { id: string }; session: { token: string } }>
+          }
+        ).signInEmail({
+          body: { email: body.email.trim().toLowerCase(), password: body.password },
+          headers: new Headers({ "user-agent": request.headers.get("user-agent") ?? "" }),
+        })) as { user: { id: string }; session: { token: string } }
+      } catch (e) {
+        const message = e instanceof Error ? e.message : ""
+        // better-auth кидает APIError с текстом на английском; наружу — общий.
+        if (/invalid|password|credentials/i.test(message)) {
+          return miniError(401, "Неверный email или пароль")
+        }
+        throw e
       }
-      await db.delete(schema.miniappLinkCodes).where(eq(schema.miniappLinkCodes.code, row.code))
-      if (row.workspaceId !== auth.workspaceId) {
-        return miniError(400, "Код от другого бота")
+      if (!signIn?.user?.id || !signIn?.token) {
+        return miniError(401, "Неверный email или пароль")
       }
-      const parsedInit = new URLSearchParams(request.headers.get("x-init-data") ?? "")
-      const tgUserId = String(JSON.parse(parsedInit.get("user") ?? "{}").id ?? "")
-      if (!tgUserId) return miniError(401, "Подпись Telegram недействительна")
-      await db
-        .insert(schema.miniappLinks)
-        .values({ telegramUserId: tgUserId, workspaceId: auth.workspaceId })
-        .onConflictDoUpdate({
-          target: schema.miniappLinks.telegramUserId,
-          set: { workspaceId: auth.workspaceId },
-        })
-      return { ok: true }
-    },
-    {
-      query: t.Object({ bot: t.String({ minLength: 8 }) }),
-      headers: AUTH_HEADERS,
-      body: t.Object({ code: t.String({ minLength: 4, maxLength: 12 }) }),
-    },
-  )
-
-  // GET /miniapp/session — привязан? Выпекаем сессию better-auth.
-  .get(
-    "/session",
-    async ({ request, query, set }) => {
-      const auth = await miniAppAuth(query.bot, request.headers.get("x-init-data") ?? undefined)
-      if (!auth) return miniError(401, "Подпись Telegram недействительна")
-      const parsedInit = new URLSearchParams(request.headers.get("x-init-data") ?? "")
-      const uid = String(JSON.parse(parsedInit.get("user") ?? "{}").id ?? "")
-      if (!uid) return miniError(401, "Подпись Telegram недействительна")
-
-      const [link] = await db
-        .select()
-        .from(schema.miniappLinks)
-        .where(
-          and(
-            eq(schema.miniappLinks.telegramUserId, uid),
-            eq(schema.miniappLinks.workspaceId, auth.workspaceId),
-          ),
-        )
-        .limit(1)
-      if (!link) {
-        set.status = 403
-        return { linked: false }
-      }
-
-      // Сессия для владельца воркспейса.
-      const [workspace] = await db
-        .select({ ownerId: schema.workspaces.ownerId })
-        .from(schema.workspaces)
-        .where(eq(schema.workspaces.id, auth.workspaceId))
-        .limit(1)
-      if (!workspace?.ownerId) return miniError(400, "Воркспейс без владельца")
-
-      const token = randomBytes(32).toString("base64url")
-      const maxAgeSec = 7 * 24 * 60 * 60
-      await db.insert(schema.session).values({
-        token,
-        userId: workspace.ownerId,
-        expiresAt: new Date(Date.now() + maxAgeSec * 1000),
-        userAgent: request.headers.get("user-agent") ?? null,
-      })
 
       // Куку подписываем ровно как сам better-auth (better-call): HMAC-SHA256
-      // в base64, от токена, секретом BETTER_AUTH_SECRET; весь value
-      // URL-кодируется (token.sig, точка не кодируется?). Иначе get-session
-      // отвергнет. Имя и домен — как в lib/auth.ts.
+      // в base64 от токена секретом BETTER_AUTH_SECRET, value URL-кодируется.
+      // Иначе get-session её отвергнет. Имя и домен — как в lib/auth.ts.
       const secret = process.env.BETTER_AUTH_SECRET ?? ""
+      // better-auth уже создал строку сессии; token приходит верхнеуровнево.
+      const token = signIn.token
       const sig = createHmac("sha256", secret).update(token).digest("base64")
       const value = encodeURIComponent(`${token}.${sig}`)
       const secure = (process.env.API_URL ?? "").startsWith("https")
@@ -362,15 +297,19 @@ export const miniAppLinkModule = new Elysia({ prefix: "/miniapp", tags: ["miniap
         "Path=/",
         "HttpOnly",
         "SameSite=Lax",
-        `Max-Age=${maxAgeSec}`,
+        `Max-Age=${7 * 24 * 60 * 60}`,
       ]
       if (secure) attrs.push("Secure")
       if (process.env.COOKIE_DOMAIN) attrs.push(`Domain=${process.env.COOKIE_DOMAIN}`)
       set.headers["set-cookie"] = attrs.join("; ")
-      return { linked: true, ok: true }
+      return { ok: true, user: { id: signIn.user.id } }
     },
     {
       query: t.Object({ bot: t.String({ minLength: 8 }) }),
       headers: AUTH_HEADERS,
+      body: t.Object({
+        email: t.String({ maxLength: 200 }),
+        password: t.String({ maxLength: 200 }),
+      }),
     },
   )

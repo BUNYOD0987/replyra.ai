@@ -124,43 +124,43 @@ export default function MiniAppBoard({ botId }: { botId: string }) {
     [initData, botId],
   )
 
-  const [linked, setLinked] = useState<boolean | null>(null)
-  const [code, setCode] = useState("")
-  const [linking, setLinking] = useState(false)
+  const [authed, setAuthed] = useState<boolean | null>(null)
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [signingIn, setSigningIn] = useState(false)
   const locale = window.location.pathname.split("/")[1] || "ru"
 
-  // Привязан ли этот Telegram к полному кабинету? Если да — /miniapp/session
-  // выпекает сессию better-auth, и уходим на настоящий сайт целиком.
+  // Уже залогинен в этом вэб-вью? Сессия better-auth живёт неделю —
+  // Telegram открывает сайт сразу, без формы.
   useEffect(() => {
-    if (!initData || linked !== null) return
-    void api<{ linked?: boolean; ok?: boolean }>("/session")
-      .then((r) => {
-        if (r.ok) {
-          setLinked(true)
+    if (!initData || authed !== null) return
+    fetch(`${API_BASE}/api/auth/get-session`, { credentials: "include" })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.user) {
+          setAuthed(true)
           window.location.replace(`/${locale}/app?from=telegram`)
           return
         }
-        setLinked(false)
+        setAuthed(false)
       })
-      .catch(() => setLinked(false))
-  }, [initData, api, locale, linked])
+      .catch(() => setAuthed(false))
+  }, [initData, authed, locale])
 
-  async function linkByCode() {
-    if (!code.trim() || linking) return
-    setLinking(true)
+  async function signIn() {
+    if (!email.trim() || !password || signingIn) return
+    setSigningIn(true)
     setError("")
     try {
-      await api("/link", { method: "POST", body: JSON.stringify({ code: code.trim() }) })
-      const r = await api<{ ok?: boolean; linked?: boolean }>("/session")
-      if (r.ok) {
-        window.location.replace(`/${locale}/app?from=telegram`)
-        return
-      }
-      setLinked(true)
+      await api("/login", {
+        method: "POST",
+        body: JSON.stringify({ email: email.trim(), password }),
+      })
+      window.location.replace(`/${locale}/app?from=telegram`)
     } catch (e) {
       setError(e instanceof Error ? e.message : "Ошибка")
     } finally {
-      setLinking(false)
+      setSigningIn(false)
     }
   }
 
@@ -363,29 +363,40 @@ export default function MiniAppBoard({ botId }: { botId: string }) {
         </p>
       ) : null}
 
-      {/* Привязка владельца: код из «Настроек» сайта открывает полный кабинет */}
-      {linked === false ? (
+      {/* Вход: тот же аккаунт, что и на сайте. Залогинился раз — дальше
+          Telegram открывает кабинет сразу. Пока не вошёл — упрощённая доска. */}
+      {authed === false ? (
         <div className="mx-3 mt-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-          <p className="text-sm font-bold">Полный кабинет</p>
+          <p className="text-sm font-bold">Войти в кабинет</p>
           <p className="mt-1 text-[13px] leading-snug text-white/60">
-            На сайте: Настройки → «Кабинет в Telegram» → получи код и введи здесь — откроется весь
-            кабинет, как на сайте.
+            Тот же email и пароль, что и на сайте. Залогинишься один раз — кабинет открывается
+            сразу.
           </p>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-3 flex flex-col gap-2">
             <input
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-              inputMode="numeric"
-              placeholder="000000"
-              className="min-w-0 flex-1 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 font-mono text-lg tracking-[0.3em] text-white outline-none placeholder:text-white/25 focus:border-white/40"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              type="email"
+              placeholder="Email"
+              autoComplete="username"
+              className="w-full rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-white/40 focus:border-white/40"
+            />
+            <input
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              type="password"
+              placeholder="Пароль"
+              autoComplete="current-password"
+              onKeyDown={(e) => e.key === "Enter" && void signIn()}
+              className="w-full rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-white/40 focus:border-white/40"
             />
             <button
               type="button"
-              onClick={() => void linkByCode()}
-              disabled={linking || code.length < 4}
-              className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-40"
+              onClick={() => void signIn()}
+              disabled={signingIn || !email.trim() || !password}
+              className="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white disabled:opacity-40"
             >
-              {linking ? "…" : "Открыть"}
+              {signingIn ? "Входим…" : "Войти"}
             </button>
           </div>
         </div>
