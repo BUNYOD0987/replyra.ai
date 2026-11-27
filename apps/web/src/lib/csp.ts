@@ -36,7 +36,8 @@ export function buildCsp({
   nonce,
   dev,
   apiUrl,
-}: { nonce: string; dev: boolean; apiUrl?: string }): string {
+  path,
+}: { nonce: string; dev: boolean; apiUrl?: string; path?: string }): string {
   const apiOrigin = apiConnectSrc(apiUrl)
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
@@ -77,7 +78,11 @@ export function buildCsp({
     // Форму, вставленную инъекцией, нельзя отправить на чужой приём.
     "form-action": ["'self'"],
     // То же, что X-Frame-Options: DENY, но понятным современным браузерам.
-    "frame-ancestors": ["'none'"],
+    // Исключение — Mini App (Telegram): бот магазина открывает кабинет
+    // владельца в своём вэб-вью, страницу встраивает web.telegram.org.
+    "frame-ancestors": path?.includes("/miniapp")
+      ? ["https://web.telegram.org", "https://*.telegram.org"]
+      : ["'none'"],
   }
 
   return Object.entries(directives)

@@ -49,7 +49,7 @@ export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
 
   const nonce = makeNonce()
-  const csp = buildCsp({ nonce, dev: DEV, apiUrl: process.env.NEXT_PUBLIC_API_URL })
+  const csp = buildCsp({ nonce, dev: DEV, apiUrl: process.env.NEXT_PUBLIC_API_URL, path: pathname })
   const requestHeaders = new Headers(req.headers)
   requestHeaders.set("x-nonce", nonce)
   requestHeaders.set("content-security-policy", csp)

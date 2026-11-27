@@ -130,6 +130,23 @@ export async function connectBot(
     throw new TelegramError("setwebhook_failed")
   }
 
+  // Кнопка меню бота — Mini App с кабинетом владельца: заказы и диалоги
+  // прямо в Telegram (apps/web: /miniapp?bot=<id>, auth по подписанному
+  // initData). Не критично для вебхука: не получилось — бот работает без
+  // кнопки, владелец всегда откроет кабинет на сайте.
+  const miniAppUrl = process.env.WEB_URL ?? API_PUBLIC_URL.replace("api.", "")
+  await fetch(`https://api.telegram.org/bot${token}/setChatMenuButton`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      menu_button: {
+        type: "web_app",
+        text: "Кабинет",
+        web_app: { url: `${miniAppUrl.replace(/\/+$/, "")}/ru/miniapp?bot=${row.id}` },
+      },
+    }),
+  }).catch(() => null)
+
   return row
 }
 
