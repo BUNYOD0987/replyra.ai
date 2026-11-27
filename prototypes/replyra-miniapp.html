@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replyra Mini App — прототип (демо)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --tg-bg:#17212b; --tg-panel:#232e3c; --tg-line:rgba(255,255,255,.08);
+    --bg:#101518; --bg2:#151b1f; --card:#1a2126; --card2:#212a31;
+    --fg:#eef1ec; --muted:#93a0a8; --line:rgba(238,241,236,.09); --line2:rgba(238,241,236,.16);
+    --gold:#e8b14c; --gold-deep:#c9962e;
+    --tg-blue:#3987e5; --wa:#2fae62; --ig:#d55181; --site:#93a0a8;
+    --ok:#3ecb86; --warn:#fb923c; --danger:#ff6b6b;
+    --r-s:10px; --r-m:14px; --r-l:20px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:#080b0d;
+    font-family:"Onest",ui-sans-serif,system-ui,sans-serif;
+    color:var(--fg); -webkit-font-smoothing:antialiased;
+  }
+  .mono,.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-feature-settings:"tnum"}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+  /* ── демо-сцена: телефон внутри Telegram ── */
+  .stage{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    padding:28px 16px;gap:28px;flex-wrap:wrap;
+  }
+  .side-note{max-width:300px;font-size:14px;line-height:1.65;color:#7d8a92}
+  .side-note h1{font-size:20px;font-weight:800;color:var(--fg);letter-spacing:-.02em;margin-bottom:10px}
+  .side-note .legend{margin-top:18px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+  .side-note .legend span{display:flex;gap:8px;align-items:flex-start;color:#8b98a0}
+  .side-note .legend i{color:var(--gold);font-style:normal;font-weight:700}
+
+  .phone{
+    width:390px;max-width:100%;height:min(820px,calc(100vh - 56px));
+    background:var(--bg);border-radius:44px;border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 40px 120px -40px rgba(0,0,0,.9), inset 0 0 0 8px #000;
+    overflow:hidden;display:flex;flex-direction:column;position:relative;
+  }
+  /* Telegram-подложка позади WebView */
+  .tg-chrome{
+    background:var(--tg-bg);padding:10px 18px 8px;
+    display:flex;align-items:center;gap:10px;flex:none;
+  }
+  .tg-chrome .back{
+    color:#9db4c8;font-size:13px;display:flex;align-items:center;gap:6px;font-weight:600;
+  }
+  .tg-chrome .title{flex:1;text-align:center}
+  .tg-chrome .title .t{font-size:14px;font-weight:700;color:#fff}
+  .tg-chrome .title .s{font-size:10.5px;color:#7f97ab}
+  .tg-chrome .dots{color:#5f7688;letter-spacing:2px;font-size:15px}
+  .webview-hint{
+    background:var(--tg-bg);text-align:center;font-size:10px;color:#5f7688;
+    padding:0 0 6px;flex:none;
+  }
+  .screen-body{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+  .screen-body::-webkit-scrollbar{display:none}
+
+  /* ── демо-бейдж ── */
+  .demo-strip{
+    flex:none;background:rgba(232,177,76,.12);border-bottom:1px solid rgba(232,177,76,.25);
+    color:var(--gold);font-size:11px;font-weight:700;text-align:center;padding:5px;
+    letter-spacing:.04em;
+  }
+
+  /* ── верх приложения ── */
+  .app-head{
+    position:sticky;top:0;z-index:10;background:rgba(16,21,24,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);padding:12px 18px 10px;
+  }
+  .app-head .row1{display:flex;align-items:center;gap:10px}
+  .shop{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+  .shop .ava{
+    width:34px;height:34px;border-radius:50%;flex:none;
+    background:linear-gradient(135deg,#fbe4a6,#c9962e);
+    display:grid;place-items:center;color:#1c1305;font-weight:800;font-size:14px;
+  }
+  .shop .t{font-size:14.5px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+  .shop .s{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+  .shop .s .ondot{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+  .plan-pill{
+    flex:none;font-size:10.5px;font-weight:800;letter-spacing:.05em;color:#1c1305;
+    background:var(--gold);border-radius:999px;padding:4px 10px;
+  }
+
+  /* ── вкладки-чипы ── */
+  .filters{display:flex;gap:8px;overflow-x:auto;padding:12px 18px 2px;scrollbar-width:none}
+  .filters::-webkit-scrollbar{display:none}
+  .filters button{
+    flex:none;border:1px solid var(--line2);border-radius:999px;padding:7px 14px;
+    font-size:12.5px;font-weight:600;color:var(--muted);transition:all .2s;
+  }
+  .filters button.on{background:var(--gold);border-color:var(--gold);color:#1c1305;font-weight:700}
+
+  /* ── нижняя навигация ── */
+  .tabbar{
+    flex:none;display:flex;background:var(--bg2);border-top:1px solid var(--line);
+    padding:6px 6px calc(6px + 14px);
+  }
+  .tabbar button{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:6px 0;color:var(--muted);font-size:9.5px;font-weight:600;transition:color .2s;
+  }
+  .tabbar button.on{color:var(--gold)}
+  .tabbar svg{width:21px;height:21px}
+  .tabbar .badge{
+    position:absolute;top:-4px;right:6px;min-width:15px;height:15px;border-radius:999px;
+    background:var(--danger);color:#fff;font-size:9px;font-weight:800;
+    display:grid;place-items:center;padding:0 4px;
+  }
+  .tabbar .tabwrap{position:relative}
+
+  /* ── общие блоки ── */
+  .pad{padding:14px 18px}
+  .sec-t{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-m);padding:14px}
+  .row-item{
+    display:flex;align-items:center;gap:12px;padding:12px 14px;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r-m);
+    transition:background .15s; width:100%; text-align:left;
+  }
+  .row-item:active{background:var(--card2)}
+  .stack{display:flex;flex-direction:column;gap:8px}
+  .ghost-btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    border:1px solid var(--line2);border-radius:12px;padding:11px;
+    font-size:13.5px;font-weight:700;width:100%;transition:all .2s;
+  }
+  .ghost-btn:active{transform:scale(.98)}
+  .gold-btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--gold);color:#1c1305;border-radius:12px;padding:12px;
+    font-size:14px;font-weight:800;width:100%;
+  }
+  .gold-btn:active{transform:scale(.98)}
+
+  /* ═══ ДАШБОРД ═══ */
+  .greet{font-size:20px;font-weight:800;letter-spacing:-.02em}
+  .greet-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r-m);padding:12px}
+  .kpi .v{font-size:20px;font-weight:800;letter-spacing:-.02em}
+  .kpi .l{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.3}
+  .kpi .d{font-size:10px;font-weight:700;margin-top:5px}
+  .up{color:var(--ok)}
+  .chart-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-m);padding:14px;margin-top:8px}
+  .chart-card h4{font-size:12.5px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline}
+  .chart-card h4 small{color:var(--muted);font-weight:600;font-size:10.5px}
+  .bars{display:flex;align-items:flex-end;gap:7px;height:88px;margin-top:12px}
+  .bars .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;height:100%}
+  .bars .bar{border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,var(--gold),var(--gold-deep))}
+  .bars .lb{font-size:9px;color:var(--muted);text-align:center}
+  .conv-mini{display:flex;gap:12px;align-items:center;padding:11px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-m)}
+  .conv-mini .cava{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:13px;font-weight:800;color:#1c1305}
+  .conv-mini .mid{flex:1;min-width:0;display:block}
+  .conv-mini .who{display:block;font-size:13.5px;font-weight:700}
+  .conv-mini .txt{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+  .conv-mini .rt{text-align:right;flex:none;display:block}
+  .conv-mini .time{font-size:10px;color:var(--muted)}
+  .ch-dot{width:8px;height:8px;border-radius:50%;margin-left:auto;margin-top:6px}
+  .plat{display:flex;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--line);font-size:13px}
+  .plat:first-child{border-top:0}
+  .plat .cdot{width:8px;height:8px;border-radius:50%;flex:none}
+  .plat .nm{font-weight:600;flex:1}
+  .st{font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+  .st.on{color:var(--ok)}.st.off{color:var(--muted)}
+  .st i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+
+  /* ═══ АГЕНТЫ ═══ */
+  .agent-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-m);padding:14px}
+  .agent-top{display:flex;gap:12px;align-items:center}
+  .agent-top .aava{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;font-weight:800;color:#1c1305;font-size:15px}
+  .agent-top .nm{font-size:14.5px;font-weight:800}
+  .agent-top .meta{font-size:11px;color:var(--muted);margin-top:2px}
+  .toggle{
+    margin-left:auto;flex:none;width:42px;height:25px;border-radius:999px;background:var(--card2);
+    border:1px solid var(--line2);position:relative;transition:background .2s;
+  }
+  .toggle i{
+    position:absolute;top:2.5px;left:3px;width:17px;height:17px;border-radius:50%;
+    background:var(--muted);transition:all .2s;
+  }
+  .toggle.on{background:rgba(62,203,134,.2);border-color:rgba(62,203,134,.4)}
+  .toggle.on i{left:20px;background:var(--ok)}
+  .agent-stats{display:flex;gap:16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .agent-stats div b{font-size:14px;font-weight:800}
+  .agent-stats div span{font-size:10px;color:var(--muted);display:block;margin-top:1px}
+
+  /* ═══ ИНБОКС / чат ═══ */
+  .search{
+    display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:10px 12px;margin:12px 18px 4px;
+  }
+  .search input{flex:1;background:none;border:0;outline:none;color:var(--fg);font:inherit;font-size:13.5px;min-width:0}
+  .search svg{color:var(--muted);flex:none}
+  .chat-view{display:flex;flex-direction:column;height:100%}
+  .chat-head{
+    position:sticky;top:0;z-index:10;flex:none;display:flex;align-items:center;gap:10px;
+    background:rgba(16,21,24,.94);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);padding:10px 14px;
+  }
+  .chat-head .bk{color:var(--muted);font-size:20px;padding:2px 6px;flex:none}
+  .chat-head .cava{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:12px;color:#1c1305}
+  .chat-head .t{font-size:13.5px;font-weight:800}
+  .chat-head .s{font-size:10.5px;color:var(--muted)}
+  .chat-head .act{margin-left:auto;flex:none;font-size:11px;font-weight:700;border:1px solid var(--line2);border-radius:999px;padding:6px 11px;color:var(--fg)}
+  .msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .msgs::-webkit-scrollbar{display:none}
+  .daysep{text-align:center;font-size:10px;color:var(--muted);margin:4px 0}
+  .msg{max-width:80%;padding:9px 12px;border-radius:15px;font-size:13.5px;line-height:1.45}
+  .msg.client{align-self:flex-end;background:var(--tg-blue);color:#fff;border-bottom-right-radius:5px}
+  .msg.ai{align-self:flex-start;background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:5px}
+  .msg.op{align-self:flex-start;background:rgba(251,146,60,.15);border:1px solid rgba(251,146,60,.35);border-bottom-left-radius:5px}
+  .msg .tag{display:block;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px;opacity:.8}
+  .msg.ai .tag{color:var(--gold)}
+  .msg.op .tag{color:var(--warn)}
+  .msg .tm{display:block;font-size:9px;opacity:.55;margin-top:3px}
+  .composer{
+    flex:none;border-top:1px solid var(--line);background:var(--bg2);padding:10px 12px calc(10px + 10px);
+    display:flex;gap:8px;
+  }
+  .composer input{
+    flex:1;min-width:0;background:var(--card);border:1px solid var(--line2);border-radius:12px;
+    padding:11px 13px;font:inherit;font-size:13.5px;color:var(--fg);outline:none;
+  }
+  .composer .send{
+    flex:none;width:42px;height:42px;border-radius:50%;background:var(--gold);color:#1c1305;
+    display:grid;place-items:center;
+  }
+  .notice-bar{
+    margin:10px 18px 0;display:flex;align-items:center;gap:8px;
+    background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.3);border-radius:12px;
+    padding:9px 12px;font-size:11.5px;color:var(--warn);
+  }
+
+  /* ═══ АНАЛИТИКА ═══ */
+  .big-kpi{display:flex;align-items:baseline;gap:8px}
+  .big-kpi .v{font-size:28px;font-weight:800;letter-spacing:-.03em}
+  .chan-row{display:flex;align-items:center;gap:10px;padding:8px 0}
+  .chan-row .lb{font-size:12px;font-weight:600;width:86px;flex:none}
+  .chan-row .track{flex:1;height:8px;border-radius:999px;background:var(--card2);overflow:hidden}
+  .chan-row .fill{height:100%;border-radius:999px}
+  .chan-row .n{font-size:11px;color:var(--muted);width:30px;text-align:right;flex:none}
+  .gap-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+  .gap-row:first-of-type{border-top:0}
+  .gap-row .q{flex:1;font-weight:600;line-height:1.35}
+  .gap-row .c{font-size:11px;color:var(--muted);flex:none}
+
+  /* ═══ ЕЩЁ ═══ */
+  .list-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden}
+  .list-card .li{
+    display:flex;align-items:center;gap:12px;padding:13px 14px;width:100%;text-align:left;
+    border-top:1px solid var(--line);font-size:13.5px;font-weight:600;transition:background .15s;
+  }
+  .list-card .li:first-child{border-top:0}
+  .list-card .li:active{background:var(--card2)}
+  .list-card .ic{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center}
+  .list-card .sub{display:block;font-size:10.5px;color:var(--muted);font-weight:500;margin-top:2px}
+  .list-card .chev{margin-left:auto;color:var(--muted);font-size:16px;flex:none}
+  .usage{margin-top:10px}
+  .usage .track{height:9px;border-radius:999px;background:var(--card2);overflow:hidden;margin-top:8px}
+  .usage .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold-deep),var(--gold))}
+  .usage .nums{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px}
+
+  /* ── модальные экраны (agent/chat detail) ── */
+  .overlay{
+    position:absolute;inset:0;z-index:40;display:none;flex-direction:column;
+    background:var(--bg);animation:slidein .25s var(--ease);
+  }
+  .overlay.show{display:flex}
+  @keyframes slidein{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+  .sheet{flex:1;display:none;flex-direction:column;position:absolute;inset:0;z-index:50;background:var(--bg);animation:up .25s var(--ease)}
+  .sheet.show{display:flex}
+  @keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+  .sheet-head{
+    flex:none;display:flex;align-items:center;gap:10px;padding:12px 16px;
+    border-bottom:1px solid var(--line);background:var(--bg2);
+  }
+  .sheet-head .t{font-size:15px;font-weight:800;flex:1}
+  .sheet-head .x{color:var(--muted);font-size:18px;padding:4px}
+  .field{margin-bottom:14px}
+  .field .lb{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .field .box{
+    background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;
+    font-size:13.5px;line-height:1.5;
+  }
+  .field textarea.box{width:100%;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;font:inherit;font-size:13.5px;color:var(--fg);outline:none;resize:none;min-height:110px}
+
+  .hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <aside class="side-note">
+    <h1>Replyra · Telegram Mini App</h1>
+    Прототип мобильного рабочего пространства. Навигация живая: вкладки внизу, карточки, чат, деталь агента — переключаются.
+    <div class="legend">
+      <span><i>›</i>Telegram-хром сверху и BackButton — имитация реального окружения</span>
+      <span><i>›</i>Палитра Replyra (графит + золото) внутри Telegram-оболочки</span>
+      <span><i>›</i>Все числа и диалоги — демо-данные</span>
+      <span><i>›</i>Не подключён к API и initData — только визуальный концепт</span>
+    </div>
+  </aside>
+
+  <div class="phone">
+    <!-- Telegram chrome (имитация) -->
+    <div class="tg-chrome">
+      <span class="back">‹ Telegram</span>
+      <span class="title"><span class="t" id="tgTitle">Replyra</span><span class="s" id="tgSub">мини-приложение</span></span>
+      <span class="dots">⋮</span>
+    </div>
+    <div class="webview-hint">webview · Telegram Mini App · демо-прототип</div>
+    <div class="demo-strip">ДЕМО-ДАННЫЕ</div>
+
+    <div class="screen-body" id="body">
+
+      <!-- ═══════════ ЭКРАН: ДАШБОРД ═══════════ -->
+      <div class="screen" data-screen="dashboard">
+        <div class="app-head">
+          <div class="row1">
+            <div class="shop">
+              <span class="ava">А</span>
+              <div>
+                <div class="t">Магазин «Азиза»</div>
+                <div class="s"><span class="ondot"></span>3 агента активны</div>
+              </div>
+            </div>
+            <span class="plan-pill">PRO</span>
+          </div>
+        </div>
+        <div class="pad">
+          <div class="greet">Добрый день</div>
+          <div class="greet-sub">Сегодня · 12 ноября, среда</div>
+
+          <div class="kpis">
+            <div class="kpi"><div class="v num" id="kMsgs">248</div><div class="l">сообщений сегодня</div><div class="d up">+12%</div></div>
+            <div class="kpi"><div class="v num">18</div><div class="l">диалогов</div><div class="d" style="color:var(--muted)">из них 2 — у оператора</div></div>
+            <div class="kpi"><div class="v num">2,1<span style="font-size:12px;color:var(--muted)"> с</span></div><div class="l">средний ответ</div><div class="d up">−0,4 с</div></div>
+          </div>
+
+          <div class="chart-card">
+            <h4>Сообщения, 7 дней <small>агент + оператор</small></h4>
+            <div class="bars">
+              <div class="col"><div class="bar" style="height:30%"></div><div class="lb">ср</div></div>
+              <div class="col"><div class="bar" style="height:44%"></div><div class="lb">чт</div></div>
+              <div class="col"><div class="bar" style="height:38%"></div><div class="lb">пт</div></div>
+              <div class="col"><div class="bar" style="height:62%"></div><div class="lb">сб</div></div>
+              <div class="col"><div class="bar" style="height:84%"></div><div class="lb">вс</div></div>
+              <div class="col"><div class="bar" style="height:56%"></div><div class="lb">пн</div></div>
+              <div class="col"><div class="bar" style="height:72%"></div><div class="lb">вт</div></div>
+            </div>
+          </div>
+
+          <div class="sec-t">Требуют внимания</div>
+          <div class="stack">
+            <button class="conv-mini" onclick="openChat('nilufar')">
+              <span class="cava" style="background:#e8b14c">Н</span>
+              <span class="mid"><span class="who">Нилуфар</span><span class="txt">Диалог у оператора — ждёт ответа 6 мин</span></span>
+              <span class="rt"><span class="time">10:14</span><span class="ch-dot" style="background:var(--tg-blue);display:block"></span></span>
+            </button>
+          </div>
+
+          <div class="sec-t">Последние диалоги</div>
+          <div class="stack">
+            <button class="conv-mini" onclick="openChat('marina')">
+              <span class="cava" style="background:#3ecb86">М</span>
+              <span class="mid"><span class="who">Марина</span><span class="txt">Спасибо, всё получила!</span></span>
+              <span class="rt"><span class="time">10:02</span><span class="ch-dot" style="background:var(--wa);display:block"></span></span>
+            </button>
+            <button class="conv-mini" onclick="openChat('dilshod')">
+              <span class="cava" style="background:#93a0a8">Д</span>
+              <span class="mid"><span class="who">Дилшод</span><span class="txt">А доставка в Самарканд есть?</span></span>
+              <span class="rt"><span class="time">09:47</span><span class="ch-dot" style="background:var(--ig);display:block"></span></span>
+            </button>
+            <button class="conv-mini" onclick="openChat('sardor')">
+              <span class="cava" style="background:#3987e5">S</span>
+              <span class="mid"><span class="who">Sardor</span><span class="txt">Оформите, пожалуйста, парку 116</span></span>
+              <span class="rt"><span class="time">09:30</span><span class="ch-dot" style="background:var(--tg-blue);display:block"></span></span>
+            </button>
+          </div>
+
+          <div class="sec-t">Подключённые каналы</div>
+          <div class="card" style="padding:2px 0">
+            <div class="plat"><span class="cdot" style="background:var(--tg-blue)"></span><span class="nm">Telegram · @aziza_shop_bot</span><span class="st on"><i></i>активен</span></div>
+            <div class="plat"><span class="cdot" style="background:var(--wa)"></span><span class="nm">WhatsApp · +998 90 ***··21</span><span class="st on"><i></i>активен</span></div>
+            <div class="plat"><span class="cdot" style="background:var(--ig)"></span><span class="nm">Instagram · @aziza.tashkent</span><span class="st off"><i></i>не подключён</span></div>
+            <div class="plat"><span class="cdot" style="background:var(--site)"></span><span class="nm">Чат на сайте</span><span class="st on"><i></i>активен</span></div>
+          </div>
+
+          <div class="sec-t">Быстрые действия</div>
+          <div class="stack" style="flex-direction:row">
+            <button class="ghost-btn" onclick="goto('agents')">+ Агент</button>
+            <button class="ghost-btn" onclick="goto('inbox')">Инбокс</button>
+            <button class="ghost-btn" onclick="goto('more')">Знания</button>
+          </div>
+          <div style="height:16px"></div>
+        </div>
+      </div>
+
+      <!-- ═══════════ ЭКРАН: АГЕНТЫ ═══════════ -->
+      <div class="screen" data-screen="agents" hidden>
+        <div class="app-head">
+          <div class="row1"><div class="t" style="font-size:19px;font-weight:800;letter-spacing:-.02em">Агенты</div><span class="plan-pill" style="margin-left:auto">3 / 8</span></div>
+        </div>
+        <div class="pad">
+          <div class="stack">
+            <div class="agent-card">
+              <div class="agent-top">
+                <span class="aava" style="background:linear-gradient(135deg,#fbe4a6,#c9962e)">П</span>
+                <div><div class="nm">Продавец</div><div class="meta">русский · дружелюбный · Telegram + сайт</div></div>
+                <button class="toggle on" aria-label="выключить агента"><i></i></button>
+              </div>
+              <div class="agent-stats">
+                <div><b class="num">96</b><span>диалогов / 7 дн.</span></div>
+                <div><b class="num">2,1 с</b><span>средний ответ</span></div>
+                <div><b class="num">14</b><span>источников знаний</span></div>
+              </div>
+            </div>
+            <div class="agent-card">
+              <div class="agent-top">
+                <span class="aava" style="background:linear-gradient(135deg,#b9e4c9,#2fae62)">К</span>
+                <div><div class="nm">Консультант по складу</div><div class="meta">узбекский · деловой · WhatsApp</div></div>
+                <button class="toggle on" aria-label="выключить агента"><i></i></button>
+              </div>
+              <div class="agent-stats">
+                <div><b class="num">41</b><span>диалогов / 7 дн.</span></div>
+                <div><b class="num">2,8 с</b><span>средний ответ</span></div>
+                <div><b class="num">6</b><span>источников знаний</span></div>
+              </div>
+            </div>
+            <div class="agent-card">
+              <div class="agent-top">
+                <span class="aava" style="background:linear-gradient(135deg,#f7c5d5,#d55181)">Ч</span>
+                <div><div class="nm">Черновик: приём заказов</div><div class="meta">не активен · каналы не привязаны</div></div>
+                <button class="toggle" aria-label="включить агента"><i></i></button>
+              </div>
+              <div class="agent-stats">
+                <div><b class="num">0</b><span>диалогов</span></div>
+                <div><b class="num">—</b><span>средний ответ</span></div>
+                <div><b class="num">2</b><span>источника знаний</span></div>
+              </div>
+            </div>
+          </div>
+          <div style="height:14px"></div>
+          <button class="gold-btn" onclick="openAgent()">+ Создать агента</button>
+          <p class="hint">Создание — короткое интервью в чате: Replyra сам соберёт инструкции и тон. Лимит тарифа Pro — 8 агентов.</p>
+        </div>
+      </div>
+
+      <!-- ═══════════ ЭКРАН: ИНБОКС ═══════════ -->
+      <div class="screen" data-screen="inbox" hidden>
+        <div class="app-head">
+          <div class="row1"><div class="t" style="font-size:19px;font-weight:800;letter-spacing:-.02em">Инбокс</div></div>
+        </div>
+        <div class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input placeholder="Поиск по диалогам…">
+        </div>
+        <div class="filters">
+          <button class="on">Все · 12</button>
+          <button>У оператора · 2</button>
+          <button>Новые · 3</button>
+          <button>Закрытые</button>
+        </div>
+        <div class="pad">
+          <div class="notice-bar"><span>⚠</span>Нилуфар ждёт ответа оператора 6 минут</div>
+          <div class="sec-t">Сегодня</div>
+          <div class="stack">
+            <button class="conv-mini" onclick="openChat('nilufar')">
+              <span class="cava" style="background:#e8b14c">Н</span>
+              <span class="mid"><span class="who">Нилуфар</span><span class="txt">Так когда мне ждать доставку?</span></span>
+              <span class="rt"><span class="time">10:14</span><span class="ch-dot" style="background:var(--tg-blue);display:block"></span></span>
+            </button>
+            <button class="conv-mini" onclick="openChat('marina')">
+              <span class="cava" style="background:#3ecb86">М</span>
+              <span class="mid"><span class="who">Марина</span><span class="txt">Спасибо, всё получила!</span></span>
+              <span class="rt"><span class="time">10:02</span><span class="ch-dot" style="background:var(--wa);display:block"></span></span>
+            </button>
+            <button class="conv-mini" onclick="openChat('dilshod')">
+              <span class="cava" style="background:#93a0a8">Д</span>
+              <span class="mid"><span class="who">Дилшод</span><span class="txt">А доставка в Самарканд есть?</span></span>
+              <span class="rt"><span class="time">09:47</span><span class="ch-dot" style="background:var(--ig);display:block"></span></span>
+            </button>
+            <button class="conv-mini" onclick="openChat('sardor')">
+              <span class="cava" style="background:#3987e5">S</span>
+              <span class="mid"><span class="who">Sardor</span><span class="txt">Оформите, пожалуйста, парку 116</span></span>
+              <span class="rt"><span class="time">09:30</span><span class="ch-dot" style="background:var(--tg-blue);display:block"></span></span>
+            </button>
+            <button class="conv-mini">
+              <span class="cava" style="background:#d55181">Г</span>
+              <span class="mid"><span class="who">Гулнора</span><span class="txt">Закрыт · «вопрос решён»</span></span>
+              <span class="rt"><span class="time">вчера</span><span class="ch-dot" style="background:var(--site);display:block"></span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ ЭКРАН: АНАЛИТИКА ═══════════ -->
+      <div class="screen" data-screen="analytics" hidden>
+        <div class="app-head">
+          <div class="row1"><div class="t" style="font-size:19px;font-weight:800;letter-spacing:-.02em">Аналитика</div></div>
+        </div>
+        <div class="filters" style="padding-top:12px">
+          <button data-w="7">7 дней</button>
+          <button class="on" data-w="30">30 дней</button>
+          <button data-w="90">90 дней</button>
+        </div>
+        <div class="pad">
+          <div class="kpis" style="margin-top:0">
+            <div class="kpi"><div class="v num">412</div><div class="l">диалогов</div><div class="d up">+18%</div></div>
+            <div class="kpi"><div class="v num">287</div><div class="l">контактов</div><div class="d up">+9%</div></div>
+            <div class="kpi"><div class="v num">93%</div><div class="l">ответил агент</div><div class="d" style="color:var(--muted)">без оператора</div></div>
+          </div>
+
+          <div class="chart-card">
+            <h4>Диалоги по дням <small>30 дней</small></h4>
+            <div class="bars">
+              <div class="col"><div class="bar" style="height:26%"></div><div class="lb">1</div></div>
+              <div class="col"><div class="bar" style="height:40%"></div><div class="lb">4</div></div>
+              <div class="col"><div class="bar" style="height:34%"></div><div class="lb">7</div></div>
+              <div class="col"><div class="bar" style="height:58%"></div><div class="lb">10</div></div>
+              <div class="col"><div class="bar" style="height:50%"></div><div class="lb">13</div></div>
+              <div class="col"><div class="bar" style="height:72%"></div><div class="lb">16</div></div>
+              <div class="col"><div class="bar" style="height:64%"></div><div class="lb">19</div></div>
+              <div class="col"><div class="bar" style="height:88%"></div><div class="lb">22</div></div>
+              <div class="col"><div class="bar" style="height:76%"></div><div class="lb">25</div></div>
+              <div class="col"><div class="bar" style="height:95%"></div><div class="lb">28</div></div>
+            </div>
+          </div>
+
+          <div class="sec-t">Каналы</div>
+          <div class="card">
+            <div class="chan-row"><span class="lb">Telegram</span><span class="track"><span class="fill" style="width:58%;background:var(--tg-blue)"></span></span><span class="n num">239</span></div>
+            <div class="chan-row"><span class="lb">WhatsApp</span><span class="track"><span class="fill" style="width:26%;background:var(--wa)"></span></span><span class="n num">107</span></div>
+            <div class="chan-row"><span class="lb">Сайт</span><span class="track"><span class="fill" style="width:14%;background:var(--site)"></span></span><span class="n num">58</span></div>
+            <div class="chan-row"><span class="lb">Instagram</span><span class="track"><span class="fill" style="width:2%;background:var(--ig)"></span></span><span class="n num">8</span></div>
+          </div>
+
+          <div class="sec-t">Скорость ответа</div>
+          <div class="card" style="display:flex;gap:14px;align-items:baseline">
+            <span class="big-kpi"><span class="v num">2,4 с</span></span>
+            <span style="font-size:12px;color:var(--muted)">медианный ответ агента · оператор — 14 мин</span>
+          </div>
+
+          <div class="sec-t">Пробелы в знаниях</div>
+          <div class="card" style="padding:6px 14px 10px">
+            <div class="gap-row"><span class="q">Доставка в Самарканд — сроки и цена</span><span class="c num">11 вопросов</span></div>
+            <div class="gap-row"><span class="q">Есть ли рассрочка / оплата частями</span><span class="c num">7</span></div>
+            <div class="gap-row"><span class="q">Обмен и возврат курток</span><span class="c num">4</span></div>
+          </div>
+          <p class="hint">Эти вопросы клиенты задавали, а ответа в базе знаний не нашлось. Источник: отчёт Replyra, демо-данные.</p>
+        </div>
+      </div>
+
+      <!-- ═══════════ ЭКРАН: ЕЩЁ ═══════════ -->
+      <div class="screen" data-screen="more" hidden>
+        <div class="app-head">
+          <div class="row1"><div class="t" style="font-size:19px;font-weight:800;letter-spacing:-.02em">Ещё</div></div>
+        </div>
+        <div class="pad">
+          <div class="sec-t" style="margin-top:0">Тариф</div>
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:15px;font-weight:800">Pro</span>
+              <span class="st on"><i></i>активен</span>
+              <span style="margin-left:auto;font-size:11px;color:var(--muted)">до 12 декабря</span>
+            </div>
+            <div class="usage">
+              <div style="font-size:12px;color:var(--muted)">Сообщения этого периода</div>
+              <div class="track"><div class="fill" style="width:53%"></div></div>
+              <div class="nums"><span class="num">8 400</span><span class="num">лимит 16 000</span></div>
+            </div>
+          </div>
+          <div class="sec-t">Интеграции</div>
+          <div class="list-card">
+            <button class="li"><span class="ic" style="background:rgba(57,135,229,.15);color:var(--tg-blue)">TG</span><span>Telegram<span class="sub">@aziza_shop_bot · активен</span></span><span class="chev">›</span></button>
+            <button class="li"><span class="ic" style="background:rgba(213,81,129,.15);color:var(--ig)">IG</span><span>Instagram<span class="sub">не подключён</span></span><span class="chev">›</span></button>
+            <button class="li"><span class="ic" style="background:rgba(47,174,98,.15);color:var(--wa)">WA</span><span>WhatsApp<span class="sub">+998 90 ***··21 · активен</span></span><span class="chev">›</span></button>
+            <button class="li"><span class="ic" style="background:rgba(147,160,168,.15);color:var(--site)">С</span><span>Чат на сайте<span class="sub">виджет активен · 4 заявки</span></span><span class="chev">›</span></button>
+          </div>
+          <div class="sec-t">Знания и продажи</div>
+          <div class="list-card">
+            <button class="li"><span class="ic" style="background:rgba(232,177,76,.15);color:var(--gold)">БЗ</span><span>База знаний<span class="sub">22 источника · 3 пробела в знаниях</span></span><span class="chev">›</span></button>
+            <button class="li"><span class="ic" style="background:rgba(62,203,134,.15);color:var(--ok)">З</span><span>Заказы<span class="sub">5 новых · 2 подтверждены</span></span><span class="chev">›</span></button>
+          </div>
+          <div class="sec-t">Аккаунт</div>
+          <div class="list-card">
+            <button class="li"><span class="ic" style="background:var(--card2);color:var(--fg)">Н</span><span>Настройки<span class="sub">Азиза Рахимова · aziza@shop.uz</span></span><span class="chev">›</span></button>
+            <button class="li"><span class="ic" style="background:var(--card2);color:var(--fg)">ЯЗ</span><span>Язык<span class="sub">Русский</span></span><span class="chev">›</span></button>
+            <button class="li"><span class="ic" style="background:var(--card2);color:var(--fg)">ОП</span><span>Оплата и тарифы<span class="sub">История платежей · смена тарифа</span></span><span class="chev">›</span></button>
+          </div>
+          <div style="height:16px"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ═══════════ НИЖНЯЯ НАВИГАЦИЯ ═══════════ -->
+    <div class="tabbar">
+      <button class="on" data-go="dashboard"><span class="tabwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>Главная</button>
+      <button data-go="agents"><span class="tabwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c1.2-3 4-4.5 7-4.5s5.8 1.5 7 4.5"/></svg></span>Агенты</button>
+      <button data-go="inbox"><span class="tabwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1z"/><path d="M3 8l9 5 9-5"/></svg><span class="badge">2</span></span>Инбокс</button>
+      <button data-go="analytics"><span class="tabwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5m0 14h16"/><path d="M8 15v-4M12 15V8m4 7v-2"/></svg></span>Аналитика</button>
+      <button data-go="more"><span class="tabwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span>Ещё</button>
+    </div>
+
+    <!-- ═══════════ ОВЕРЛЕЙ: ЧАТ ═══════════ -->
+    <div class="sheet" id="chatSheet">
+      <div class="chat-view">
+        <div class="chat-head">
+          <button class="bk" onclick="closeChat()">‹</button>
+          <span class="cava" id="cAva">Н</span>
+          <div><div class="t" id="cName">Нилуфар</div><div class="s" id="cSub">Telegram · у оператора</div></div>
+          <button class="act" id="cAct">Вернуть агенту</button>
+        </div>
+        <div class="msgs" id="msgs"></div>
+        <div class="composer">
+          <input id="replyInput" placeholder="Ответить клиенту…">
+          <button class="send" id="sendBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ ОВЕРЛЕЙ: НОВЫЙ АГЕНТ ═══════════ -->
+    <div class="sheet" id="agentSheet">
+      <div class="sheet-head"><span class="t">Новый агент</span><button class="x" onclick="closeAgent()">✕</button></div>
+      <div class="screen-body pad">
+        <div class="field"><div class="lb">Имя агента</div><div class="box">Продавец-2</div></div>
+        <div class="field"><div class="lb">Язык ответов</div><div class="box">Русский · Узбекский · Английский</div></div>
+        <div class="field"><div class="lb">Каналы</div><div class="box">Telegram-бот · +998 90 ***··21</div></div>
+        <div class="field"><div class="lb">Системные инструкции</div>
+          <textarea class="box" readonly>Ты — консультант магазина «Азиза». Отвечай по базе знаний, цены и наличие уточняй инструментом склада. Если клиент просит скидку — приглашай оператора.</textarea>
+        </div>
+        <button class="gold-btn" style="margin-top:6px" onclick="closeAgent()">Продолжить в интервью</button>
+        <p class="hint">В полном продукте настройка продолжается в виде интервью с ИИ: 5–7 вопросов — и готов черновик агента. Здесь показан только визуальный концепт.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  /* ── навигация ── */
+  const TG_TITLES = {dashboard:"Replyra", agents:"Агенты · Replyra", inbox:"Инбокс · Replyra", analytics:"Аналитика · Replyra", more:"Ещё · Replyra"};
+  function goto(name){
+    document.querySelectorAll(".screen").forEach(s=>s.hidden = s.dataset.screen !== name);
+    document.querySelectorAll(".tabbar button").forEach(b=>b.classList.toggle("on", b.dataset.go === name));
+    document.getElementById("tgTitle").textContent = TG_TITLES[name];
+    document.querySelector(".screen-body").scrollTop = 0;
+  }
+  document.querySelectorAll(".tabbar button").forEach(b=>b.addEventListener("click",()=>goto(b.dataset.go)));
+
+  /* ── фильтры-чипы (инбокс / аналитика) — только визуально ── */
+  document.querySelectorAll(".filters").forEach(f=>{
+    f.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+      f.querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on");
+    }));
+  });
+
+  /* ── тумблеры агентов ── */
+  document.querySelectorAll(".toggle").forEach(t=>t.addEventListener("click",()=>t.classList.toggle("on")));
+
+  /* ── демо-диалоги ── */
+  const CHATS = {
+    nilufar:{name:"Нилуфар", ava:"Н", color:"#e8b14c", sub:"Telegram · у оператора", status:"takeover", msgs:[
+      ["client","Здравствуйте! Доставила куртку, но молния бракованная. Что делать?","вт 10:02"],
+      ["ai","Сочувствую! Обмен на новую куртку возможен в течение 14 дней — чек и упаковку сохраните? Подъехать в магазин на Чиланзаре или вызвать курьера?","вт 10:03"],
+      ["client","Курьером, пожалуйста. Завтра до обеда удобно?","вт 10:04"],
+      ["ai","Передаю ваш запрос менеджеру — подвезти замену завтра до 13:00. Я на связи, если что-то изменится.","вт 10:04"],
+      ["op","Здравствуйте, Нилуфар! Это Азиза. Курьер приедет завтра в 11:30 с новой курткой. Молнию заберём. Всё верно?","сегодня 10:08"],
+      ["client","Так когда мне ждать доставку?","сегодня 10:14"],
+    ]},
+    marina:{name:"Марина", ava:"М", color:"#3ecb86", sub:"WhatsApp · ведёт агент", status:"ai", msgs:[
+      ["client","Добрый день! Заказ №214 уже отправили?","вт 09:40"],
+      ["ai","Да, отправили вчера — курьер доставит сегодня до 18:00. Отследить: №214, сумма 420 000 сум.","вт 09:40"],
+      ["client","Спасибо, всё получила!","сегодня 10:02"],
+      ["ai","Спасибо за покупку! Если захотите что-то ещё — я всегда на связи.","сегодня 10:02"],
+    ]},
+    dilshod:{name:"Дилшод", ava:"Д", color:"#93a0a8", sub:"Instagram · ведёт агент", status:"ai", msgs:[
+      ["client","А доставка в Самарканд есть?","сегодня 09:47"],
+      ["ai","Есть — курьерской службой, 1–2 дня, 35 000 сум. Точную стоимость подскажу после оформления. Что бы вы хотели заказать?","сегодня 09:47"],
+    ]},
+    sardor:{name:"Sardor", ava:"S", color:"#3987e5", sub:"Telegram · ведёт агент", status:"ai", msgs:[
+      ["client","Оформите, пожалуйста, парку 116","сегодня 09:30"],
+      ["ai","Готово: парка «Норд», рост 116 — 420 000 сум. Телефон для подтверждения — +998 **· ···67, верно?","сегодня 09:30"],
+      ["client","Да, верно","сегодня 09:31"],
+      ["ai","Заказ создан. Соберём и наберём для подтверждения времени доставки.","сегодня 09:31"],
+    ]},
+  };
+
+  let curChat = null;
+  function openChat(id){
+    curChat = id;
+    const c = CHATS[id];
+    document.getElementById("cName").textContent = c.name;
+    document.getElementById("cAva").textContent = c.ava;
+    document.getElementById("cAva").style.background = c.color;
+    document.getElementById("cSub").textContent = c.sub;
+    const act = document.getElementById("cAct");
+    act.textContent = c.status === "takeover" ? "Вернуть агенту" : "Подключиться";
+    act.style.display = c.status === "takeover" ? "" : "";
+    const m = document.getElementById("msgs");
+    m.innerHTML = c.msgs.map(([role,text,tm])=>{
+      const cls = role==="client" ? "client" : role==="ai" ? "ai" : "op";
+      const tag = role==="ai" ? '<span class="tag">агент</span>' : role==="op" ? '<span class="tag">вы · оператор</span>' : "";
+      return `<div class="msg ${cls}">${tag}${text}<span class="tm">${tm}</span></div>`;
+    }).join("");
+    document.getElementById("agentSheet").classList.remove("show");
+    document.getElementById("chatSheet").classList.add("show");
+    document.querySelector(".tabbar").style.visibility = "hidden";
+    m.scrollTop = m.scrollHeight;
+  }
+  function closeChat(){
+    document.getElementById("chatSheet").classList.remove("show");
+    document.querySelector(".tabbar").style.visibility = "";
+  }
+  document.getElementById("cAct").addEventListener("click",()=>{
+    const act = document.getElementById("cAct");
+    if(curChat === "nilufar"){
+      act.textContent = "Подключиться";
+      document.getElementById("cSub").textContent = "Telegram · ведёт агент";
+      const msgs = CHATS.nilufar.msgs;
+      msgs.push(["ai","Передаю диалог обратно агенту. Я на связи по любым вопросам!","сейчас"]);
+      openChat(curChat);
+    }
+  });
+  document.getElementById("sendBtn").addEventListener("click",()=>{
+    const inp = document.getElementById("replyInput");
+    const v = inp.value.trim();
+    if(!v || !curChat) return;
+    CHATS[curChat].msgs.push(["op", v, "сейчас"]);
+    inp.value = "";
+    openChat(curChat);
+  });
+  document.getElementById("replyInput").addEventListener("keydown",e=>{
+    if(e.key==="Enter") document.getElementById("sendBtn").click();
+  });
+
+  function openAgent(){ document.getElementById("chatSheet").classList.remove("show"); document.getElementById("agentSheet").classList.add("show"); }
+  function closeAgent(){ document.getElementById("agentSheet").classList.remove("show"); }
+</script>
+</body>
+</html>

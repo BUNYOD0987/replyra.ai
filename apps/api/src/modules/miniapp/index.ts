@@ -59,7 +59,7 @@ export function verifyInitData(initData: string, botToken: string): { userId: nu
     // Временная диагностика (до победы над подписью): сравнить хэши и увидеть
     // состав полей initData. Ключи полей — не секрет; сами значения не логируем.
     console.error(
-      `[miniapp] hash mismatch: computedA=${hashA.slice(0, 10)} computedB=${hashB.slice(0, 10)} received=${hash.slice(0, 10)} fields=${[...params.keys()].join(",")}`,
+      `[miniapp-initdata] RAW: ${initData.slice(0, 500)}`,
     )
     return null
   }
