@@ -81,6 +81,13 @@ export const studioModule = new Elysia({ prefix: "/studio", tags: ["studio"] })
   // GET /studio/images/:id — публично, по негадаемому UUID: этот адрес
   // передаётся провайдеру генерации, который залогиниться не может.
   .get("/images/:id", async ({ params, set }) => {
+    // UUID до запроса к базе: нулевой байт или другой мусор в id иначе
+    // доходит до Postgres и валит запрос ошибкой кодировки (500 + стек
+    // в логах на каждый сканер, стучащийся с мусорным id).
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(params.id)) {
+      set.status = 404
+      return "not found"
+    }
     const [row] = await db
       .select()
       .from(schema.studioImages)

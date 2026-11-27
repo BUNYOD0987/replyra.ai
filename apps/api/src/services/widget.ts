@@ -114,6 +114,9 @@ export async function deleteWidget(workspaceId: string, id: string): Promise<boo
 /** Resolve a widget by its public key. Read on EVERY message, deliberately:
  *  deleting or pausing a widget has to stop it immediately, not eventually. */
 export async function getWidgetByKey(publicKey: string): Promise<Widget | null> {
+  // Формат ключа до запроса: нулевой байт или другой мусор валит запрос в
+  // Postgres ошибкой кодировки (500 на каждый сканер с мусорным :key).
+  if (!/^wk_[0-9a-f]{32}$/.test(publicKey)) return null
   const [row] = await db
     .select()
     .from(schema.widgets)
