@@ -23,6 +23,7 @@ import { paymeModule } from "./modules/billing/payme"
 import { polarModule } from "./modules/billing/polar"
 import { billzModule } from "./modules/billz"
 import { bitrix24Module } from "./modules/bitrix24"
+import { broadcastModule } from "./modules/broadcast"
 import { chatModule } from "./modules/chat"
 import { conversationsModule } from "./modules/conversations"
 import { demoModule } from "./modules/demo"
@@ -282,6 +283,7 @@ const app = new Elysia()
   .use(mcpModule)
   .use(miniAppModule)
   .use(miniAppLinkModule)
+  .use(broadcastModule)
   .use(voiceModule)
   .use(studioModule)
   .use(widgetModule)

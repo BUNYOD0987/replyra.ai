@@ -1678,7 +1678,17 @@
     "reopen": "Reopen",
     "closedBadge": "closed",
     "errClose": "Couldn't update the conversation — please try again.",
-    "closedEmpty": "No closed conversations. Once a customer's question is settled, press Close in the conversation — it moves here and comes back by itself if the customer writes again."
+    "closedEmpty": "No closed conversations. Once a customer's question is settled, press Close in the conversation — it moves here and comes back by itself if the customer writes again.",
+    "broadcast": {
+      "button": "Broadcast",
+      "title": "Broadcast to customers",
+      "hint": "Everyone who ever messaged the bot in Telegram will get this: {n} customers now. Delivery is rate-limited by Telegram — it goes out as a queue.",
+      "placeholder": "e.g. «New arrivals! New dresses are in the shop»",
+      "send": "Send",
+      "close": "Cancel",
+      "sent": "Queued for {n} customers",
+      "errSend": "Failed to send"
+    }
   },
   "errorPage": {
     "title": "Something went wrong",
@@ -1951,7 +1961,8 @@
       "whatsapp": "WhatsApp",
       "widget": "Website chat",
       "web": "Website chat"
-    }
+    },
+    "exportCsv": "Download Excel (CSV)"
   },
   "helpB": {
     "title": "Help",

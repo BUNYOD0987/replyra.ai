@@ -1,3 +1,4 @@
+import BroadcastDialog from "@/components/app/BroadcastDialog"
 import ConversationsInbox from "@/components/app/ConversationsInbox"
 import EmptyState from "@/components/app/EmptyState"
 import PageHeader from "@/components/app/PageHeader"
@@ -41,7 +42,7 @@ export default async function ConversationsPage({
 
   return (
     <div>
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      <PageHeader title={t("title")} subtitle={t("subtitle")} action={<BroadcastDialog />} />
 
       {!win ? (
         <EmptyState

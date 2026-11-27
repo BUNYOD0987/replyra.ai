@@ -19,6 +19,19 @@ export async function listOrders(workspaceId: string): Promise<Order[]> {
 }
 
 /**
+ * Выгрузка для CSV: все заказы воркспейса (не 200, как в кабинете) —
+ * но потолок 5000: выгрузка не должна становиться дампом базы.
+ */
+export async function listOrdersForExport(workspaceId: string): Promise<Order[]> {
+  return db
+    .select()
+    .from(schema.orders)
+    .where(eq(schema.orders.workspaceId, workspaceId))
+    .orderBy(desc(schema.orders.createdAt))
+    .limit(5000)
+}
+
+/**
  * Сменить статус. Воркспейс в условии — граница арендатора: чужой заказ не
  * меняется, вызывающий получает null и отвечает 404.
  */

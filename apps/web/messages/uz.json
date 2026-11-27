@@ -1678,7 +1678,17 @@
     "reopen": "Ishga qaytarish",
     "closedBadge": "yopilgan",
     "errClose": "Suhbatni oʻzgartirib boʻlmadi — yana urinib koʻring.",
-    "closedEmpty": "Yopilgan suhbatlar yoʻq. Mijozning savoli hal boʻlgach, suhbatda «Yopish»ni bosing — u shu yerga oʻtadi va mijoz yana yozsa, oʻzi qaytadi."
+    "closedEmpty": "Yopilgan suhbatlar yoʻq. Mijozning savoli hal boʻlgach, suhbatda «Yopish»ni bosing — u shu yerga oʻtadi va mijoz yana yozsa, oʻzi qaytadi.",
+    "broadcast": {
+      "button": "Ommaviy xabar",
+      "title": "Mijozlarga xabar",
+      "hint": "Telegramda botga yozgan barcha mijozlar oladi: hozir {n} ta. Telegram tezligi cheklaydi — navbat bilan yuboriladi.",
+      "placeholder": "Masalan: «Yangi kelgular! Yangi ko'ylaklar do'konda»",
+      "send": "Yuborish",
+      "close": "Bekor",
+      "sent": "Navbatga qo'yildi: {n}",
+      "errSend": "Yuborib bo'lmadi"
+    }
   },
   "errorPage": {
     "title": "Nimadir notoʻgʻri ketdi",
@@ -1951,7 +1961,8 @@
       "whatsapp": "WhatsApp",
       "widget": "Saytdagi chat",
       "web": "Saytdagi chat"
-    }
+    },
+    "exportCsv": "Excel yuklab olish (CSV)"
   },
   "helpB": {
     "title": "Yordam",
