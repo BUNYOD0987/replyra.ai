@@ -309,6 +309,13 @@
       "when": 1795698994782,
       "tag": "0043_rainy_tarantula",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1795768535324,
+      "tag": "0044_volatile_lady_vermin",
+      "breakpoints": true
     }
   ]
 }

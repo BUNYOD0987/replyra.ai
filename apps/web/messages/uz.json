@@ -928,7 +928,17 @@
       "failed": "Oʻchirib boʻlmadi — qayta urinib koʻring yoki bizga yozing",
       "protected": "Platforma dasturchisi akkauntini oʻchirib boʻlmaydi: avval manzilni serverdagi ADMIN_EMAILS dan olib tashlang"
     },
-    "teamSoonBadge": "tayyorlanmoqda"
+    "teamSoonBadge": "tayyorlanmoqda",
+    "telegram": {
+      "title": "Telegramda kabinet",
+      "hint": "To'liq kabinetni Telegramda oching: bot menyusi tugmasi → «Kabinet». Telegramni bir martalik kod bilan bog'lang.",
+      "step1": "Telegramda: botni oching → Menu → «Kabinet» → shu oynadagi kodni kiriting.",
+      "step2": "Koddan keyin mini ilovada butun kabinet ochiladi — buyurtmalar, suhbatlar, studiya, saytdagi kabi.",
+      "generate": "Kod olish",
+      "regenerate": "Yangi kod",
+      "copy": "Nusxalash",
+      "copied": "Nusxalandi"
+    }
   },
   "footer": {
     "themeLabel": "Mavzu",

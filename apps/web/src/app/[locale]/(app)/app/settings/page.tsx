@@ -2,6 +2,7 @@ import ChangePasswordForm from "@/components/app/ChangePasswordForm"
 import DeleteAccountCard from "@/components/app/DeleteAccountCard"
 import PageHeader from "@/components/app/PageHeader"
 import ProfileForm from "@/components/app/ProfileForm"
+import TelegramMiniAppCard from "@/components/app/TelegramMiniAppCard"
 import { getUser } from "@/lib/auth-server"
 import { buildAppPageMetadata } from "@/lib/seo"
 import { getTranslations, setRequestLocale } from "next-intl/server"
@@ -40,6 +41,7 @@ export default async function SettingsPage({
         <div className="flex flex-col gap-5">
           <ProfileForm name={user?.name ?? ""} email={user?.email ?? ""} />
           <ChangePasswordForm email={user?.email ?? ""} />
+          <TelegramMiniAppCard />
         </div>
 
         <section className="rounded-[20px] border bg-card p-5 sm:p-6">

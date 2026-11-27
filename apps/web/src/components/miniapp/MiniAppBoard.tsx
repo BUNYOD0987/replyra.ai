@@ -124,6 +124,46 @@ export default function MiniAppBoard({ botId }: { botId: string }) {
     [initData, botId],
   )
 
+  const [linked, setLinked] = useState<boolean | null>(null)
+  const [code, setCode] = useState("")
+  const [linking, setLinking] = useState(false)
+  const locale = window.location.pathname.split("/")[1] || "ru"
+
+  // Привязан ли этот Telegram к полному кабинету? Если да — /miniapp/session
+  // выпекает сессию better-auth, и уходим на настоящий сайт целиком.
+  useEffect(() => {
+    if (!initData || linked !== null) return
+    void api<{ linked?: boolean; ok?: boolean }>("/session")
+      .then((r) => {
+        if (r.ok) {
+          setLinked(true)
+          window.location.replace(`/${locale}/app?from=telegram`)
+          return
+        }
+        setLinked(false)
+      })
+      .catch(() => setLinked(false))
+  }, [initData, api, locale, linked])
+
+  async function linkByCode() {
+    if (!code.trim() || linking) return
+    setLinking(true)
+    setError("")
+    try {
+      await api("/link", { method: "POST", body: JSON.stringify({ code: code.trim() }) })
+      const r = await api<{ ok?: boolean; linked?: boolean }>("/session")
+      if (r.ok) {
+        window.location.replace(`/${locale}/app?from=telegram`)
+        return
+      }
+      setLinked(true)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Ошибка")
+    } finally {
+      setLinking(false)
+    }
+  }
+
   // Загрузка списков, как только есть initData.
   useEffect(() => {
     if (!initData) return
@@ -321,6 +361,34 @@ export default function MiniAppBoard({ botId }: { botId: string }) {
         <p className="mx-3 mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-400">
           {error}
         </p>
+      ) : null}
+
+      {/* Привязка владельца: код из «Настроек» сайта открывает полный кабинет */}
+      {linked === false ? (
+        <div className="mx-3 mt-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+          <p className="text-sm font-bold">Полный кабинет</p>
+          <p className="mt-1 text-[13px] leading-snug text-white/60">
+            На сайте: Настройки → «Кабинет в Telegram» → получи код и введи здесь — откроется весь
+            кабинет, как на сайте.
+          </p>
+          <div className="mt-3 flex gap-2">
+            <input
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              inputMode="numeric"
+              placeholder="000000"
+              className="min-w-0 flex-1 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 font-mono text-lg tracking-[0.3em] text-white outline-none placeholder:text-white/25 focus:border-white/40"
+            />
+            <button
+              type="button"
+              onClick={() => void linkByCode()}
+              disabled={linking || code.length < 4}
+              className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-40"
+            >
+              {linking ? "…" : "Открыть"}
+            </button>
+          </div>
+        </div>
       ) : null}
 
       {tab === "orders" ? (
