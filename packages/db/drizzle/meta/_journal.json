@@ -337,6 +337,13 @@
       "when": 1796042327116,
       "tag": "0047_simple_iron_fist",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796044264697,
+      "tag": "0048_bent_shape",
+      "breakpoints": true
     }
   ]
 }

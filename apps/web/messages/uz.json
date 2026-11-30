@@ -1705,7 +1705,12 @@
     "reminderTextPlaceholder": "Masalan: buyurtmangiz kutilmoqda",
     "reminderSave": "Qo‘yish",
     "reminderCancel": "Bekor",
-    "reminderSent": "Yuborildi"
+    "reminderSent": "Yuborildi",
+    "reminderRepeat": "Takrorlash",
+    "reminderRepeatNone": "Takrorsiz",
+    "reminderRepeatDaily": "Har kuni",
+    "reminderRepeatWeekly": "Har hafta",
+    "reminderRepeatMonthly": "Har oy"
   },
   "errorPage": {
     "title": "Nimadir notoʻgʻri ketdi",

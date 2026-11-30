@@ -92,7 +92,61 @@ export async function processReminder(job: Job): Promise<{ ok: true; sent: boole
     .update(schema.reminders)
     .set({ status: "sent", sentAt: new Date() })
     .where(eq(schema.reminders.id, reminderId))
+
+  // Повторяющееся напоминание: после отправки рождаем следующий такой же ряд
+  // (новый id — новый jobId, идемпотентность сохраняется). Отменить можно
+  // любой ряд из панели; воркер дальше пойдёт только от status=sent, так что
+  // отмена отправленного ряда повтор не глушит — глушит отмена последнего
+  // pending.
+  if (
+    reminder.repeat === "daily" ||
+    reminder.repeat === "weekly" ||
+    reminder.repeat === "monthly"
+  ) {
+    const next = nextReminderSendAt(reminder.sendAt, reminder.repeat)
+    if (next) {
+      const [row] = await db
+        .insert(schema.reminders)
+        .values({
+          workspaceId: reminder.workspaceId,
+          conversationId: reminder.conversationId,
+          text: reminder.text,
+          sendAt: next,
+          repeat: reminder.repeat,
+        })
+        .returning({ id: schema.reminders.id })
+      await getQueue(QUEUE.reminders).add(
+        "reminder",
+        { reminderId: row.id },
+        { delay: Math.max(0, next.getTime() - Date.now()), jobId: `reminder-sched-${row.id}` },
+      )
+    }
+  }
   return { ok: true, sent: true }
+}
+
+/**
+ * Следующий срок повторяющегося напоминания. Месяц — календарный: «1-го»
+ * остаётся 1-м. Переполнение (31-е + февраль = 3 марта) клампим на последний
+ * день месяца: напоминание «в последний день» лучше «сползло на 3-е».
+ */
+export function nextReminderSendAt(
+  sendAt: Date,
+  repeat: "daily" | "weekly" | "monthly",
+): Date | null {
+  const next = new Date(sendAt)
+  if (repeat === "daily") next.setUTCDate(next.getUTCDate() + 1)
+  else if (repeat === "weekly") next.setUTCDate(next.getUTCDate() + 7)
+  else {
+    const day = next.getUTCDate()
+    next.setUTCDate(1)
+    next.setUTCMonth(next.getUTCMonth() + 1)
+    const daysInMonth = new Date(
+      Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0),
+    ).getUTCDate()
+    next.setUTCDate(Math.min(day, daysInMonth))
+  }
+  return Number.isNaN(next.getTime()) ? null : next
 }
 
 /** Регистрация обработчика в общем списке воркеров (см. apps/queue/src/index.ts). */

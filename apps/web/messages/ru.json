@@ -1705,7 +1705,12 @@
     "reminderTextPlaceholder": "Например: заберите заказ — ждём вас",
     "reminderSave": "Поставить",
     "reminderCancel": "Отменить",
-    "reminderSent": "Отправлено"
+    "reminderSent": "Отправлено",
+    "reminderRepeat": "Повторять",
+    "reminderRepeatNone": "Без повтора",
+    "reminderRepeatDaily": "Каждый день",
+    "reminderRepeatWeekly": "Каждую неделю",
+    "reminderRepeatMonthly": "Каждый месяц"
   },
   "errorPage": {
     "title": "Что-то пошло не так",

@@ -1705,7 +1705,12 @@
     "reminderTextPlaceholder": "e.g. your order is ready for pickup",
     "reminderSave": "Schedule",
     "reminderCancel": "Cancel",
-    "reminderSent": "Sent"
+    "reminderSent": "Sent",
+    "reminderRepeat": "Repeat",
+    "reminderRepeatNone": "No repeat",
+    "reminderRepeatDaily": "Daily",
+    "reminderRepeatWeekly": "Weekly",
+    "reminderRepeatMonthly": "Monthly"
   },
   "errorPage": {
     "title": "Something went wrong",

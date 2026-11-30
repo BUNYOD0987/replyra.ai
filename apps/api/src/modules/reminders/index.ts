@@ -25,6 +25,7 @@ export const remindersModule = new Elysia({ prefix: "/reminders", tags: ["remind
           text: schema.reminders.text,
           sendAt: schema.reminders.sendAt,
           status: schema.reminders.status,
+          repeat: schema.reminders.repeat,
           sentAt: schema.reminders.sentAt,
           contactName: schema.conversations.contactName,
           channel: schema.conversations.channel,
@@ -73,6 +74,7 @@ export const remindersModule = new Elysia({ prefix: "/reminders", tags: ["remind
           conversationId: body.conversationId,
           text: body.text.trim(),
           sendAt,
+          repeat: body.repeat ?? null,
         })
         .returning()
       const delay = Math.max(0, sendAt.getTime() - Date.now())
@@ -85,7 +87,7 @@ export const remindersModule = new Elysia({ prefix: "/reminders", tags: ["remind
           removeOnComplete: { age: 3600 },
         },
       )
-      return { id: row.id, sendAt: row.sendAt.toISOString(), text: row.text }
+      return { id: row.id, sendAt: row.sendAt.toISOString(), text: row.text, repeat: row.repeat }
     },
     {
       auth: true,
@@ -93,6 +95,9 @@ export const remindersModule = new Elysia({ prefix: "/reminders", tags: ["remind
         conversationId: t.String(),
         text: t.String({ minLength: 2, maxLength: 2000 }),
         sendAt: t.String(),
+        repeat: t.Optional(
+          t.Union([t.Literal("daily"), t.Literal("weekly"), t.Literal("monthly")]),
+        ),
       }),
     },
   )

@@ -120,6 +120,7 @@ type ReminderRow = {
   sendAt: string
   status: string
   sentAt: string | null
+  repeat: string | null
 }
 
 /** Дата-время для datetime-local в местной зоне (секунды не нужны). */
@@ -167,6 +168,7 @@ export default function ConversationsInbox({
   const [reminderOpen, setReminderOpen] = useState(false)
   const [reminderText, setReminderText] = useState("")
   const [reminderAt, setReminderAt] = useState("")
+  const [reminderRepeat, setReminderRepeat] = useState("")
   const [reminderSaving, setReminderSaving] = useState(false)
   const replyRef = useRef<HTMLTextAreaElement>(null)
   const composerRef = useRef<HTMLFormElement>(null)
@@ -463,6 +465,7 @@ export default function ConversationsInbox({
     setReminderOpen(false)
     setReminderText("")
     setReminderAt("")
+    setReminderRepeat("")
   }
 
   async function saveTags() {
@@ -491,6 +494,10 @@ export default function ConversationsInbox({
         conversationId: openId,
         text: reminderText.trim(),
         sendAt: new Date(reminderAt).toISOString(),
+        repeat:
+          reminderRepeat === "daily" || reminderRepeat === "weekly" || reminderRepeat === "monthly"
+            ? reminderRepeat
+            : undefined,
       })
       if (!reqError && data && "id" in data) {
         resetReminderForm()
@@ -1025,7 +1032,13 @@ export default function ConversationsInbox({
                   className="flex items-start justify-between gap-2 rounded-xl border bg-background/60 px-3 py-2"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-foreground">{r.text}</p>
+                    <p className="truncate text-sm font-semibold text-foreground">
+                      {r.repeat === "daily"
+                        ? `🔁 ${r.text}`
+                        : r.repeat === "weekly"
+                          ? `🗓 ${r.text}`
+                          : r.text}
+                    </p>
                     <p className="text-xs text-muted-foreground">
                       {r.status === "pending"
                         ? format.dateTime(new Date(r.sendAt), {
@@ -1065,6 +1078,17 @@ export default function ConversationsInbox({
                   onChange={(e) => setReminderAt(e.target.value)}
                   className="h-9"
                 />
+                <select
+                  value={reminderRepeat}
+                  onChange={(e) => setReminderRepeat(e.target.value)}
+                  className="h-9 rounded-md border border-input bg-card px-2 text-sm text-foreground"
+                  aria-label={t("reminderRepeat")}
+                >
+                  <option value="">{t("reminderRepeatNone")}</option>
+                  <option value="daily">{t("reminderRepeatDaily")}</option>
+                  <option value="weekly">{t("reminderRepeatWeekly")}</option>
+                  <option value="monthly">{t("reminderRepeatMonthly")}</option>
+                </select>
                 <div className="flex gap-2">
                   <Button
                     variant="outline"

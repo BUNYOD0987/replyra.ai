@@ -26,6 +26,12 @@ export const reminders = pgTable(
     sendAt: timestamp("send_at", { withTimezone: true }).notNull(),
     /** pending → sent | cancelled */
     status: text("status").default("pending").notNull(),
+    /**
+     * Повтор: null — одноразовое; daily | weekly | monthly — после отправки
+     * создаётся следующее такое же (см. reminder.worker.ts). Отмена текущего
+     * ряда не мешает будущим: воркер создаёт следующий только из sent.
+     */
+    repeat: text("repeat"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     sentAt: timestamp("sent_at", { withTimezone: true }),
   },
