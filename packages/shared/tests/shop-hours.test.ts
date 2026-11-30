@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { isShopOpen, outOfHoursRule, parseShopHours, tashkentTime } from "../src/hours"
+import { isShopOpen, outOfHoursRule, parseShopHours, tashkentTime } from "@replyra/shared"
 
 describe("parseShopHours", () => {
   test("валидный JSON → график", () => {

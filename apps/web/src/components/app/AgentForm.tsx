@@ -10,9 +10,9 @@ import {
   fillTemplate,
   hasTemplatePlaceholder,
 } from "@/lib/prompt-template"
+import { parseShopHours } from "@/lib/shop-hours"
 import { toDbTemperature, toSliderTemperature } from "@/lib/temperature"
 import { cn } from "@/lib/utils"
-import { parseShopHours } from "@replyra/ai"
 import type { Agent } from "@replyra/db/schema"
 import { ArrowRight, Loader2 } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"

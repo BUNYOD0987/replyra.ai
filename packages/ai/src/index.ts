@@ -15,7 +15,13 @@ export {
   type StockProvider,
 } from "./stock"
 export { DEFAULT_MODEL, FALLBACK_MODEL, EMBEDDING_MODEL, modelCallSettings } from "./models"
-export { outOfHoursRule, parseShopHours, isShopOpen, type ShopHours } from "./hours"
+export {
+  outOfHoursRule,
+  parseShopHours,
+  isShopOpen,
+  tashkentTime,
+  type ShopHours,
+} from "@replyra/shared"
 export { buildTools, type ToolConfig } from "./tools"
 export {
   agentWebhookTools,
