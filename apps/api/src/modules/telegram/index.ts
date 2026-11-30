@@ -1,5 +1,7 @@
+import { db, schema } from "@replyra/db"
 import { QUEUE, type TelegramInboundPayload, getQueue } from "@replyra/queues"
 import { decryptSecret } from "@replyra/shared"
+import { eq } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { Bot, webhookCallback } from "grammy"
 import type { Message, UserFromGetMe } from "grammy/types"
@@ -483,6 +485,35 @@ export const telegramModule = new Elysia({ prefix: "/telegram", tags: ["telegram
 
       bot.on("message", async (ctx) => {
         await enqueue(inboundFromMessage(ctx.message, base), ctx.update.update_id)
+      })
+
+      // Оценка диалога клиентом: 👍/👎 под ответом агента. Задача — только
+      // запись оценки: клавиатура уже была отправлена, сессий это не касается.
+      bot.on("callback_query:data", async (ctx) => {
+        const data = ctx.callbackQuery.data ?? ""
+        const m = /^csat:([0-9a-f-]{36}):(-1|1)$/.exec(data)
+        if (!m) return
+        const [, conversationId, score] = m
+        // Оценить может только участник чата: чужой chat id молча игнорируем.
+        const [conv] = await db
+          .select({
+            workspaceId: schema.conversations.workspaceId,
+            externalChatId: schema.conversations.externalChatId,
+          })
+          .from(schema.conversations)
+          .where(eq(schema.conversations.id, conversationId))
+          .limit(1)
+        if (!conv || conv.workspaceId !== rec.workspaceId) return
+        if (conv.externalChatId !== String(ctx.callbackQuery.from.id)) return
+        await db
+          .update(schema.conversations)
+          .set({ csat: Number(score), csatAt: new Date() })
+          .where(eq(schema.conversations.id, conversationId))
+        try {
+          await ctx.answerCallbackQuery({ text: "Спасибо!" })
+        } catch {
+          // answerCallbackQuery иногда спорит о таймаутах — оценка уже записана.
+        }
       })
 
       // Telegram Business: владелец подключил бота к своему аккаунту (или

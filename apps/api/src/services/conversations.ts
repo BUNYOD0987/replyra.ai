@@ -34,6 +34,10 @@ export type ConversationListItem = {
   /** Владелец закрыл диалог, и после этого в нём никто не писал. */
   closed: boolean
   messageCount: number
+  /** Теги через запятую («доставка, возврат») — кабинет и агент. */
+  tags: string
+  /** Оценка клиента: 1 — 👍, -1 — 👎, null — ещё не оценил. */
+  csat: number | null
 }
 
 /** Messages are stored as AI-SDK parts; the inbox needs plain text. */
@@ -162,6 +166,8 @@ export async function listConversations(
       startedAt: schema.conversations.startedAt,
       lastMessageAt: schema.conversations.lastMessageAt,
       closedAt: schema.conversations.closedAt,
+      tags: schema.conversations.tags,
+      csat: schema.conversations.csat,
     })
     .from(schema.conversations)
     .innerJoin(schema.agents, eq(schema.agents.id, schema.conversations.agentId))
@@ -255,6 +261,8 @@ export async function getConversation(
       startedAt: schema.conversations.startedAt,
       lastMessageAt: schema.conversations.lastMessageAt,
       closedAt: schema.conversations.closedAt,
+      tags: schema.conversations.tags,
+      csat: schema.conversations.csat,
     })
     .from(schema.conversations)
     .innerJoin(schema.agents, eq(schema.agents.id, schema.conversations.agentId))

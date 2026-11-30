@@ -51,7 +51,7 @@ const outboundQueueFor = {
   whatsapp: QUEUE.whatsappOutbound,
 } as const
 
-function outboundPayloadFor(d: WorkflowExecutePayload, text: string) {
+function outboundPayloadFor(d: WorkflowExecutePayload, text: string, withCsat = false) {
   const t = d.target
   switch (t.channel) {
     case "telegram":
@@ -64,6 +64,18 @@ function outboundPayloadFor(d: WorkflowExecutePayload, text: string) {
         chatId: t.chatId,
         conversationId: d.conversationId,
         text,
+        // Оценка — только после живого ответа агента, не после шаблонных
+        // сообщений сценария: иначе кнопки в каждом письме и шум вместо сигнала.
+        ...(withCsat && !t.accountId
+          ? {
+              inlineKeyboard: [
+                [
+                  { text: "👍", callbackData: `csat:${d.conversationId}:1` },
+                  { text: "👎", callbackData: `csat:${d.conversationId}:-1` },
+                ],
+              ] as const,
+            }
+          : {}),
       }
     case "instagram":
       return {
@@ -298,7 +310,7 @@ export async function processWorkflow(job: Job): Promise<{ ok: true }> {
             .onConflictDoNothing({ target: schema.usageEvents.dedupeKey })
           await getQueue(outboundQueueFor[d.target.channel]).add(
             "outbound",
-            outboundPayloadFor(d, saved.text),
+            outboundPayloadFor(d, saved.text, true),
             { jobId: `${jobKey}:${node.id}` },
           )
           vars.aiText = saved.text

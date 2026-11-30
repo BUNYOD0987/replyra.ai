@@ -45,6 +45,14 @@ export const telegramOutboundPayload = z
     contactButton: z.string().optional(),
     /** Убрать клавиатуру — номер уже оставили. */
     removeKeyboard: z.boolean().optional(),
+    /**
+     * Inline-кнопки под сообщением (оценка 👍/👎). Крепится только к
+     * последнему куску сообщения, как reply-клавиатура.
+     */
+    inlineKeyboard: z
+      .array(z.tuple([z.object({ text: z.string(), callbackData: z.string() })]))
+      .max(8)
+      .optional(),
   })
   .refine(exactlyOneCarrier, carrierError)
 export type TelegramOutboundPayload = z.infer<typeof telegramOutboundPayload>
@@ -251,3 +259,10 @@ export const studioJobPayload = z.object({
   jobId: z.string(),
 })
 export type StudioJobPayload = z.infer<typeof studioJobPayload>
+
+/**
+ * Напоминание клиенту: воркер читает строку reminders по id — правки
+ * (отмена) не теряются при ретрае.
+ */
+export const reminderPayload = z.object({ reminderId: z.string() })
+export type ReminderPayload = z.infer<typeof reminderPayload>

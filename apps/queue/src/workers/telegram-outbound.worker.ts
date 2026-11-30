@@ -91,7 +91,17 @@ export function makeOutboundProcessor(getWorker: () => Worker) {
           // Клавиатура — только под последним куском: Telegram держит ту, что
           // пришла последней, а ранние куски без неё её бы не сбросили, но и
           // смысла цеплять к каждому нет.
-          const markup = chunk === chunks.at(-1) ? replyKeyboard(d) : undefined
+          // Inline-кнопки (оценка 👍/👎) и reply-клавиатура — тоже под
+          // последним куском: Telegram держит markup последнего сообщения.
+          const inlineMarkup =
+            chunk === chunks.at(-1) && d.inlineKeyboard
+              ? {
+                  inline_keyboard: d.inlineKeyboard.map((row) =>
+                    row.map((b) => ({ text: b.text, callback_data: b.callbackData })),
+                  ),
+                }
+              : undefined
+          const markup = chunk === chunks.at(-1) ? (replyKeyboard(d) ?? inlineMarkup) : inlineMarkup
           const opts = {
             ...(d.businessConnectionId ? { business_connection_id: d.businessConnectionId } : {}),
             ...(markup ? { reply_markup: markup } : {}),

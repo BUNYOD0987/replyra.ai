@@ -14,6 +14,7 @@ import { REPLY_MAX, insertTemplate } from "@/lib/reply-templates"
 import { cn } from "@/lib/utils"
 import { canReplyFromCabinet, waitsForHuman } from "@/lib/waiting"
 import {
+  BellPlus,
   Bot,
   CheckCheck,
   Globe,
@@ -25,6 +26,8 @@ import {
   RotateCcw,
   Search,
   Send,
+  Tag,
+  X,
 } from "lucide-react"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { useEffect, useMemo, useRef, useState } from "react"
@@ -48,6 +51,10 @@ type Item = {
   when: string
   /** Дата и время первого сообщения — тоже с сервера. */
   startedLabel: string
+  /** Теги через запятую («доставка, возврат»). */
+  tags: string
+  /** Оценка клиента: 1 — 👍, -1 — 👎, null — не оценивал. */
+  csat: number | null
 }
 
 type TranscriptMessage = {
@@ -106,6 +113,22 @@ const timeOf = (v: string | Date) => new Date(v).getTime()
  * почему не router.refresh), открытая переписка дочитывается тихо — без
  * каркаса и без сброса прокрутки.
  */
+type ReminderRow = {
+  id: string
+  conversationId: string
+  text: string
+  sendAt: string
+  status: string
+  sentAt: string | null
+}
+
+/** Дата-время для datetime-local в местной зоне (секунды не нужны). */
+function toLocalInput(iso: string): string {
+  const d = new Date(iso)
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
 export default function ConversationsInbox({
   items: initialItems,
   hasMore: initialHasMore = false,
@@ -136,6 +159,15 @@ export default function ConversationsInbox({
   const [closedMap, setClosedMap] = useState<Record<string, boolean>>({})
   const [draft, setDraft] = useState("")
   const [sending, setSending] = useState(false)
+  /** Теги открытого диалога: правятся в панели «Клиент». */
+  const [tagsDraft, setTagsDraft] = useState("")
+  const [tagsSaving, setTagsSaving] = useState(false)
+  /** Активные напоминания открытого диалога (GET /reminders, фильтр тут). */
+  const [reminders, setReminders] = useState<ReminderRow[] | null>(null)
+  const [reminderOpen, setReminderOpen] = useState(false)
+  const [reminderText, setReminderText] = useState("")
+  const [reminderAt, setReminderAt] = useState("")
+  const [reminderSaving, setReminderSaving] = useState(false)
   const replyRef = useRef<HTMLTextAreaElement>(null)
   const composerRef = useRef<HTMLFormElement>(null)
 
@@ -286,6 +318,9 @@ export default function ConversationsInbox({
     setMessages([])
     setError("")
     setLoading(true)
+    setTagsDraft(items.find((c) => c.id === id)?.tags ?? "")
+    setReminders(null)
+    void loadReminders(id)
     // Ниже lg список и переписка стоят колонкой: открытая переписка оказывается
     // за нижней кромкой экрана, и тап по диалогу выглядит как «ничего не произошло».
     if (window.matchMedia("(max-width: 1023.98px)").matches) {
@@ -417,6 +452,60 @@ export default function ConversationsInbox({
       setError(t("errClose"))
     }
   }
+  /** Активные напоминания открытого диалога. */
+  async function loadReminders(convId: string) {
+    const { data } = await api.reminders.get()
+    if (openIdRef.current !== convId) return
+    setReminders(Array.isArray(data) ? (data as ReminderRow[]) : [])
+  }
+
+  function resetReminderForm() {
+    setReminderOpen(false)
+    setReminderText("")
+    setReminderAt("")
+  }
+
+  async function saveTags() {
+    if (!openId || tagsSaving) return
+    setTagsSaving(true)
+    try {
+      const { data } = await api.conversations({ id: openId }).tags.post({ tags: tagsDraft })
+      if (data && "tags" in data) {
+        const saved = String(data.tags)
+        setList((prev) => ({
+          ...prev,
+          items: prev.items.map((c) => (c.id === openId ? { ...c, tags: saved } : c)),
+        }))
+      }
+    } finally {
+      setTagsSaving(false)
+    }
+  }
+
+  async function createReminder() {
+    if (!openId || reminderSaving || !reminderText.trim() || !reminderAt) return
+    setReminderSaving(true)
+    try {
+      // datetime-local приходит без зоны — это местное время владельца.
+      const { data, error: reqError } = await api.reminders.post({
+        conversationId: openId,
+        text: reminderText.trim(),
+        sendAt: new Date(reminderAt).toISOString(),
+      })
+      if (!reqError && data && "id" in data) {
+        resetReminderForm()
+        await loadReminders(openId)
+      }
+    } finally {
+      setReminderSaving(false)
+    }
+  }
+
+  async function cancelReminder(id: string) {
+    await api.reminders({ id }).delete()
+    if (openId) await loadReminders(openId)
+  }
+
   const activeClosed = active ? closedOf(active) : false
   const activeStatus = openId ? (statuses[openId] ?? active?.status ?? "active") : "active"
   const humanInCharge = activeStatus === "handoff"
@@ -550,6 +639,28 @@ export default function ConversationsInbox({
                       {t("statusHandoff")}
                     </span>
                   )}
+                  {c.csat === 1 && (
+                    <span aria-label={t("csatUp")} title={t("csatUp")}>
+                      👍
+                    </span>
+                  )}
+                  {c.csat === -1 && (
+                    <span aria-label={t("csatDown")} title={t("csatDown")}>
+                      👎
+                    </span>
+                  )}
+                  {c.tags
+                    .split(",")
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map((tag) => (
+                      <span
+                        key={tag}
+                        className="inline-flex h-[22px] max-w-24 items-center truncate rounded-full bg-muted px-2 text-[11px] font-semibold text-muted-foreground"
+                      >
+                        {tag.trim()}
+                      </span>
+                    ))}
                 </span>
               </button>
             )
@@ -821,6 +932,177 @@ export default function ConversationsInbox({
               </div>
             ))}
           </dl>
+          {/* Оценка клиента (👍/👎 после ответа агента в Telegram). */}
+          {active.csat !== null && active.csat !== undefined ? (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span>{t("csatLabel")}</span>
+              <span className="text-base">{active.csat === 1 ? "👍" : "👎"}</span>
+            </div>
+          ) : null}
+
+          {/* Теги: темы диалога, кабинет фильтрует, агент ставит сам. */}
+          <div className="flex flex-col gap-2">
+            <span className="flex items-center gap-1.5 text-xs font-bold tracking-[0.08em] text-muted-foreground uppercase">
+              <Tag className="size-3.5" aria-hidden />
+              {t("tagsLabel")}
+            </span>
+            {active.tags
+              .split(",")
+              .filter(Boolean)
+              .map((tag) => (
+                <span
+                  key={tag}
+                  className="inline-flex w-fit items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground"
+                >
+                  {tag.trim()}
+                  <button
+                    type="button"
+                    aria-label={`${t("tagsRemove")}: ${tag}`}
+                    onClick={() => {
+                      const next = active.tags
+                        .split(",")
+                        .map((x) => x.trim())
+                        .filter((x) => x && x !== tag.trim())
+                        .join(", ")
+                      setTagsDraft(next)
+                      void (async () => {
+                        const { data } = await api.conversations({ id: active.id }).tags.post({
+                          tags: next,
+                        })
+                        if (data && "tags" in data) {
+                          const saved = String(data.tags)
+                          setList((prev) => ({
+                            ...prev,
+                            items: prev.items.map((c) =>
+                              c.id === active.id ? { ...c, tags: saved } : c,
+                            ),
+                          }))
+                        }
+                      })()
+                    }}
+                    className="text-muted-foreground/60 transition-colors hover:text-foreground"
+                  >
+                    <X className="size-3" aria-hidden />
+                  </button>
+                </span>
+              ))}
+            <div className="flex gap-2">
+              <Input
+                value={tagsDraft}
+                onChange={(e) => setTagsDraft(e.target.value)}
+                placeholder={t("tagsPlaceholder")}
+                className="h-9 flex-1"
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter") return
+                  e.preventDefault()
+                  void saveTags()
+                }}
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9"
+                onClick={() => void saveTags()}
+                disabled={tagsSaving}
+                aria-label={t("tagsSave")}
+              >
+                {tagsSaving ? <Loader2 className="size-4 animate-spin" /> : t("tagsSave")}
+              </Button>
+            </div>
+          </div>
+
+          {/* Напоминания: отложенное сообщение клиенту от агента. */}
+          <div className="flex flex-col gap-2">
+            <span className="flex items-center gap-1.5 text-xs font-bold tracking-[0.08em] text-muted-foreground uppercase">
+              <BellPlus className="size-3.5" aria-hidden />
+              {t("remindersLabel")}
+            </span>
+            {(reminders ?? [])
+              .filter((r) => r.conversationId === active.id)
+              .map((r) => (
+                <div
+                  key={r.id}
+                  className="flex items-start justify-between gap-2 rounded-xl border bg-background/60 px-3 py-2"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-foreground">{r.text}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {r.status === "pending"
+                        ? format.dateTime(new Date(r.sendAt), {
+                            day: "numeric",
+                            month: "short",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+                        : t("reminderSent")}
+                    </p>
+                  </div>
+                  {r.status === "pending" ? (
+                    <button
+                      type="button"
+                      aria-label={t("reminderCancel")}
+                      onClick={() => void cancelReminder(r.id)}
+                      className="text-muted-foreground/60 transition-colors hover:text-destructive"
+                    >
+                      <X className="size-4" aria-hidden />
+                    </button>
+                  ) : null}
+                </div>
+              ))}
+            {reminderOpen ? (
+              <div className="flex flex-col gap-2 rounded-xl border bg-background/60 p-3">
+                <Textarea
+                  value={reminderText}
+                  onChange={(e) => setReminderText(e.target.value)}
+                  rows={2}
+                  maxLength={2000}
+                  placeholder={t("reminderTextPlaceholder")}
+                  className="min-h-0"
+                />
+                <Input
+                  type="datetime-local"
+                  value={reminderAt}
+                  onChange={(e) => setReminderAt(e.target.value)}
+                  className="h-9"
+                />
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-9 flex-1"
+                    onClick={resetReminderForm}
+                  >
+                    {t("reminderCancel")}
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="h-9 flex-1"
+                    onClick={() => void createReminder()}
+                    disabled={reminderSaving || !reminderText.trim() || !reminderAt}
+                  >
+                    {reminderSaving ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      t("reminderSave")
+                    )}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => {
+                  setReminderAt(toLocalInput(new Date(Date.now() + 3600_000).toISOString()))
+                  setReminderOpen(true)
+                }}
+              >
+                <BellPlus className="size-4" aria-hidden />
+                {t("reminderNew")}
+              </Button>
+            )}
+          </div>
+
           <Button asChild variant="outline" className="w-full">
             <Link href="/app/crm">{t("openCrm")}</Link>
           </Button>

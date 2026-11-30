@@ -1688,7 +1688,20 @@
       "close": "Cancel",
       "sent": "Queued for {n} customers",
       "errSend": "Failed to send"
-    }
+    },
+    "csatUp": "Customer rated: helpful",
+    "csatDown": "Customer rated: not helpful",
+    "csatLabel": "Customer rating:",
+    "tagsLabel": "Tags",
+    "tagsPlaceholder": "delivery, refund…",
+    "tagsSave": "Save",
+    "tagsRemove": "Remove tag",
+    "remindersLabel": "Reminders",
+    "reminderNew": "Remind customer",
+    "reminderTextPlaceholder": "e.g. your order is ready for pickup",
+    "reminderSave": "Schedule",
+    "reminderCancel": "Cancel",
+    "reminderSent": "Sent"
   },
   "errorPage": {
     "title": "Something went wrong",

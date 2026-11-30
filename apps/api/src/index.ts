@@ -36,6 +36,7 @@ import { miniAppLinkModule, miniAppModule } from "./modules/miniapp"
 import { moyskladModule } from "./modules/moysklad"
 import { onecModule } from "./modules/onec"
 import { ordersModule } from "./modules/orders"
+import { remindersModule } from "./modules/reminders"
 import { replyTemplatesModule } from "./modules/reply-templates"
 import { searchModule } from "./modules/search"
 import { stockModule } from "./modules/stock"
@@ -284,6 +285,7 @@ const app = new Elysia()
   .use(miniAppModule)
   .use(miniAppLinkModule)
   .use(broadcastModule)
+  .use(remindersModule)
   .use(voiceModule)
   .use(studioModule)
   .use(widgetModule)

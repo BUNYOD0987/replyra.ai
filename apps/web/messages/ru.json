@@ -1688,7 +1688,20 @@
       "close": "Отмена",
       "sent": "Поставлено в очередь: {n}",
       "errSend": "Не удалось отправить"
-    }
+    },
+    "csatUp": "Клиент оценил: помогло",
+    "csatDown": "Клиент оценил: не помогло",
+    "csatLabel": "Оценка клиента:",
+    "tagsLabel": "Теги",
+    "tagsPlaceholder": "доставка, возврат…",
+    "tagsSave": "Сохранить",
+    "tagsRemove": "Убрать тег",
+    "remindersLabel": "Напоминания",
+    "reminderNew": "Напомнить клиенту",
+    "reminderTextPlaceholder": "Например: заберите заказ — ждём вас",
+    "reminderSave": "Поставить",
+    "reminderCancel": "Отменить",
+    "reminderSent": "Отправлено"
   },
   "errorPage": {
     "title": "Что-то пошло не так",

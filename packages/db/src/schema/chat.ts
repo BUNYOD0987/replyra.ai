@@ -64,6 +64,17 @@ export const conversations = pgTable(
      * закрытии и «переоткрывать» что-либо.
      */
     closedAt: timestamp("closed_at", { withTimezone: true }),
+    /**
+     * Оценка клиента после ответа агента: 1 — 👍, -1 — 👎. Ставится только
+     * самим клиентом (callback из Telegram), не агентом и не владельцем.
+     */
+    csat: integer("csat"),
+    csatAt: timestamp("csat_at", { withTimezone: true }),
+    /**
+     * Теги диалога через запятую: «доставка, возврат». Ставит владелец из
+     * кабинета и агент (инструментом), чтобы фильтровать входящие по темам.
+     */
+    tags: text("tags").default("").notNull(),
   },
   // The two hottest lookups in the product had no index at all — this table
   // and `messages` grow faster than any other, and both were sequential scans:

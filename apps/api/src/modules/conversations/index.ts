@@ -1,3 +1,5 @@
+import { db, schema } from "@replyra/db"
+import { and, eq } from "drizzle-orm"
 import { Elysia, t } from "elysia"
 import { clampLimit, clampOffset } from "../../lib/query"
 import {
@@ -118,6 +120,43 @@ export const conversationsModule = new Elysia({ prefix: "/conversations", tags: 
       auth: true,
       params: t.Object({ id: t.String() }),
       body: t.Object({ closed: t.Boolean() }),
+    },
+  )
+  /**
+   * Теги диалога («доставка, возврат»): кабинет фильтрует входящие по темам,
+   * агент тоже умеет ставить их. Список чистим при каждом сохранении —
+   * дубли и пустые теги в разрезе статистики только мешают.
+   */
+  .post(
+    "/:id/tags",
+    async ({ user, params, body, set }) => {
+      const ws = await requireUserWorkspace(user.id)
+      const tags = [
+        ...new Set(
+          body.tags
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean)
+            .slice(0, 12),
+        ),
+      ].join(", ")
+      const updated = await db
+        .update(schema.conversations)
+        .set({ tags })
+        .where(
+          and(eq(schema.conversations.id, params.id), eq(schema.conversations.workspaceId, ws.id)),
+        )
+        .returning({ tags: schema.conversations.tags })
+      if (updated.length === 0) {
+        set.status = 404
+        return { error: "not_found" as const }
+      }
+      return { tags: updated[0].tags }
+    },
+    {
+      auth: true,
+      params: t.Object({ id: t.String() }),
+      body: t.Object({ tags: t.String({ maxLength: 300 }) }),
     },
   )
   .post(

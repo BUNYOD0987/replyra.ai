@@ -8,6 +8,7 @@ export const QUEUE = {
   whatsappOutbound: "whatsapp-outbound",
   workflow: "workflow",
   maintenance: "maintenance",
+  reminders: "reminders",
   video: "studio",
 } as const
 

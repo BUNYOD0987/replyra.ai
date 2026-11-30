@@ -14,12 +14,14 @@ import { processIngestion } from "./workers/ingestion.worker"
 import { processInstagramInbound } from "./workers/instagram-inbound.worker"
 import { makeInstagramOutboundProcessor } from "./workers/instagram-outbound.worker"
 import {
+  OWNER_DIGEST_TASK,
   PRUNE_ERRORS_TASK,
   REFRESH_IG_TOKENS_TASK,
   REFRESH_SHEETS_TASK,
   WARM_WEB_TASK,
   processMaintenance,
 } from "./workers/maintenance.worker"
+import { processReminder } from "./workers/reminder.worker"
 import { processStudioJob } from "./workers/studio.worker"
 import { processTelegramInbound } from "./workers/telegram-inbound.worker"
 import { makeOutboundProcessor } from "./workers/telegram-outbound.worker"
@@ -62,6 +64,10 @@ const workers: Worker[] = [
   // AI Studio: генерации редкие и долгие — двух одновременных заданий хватит;
   // это же держит расход кредитов провайдера управляемым.
   new Worker(QUEUE.video, processStudioJob, { ...BASE, concurrency: 2 }),
+  // Отложенные напоминания клиентам: задачи стоят с delay, воркер шлёт их
+  // тем же outbound-каналом Telegram. Всегда включён: напоминания не привязаны
+  // к ENABLED_CHANNELS, потому что ставятся уже подключёнными каналами.
+  new Worker(QUEUE.reminders, processReminder, { ...BASE, concurrency: 2 }),
 ]
 
 if (ENABLED_CHANNELS.has("telegram")) {
@@ -250,6 +256,22 @@ void getQueue(QUEUE.maintenance)
     },
   )
   .catch((e) => console.error("[queue] не удалось поставить сверку Google Таблиц в расписание:", e))
+
+/**
+ * Дневная сводка владельцу: 9 утра по Ташкенту — до открытия магазина,
+ * с вчерашними цифрами (диалоги, заказы, оценки). Без активности за сутки
+ * воркспейс молчит: «вчера: 0» — приучение к спаму.
+ */
+void getQueue(QUEUE.maintenance)
+  .add(
+    OWNER_DIGEST_TASK,
+    { task: OWNER_DIGEST_TASK, at: 0 },
+    {
+      jobId: `repeat:${OWNER_DIGEST_TASK}`,
+      repeat: { pattern: "0 9 * * *", tz: "Asia/Tashkent" },
+    },
+  )
+  .catch((e) => console.error("[queue] не удалось поставить сводку в расписание:", e))
 
 // Personal Telegram accounts have no webhook — they need a live MTProto
 // connection per account, so they are held open by this process rather than

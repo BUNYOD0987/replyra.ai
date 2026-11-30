@@ -1688,7 +1688,20 @@
       "close": "Bekor",
       "sent": "Navbatga qo'yildi: {n}",
       "errSend": "Yuborib bo'lmadi"
-    }
+    },
+    "csatUp": "Mijoz baholadi: yordam berdi",
+    "csatDown": "Mijoz baholadi: yordam bermadi",
+    "csatLabel": "Mijoz bahosi:",
+    "tagsLabel": "Teglar",
+    "tagsPlaceholder": "yetkazish, qaytarish…",
+    "tagsSave": "Saqlash",
+    "tagsRemove": "Tegni olib tashlash",
+    "remindersLabel": "Eslatmalar",
+    "reminderNew": "Mijozga eslatma",
+    "reminderTextPlaceholder": "Masalan: buyurtmangiz kutilmoqda",
+    "reminderSave": "Qo‘yish",
+    "reminderCancel": "Bekor",
+    "reminderSent": "Yuborildi"
   },
   "errorPage": {
     "title": "Nimadir notoʻgʻri ketdi",

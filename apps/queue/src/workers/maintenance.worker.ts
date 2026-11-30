@@ -2,6 +2,7 @@ import { type MaintenancePayload, maintenancePayload } from "@replyra/queues"
 import type { Job } from "bullmq"
 import { refreshInstagramTokens } from "../services/instagram-tokens"
 import { keepWarm } from "../services/keep-warm"
+import { sendDigests } from "../services/owner-digest"
 import { pruneOldErrors, pruneOldStockLookups } from "../services/prune"
 import { refreshSheetSources } from "../services/sheet-refresh"
 
@@ -13,6 +14,8 @@ export const WARM_WEB_TASK = "warm-web"
 export const REFRESH_IG_TOKENS_TASK = "refresh-ig-tokens"
 /** Перечитывание Google Таблиц из базы знаний — см. services/sheet-refresh. */
 export const REFRESH_SHEETS_TASK = "refresh-sheets"
+/** Дневная сводка владельцу в 9 утра — см. services/owner-digest. */
+export const OWNER_DIGEST_TASK = "owner-digest"
 
 /**
  * Обслуживание. Раньше был только эхо-ответ для e2e-теста; теперь сюда же
@@ -37,6 +40,11 @@ export async function processMaintenance(job: Job): Promise<{ ok: true; task: st
   if (data.task === REFRESH_SHEETS_TASK) {
     const n = await refreshSheetSources()
     if (n > 0) console.log(`[queue] Google Таблицы: поставлено на сверку — ${n}`)
+  }
+
+  if (data.task === OWNER_DIGEST_TASK) {
+    const n = await sendDigests()
+    if (n > 0) console.log(`[queue] сводка: отправлено владельцам — ${n}`)
   }
 
   if (data.task === PRUNE_ERRORS_TASK) {
