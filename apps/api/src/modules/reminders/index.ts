@@ -80,7 +80,7 @@ export const remindersModule = new Elysia({ prefix: "/reminders", tags: ["remind
         "reminder",
         reminderPayload.parse({ reminderId: row.id }),
         {
-          jobId: `reminder-sched:${row.id}`,
+          jobId: `reminder-sched-${row.id}`,
           delay,
           removeOnComplete: { age: 3600 },
         },

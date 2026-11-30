@@ -86,7 +86,7 @@ export async function processReminder(job: Job): Promise<{ ok: true; sent: boole
   })
   // jobId — дедуп на ретраи: напоминание не должно уйти дважды.
   await getQueue(QUEUE.telegramOutbound).add("reminder", payload, {
-    jobId: `reminder:${reminderId}`,
+    jobId: `reminder-out-${reminderId}`,
   })
   await db
     .update(schema.reminders)
