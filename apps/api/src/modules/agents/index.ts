@@ -41,6 +41,8 @@ const agentInputSchema = t.Object({
   // Пауза перед ответом, секунды: агент ждёт, не допишет ли клиент ещё. 0 — не
   // ждать. Потолок 15: дольше — это уже не «дождаться вопроса», а «не ответить».
   replyDelaySec: t.Optional(t.Integer({ minimum: 0, maximum: 15 })),
+  // График работы: {"open":"09:00","close":"21:00","closedDays":[0]}; null — график не задан.
+  hoursJson: t.Optional(t.Union([t.String({ maxLength: 300 }), t.Null()])),
 })
 
 const statusSchema = t.Union([t.Literal("draft"), t.Literal("active"), t.Literal("paused")])

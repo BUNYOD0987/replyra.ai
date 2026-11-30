@@ -1,0 +1,1 @@
+ALTER TABLE "agents" ADD COLUMN "hours_json" text;

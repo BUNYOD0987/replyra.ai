@@ -3,6 +3,7 @@ import { type StockLookup, checkStock } from "./check-stock"
 import { createOrder } from "./create-order"
 import { requestHuman } from "./request-human"
 import { searchKnowledge } from "./search-knowledge"
+import { tagConversation } from "./tag-conversation"
 import { type WebhookToolDef, attachWebhookTools } from "./webhook"
 
 export type ToolConfig = {
@@ -41,6 +42,11 @@ export function buildTools(cfg: ToolConfig): ToolSet {
       workspaceId: cfg.workspaceId,
       conversationId: cfg.conversationId,
       channel: cfg.channel,
+    })
+    // Теги диалога — как заказ: без диалога помечать нечего.
+    tools.tagConversation = tagConversation({
+      workspaceId: cfg.workspaceId,
+      conversationId: cfg.conversationId,
     })
   }
   // Пользовательские инструменты-вебхуки — последними, чтобы видеть занятые

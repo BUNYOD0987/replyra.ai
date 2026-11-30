@@ -6,6 +6,7 @@ import { buildTools } from "./tools"
 import { STOCK_RULE, type StockLookup } from "./tools/check-stock"
 import { ORDER_RULE } from "./tools/create-order"
 import { HANDOFF_RULE } from "./tools/request-human"
+import { TAG_RULE } from "./tools/tag-conversation"
 import type { WebhookToolDef } from "./tools/webhook"
 
 export type AgentConfig = {
@@ -61,7 +62,7 @@ const PLAIN_TEXT_RULE =
  */
 export function agentInstructions(
   cfg: Pick<AgentConfig, "systemPrompt" | "knowledgeContext">,
-  opts: { canHandOff: boolean; canTakeOrders?: boolean; canCheckStock?: boolean },
+  opts: { canHandOff: boolean; canTakeOrders?: boolean; canCheckStock?: boolean; canTag?: boolean },
 ): string {
   return [
     cfg.systemPrompt,
@@ -73,6 +74,9 @@ export function agentInstructions(
     // То же с заказом: без инструмента модель «оформляла» бы заказы словами.
     opts.canTakeOrders ? ORDER_RULE : null,
     opts.canCheckStock ? STOCK_RULE : null,
+    // Теги: правило идёт вместе с инструментом — без него модель выдумывала бы
+    // метки, которые некуда записать.
+    opts.canTag ? TAG_RULE : null,
     cfg.knowledgeContext || null,
   ]
     .filter(Boolean)
@@ -96,6 +100,7 @@ export function buildAgent(cfg: AgentConfig) {
     canHandOff: Boolean(tools.requestHuman),
     canTakeOrders: Boolean(tools.createOrder),
     canCheckStock: Boolean(tools.checkStock),
+    canTag: Boolean(tools.tagConversation),
   })
   const question = cfg.question
   return new ToolLoopAgent({

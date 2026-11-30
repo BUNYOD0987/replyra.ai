@@ -3,6 +3,7 @@ import {
   buildKnowledgeContext,
   composeSystemPrompt,
   generateAgentReply,
+  outOfHoursRule,
 } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import {
@@ -235,7 +236,10 @@ export async function processInstagramInbound(job: Job): Promise<{ ok: true }> {
         language: agent.language,
         // Метка вроде «[sticker]» — не слова человека: язык по ней не определяем.
         customerMessage: languageHint ?? text,
-        extraRules: languageHint !== null ? MEDIA_REPLY_RULE : undefined,
+        extraRules:
+          [languageHint !== null ? MEDIA_REPLY_RULE : "", outOfHoursRule(agent.hoursJson) ?? ""]
+            .filter(Boolean)
+            .join(" ") || undefined,
         // Слов нет вовсе (стикер, рилс, фото или видео без подписи) — язык из
         // прошлых сообщений клиента, а если их нет — язык агента.
         replyLanguage:

@@ -12,10 +12,14 @@ import {
 } from "@/lib/prompt-template"
 import { toDbTemperature, toSliderTemperature } from "@/lib/temperature"
 import { cn } from "@/lib/utils"
+import { parseShopHours } from "@replyra/ai"
 import type { Agent } from "@replyra/db/schema"
 import { ArrowRight, Loader2 } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
+
+/** Подписи дней недели для выбора выходных: 0 — воскресенье (JS Date.getDay). */
+const DAYS = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"]
 
 type Props = {
   agent?: Agent // present when editing
@@ -54,6 +58,8 @@ export default function AgentForm({
   const [prompt, setPrompt] = useState(agent?.systemPrompt ?? "")
   const [businessName, setBusinessName] = useState("")
   const [shelf, setShelf] = useState<PromptTemplate | "">("")
+  /** График работы: показываем часы только когда владелец включил настройку. */
+  const [hoursOn, setHoursOn] = useState(Boolean(agent?.hoursJson))
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -79,6 +85,14 @@ export default function AgentForm({
           systemPrompt: fd.get("systemPrompt") as string,
           temperature: toDbTemperature(Number(fd.get("temperature"))), // 0-1 → 0-100 int
           replyDelaySec: Number(fd.get("replyDelaySec")),
+          // График работы: выключен — null (сброс), включён — собранный JSON.
+          hoursJson: hoursOn
+            ? JSON.stringify({
+                open: String(fd.get("hoursOpen") || "09:00"),
+                close: String(fd.get("hoursClose") || "21:00"),
+                closedDays: fd.getAll("hoursClosedDays").map(Number),
+              })
+            : null,
         }
 
     try {
@@ -314,6 +328,60 @@ export default function AgentForm({
               <option value="4">{t("fields.replyDelayRecommended", { seconds: 4 })}</option>
               <option value="8">{t("fields.replyDelaySeconds", { seconds: 8 })}</option>
             </select>
+          </div>
+
+          {/* График работы: вне часов агент вежливо говорит «магазин закрыт»,
+              но всё равно отвечает на вопрос — клиент не уходит без ответа. */}
+          <div className="space-y-2 rounded-[14px] border border-input bg-card p-4">
+            <label className="flex items-center gap-3 text-[13px] font-semibold text-foreground/80">
+              <input
+                type="checkbox"
+                checked={hoursOn}
+                onChange={(e) => setHoursOn(e.target.checked)}
+                className="size-4 accent-primary"
+              />
+              {t("fields.hoursTitle")}
+            </label>
+            <p className="text-xs text-muted-foreground">{t("fields.hoursHint")}</p>
+            {hoursOn && (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <input
+                  type="time"
+                  name="hoursOpen"
+                  defaultValue={parseShopHours(agent?.hoursJson)?.open ?? "09:00"}
+                  className="h-10 rounded-[12px] border border-input bg-background px-3 text-[15px]"
+                  aria-label={t("fields.hoursOpen")}
+                />
+                <span className="text-sm text-muted-foreground">—</span>
+                <input
+                  type="time"
+                  name="hoursClose"
+                  defaultValue={parseShopHours(agent?.hoursJson)?.close ?? "21:00"}
+                  className="h-10 rounded-[12px] border border-input bg-background px-3 text-[15px]"
+                  aria-label={t("fields.hoursClose")}
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {DAYS.map((d, i) => {
+                    const closedDays = parseShopHours(agent?.hoursJson)?.closedDays ?? []
+                    return (
+                      <label
+                        key={d}
+                        className="flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold text-muted-foreground has-[:checked]:border-primary has-[:checked]:text-primary"
+                      >
+                        <input
+                          type="checkbox"
+                          name="hoursClosedDays"
+                          value={i}
+                          defaultChecked={closedDays.includes(i)}
+                          className="sr-only"
+                        />
+                        {d}
+                      </label>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </>
       )}

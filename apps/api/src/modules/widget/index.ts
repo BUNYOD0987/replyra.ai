@@ -6,6 +6,7 @@ import {
   buildKnowledgeContext,
   composeSystemPrompt,
   getStockLookup,
+  outOfHoursRule,
 } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import { stripMarkdown } from "@replyra/shared"
@@ -453,6 +454,7 @@ export const widgetModule = new Elysia({ prefix: "/widget", tags: ["widget"] })
           extraRules: [
             "Faqat bilimlar bazasidagi maʼlumotga tayaning.",
             fromQr ? QR_COMPLAINT_RULE : "",
+            outOfHoursRule(agent.hoursJson) ?? "",
           ]
             .filter(Boolean)
             .join(" "),

@@ -13,6 +13,8 @@ export type AgentInput = {
   model?: string | null
   /** Пауза перед ответом, секунды (0 — не ждать). Не передана — значение не меняется. */
   replyDelaySec?: number
+  /** График работы магазина, JSON {"open":"09:00","close":"21:00","closedDays":[0]}. null — убрать. */
+  hoursJson?: string | null
 }
 
 export async function listAgents(workspaceId: string): Promise<Agent[]> {
@@ -49,6 +51,7 @@ export async function createAgent(
       temperature: input.temperature,
       model: input.model,
       replyDelaySec: input.replyDelaySec,
+      hoursJson: input.hoursJson ?? null,
       status: "draft",
     })
     .returning()

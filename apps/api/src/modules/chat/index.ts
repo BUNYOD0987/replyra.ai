@@ -5,6 +5,7 @@ import {
   buildKnowledgeContext,
   composeSystemPrompt,
   getStockLookup,
+  outOfHoursRule,
 } from "@replyra/ai"
 import { getPlanModel } from "@replyra/shared"
 import { createAgentUIStreamResponse, validateUIMessages } from "ai"
@@ -162,6 +163,7 @@ export const chatModule = new Elysia({ prefix: "/chat", tags: ["chat"] })
             name: agent.name,
             language: agent.language,
             customerMessage: firstText,
+            extraRules: outOfHoursRule(agent.hoursJson) ?? undefined,
           }),
           temperature: agent.temperature / 100, // DB stores 0..100
           workspaceId: ws.id,

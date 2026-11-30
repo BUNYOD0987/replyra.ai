@@ -25,6 +25,12 @@ export const agents = pgTable(
      * Действует в Telegram (services/telegram-burst в очереди).
      */
     replyDelaySec: integer("reply_delay_sec").default(4).notNull(),
+    /**
+     * График работы магазина, JSON: {"open":"09:00","close":"21:00","closedDays":[0]}.
+     * Вне графика агент признаёт в ответе, что магазин закрыт, но всё равно
+     * отвечает (см. packages/ai/src/hours.ts). null — график не задан.
+     */
+    hoursJson: text("hours_json"),
     status: text("status").default("draft").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),

@@ -3,6 +3,7 @@ import {
   buildKnowledgeContext,
   composeSystemPrompt,
   generateAgentReply,
+  outOfHoursRule,
 } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import {
@@ -149,6 +150,8 @@ export async function processWhatsappInbound(job: Job): Promise<{ ok: true }> {
         name: agent.name,
         language: agent.language,
         customerMessage: d.text,
+        // Магазин закрыт — агент признаёт это, но всё равно отвечает.
+        extraRules: outOfHoursRule(agent.hoursJson) ?? undefined,
       }),
       temperature: agent.temperature / 100,
       workspaceId: d.workspaceId,

@@ -414,7 +414,11 @@
       "replyDelayOff": "Don't wait — reply right away",
       "replyDelaySeconds": "{seconds} s",
       "replyDelayRecommended": "{seconds} s — recommended",
-      "promptPlaceholderLeft": "The instructions still contain the «NAME» placeholder — put your business name in, otherwise the agent will introduce itself that way to customers."
+      "promptPlaceholderLeft": "The instructions still contain the «NAME» placeholder — put your business name in, otherwise the agent will introduce itself that way to customers.",
+      "hoursTitle": "Set working hours",
+      "hoursHint": "Outside hours the bot says the shop is closed, but still answers the customer's question",
+      "hoursOpen": "Opens at",
+      "hoursClose": "Closes at"
     },
     "empty": "No agents yet. An agent is an AI employee that answers your customers by itself. Create the first one — it takes a minute.",
     "create": "Create agent",

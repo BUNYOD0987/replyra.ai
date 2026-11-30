@@ -7,6 +7,7 @@ import {
   composeSystemPrompt,
   generateAgentReply,
   isNoReply,
+  outOfHoursRule,
 } from "@replyra/ai"
 import { db, schema } from "@replyra/db"
 import {
@@ -673,6 +674,7 @@ export async function processTelegramInbound(job: Job): Promise<{ ok: true }> {
             languageHint ? MEDIA_REPLY_RULE : "",
             // Личный номер владельца: туда пишут не только клиенты.
             convCarrier === "account" ? PERSONAL_ACCOUNT_RULE : "",
+            outOfHoursRule(agent.hoursJson) ?? "",
           ]
             .filter(Boolean)
             .join(" ") || undefined,
