@@ -31,7 +31,7 @@ describe("createOrder", () => {
       Object.keys(
         buildTools({ workspaceId: "ws", ragEnabled: false, conversationId: "c1" }),
       ).sort(),
-    ).toEqual(["createOrder", "requestHuman"])
+    ).toEqual(["createOrder", "requestHuman", "tagConversation"])
   })
 
   test("сохраняет заказ в своём воркспейсе и диалоге — их задаёт код, а не модель", async () => {
