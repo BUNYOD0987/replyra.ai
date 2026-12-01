@@ -30,7 +30,7 @@
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
     "drizzle-orm": "catalog:",
-    "turbo": "^2.11.10"
+    "turbo": "^2.11.13"
   },
   "overrides": {
     "esbuild": "0.28.2",

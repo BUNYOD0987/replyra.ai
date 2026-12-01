@@ -21,10 +21,10 @@
     "@sentry/node": "^10.66.0",
     "ai": "catalog:",
     "big-integer": "^1.6.52",
-    "bullmq": "^5.81.5",
+    "bullmq": "^5.81.6",
     "drizzle-orm": "catalog:",
     "fflate": "0.8.3",
-    "grammy": "^1.46.0",
+    "grammy": "^1.48.0",
     "ioredis": "5.11.1",
     "postgres": "^3.4.9",
     "telegram": "^2.26.22",
@@ -32,7 +32,7 @@
     "unpdf": "^1.9.1"
   },
   "devDependencies": {
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.4",
     "tsup": "^8.5.1",
     "typescript": "catalog:"
   }
