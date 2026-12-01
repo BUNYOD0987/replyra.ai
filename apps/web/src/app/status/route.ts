@@ -137,12 +137,15 @@ const LABELS = {
     down: "не работает",
     allOk: "Все системы работают",
     notOk: "Есть проблемы",
-    uptime: "аптайм",
     noData: "нет данных",
-    daysAgo: "90 дней назад",
+    historySince: "История с",
     today: "Сегодня",
     updated: "Проверено в",
     refresh: "Обновляется каждую минуту",
+    uptime: "аптайм",
+    checksOne: "проверка",
+    checksFew: "проверки",
+    checksMany: "проверок",
     tz: "Ташкент",
     ms: "мс",
   },
@@ -158,12 +161,15 @@ const LABELS = {
     down: "ishlamayapti",
     allOk: "Barcha tizimlar ishlayapti",
     notOk: "Muammolar bor",
-    uptime: "uptime",
     noData: "maʼlumot yoʻq",
-    daysAgo: "90 kun oldin",
+    historySince: "Tarix:",
     today: "Bugun",
     updated: "Tekshirildi",
     refresh: "Har daqiqada yangilanadi",
+    uptime: "uptime",
+    checksOne: "tekshiruv",
+    checksFew: "tekshiruv",
+    checksMany: "tekshiruv",
     tz: "Toshkent",
     ms: "ms",
   },
@@ -179,12 +185,15 @@ const LABELS = {
     down: "down",
     allOk: "All systems operational",
     notOk: "Some systems are down",
-    uptime: "uptime",
     noData: "no data",
-    daysAgo: "90 days ago",
+    historySince: "History since",
     today: "Today",
     updated: "Checked at",
     refresh: "Refreshes every minute",
+    uptime: "uptime",
+    checksOne: "check",
+    checksFew: "checks",
+    checksMany: "checks",
     tz: "Tashkent",
     ms: "ms",
   },
@@ -207,7 +216,7 @@ function pickLocale(request: Request): LabelKey {
  */
 function barColor(stats: DayStats[ComponentKey] | undefined, live?: CheckState): string {
   if (!stats || stats.ok + stats.fail === 0) {
-    return live === undefined ? "#e4e7e4" : live === "ok" ? "#1a9c5b" : "#d64545"
+    return live === undefined ? "transparent" : live === "ok" ? "#1a9c5b" : "#d64545"
   }
   if (stats.fail === 0) return "#1a9c5b"
   const rate = stats.fail / (stats.ok + stats.fail)
@@ -218,41 +227,71 @@ function render(report: Report, history: History, labels: (typeof LABELS)[LabelK
   const overall = report.status === "ok"
   const liveByName = new Map(report.checks.map((c) => [c.name, c.state]))
   const fmtPercent = new Intl.NumberFormat(labels.intl, { maximumFractionDigits: 2 })
-  const fmtDay = new Intl.DateTimeFormat(labels.intl, { day: "numeric", month: "long" })
+  const fmtCount = new Intl.NumberFormat(labels.intl)
+  const fmtDay = new Intl.DateTimeFormat(labels.intl, {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  })
+  const fmtHistoryDate = new Intl.DateTimeFormat(labels.intl, {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  })
+  const pluralRules = new Intl.PluralRules(labels.intl)
 
   const componentRow = (key: ComponentKey) => {
     const live = (liveByName.get(key) ?? "ok") as CheckState
-    // 90 полос: слева — 89 дней назад, справа — сегодня.
+    const today = tashkentDay(report.ts)
+    // 90 полос: слева — начало доступного журнала, справа — сегодня.
     const slots = Array.from({ length: HISTORY_DAYS }, (_, i) =>
       tashkentDay(report.ts - (HISTORY_DAYS - 1 - i) * DAY_MS),
     )
+    const observedDays = slots.filter((day) => {
+      const stats = history[day]?.[key]
+      return Boolean(stats && stats.ok + stats.fail > 0) || day === today
+    })
+    const firstObservedDay = observedDays[0]
     const bars = slots
       .map((day) => {
         const stats = history[day]?.[key]
-        const color = barColor(stats, day === tashkentDay(report.ts) ? live : undefined)
-        const state =
-          !stats || stats.ok + stats.fail === 0
-            ? labels.noData
+        const dayLive = day === today ? live : undefined
+        const hasData = Boolean(stats && stats.ok + stats.fail > 0) || dayLive !== undefined
+        const color = barColor(stats, dayLive)
+        const state = !hasData
+          ? labels.noData
+          : !stats || stats.ok + stats.fail === 0
+            ? dayLive === "ok"
+              ? "100%"
+              : "0%"
             : stats.fail === 0
               ? "100%"
               : `${fmtPercent.format((1 - stats.fail / (stats.ok + stats.fail)) * 100)}%`
-        return `<span class="bar" style="background:${color}" title="${fmtDay.format(new Date(`${day}T12:00:00Z`))} — ${state}"></span>`
+        return `<span class="bar${hasData ? "" : " no-data"}" style="background:${color}" title="${fmtDay.format(new Date(`${day}T12:00:00Z`))} — ${state}"></span>`
       })
       .join("")
 
-    // Аптайм — по дням, где замеры были: день без данных не понижает процент.
+    // Процент взвешен по числу проверок; серые дни без данных в расчёт не входят.
     let ok = 0
     let total = 0
-    for (const day of Object.keys(history)) {
+    for (const day of slots) {
       const stats = history[day]?.[key]
       if (!stats) continue
       ok += stats.ok
       total += stats.ok + stats.fail
     }
-    // Сегодняшние живые проверки дополняют журнал: минута ещё не дописана.
+    // Текущая проверка добавляется к журналу, который воркер допишет в конце минуты.
     ok += live === "ok" ? 1 : 0
     total += 1
-    const uptime = total === 0 ? "—" : `${fmtPercent.format((ok / total) * 100)}% ${labels.uptime}`
+    const checkWord =
+      pluralRules.select(total) === "one"
+        ? labels.checksOne
+        : pluralRules.select(total) === "few"
+          ? labels.checksFew
+          : labels.checksMany
+    const uptime = `${fmtPercent.format((ok / total) * 100)}% ${labels.uptime} · ${fmtCount.format(total)} ${checkWord}`
+    const historyStart = firstObservedDay
+      ? `${labels.historySince} ${fmtHistoryDate.format(new Date(`${firstObservedDay}T12:00:00Z`))}`
+      : labels.noData
 
     const up = live === "ok"
     const dot = up ? "#1a9c5b" : "#d64545"
@@ -262,7 +301,7 @@ function render(report: Report, history: History, labels: (typeof LABELS)[LabelK
     return `<section class="component">
       <header><h2>${labels[key]}</h2><span class="state" style="color:${dot}">${stateText}</span></header>
       <div class="strip" role="img" aria-label="${uptime}">${bars}</div>
-      <footer><span>${labels.daysAgo}</span><span>${labels.today}</span></footer>
+      <footer><span>${historyStart}</span><span>${labels.today}</span></footer>
       <p class="uptime">${uptime}</p>
     </section>`
   }
@@ -316,6 +355,8 @@ function render(report: Report, history: History, labels: (typeof LABELS)[LabelK
     display: flex; gap: 2px; margin-top: .8rem;
   }
   .bar { flex: 1; height: 26px; border-radius: 2px; min-width: 0 }
+  .bar.no-data { background: #d8dcd8 !important }
+  @media (prefers-color-scheme: dark) { .bar.no-data { background: #343a36 !important } }
   .component footer {
     display: flex; justify-content: space-between; margin-top: .4rem;
     font-size: .72rem; opacity: .5;
