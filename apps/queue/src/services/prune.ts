@@ -1,5 +1,6 @@
 import { db, schema } from "@replyra/db"
 import { lt } from "drizzle-orm"
+import { tashkentDay } from "./status-monitor"
 
 /**
  * Сколько держим записи об ошибках платформы.
@@ -48,6 +49,25 @@ export async function pruneOldErrors(): Promise<number> {
  * «Склад» смотрят не дальше STOCK_LOOKUP_RETENTION_DAYS, поэтому всё старше —
  * мёртвый груз. Как и чистка ошибок, никогда не бросает.
  */
+/**
+ * Чистка дневного журнала аптайма (status_daily).
+ *
+ * Страница статуса рисует полосы ровно за STATUS_RETENTION_DAYS, всё старше —
+ * мёртвый груз. Одна строка в сутки, так что чистка скорее гигиена, чем
+ * необходимость; как и остальные, никогда не бросает.
+ */
+export async function pruneOldStatusDays(): Promise<number> {
+  try {
+    const cutoff = tashkentDay(Date.now() - schema.STATUS_RETENTION_DAYS * 24 * 3600_000)
+    const res = await db.delete(schema.statusDaily).where(lt(schema.statusDaily.day, cutoff))
+    const r = res as unknown as { count?: number; rowCount?: number }
+    return r.count ?? r.rowCount ?? 0
+  } catch (e) {
+    console.error("[queue] чистка status_daily не удалась:", e)
+    return 0
+  }
+}
+
 export async function pruneOldStockLookups(): Promise<number> {
   try {
     const cutoff = new Date(Date.now() - schema.STOCK_LOOKUP_RETENTION_DAYS * 24 * 3600 * 1000)

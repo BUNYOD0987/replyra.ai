@@ -39,6 +39,7 @@ import { ordersModule } from "./modules/orders"
 import { remindersModule } from "./modules/reminders"
 import { replyTemplatesModule } from "./modules/reply-templates"
 import { searchModule } from "./modules/search"
+import { statusModule } from "./modules/status"
 import { stockModule } from "./modules/stock"
 import { studioModule } from "./modules/studio"
 import { supportModule } from "./modules/support"
@@ -272,6 +273,7 @@ const app = new Elysia()
   .use(moyskladModule)
   .use(onecModule)
   .use(stockModule)
+  .use(statusModule)
   .use(replyTemplatesModule)
   .use(attentionModule)
   .use(searchModule)

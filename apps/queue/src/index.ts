@@ -18,6 +18,7 @@ import {
   PRUNE_ERRORS_TASK,
   REFRESH_IG_TOKENS_TASK,
   REFRESH_SHEETS_TASK,
+  STATUS_PROBE_TASK,
   WARM_WEB_TASK,
   processMaintenance,
 } from "./workers/maintenance.worker"
@@ -223,6 +224,26 @@ void getQueue(QUEUE.maintenance)
     },
   )
   .catch((e) => console.error("[queue] не удалось поставить подогрев веба в расписание:", e))
+
+/**
+ * Замер аптайма: раз в минуту воркер открывает сайт, /health API и скрипт
+ * виджета тем же путём, что пользователь, и кладёт итог в дневные счётчики
+ * status_daily (services/status-monitor.ts). Их читает страница /status —
+ * она рисует 90-дневные полосы аптайма. Монитор живёт ВНЕ API: когда API
+ * лежит, никто изнутри API не запишет его простой — а воркер запишет.
+ */
+void getQueue(QUEUE.maintenance)
+  .add(
+    STATUS_PROBE_TASK,
+    { task: STATUS_PROBE_TASK, at: 0 },
+    {
+      jobId: `repeat:${STATUS_PROBE_TASK}`,
+      repeat: { every: 60_000 },
+      removeOnComplete: true,
+      removeOnFail: true,
+    },
+  )
+  .catch((e) => console.error("[queue] не удалось поставить замер аптайма в расписание:", e))
 
 /**
  * Продление токенов входа через Instagram: раз в сутки, в 5 утра по Ташкенту.

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { NextRequest } from "next/server"
-import { proxy } from "./proxy"
+import { config, proxy } from "./proxy"
 
 function run(path: string, headers: Record<string, string> = {}) {
   return proxy(new NextRequest(new URL(path, "https://replyra.test"), { headers }))
@@ -20,6 +20,17 @@ test("путь со строкой запроса уходит рендерер�
   const keys = (res.headers.get("x-middleware-override-headers") ?? "").split(",")
   expect(keys).toContain("x-replyra-path")
   expect(res.headers.get("x-middleware-request-x-replyra-path")).toBe("/ru/app/workflow?agentId=42")
+})
+
+test("матчер исключает /status: редиректа на локаль у публичной страницы статуса нет", () => {
+  // proxy() вызывают без учёта matcher — matcher фильтрует на уровне Next.
+  // Поэтому проверяем сам шаблон: /status мимо прокси, обычные пути — внутри.
+  const matches = (path: string) => new RegExp(`^${config.matcher[0]}$`).test(path)
+  expect(matches("/status")).toBe(false)
+  expect(matches("/ru")).toBe(true)
+  // Исключение по префиксу: /statusx тоже мимо прокси — и так и должно быть,
+  // это несуществующий адрес, 404 отдаст not-found.tsx без редиректа на локаль.
+  expect(matches("/statusx")).toBe(false)
 })
 
 test("служебные заголовки остаются заголовками запроса, а не ответа", () => {

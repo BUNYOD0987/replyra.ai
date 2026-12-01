@@ -34,7 +34,8 @@ export default function AskBar({
 }) {
   const [index, setIndex] = useState(0)
   const [inHideZone, setInHideZone] = useState(false)
-  const off = hidden || inHideZone
+  const [overlapsContent, setOverlapsContent] = useState(false)
+  const off = hidden || inHideZone || overlapsContent
 
   useEffect(() => {
     if (off || questions.length < 2) return
@@ -43,11 +44,8 @@ export default function AskBar({
     return () => clearInterval(id)
   }, [off, questions.length])
 
-  // Первый экран, финал и подвал: там строка перекрывала бы кнопки и огромное
-  // имя. Первый экран на ноутбуках не влезает в окно, и строка ложилась на его
-  // видимый низ: на 1440×813 — на подпись карточки чата, на 1280×720 — на
-  // «Narxlar — Barakat.pdf», на 1024×768 — на последнюю строку абзаца.
-  // Поэтому строка появляется только после того, как первый экран ушёл.
+  // Существующие крупные исключённые зоны (первый экран, тарифы и финал)
+  // прячут AskBar целиком: там есть более важные CTA.
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return
     const zones = document.querySelectorAll("[data-askbar-hide], footer")
@@ -64,6 +62,56 @@ export default function AskBar({
     return () => io.disconnect()
   }, [])
 
+  // Скрываем AskBar только при реальном пересечении контента с самой
+  // панелью. Горизонтальные и вертикальные root margins задают точную
+  // область панели; наблюдатель не реагирует на элементы по бокам и не
+  // требует измерять всю страницу на каждом scroll-event.
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return
+    const panel = document.querySelector<HTMLElement>("[data-askbar-panel]")
+    const content = document.querySelectorAll<HTMLElement>(
+      'main section :is(h1, h2, h3, p, a, button, figure, article, li, [class*="rounded-"])',
+    )
+    if (!panel || content.length === 0) return
+
+    let io: IntersectionObserver | undefined
+    const seen = new Set<Element>()
+    const observe = () => {
+      io?.disconnect()
+      seen.clear()
+      const rect = panel.getBoundingClientRect()
+      if (!rect.width || !rect.height) {
+        setOverlapsContent(false)
+        return
+      }
+
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) seen.add(entry.target)
+            else seen.delete(entry.target)
+          }
+          setOverlapsContent(seen.size > 0)
+        },
+        {
+          rootMargin: `${-rect.top}px ${-(window.innerWidth - rect.right)}px ${-(window.innerHeight - rect.bottom)}px ${-rect.left}px`,
+        },
+      )
+      for (const element of content) {
+        // The bar lives inside the demo section. Ignore its own subtree
+        // and wrappers; only unrelated page content can be covered by it.
+        if (!element.contains(panel) && !panel.contains(element)) io.observe(element)
+      }
+    }
+
+    observe()
+    window.addEventListener("resize", observe, { passive: true })
+    return () => {
+      io?.disconnect()
+      window.removeEventListener("resize", observe)
+    }
+  }, [])
+
   const q = questions[index] ?? questions[0]
   if (!q) return null
   const words = streamWords(q.text, 120)
@@ -75,6 +123,7 @@ export default function AskBar({
 
   return (
     <div
+      data-askbar-panel
       data-hidden={off ? "" : undefined}
       inert={off}
       className={cn(

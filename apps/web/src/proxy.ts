@@ -85,6 +85,7 @@ export const config = {
   // "backend" исключён: это прокси-префикс к API (rewrite в next.config.ts) —
   // иначе intl-middleware редиректил бы /backend/* на /ru/backend/*.
   // "c/" — страница чата для QR-таблички (app/c/[key]/route.ts): у неё нет
-  // языка в адресе и своя, более строгая CSP.
-  matcher: ["/((?!api|backend|c/|_next|_vercel|.*\\..*).*)"],
+  // языка в адресе и своя, более строгая CSP. "status" — публичная страница
+  // статуса (app/status/route.ts): без входа, язык по Accept-Language, своя CSP.
+  matcher: ["/((?!api|backend|c/|status|_next|_vercel|.*\\..*).*)"],
 }
