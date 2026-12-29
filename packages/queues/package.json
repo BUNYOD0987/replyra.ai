@@ -10,12 +10,12 @@
     "test": "bun test"
   },
   "dependencies": {
-    "bullmq": "^5.81.5",
+    "bullmq": "^5.81.6",
     "ioredis": "5.11.1",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.5",
     "typescript": "catalog:"
   }
 }
